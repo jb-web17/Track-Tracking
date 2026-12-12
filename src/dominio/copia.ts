@@ -19,8 +19,9 @@ import { validarCopia, validarDatos, type ErrorValidacion } from './validacion';
 
 // ---------- Exportar ----------
 
+/** La copia lleva la versión de esquema de sus datos (la de `ajustes`), que en uso normal es la de la app. */
 export function crearCopia(datos: Datos, ahora: Instante): CopiaSeguridad {
-  return { formato: FORMATO_COPIA, version_esquema: VERSION_ESQUEMA, exportado_en: ahora, ...structuredClone(datos) };
+  return { formato: FORMATO_COPIA, version_esquema: datos.ajustes.version_esquema, exportado_en: ahora, ...structuredClone(datos) };
 }
 
 export function nombreArchivoCopia(hoy: Fecha): string {
