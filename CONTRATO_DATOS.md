@@ -1,0 +1,511 @@
+# Contrato de datos · App de entrenamiento de atletismo
+
+**Versión del contrato:** 1 (`version_esquema = 1`) · **Idioma de la app:** español · **Estado:** listo para empezar la v1 (decisiones previas cerradas, sección 16)
+
+> **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
+
+---
+
+## 1. Principios (las reglas que no se negocian)
+
+1. **Todo se guarda en enteros y en unidades base** (tabla de la sección 2). Los decimales con coma (`7,42 s`, `6,52 m`) son solo cosa de la pantalla. Se guarda `742` y `652`. **Únicas excepciones con decimales:** `kg` de gimnasio, `valor` de una `Referencia` de gimnasio y `valor_plan` (múltiplos de 0,25, que JavaScript representa exactos), y `agarre`.
+2. **Un nulo no es un cero.** Un salto nulo guarda `distancia_cm: null` y `estado: "nulo"`. Una serie sin hacer guarda sus resultados en `null`, nunca en `0`.
+3. **Cada registro tiene `id`** (UUID generado en el dispositivo con `crypto.randomUUID()`), `creado_en` y `actualizado_en` (milisegundos desde 1970, UTC). Así importar, fusionar y, más adelante, sincronizar no chocan.
+4. **Las fechas son texto `AAAA-MM-DD` en hora local**, sin zona horaria (`"2026-12-02"`). Los instantes (inicio y fin del entreno) son milisegundos UTC. La semana empieza en lunes.
+5. **Una sesión es un documento anidado:** sesión → secciones → ejercicios → series. Se guarda y se lee entera. Las demás entidades (catálogo, semanas, ajustes) van aparte.
+6. **Lo que se puede calcular no se guarda**, salvo `pr` (sección 7), que es histórico: depende de cuándo se consiguió la marca.
+7. **El historial es inmutable en lo importante:** si renombras un ejercicio, las sesiones viejas siguen enseñando el nombre con el que se hicieron (`nombre` es una copia dentro de la sesión), pero las comparaciones usan `ejercicio_id`.
+8. **Los campos desconocidos se conservan** al importar y exportar. Una app más vieja no debe borrar lo que una más nueva escribió.
+9. **Los ejercicios predefinidos tienen id fijo** (`pre:sentadilla`), para que dos dispositivos y una copia de seguridad hablen del mismo ejercicio.
+10. **Los identificadores de datos van en español, sin acentos ni eñes, en `snake_case`** (`tiempo_cs`, `no_realizada`). Los textos que ve el usuario sí llevan acentos.
+
+---
+
+## 2. Unidades y formatos
+
+| Qué | Se guarda como | Ejemplo guardado | Se muestra |
+|---|---|---|---|
+| Tiempo de carrera | entero, **centésimas** (`_cs`) | `742` | `7,42 s` · `2013` → `20,13 s` · `5800` → `58,00 s` · `10823` → `1:48,23` |
+| Distancia de carrera | entero, metros (`_m`) | `150` | `150 m` |
+| Marca de salto o lanzamiento | entero, **centímetros** (`_cm`) | `652` | `6,52 m` |
+| Altura del listón (altura, pértiga) | entero, cm (`altura_cm`) | `185` | `1,85 m` |
+| Peso del artefacto (lanzamientos) | entero, **gramos** (`_g`) | `7260` | `7,26 kg` · `800` → `800 g` |
+| Peso en gimnasio | número en kg, múltiplo de 0,25 (excepción al principio 1) | `97.5` | `97,5 kg` · `0` = peso corporal |
+| Repeticiones | entero | `5` | `5` |
+| Intensidad, porcentaje | entero 1–150 (`_pct`) | `85` | `85 %` |
+| RPE | entero 1–10 o `null` | `7` | `7` |
+| Recuperación entre series y bloques | entero, **segundos** (`_s`) | `150` | `2:30` |
+| Descanso de gimnasio y saltos | entero, **segundos** (`descanso_s`) | `180` | `3:00` |
+| Altura de valla | entero, **milímetros** (`altura_mm`) | `914` | `91,4 cm` |
+| Separación entre vallas | entero, cm (`separacion_cm`) | `850` | `8,50 m` |
+| Viento (solo competición) | entero, décimas de m/s (`viento_dms`) | `18` | `+1,8 m/s` |
+| Agarre de pértiga | número tal cual lo anota el atleta | `14.5` | `14,5 puños` o `14 cm` según `unidad_agarre` |
+| Clavos | booleano `clavos` | `true` | «con clavos» |
+| Gesto en lanzamientos | texto: `"completo"` o `"parado"` | `"completo"` | «completo» / «parado» |
+
+Ejemplo de por qué enteros: `7,40` y `7,4` son lo mismo para un humano y dos textos distintos para un ordenador. Como `740`, no hay duda posible, y comparar o ordenar es exacto.
+
+---
+
+## 3. Mapa de entidades
+
+```
+Ajustes (uno solo)
+Ejercicio (catálogo)            ← predefinidos + creados por el usuario
+Ciclo ──< SemanaCarga           ← definidas a mano por el usuario
+SemanaCarga ──< Sesion          ← la semana de una sesión se deduce de su fecha
+Sesion ──< Seccion ──< EjercicioEnSesion ──< Serie
+Referencia                      ← RM, tests y marcas previas escritas a mano (para comparar y calcular %)
+Competicion                     ← reservada (v1.2)
+```
+
+Las secciones son cinco y sus ids no cambian: `gym`, `carrera`, `horiz` (saltos horizontales), `vert` (saltos verticales) y `lanz` (lanzamientos). Aunque más adelante horizontales y verticales compartan pantalla, **en los datos siguen siendo dos secciones** distintas.
+
+---
+
+## 4. Entidades
+
+Todas llevan además `id`, `creado_en` y `actualizado_en`.
+
+### 4.1 Ajustes (un único registro)
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `version_esquema` | entero | Ahora `1`. Sube con cualquier cambio de estructura (sección 13). |
+| `nombre_atleta` | texto o `null` | Solo para la cabecera de la copia de seguridad. |
+| `objetivo` | objeto o `null` | `{ prueba: "100 m", distancia_m: 100, inicio_cs: 1180, meta_cs: 1110, fecha_limite: "2027-06-30" }`. «Ahora» se calcula con la mejor marca de esa distancia. |
+| `objetivos_distancia_cs` | objeto | Tiempo objetivo por defecto por distancia: `{ "60": 750, "150": 2000, "200": 2700 }`. Editable. |
+| `tipos_semana` | lista de textos | Por defecto `["Carga 1","Carga 2","Carga 3","Descarga"]`. |
+| `pertigas` | lista de textos | `["4,40 m · 140 lb"]`. |
+| `unidad_agarre` | `"puños"` o `"cm"` | Global. |
+| `temporada_mes_inicio` | entero 1–12 | `9`: la temporada va de septiembre a agosto (decidido). Se llama por los dos años: «2026-27». Editable. |
+
+### 4.2 Ejercicio (catálogo)
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `nombre` | texto | Único sin tener en cuenta mayúsculas, acentos ni signos. |
+| `tipo` | enumerado | `gym`, `carrera`, `salto_carrera`, `salto_sin_carrera`, `multisaltos`, `salto_altura`, `pertiga`, `lanzamiento`. |
+| `seccion` | enumerado | **Derivado** del tipo, no se guarda: `gym→gym`, `carrera→carrera`, `salto_carrera/salto_sin_carrera/multisaltos→horiz`, `salto_altura/pertiga→vert`, `lanzamiento→lanz`. |
+| `descanso_s` | entero | Descanso sugerido. |
+| `predefinido` | booleano | `true` si viene con la app. Los predefinidos no se borran, se archivan. |
+| `archivado` | booleano | Oculto en la lista, pero el historial lo conserva. |
+| `base_id` | id o `null` | Si es una variante de otro ejercicio («Salto de longitud con plataforma 10 cm»). **Cada variante es un ejercicio distinto**, con sus propios PR. |
+
+Campos según el tipo:
+
+- **`gym`:** `rol` (`principal`, `complementario`, `transicion`), `patron` (`empuje`, `traccion`), `zona` (`superior`, `inferior`), `modalidad` (`peso_libre`, `maquina`, `calistenia`). Los de transición no se miden: se registran, pero sin peso ni PR.
+- **`carrera`:** hay **un único** ejercicio, «Series y rodajes» (`pre:series-rodajes`). La distancia no es un ejercicio: es un dato de cada serie.
+- **`salto_carrera`, `salto_sin_carrera`, `multisaltos`:** `apoyos_defecto` (entero).
+- **`salto_altura`, `pertiga`:** `apoyos_defecto`, `altura_inicial_cm`, `paso_cm` (5 en altura, 10 en pértiga).
+- **`lanzamiento`:** `pesos_g` (lista de pesos que ofrece, incluidos los que añade el usuario), `peso_defecto_g`, `gesto_defecto`, `paso_g`.
+
+### 4.3 Ciclo y SemanaCarga
+
+- **Ciclo:** `nombre` («Mesociclo invierno»), `fecha_inicio`, `fecha_fin` o `null`.
+- **SemanaCarga:** `ciclo_id` o `null`, `fecha_inicio` (siempre un lunes), `tipo` (uno de `ajustes.tipos_semana`), `nota`.
+- Las semanas **las define el usuario a mano**. No hay cálculo automático del tipo.
+- **La semana de una sesión no se guarda: se deduce de su `fecha`.** Se toma el lunes de esa fecha y se busca la `SemanaCarga` con ese `fecha_inicio`, que **debe ser única**. Si cambias la fecha de una sesión, cambia de semana sola.
+- Si esa semana aún no existe, la sesión es válida pero no entra en el Resumen hasta que se cree (la pantalla de Inicio ya pregunta al empezar la semana).
+
+### 4.4 Sesion
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `fecha` | `AAAA-MM-DD` | |
+| `titulo` | texto | Obligatorio al guardar. Es la **clave de comparación** entre semanas («Pierna + saltos»). |
+| `estado` | `"borrador"` o `"guardada"` | Solo puede haber **un borrador**. |
+| `inicio_ms`, `fin_ms` | enteros | `fin_ms` es `null` mientras es borrador. |
+| `duracion_s` | entero o `null` | Se calcula y se guarda al terminar (`fin − inicio`). |
+| `es_dia_test` | booleano | Etiqueta de la sesión. Mientras está activa, las series nuevas nacen con `es_test = true` y el usuario puede desmarcar cada una. **Para PR y Marcas solo cuenta el `es_test` de cada serie.** |
+| `comentario` | texto | Libre. |
+| `rpe` | entero 1–10 o `null` | RPE de la sesión, opcional. |
+| `secciones` | lista ordenada | El orden de la lista es el orden en que las añadió el usuario. Cada elemento: `{ tipo, ejercicios: [EjercicioEnSesion] }`. Una sección solo existe si tiene algún ejercicio. |
+
+El temporizador de descanso es **de la sesión**, no de cada pantalla. Es estado de ejecución: no se guarda (solo se guarda el `descanso_s` de cada ejercicio).
+
+### 4.5 EjercicioEnSesion
+
+Campos comunes: `ejercicio_id`, `nombre` (copia), `descanso_s`, `series` (o `bloques` en carrera). Campos propios en la sección 5.
+
+Un mismo ejercicio puede aparecer dos veces en una sección (Salto de longitud con 12 apoyos y luego con 8): son dos `EjercicioEnSesion` con el mismo `ejercicio_id`.
+
+### 4.6 Referencia
+
+Una `Referencia` es un valor con el que la app **compara** (para el PR) o **calcula** (pesos por %, objetivos de carrera). Sale de un test o la escribe el usuario a mano.
+
+| Campo | Notas |
+|---|---|
+| `seccion` | `gym`, `carrera`, `horiz`, `vert` o `lanz`. |
+| `clave` | La clave de la sección 7 (gimnasio: `ejercicio_id`; carrera: `distancia_m|clavos`). |
+| `valor` | En la unidad base de la sección: kg (gimnasio), centésimas (carrera), cm (saltos y lanzamientos). |
+| `metodo` | `real`, `epley` o `manual`. Si el test es a más de 1 repetición, el usuario elige entre su marca real y la estimada con Epley: `kg × (1 + reps / 30)`, redondeada a 0,25. Con 1 repetición no se aplica Epley (daría un 3 % de más): el valor es el kg levantado. |
+| `reps_test` | Repeticiones del test (gimnasio). |
+| `serie_id` | La serie de la que viene, o `null` si se escribió a mano. |
+| `origen` | `entreno`, `test` o `competicion`. En las manuales, `entreno` por defecto, salvo que el usuario indique que la consiguió en competición. |
+| `fecha` | Fecha de la marca. `null` si no la recuerda: entonces cuenta como anterior a todo. |
+| `nota` | Texto libre o `null`. |
+
+**Marcas previas (a mano).** El usuario puede escribir su mejor marca actual de cualquier clave (por ejemplo, 7,48 s en 60 m con clavos) en una pantalla de marcas, y editarla o borrarla. Esa marca **cuenta como la mejor hasta que un registro la mejore**; es la «marca anterior» para el PR (sección 7), pero **nunca se marca como PR** ella misma. Si no es de competición, se registra como `entreno`.
+
+El PR de gimnasio **sale del test** (sección 7). Al guardar una serie de gimnasio `hecha` con `es_test = true`, la app propone crear una `Referencia` con ella (si hizo más de 1 repetición, el usuario elige `real` o `epley`). Si no la crea, esa serie no cuenta para el PR. En carrera es igual: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado.
+
+**Referencia vigente.** Todo cálculo que use una referencia (peso planeado, intensidad media, objetivo de carrera) usa la **vigente en la fecha de la sesión**: la más reciente con `fecha` igual o anterior a la de la sesión. Ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor referencia anterior, sea cual sea su fecha.
+
+### 4.7 Competicion (reservada, v1.2)
+
+`fecha`, `prueba` (`ejercicio_id`), `resultado` (con la misma forma que una serie de ese tipo), `viento_dms` (solo 100, 200, longitud y triple; no lanzamientos), `calentamiento`, `sensaciones`, `comentario`. Su semana se deduce de la fecha, como en las sesiones. El resultado crea una marca con `origen: "competicion"`. No se implementa en la v1, pero el modelo de series ya la admite.
+
+---
+
+## 5. Series por sección
+
+Campos comunes a **todas** las series: `id`, `estado`, `es_test` (booleano), `nota` (texto o `null`), `pr` (booleano, sección 7).
+
+### 5.1 Gimnasio (`gym`)
+
+| Campo | Notas |
+|---|---|
+| `reps_plan` | Repeticiones planeadas. |
+| `modo_plan` | `"pct"` (porcentaje del PR) o `"kg"`. |
+| `valor_plan` | Un porcentaje o unos kg, según el modo. |
+| `reps`, `kg`, `rpe` | Lo realmente hecho. `null` hasta confirmar la serie. En ejercicios de transición, `kg` es `null`. En calistenia, `kg = 0` es peso corporal y un número mayor son los kg de lastre. |
+
+Peso planeado: si `modo_plan = "pct"` y hay `Referencia` vigente (sección 4.6), es `redondear_a_2.5(RM × valor_plan / 100)`; si no, es `valor_plan`. Se calcula, no se guarda. Los borradores de edición de la fila del boceto (`dReps`, `dKg`) son estado de pantalla y **no se guardan**.
+
+### 5.2 Carrera (`carrera`)
+
+Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada uno con `intensidad_pct`, `recuperacion_bloque_s` y `series`.
+
+| Campo de la serie | Notas |
+|---|---|
+| `distancia_m` | La escribe el usuario; no hay lista fija. |
+| `tiempo_cs` | `null` hasta hacerla. |
+| `objetivo_cs` | Solo si el usuario lo fijó a mano. Si es `null`, el objetivo se calcula: `test_cs / (intensidad_pct / 100)`, con `test_cs` = la `Referencia` de carrera vigente de esa distancia **y el mismo calzado** (clave `distancia_m|clavos`) → si no hay, `ajustes.objetivos_distancia_cs` → si tampoco, ninguno. |
+| `recuperacion_s` | 0–1200. |
+| `rpe` | Entero 1–10 o `null`. Opcional. (El boceto de Carrera aún no tiene este campo: añádelo a la pantalla como en gimnasio.) |
+| `clavos` | |
+| `vallas` | `null` o `{ n, altura_mm, separacion_cm }`. Una serie con vallas no tiene objetivo. |
+
+### 5.3 Saltos horizontales (`horiz`)
+
+| Campo | Notas |
+|---|---|
+| `apoyos` | Apoyos de la carrera de aproximación. En multisaltos, nº de saltos. `0` si es sin carrera. |
+| `distancia_cm` | `null` si es nulo o aún pendiente. |
+| `clavos` | |
+
+Estructura del ejercicio: `objetivo_cm` (o `null`). Sin viento y sin RPE por intento.
+
+### 5.4 Saltos verticales (`vert`)
+
+| Campo | Notas |
+|---|---|
+| `altura_cm` | Altura del listón. |
+| `apoyos`, `clavos` | |
+| `pertiga` | Texto de `ajustes.pertigas` o `null`. Solo en pértiga. |
+| `agarre` | Número o `null`. Solo en pértiga. La unidad es `ajustes.unidad_agarre`. |
+
+Estructura del ejercicio: `objetivo_cm`, `paso_cm`. Regla de pantalla: tras salvar o pasar, la altura sube `paso_cm`; tras un fallo se repite; tras 3 fallos seguidos en la misma altura termina el ejercicio.
+
+### 5.5 Lanzamientos (`lanz`)
+
+| Campo | Notas |
+|---|---|
+| `peso_g` | Peso del artefacto **de este intento** (puede cambiar dentro de un mismo ejercicio). |
+| `gesto` | `"completo"` o `"parado"`, también por intento. |
+| `distancia_cm` | `null` si es nulo o pendiente. |
+
+Estructura del ejercicio: `objetivo_cm` y `objetivo_peso_g`. **El objetivo solo vale para ese peso**; con otro peso no se compara.
+
+### Ejemplo: una serie de cada tipo
+
+```json
+{ "id": "…", "estado": "hecha", "es_test": false, "nota": null, "pr": false,
+  "reps_plan": 5, "modo_plan": "pct", "valor_plan": 80, "reps": 5, "kg": 95, "rpe": 7 }
+
+{ "id": "…", "estado": "hecha", "es_test": false, "nota": null, "pr": true,
+  "distancia_m": 60, "tiempo_cs": 742, "objetivo_cs": null, "recuperacion_s": 180, "rpe": null, "clavos": true, "vallas": null }
+
+{ "id": "…", "estado": "nulo", "es_test": false, "nota": "Pisé la tabla", "pr": false,
+  "apoyos": 12, "distancia_cm": null, "clavos": true }
+
+{ "id": "…", "estado": "salvado", "es_test": false, "nota": null, "pr": false,
+  "altura_cm": 180, "apoyos": 9, "clavos": true, "pertiga": null, "agarre": null }
+
+{ "id": "…", "estado": "hecha", "es_test": true, "nota": null, "pr": true,
+  "peso_g": 6000, "gesto": "completo", "distancia_cm": 1481 }
+```
+
+---
+
+## 6. Estados
+
+El campo se llama **`estado` en todas las series** (en el boceto cada pantalla lo llamaba distinto: `e`, `r`).
+
+| Sección | Valores válidos |
+|---|---|
+| `gym`, `carrera` | `pendiente`, `hecha`, `no_realizada` |
+| `horiz`, `lanz` | `pendiente`, `hecha`, `nulo`, `no_realizada` |
+| `vert` | `pendiente`, `salvado`, `fallo`, `pasado`, `no_realizada` (en pantalla: O, X, –) |
+
+Reglas:
+
+- **Al guardar el entreno**, todo lo `pendiente` pasa a `no_realizada` (la app avisa antes de hacerlo).
+- `nulo` exige `distancia_cm: null`. `hecha` y `salvado` exigen su valor: `tiempo_cs > 0` en carrera, `distancia_cm > 0` en saltos y lanzamientos, `altura_cm > 0` en verticales, y en gimnasio `reps ≥ 1` con `kg ≥ 0` (o `kg = null` en transición).
+- Lo `no_realizada` no cuenta en ningún cálculo: ni volumen, ni medias, ni PR, ni comparaciones.
+- `pasado` (altura que el atleta decide no saltar) no cuenta como intento.
+
+---
+
+## 7. Claves de comparación y PR
+
+Una marca solo se compara con marcas de **su misma clave**. La clave es un texto que se construye con ids, no con nombres.
+
+| Sección | Clave | Mejor es… | Ejemplo |
+|---|---|---|---|
+| `carrera` | `distancia_m|clavos` (`1`/`0`); con vallas: `distancia_m|clavos|n|altura_mm|separacion_cm` | menor tiempo | `60|1` |
+| `horiz` | `ejercicio_id|apoyos|clavos` (`1`/`0`) | mayor distancia | `pre:salto-longitud|12|1` |
+| `vert` | `ejercicio_id|clavos` | mayor altura con `salvado` | `pre:salto-altura|1` |
+| `lanz` | `ejercicio_id|peso_g|gesto` (`c`/`p`) | mayor distancia | `pre:lanz-peso|6000|c` |
+| `gym` | `ejercicio_id` (solo series con `es_test = true`) | mayor `valor` de la `Referencia` que genera el test (kg reales o Epley, según eligió el usuario) | `pre:sentadilla` |
+
+Reglas del PR:
+
+0. La **superficie** (pista o calle) se guarda pero **no forma parte de la clave**: un 150 m en pista y otro en calle con clavos se comparan entre sí. La intensidad tampoco: un 150 m al 85 % y otro al 95 % con el mismo calzado se comparan entre sí.
+1. **El PR se calcula al guardar** el entreno, sobre series `hecha` o `salvado` con valor válido. **En gimnasio solo pueden ser PR las series de test** (`es_test = true`): una serie normal, por pesada que sea, no lo es. El «posible nuevo PR» en series normales es una mejora futura (sección 14).
+2. Una serie es PR si **mejora estrictamente** la mejor marca anterior de su clave (en sesiones guardadas anteriores o en las `Referencia` de esa clave, incluidas las escritas a mano). La **primera** marca de una clave **no** es PR: no hay con qué compararla. «Anterior» se ordena por `fecha` y, dentro del mismo día, por `inicio_ms`.
+3. Si varias series de la sesión mejoran el PR, solo se marca la mejor.
+4. Test, entreno y competición **comparten el mismo PR**; solo cambia la etiqueta de origen. `origen` se deduce: `es_test → "test"`, si no `"entreno"`, y `"competicion"` para las que vengan de una competición.
+5. Si se edita o borra una sesión, **se recalculan los `pr`** de las sesiones posteriores que compartan clave.
+6. Vallas: en entrenos, las series con vallas **no se marcan como PR** (el PR de vallas se mide solo en competición). Sí se comparan en el Resumen, con su clave completa.
+7. Gimnasio: una serie de test es PR si la `Referencia` que crea supera el mayor `valor` de las referencias anteriores de ese ejercicio. Las referencias `manual` cuentan como marca anterior, pero nunca se marcan como PR (sección 4.6).
+
+---
+
+## 8. Cálculos derivados (no se guardan)
+
+Todos usan solo series `hecha` o `salvado`.
+
+- **Volumen de gimnasio:** suma de `reps × kg` (sin ejercicios de transición).
+- **Intensidad media (gimnasio):** media de `kg / RM × 100` de las series que tienen `Referencia` vigente en la fecha de su sesión (sección 4.6). Si ninguna la tiene: `null` y la pantalla muestra «—».
+- **Distancia total de carrera:** suma de `distancia_m`.
+- **Mejor y media de una serie comparable:** mejor = mínimo (tiempos) o máximo (marcas); media = media aritmética de las series de esa clave. Con una sola serie, mejor y media coinciden. **La media se muestra siempre.**
+- **Media de saltos y lanzamientos:** solo sobre intentos válidos (los `nulo` no entran, pero se cuentan aparte).
+- **Alturas salvadas (%):** `salvado / (salvado + fallo)`. Los `pasado` no cuentan.
+- **Ritmo por km** (mejora futura): `tiempo_cs / distancia_m × 10`, mostrado junto al tiempo en series de más de 500 m. No requiere cambiar los datos.
+
+---
+
+## 9. Comparación semanal (pantalla Resumen)
+
+1. La semana mostrada se compara con la **semana de carga inmediatamente anterior** que tenga entrenos guardados (por `fecha_inicio`), sea del tipo que sea. Se rotula «Carga 2 vs Carga 1».
+2. Dentro de cada sección se comparan **series iguales**: misma clave (sección 7). En gimnasio la clave es el `ejercicio_id`: «mejor» es la serie con mayor **1RM estimado** (`kg × (1 + reps / 30)`; con 1 repetición, los kg) y se muestra como `kg × reps` real (por ejemplo, «62 kg × 10»); «media» es la intensidad media, que va en gris. Así 62 × 10 y 60 × 3 se comparan en igualdad. Para cada clave presente en las dos semanas se enseña mejor y media, cada una con su diferencia y el valor anterior.
+3. Una clave que **no existe** la semana anterior sale como «Nuevo», solo con su resumen de mejores marcas. Una clave que ya no se hace esta semana simplemente no aparece.
+4. En la primera semana todo sale como «Mejores marcas», sin diferencias.
+5. **Volumen, distancia, intensidad media y número de intentos son contexto**: se muestran en gris y nunca como mejor o peor, porque una semana de carga distinta los cambia a propósito.
+6. Color de la diferencia: verde si mejora, ámbar si empeora (nunca rojo), gris si no hay juicio. Mejor = menos tiempo, o más marca/altura/aciertos.
+7. Solo cuentan sesiones `guardada` cuya semana existe (sección 4.3).
+
+### Columna «anterior» dentro de una sesión
+
+En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **semana de carga anterior** (la misma del punto 1). Dentro de esa semana se busca el mismo ejercicio: si lo hiciste en varias sesiones, se usa la de **mismo título** que la actual y, si no hay, la más reciente. Se compara serie a serie por posición (la serie 2 con la serie 2). Si ese ejercicio no se hizo esa semana, no se enseña nada (no se busca más atrás); en la primera semana tampoco.
+
+---
+
+## 10. Persistencia
+
+- **Almacén:** IndexedDB. Un almacén por entidad (`ajustes`, `ejercicios`, `ciclos`, `semanas`, `sesiones`, `referencias`, `competiciones`). La sesión se guarda entera como un documento.
+- **Autoguardado obligatorio:** cada cambio en una sesión en curso se escribe en IndexedDB (máximo 1 s de retraso). Si el navegador se cierra o Android mata la pestaña, al abrir la app se ofrece **continuar el entreno**.
+- Al instalar y al guardar el primer entreno se pide `navigator.storage.persist()`.
+- **Aviso de copia de seguridad:** el navegador puede borrar datos locales. La app recuerda exportar si han pasado más de 14 días desde la última copia con datos nuevos.
+- No hay servidor, ni cuentas, ni red. Todo funciona sin conexión.
+
+---
+
+## 11. Copia de seguridad, importar y exportar a Excel
+
+### 11.1 Copia de seguridad (un único archivo)
+
+`entreno-copia-AAAA-MM-DD.json`:
+
+```json
+{
+  "formato": "entreno-atletismo",
+  "version_esquema": 1,
+  "exportado_en": 1796814327000,
+  "ajustes": { },
+  "ejercicios": [ ], "ciclos": [ ], "semanas": [ ],
+  "sesiones": [ ], "referencias": [ ], "competiciones": [ ]
+}
+```
+
+### 11.2 Importar
+
+1. Validar `formato` y `version_esquema`. Si la versión del archivo es **mayor** que la de la app: rechazar con un mensaje claro. Si es **menor**: migrar (sección 13).
+2. Validar cada registro contra este contrato (enumerados, unidades, nulos). Si hay errores, listar los primeros y no importar nada (todo o nada).
+3. Dos modos: **Reemplazar todo** (borra lo actual) o **Fusionar** (por `id`; gana el `actualizado_en` más reciente). La fusión no propaga borrados: en v1 lo borrado en un dispositivo reaparece si estaba en el otro.
+4. Tras importar, recalcular los `pr`.
+5. Los ejercicios predefinidos (anexo A) que no vengan en el archivo se vuelven a crear.
+
+### 11.3 Exportar a Excel (para ver, filtrar y hacer gráficos)
+
+Un único archivo `entreno-AAAA-MM-DD.xlsx`, que se abre igual en Excel, Google Sheets y LibreOffice. **No es una copia de seguridad** (esa es el JSON de 11.1) y **no se importa**: es solo para mirar y analizar los datos. Se genera dentro de la app, sin servidor.
+
+Reglas para que sea cómodo en una hoja de cálculo:
+
+- **Números como números y fechas como fechas**, nunca como texto. Se escriben con el valor y el formato de celda (`0,00`), no con la coma metida en un texto. Así funcionan las sumas, los filtros y los gráficos, sea cual sea la configuración regional del usuario.
+- **Unidades legibles:** tiempos en segundos (`7,42`), marcas en metros (`6,52`), pesos de artefacto en kg (`7,26`). Las unidades base del contrato (centésimas, cm, gramos) son solo del almacén, no del Excel.
+- **Cabeceras en español con acentos** y la unidad entre paréntesis. Primera fila fija y con filtros activados.
+- **Booleanos como «Sí» / «No»** y celda vacía cuando no hay dato (nunca `0`, ni `null`).
+
+**Hoja `Series`** (una fila por serie con estado `hecha`, `nulo`, `salvado`, `fallo` o `pasado`; sin `pendiente` ni `no_realizada`; los fallos hacen falta para el % de alturas salvadas):
+
+`Fecha · Temporada · Ciclo · Semana (tipo) · Sesión (título) · Sección · Ejercicio · Orden · Bloque · Estado · Test · PR · Origen · Clavos · Superficie · Recuperación (s) · Distancia (m) · Tiempo (s) · Ritmo (s/km) · Intensidad (%) · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · Reps previstas · Reps · Peso (kg) · RPE · Apoyos · Marca (m) · Altura (m) · Pértiga · Agarre · Peso artefacto (kg) · Gesto · Nota`
+
+**Hoja `Sesiones`** (una fila por sesión guardada):
+
+`Fecha · Temporada · Ciclo · Semana (tipo) · Título · Duración (min) · Día de test · RPE · Comentario`
+
+**Hoja `Referencias`** (una fila por `Referencia`: marcas escritas a mano y las creadas desde un test):
+
+`Fecha · Temporada · Sección · Ejercicio · Distancia (m) · Clavos · Apoyos · Peso artefacto (kg) · Gesto · Valor · Unidad · Método · Reps test · Origen · Nota`
+
+- `Valor` va en la unidad legible de la sección y `Unidad` dice cuál es (`s`, `kg` o `m`), igual que en `Series`. `Fecha` vacía si la marca no tiene fecha. Las columnas de la clave que no aplican a la sección van vacías. `Ejercicio` es el nombre actual del ejercicio (vacío en carrera).
+
+- `Orden`: posición de la serie dentro de la sesión (1, 2, 3…). `Bloque`: número de bloque en carrera; vacío en el resto.
+- Las columnas que no aplican a una sección van vacías.
+- En carrera, `Ritmo (s/km)` se calcula como `tiempo / distancia × 1000`. Es una columna de la hoja, no cambia los datos guardados.
+- En la hoja `Series`, los nombres de ejercicio son los que tenía la sesión cuando se hizo (principio 7).
+
+**Mejora futura (no v1):** botón «Exportar CSV» para quien lo prefiera. Si se hace: UTF-8 con BOM, separador `;` y coma decimal, porque es lo que espera el Excel en español.
+
+---
+
+## 12. Reglas de validación (para importar y para escribir)
+
+- Todo `id` es un texto no vacío y único dentro de su entidad.
+- `tiempo_cs`, `distancia_*`, `altura_cm`, `peso_g` son enteros positivos o `null`.
+- `apoyos` es un entero ≥ 0. En gimnasio, `reps` es un entero ≥ 0 o `null`, y `kg` es ≥ 0 y múltiplo de 0,25, o `null`.
+- `rpe` es un entero de 1 a 10 o `null`. `intensidad_pct` está entre 1 y 150.
+- `recuperacion_s` y `recuperacion_bloque_s` están entre 0 y 1200.
+- `estado` pertenece a los valores de su sección (sección 6).
+- En `gym`, `pr = true` exige `es_test = true`.
+- `estado = "hecha"` o `"salvado"` implica valor presente; `"nulo"` implica `distancia_cm = null`.
+- Una sesión `guardada` no tiene series `pendiente`, y tiene `titulo` no vacío y `fin_ms`.
+- `ejercicio_id` y `serie_id` de una referencia apuntan a algo que existe (o son `null` donde se permite). `SemanaCarga.fecha_inicio` es lunes y no se repite.
+
+---
+
+## 13. Versionado y migraciones
+
+- `version_esquema` es un entero. **Sube con cualquier cambio de estructura o de significado** de un campo. Añadir un campo opcional con valor por defecto `null` también sube la versión, para poder reconstruir cualquier archivo antiguo.
+- Cada subida lleva una función `migrar_N_a_N+1` pura (recibe el objeto, devuelve el objeto) y un archivo de ejemplo de esa versión en `pruebas/`.
+- Al abrir la app: si la base local tiene una versión menor, se migra **y antes se guarda una copia automática** de lo anterior.
+- **Regla para Claude Code:** no cambies el nombre, el tipo ni el significado de un campo sin (1) actualizar este documento, (2) subir `version_esquema` y (3) escribir la migración con su prueba.
+
+---
+
+## 14. Capas de construcción
+
+| Capa | Qué entra |
+|---|---|
+| **v1** | Inicio (calendario de semanas, objetivo, iniciar entreno). Sesión (hub, descanso común, guardar, autoguardado). Gimnasio, Carrera (con vallas), Saltos horizontales, Saltos verticales, Lanzamientos. Lista de ejercicios y crear ejercicio (como en el boceto). Resumen semanal. **Pantalla mínima de marcas** (lista por sección y alta a mano de marcas previas; no está en el boceto). Copia de seguridad e importar (JSON). Exportar a Excel (.xlsx). |
+| **v1.1** | Historial y detalle de sesión (de ahí cuelgan las filas del Resumen). Pestaña Marcas (tests por disciplina). Repetir una sesión anterior. Evolución por ejercicio. |
+| **v1.2 / v2** | Gráficos por temporada con filtro por ciclo. Competición (viento, etiquetas de origen). Vallas avanzadas. Comparar la misma carga entre ciclos y periodos. Saltos horizontales y verticales en una sola pantalla (solo interfaz). Ritmo por km. Aviso de «posible nuevo PR» en gimnasio. Buscador y filtros en la lista de ejercicios. Pierna de batida. Sincronización en la nube. |
+
+---
+
+## 15. Equivalencias boceto → contrato
+
+El boceto usa nombres cortos y distintos en cada pantalla. Al leerlo como referencia, traduce así:
+
+| Boceto | Contrato |
+|---|---|
+| `e` (`'pend'`, `'hecha'`, `'no'`, `'nulo'`) | `estado` (`pendiente`, `hecha`, `no_realizada`, `nulo`) |
+| vertical `r` (`'pend'`, `'o'`, `'x'`, `'p'`, `'no'`) | `estado` (`pendiente`, `salvado`, `fallo`, `pasado`, `no_realizada`) |
+| carrera `d`, `t`, `obj`, `rec`, `recB`, `int`, `cl`, `va` | `distancia_m`, `tiempo_cs`, `objetivo_cs`, `recuperacion_s`, `recuperacion_bloque_s` (en el boceto son minutos: multiplica por 60), `intensidad_pct`, `clavos`, `vallas {n, altura_mm, separacion_cm}` (en el boceto `va.h`, `va.s`, `va.n`) |
+| saltos `ap`, `d`, `cl`, `note`, `test` | `apoyos`, `distancia_cm`, `clavos`, `nota`, `es_test` |
+| vertical `h`, `ag`, `pole` | `altura_cm`, `agarre`, `pertiga` |
+| lanzamientos `w`, `g` (`'c'`/`'p'`), `d` | `peso_g`, `gesto` (`completo`/`parado`), `distancia_cm` |
+| gimnasio `p`, `m`, `v`, `reps`, `kg`, `rpe`, `role` | `reps_plan`, `modo_plan`, `valor_plan`, `reps`, `kg`, `rpe`, `rol` |
+| `dReps`, `dKg`, `dD` | No se guardan (borrador de edición en pantalla) |
+| `pr: { 'Salto de longitud|12|1': 652 }` | Se calcula; las claves usan `ejercicio_id`, no el nombre |
+| `exs` | `ejercicios` de una `Seccion` |
+| `t0` | `inicio_ms` |
+| `testDay` | `es_dia_test` |
+| `weekTipo` (Inicio) | `SemanaCarga.tipo` |
+
+El boceto también tiene datos de ejemplo **que no son coherentes entre pantallas** (por ejemplo, el Resumen enseña «Sentadilla 62 kg» y «74 % del PR» cuando el PR del Gimnasio es 120 kg, y la pantalla Sesión enseña «62 kg × 10» como PR de gimnasio, lo que contradice la regla de la sección 7). Son decorativos: no los uses como casos de prueba ni como reglas.
+
+---
+
+## 16. Decisiones
+
+**Cerradas antes de empezar:**
+
+1. PR de gimnasio solo por test (sección 7). Temporada de septiembre a agosto (sección 4.1).
+2. **Marcas previas:** se escriben a mano en una pantalla de marcas; cuentan como mejor marca hasta que un registro la mejore y nunca salen como PR; si no son de competición, se registran como `entreno` (sección 4.6).
+3. **Carrera:** la clave es distancia y calzado (`distancia_m|clavos`). Pista o calle y la intensidad no entran en la clave (sección 7).
+4. **Semana:** no se guarda en la sesión, se deduce de la fecha (sección 4.3).
+5. **Recuperaciones** en segundos (sección 2).
+6. **RPE por serie en carrera:** opcional (sección 5.2).
+7. **Columna «anterior»:** de la semana de carga anterior (sección 9).
+8. **Mejor serie de gimnasio** en el Resumen: por 1RM estimado, mostrando `kg × reps` (sección 9).
+
+**Pendientes de diseño:** la pantalla mínima de marcas no existe en el boceto: Claude Code propone un formulario sencillo (lista por sección y alta a mano) y lo enseña al usuario antes de darlo por bueno. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
+
+**Aplazadas por el usuario (se deciden después de la v1):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más**: no construyas editar ni borrar sesiones, ni la publicación. Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
+
+9. **Editar una sesión guardada.** Idea: permitir editar todo, incluida la fecha, y recalcular los PR. Sirve también para apuntar un entreno que no se registró en directo.
+10. **Borrar una sesión.** Idea: permitido con confirmación, recalculando PR. Ver también la fusión en 11.2.
+11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
+12. **Crear ejercicio.** El boceto ya lo trae dentro de la lista: se construye como está dibujado.
+13. **Filas del Resumen.** En el boceto llevan a un detalle que llega en v1.1. Idea: ocultar las flechas hasta entonces.
+14. **Pila de interfaz.** La propone Claude Code en la primera sesión (ver `CLAUDE.md`).
+15. **Publicación.** Una PWA necesita HTTPS para instalarse en el móvil. Idea gratuita: GitHub Pages. Se decide al terminar v1.
+
+---
+
+## 17. Historial de cambios del contrato
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| 1 | 2026-12-09 | Primera versión, a partir del boceto de 9 pantallas. |
+| 1 | 2026-12-09 | Decisiones cerradas: PR de gimnasio solo por test; temporada de septiembre a agosto. Sin cambio de estructura, no sube `version_esquema`. |
+| 1 | 2026-12-09 | Revisión: excepciones a los enteros, referencia vigente por fecha, Epley solo con más de 1 repetición, peso corporal en calistenia, día de test frente a serie de test, orden para el PR, CSV completo (fallos, bloque, intensidad, comillas), catálogo predefinido (anexo A). Aún sin datos reales: no sube `version_esquema`. |
+| 1 | 2026-12-12 | La exportación para análisis pasa de CSV para RStudio a un Excel (.xlsx) con unidades legibles y cabeceras en español; el CSV queda como mejora futura. No cambia los datos guardados. |
+| 1 | 2026-12-12 | La exportación a Excel añade la hoja `Referencias` (marcas a mano y de test). No cambia los datos guardados. |
+| 1 | 2026-12-12 | Decisiones previas cerradas: marcas previas a mano (`Referencia` generalizada con `seccion`, `origen`, `nota`), clave de carrera `distancia|clavos`, semana deducida de la fecha (se elimina `semana_id`), recuperaciones en segundos, `rpe` por serie en carrera, columna «anterior» de la semana previa, 1RM estimado en el Resumen. Aún sin datos reales: no sube `version_esquema`. |
+
+---
+
+## Anexo A · Catálogo predefinido
+
+Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inventes otros para estos ejercicios. Los pesos y valores son sugerencias editables.
+
+| id | nombre | tipo | datos propios | descanso_s |
+|---|---|---|---|---|
+| `pre:series-rodajes` | Series y rodajes | `carrera` | — | 120 |
+| `pre:sentadilla` | Sentadilla | `gym` | principal · empuje · inferior · peso_libre | 180 |
+| `pre:press-banca` | Press banca | `gym` | principal · empuje · superior · peso_libre | 180 |
+| `pre:peso-muerto` | Peso muerto | `gym` | principal · traccion · inferior · peso_libre | 180 |
+| `pre:peso-muerto-rumano` | Peso muerto rumano | `gym` | complementario · traccion · inferior · peso_libre | 120 |
+| `pre:remo-sentado` | Remo sentado | `gym` | complementario · traccion · superior · maquina | 90 |
+| `pre:dominadas` | Dominadas | `gym` | complementario · traccion · superior · calistenia | 90 |
+| `pre:saltos-cajon` | Saltos al cajón | `gym` | transicion · empuje · inferior · calistenia | 60 |
+| `pre:salto-longitud` | Salto de longitud | `salto_carrera` | apoyos 12 | 180 |
+| `pre:triple-salto` | Triple salto | `salto_carrera` | apoyos 12 | 180 |
+| `pre:pies-juntos` | Pies juntos | `salto_sin_carrera` | apoyos 0 | 120 |
+| `pre:multisaltos` | Multisaltos | `multisaltos` | 5 saltos | 180 |
+| `pre:salto-altura` | Salto de altura | `salto_altura` | apoyos 9 · inicio 170 · paso 5 | 180 |
+| `pre:altura-carrera-corta` | Altura con carrera corta | `salto_altura` | apoyos 5 · inicio 160 · paso 5 | 150 |
+| `pre:pertiga` | Pértiga | `pertiga` | apoyos 14 · inicio 340 · paso 10 | 240 |
+| `pre:pertiga-carrera-corta` | Pértiga con carrera corta | `pertiga` | apoyos 8 · inicio 300 · paso 10 | 240 |
+| `pre:lanz-peso` | Lanzamiento de peso | `lanzamiento` | pesos 4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
+| `pre:disco` | Disco | `lanzamiento` | pesos 1000/1500/1750/2000 · defecto 1750 · completo · paso 250 | 120 |
+| `pre:martillo` | Martillo | `lanzamiento` | pesos 4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
+| `pre:jabalina` | Jabalina | `lanzamiento` | pesos 600/700/800 · defecto 700 · completo · paso 50 | 120 |
+| `pre:balon-medicinal-atras` | Balón medicinal (atrás) | `lanzamiento` | pesos 3000/4000/5000/6000 · defecto 4000 · parado · paso 500 | 90 |
+
+Las variantes que aparecen en el boceto como «Variante tuya» (por ejemplo, con plataforma de 10 cm) **no** son predefinidas: las crea el usuario.
