@@ -18,7 +18,7 @@ export interface OpcionesAutoguardado {
   alFallar?: (error: unknown) => void;
 }
 
-export function crearAutoguardado(escribir: (sesion: Sesion) => Promise<void>, opciones: OpcionesAutoguardado = {}): Autoguardado {
+export function crearAutoguardado(escribir: (sesion: Sesion) => Promise<unknown>, opciones: OpcionesAutoguardado = {}): Autoguardado {
   const retraso = opciones.retrasoMs ?? 1000;
   let pendiente: Sesion | null = null;
   let temporizador: ReturnType<typeof setTimeout> | null = null;

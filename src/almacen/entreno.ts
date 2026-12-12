@@ -7,10 +7,14 @@ import type { Datos, Instante, Referencia, Sesion } from '../dominio/tipos';
 import { validarDatos, type ErrorValidacion } from '../dominio/validacion';
 import type { Almacen } from './bd';
 
-/** Guarda el entreno en curso tal cual está (lo usa el autoguardado). */
-export async function guardarBorrador(almacen: Almacen, sesion: Sesion, ahora: Instante): Promise<void> {
+/**
+ * Guarda el entreno en curso tal cual está (lo usa el autoguardado).
+ * Si esa sesión ya está guardada en la base (por ejemplo, un autoguardado que
+ * llega tarde, después de «Terminar entreno»), no la pisa y devuelve `false`.
+ */
+export async function guardarBorrador(almacen: Almacen, sesion: Sesion, ahora: Instante): Promise<boolean> {
   if (sesion.estado !== 'borrador') throw new Error('El autoguardado solo escribe el entreno en curso.');
-  await almacen.guardar('sesiones', [{ ...sesion, actualizado_en: ahora }], ahora);
+  return almacen.guardarBorradorSiSigueEnCurso({ ...sesion, actualizado_en: ahora }, ahora);
 }
 
 export type ResultadoEscritura =
@@ -49,6 +53,10 @@ export type ResultadoTerminarEntreno =
 export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora: Instante): Promise<ResultadoTerminarEntreno> {
   const datos = await almacen.cargarDatos();
   if (!datos) return { ok: false, error: 'No hay datos en este dispositivo.' };
+  // Un segundo toque en «Terminar» no vuelve a guardarla con otra hora de fin.
+  if (datos.sesiones.some((s) => s.id === borrador.id && s.estado !== 'borrador')) {
+    return { ok: false, error: 'Esta sesión ya estaba guardada.' };
+  }
   const t = terminarSesion(borrador, ahora);
   if (!t.ok) return t;
 

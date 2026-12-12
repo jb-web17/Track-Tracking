@@ -38,6 +38,15 @@ describe('terminar el entreno', () => {
     expect(idsPR(guardados)).toEqual(idsPR(datosDelEjemplo())); // los mismos cuatro PR del archivo
   });
 
+  it('un segundo «Terminar» no la vuelve a guardar con otra hora de fin', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const { datos, borrador } = conBorrador();
+    await almacen.reemplazarDatos(datos, AHORA);
+    expect((await terminarEntreno(almacen, borrador, AHORA)).ok).toBe(true);
+    expect(await terminarEntreno(almacen, borrador, AHORA + 60000)).toEqual({ ok: false, error: 'Esta sesión ya estaba guardada.' });
+    expect((await almacen.cargarDatos())!.sesiones.find((s) => s.id === borrador.id)!.fin_ms).toBe(AHORA);
+  });
+
   it('sin título no escribe nada', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const { datos, borrador } = conBorrador();
@@ -77,9 +86,33 @@ describe('autoguardado sobre IndexedDB', () => {
     expect((await almacen.borradorActual())?.comentario).toBe('nota corregida');
   });
 
-  it('no escribe una sesión ya guardada', async () => {
+  it('no acepta una sesión que no es un borrador', async () => {
     const almacen = await abrirAlmacenDePrueba();
     await expect(guardarBorrador(almacen, datosDelEjemplo().sesiones[0]!, AHORA)).rejects.toThrow(/entreno en curso/);
+  });
+
+  it('no escribe un borrador encima de una sesión que ya está guardada', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
+    const guardada = datosDelEjemplo().sesiones[0]!;
+    const escrito = await guardarBorrador(almacen, { ...guardada, estado: 'borrador', comentario: 'copia vieja' }, AHORA);
+    expect(escrito).toBe(false);
+    const enLaBase = (await almacen.cargarDatos())!.sesiones.find((s) => s.id === guardada.id);
+    expect(enLaBase).toEqual(guardada); // ni estado, ni comentario, ni actualizado_en cambian
+    expect(await almacen.borradorActual()).toBeNull();
+  });
+
+  it('un autoguardado que llega después de «Terminar entreno» no reabre la sesión', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const { datos, borrador } = conBorrador();
+    await almacen.reemplazarDatos(datos, AHORA);
+    const auto = crearAutoguardado((s) => guardarBorrador(almacen, s, AHORA), { retrasoMs: 10 });
+    auto.programar({ ...borrador, comentario: 'cambio de última hora' });
+    expect((await terminarEntreno(almacen, borrador, AHORA)).ok).toBe(true);
+    await auto.vaciar(); // la escritura pendiente llega tarde
+    const enLaBase = (await almacen.cargarDatos())!.sesiones.find((s) => s.id === borrador.id)!;
+    expect(enLaBase.estado).toBe('guardada');
+    expect(await almacen.borradorActual()).toBeNull();
   });
 });
 

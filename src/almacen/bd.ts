@@ -134,6 +134,24 @@ export class Almacen {
     await this.aplicarCambios({ guardar: { [entidad]: registros } }, ahora, cuentaComoCambio);
   }
 
+  /**
+   * Escribe el entreno en curso solo si en la base sigue en curso (o aún no
+   * está). Si ya se guardó, no lo pisa y devuelve `false`. La comprobación y la
+   * escritura van en la misma transacción, así que no hay hueco entre las dos.
+   */
+  async guardarBorradorSiSigueEnCurso(sesion: Sesion, ahora: Instante): Promise<boolean> {
+    const tx = this.bd.transaction(['sesiones', 'meta'], 'readwrite');
+    const guardada = await tx.objectStore('sesiones').get(sesion.id);
+    if (guardada && guardada.estado !== 'borrador') {
+      await tx.done;
+      return false;
+    }
+    await tx.objectStore('sesiones').put(sesion);
+    await marcarCambio(tx, ahora);
+    await tx.done;
+    return true;
+  }
+
   /** El entreno en curso, si lo hay (solo puede haber uno). */
   async borradorActual(): Promise<Sesion | null> {
     const [borrador] = await this.bd.getAllFromIndex('sesiones', 'estado', 'borrador');
