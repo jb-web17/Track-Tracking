@@ -150,7 +150,9 @@ Una `Referencia` es un valor con el que la app **compara** (para el PR) o **calc
 
 El PR de gimnasio **sale del test** (sección 7). Al guardar una serie de gimnasio `hecha` con `es_test = true`, la app propone crear una `Referencia` con ella (si hizo más de 1 repetición, el usuario elige `real` o `epley`). Si no la crea, esa serie no cuenta para el PR. En carrera es igual: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado.
 
-**Referencia vigente.** Todo cálculo que use una referencia (peso planeado, intensidad media, objetivo de carrera) usa la **vigente en la fecha de la sesión**: la más reciente con `fecha` igual o anterior a la de la sesión. Ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor referencia anterior, sea cual sea su fecha.
+**Referencia vigente.** Todo cálculo que use una referencia (peso planeado, intensidad media, objetivo de carrera) usa la **vigente en la fecha de la sesión**: la más reciente (por `fecha` y, a igual fecha, por `creado_en`) entre las que tienen `fecha` anterior a la de la sesión o son del mismo día y se crearon antes de que empezara la sesión (`creado_en < inicio_ms`). Una referencia con `fecha: null` cuenta como anterior a todo. Ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor referencia anterior, sea cual sea su fecha.
+
+**Una referencia nueva no cambia la sesión en curso.** Si durante un entreno creas una referencia (por ejemplo, un test de sentadilla al empezar que sube el RM de 120 a 125 kg), los pesos planeados de ese mismo entreno siguen calculándose con 120. La referencia nueva se aplica desde la sesión siguiente, aunque sea del mismo día.
 
 ### 4.7 Competicion (reservada, v1.2)
 
@@ -344,7 +346,14 @@ En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **se
 
 1. Validar `formato` y `version_esquema`. Si la versión del archivo es **mayor** que la de la app: rechazar con un mensaje claro. Si es **menor**: migrar (sección 13).
 2. Validar cada registro contra este contrato (enumerados, unidades, nulos). Si hay errores, listar los primeros y no importar nada (todo o nada).
-3. Dos modos: **Reemplazar todo** (borra lo actual) o **Fusionar** (por `id`; gana el `actualizado_en` más reciente). La fusión no propaga borrados: en v1 lo borrado en un dispositivo reaparece si estaba en el otro.
+3. Dos modos: **Reemplazar todo** (borra lo actual) o **Fusionar** (por `id`; gana el `actualizado_en` más reciente; si empatan, se queda el que ya estaba en el dispositivo). La fusión no propaga borrados: en v1 lo borrado en un dispositivo reaparece si estaba en el otro.
+
+   **Choques al fusionar.** Dos registros con `id` distinto pueden chocar con una regla de unicidad (sección 12). La fusión los resuelve en vez de rechazar el archivo, y gana el de `actualizado_en` más reciente (con empate, el que ya estaba en el dispositivo):
+   - **Dos `SemanaCarga` con el mismo `fecha_inicio`:** se queda una. Las sesiones no cambian, porque su semana se deduce de la fecha.
+   - **Dos ejercicios con el mismo nombre** (sin tener en cuenta mayúsculas, acentos ni signos): se queda uno, y todo lo que apuntaba al descartado pasa al que queda: el `ejercicio_id` de las sesiones, la `clave` de las referencias (entera en gimnasio; su primera parte en saltos y lanzamientos) y el `base_id` de sus variantes. El `nombre` copiado dentro de las sesiones no cambia (principio 7). Si uno de los dos es predefinido, se queda siempre el predefinido, porque su `id` es fijo (principio 9).
+   - **Dos borradores:** se queda el más reciente y el otro se descarta.
+
+   Ejemplo: el móvil crea la semana del 7 de diciembre (`sem_a`, actualizada el día 7) y la tableta también (`sem_b`, actualizada el día 8). Tras fusionar solo queda `sem_b`.
 4. Tras importar, recalcular los `pr`.
 5. Los ejercicios predefinidos (anexo A) que no vengan en el archivo se vuelven a crear.
 
@@ -393,7 +402,8 @@ Reglas para que sea cómodo en una hoja de cálculo:
 - En `gym`, `pr = true` exige `es_test = true`.
 - `estado = "hecha"` o `"salvado"` implica valor presente; `"nulo"` implica `distancia_cm = null`.
 - Una sesión `guardada` no tiene series `pendiente`, y tiene `titulo` no vacío y `fin_ms`.
-- `ejercicio_id` y `serie_id` de una referencia apuntan a algo que existe (o son `null` donde se permite). `SemanaCarga.fecha_inicio` es lunes y no se repite.
+- Una `Referencia` no tiene campo `ejercicio_id`: el ejercicio va dentro de su `clave`. En una referencia de **gimnasio**, la `clave` es un `ejercicio_id` que debe existir en el catálogo. En saltos y lanzamientos, la primera parte de la clave (`ejercicio_id|…`) también debe existir. `serie_id` es `null` o apunta a una serie que existe.
+- `SemanaCarga.fecha_inicio` es lunes y no se repite.
 
 ---
 
@@ -477,6 +487,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-12 | La exportación para análisis pasa de CSV para RStudio a un Excel (.xlsx) con unidades legibles y cabeceras en español; el CSV queda como mejora futura. No cambia los datos guardados. |
 | 1 | 2026-12-12 | La exportación a Excel añade la hoja `Referencias` (marcas a mano y de test). No cambia los datos guardados. |
 | 1 | 2026-12-12 | Decisiones previas cerradas: marcas previas a mano (`Referencia` generalizada con `seccion`, `origen`, `nota`), clave de carrera `distancia|clavos`, semana deducida de la fecha (se elimina `semana_id`), recuperaciones en segundos, `rpe` por serie en carrera, columna «anterior» de la semana previa, 1RM estimado en el Resumen. Aún sin datos reales: no sube `version_esquema`. |
+| 1 | 2026-12-12 | La fusión resuelve los choques de unicidad (semanas, ejercicios, borradores) y gana el `actualizado_en` más reciente; un ejercicio descartado reasigna sus sesiones, referencias y variantes al que queda (11.2). Sección 12 corregida: la referencia no tiene `ejercicio_id`; en gimnasio su `clave` es un `ejercicio_id` que debe existir. Una referencia creada durante una sesión en curso no cambia los pesos planeados de esa sesión: se aplica desde la siguiente (4.6). No cambia la estructura: no sube `version_esquema`. |
 
 ---
 
