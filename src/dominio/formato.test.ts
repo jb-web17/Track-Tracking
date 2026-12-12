@@ -11,7 +11,8 @@ import {
   leerTiempo,
 } from './formato';
 
-// Ejemplos sacados de la tabla de la sección 2 del contrato.
+// Ejemplos sacados de la tabla de la sección 2 del contrato. Los formatos salen
+// de Intl en es-ES, que usa «-» como signo menos y punto para los miles (desde 10.000).
 describe('formatos de pantalla', () => {
   it('tiempos en centésimas', () => {
     expect(formatearTiempo(742)).toBe('7,42 s');
@@ -19,7 +20,8 @@ describe('formatos de pantalla', () => {
     expect(formatearTiempo(5800)).toBe('58,00 s');
     expect(formatearTiempo(10823)).toBe('1:48,23');
     expect(formatearTiempo(6005)).toBe('1:00,05');
-    expect(formatearTiempo(-6)).toBe('−0,06 s');
+    expect(formatearTiempo(-6)).toBe('-0,06 s');
+    expect(formatearTiempo(-6100)).toBe('-1:01,00');
   });
 
   it('marcas, alturas y separaciones en cm', () => {
@@ -46,8 +48,10 @@ describe('formatos de pantalla', () => {
     expect(formatearAlturaValla(914)).toBe('91,4 cm');
     expect(formatearAlturaValla(840)).toBe('84 cm');
     expect(formatearViento(18)).toBe('+1,8 m/s');
-    expect(formatearViento(-5)).toBe('−0,5 m/s');
+    expect(formatearViento(-5)).toBe('-0,5 m/s');
     expect(formatearDecimal(110.8333, 1)).toBe('110,8');
+    expect(formatearDecimal(5457.5, 1)).toBe('5457,5');
+    expect(formatearKg(12500)).toBe('12.500 kg');
   });
 });
 
