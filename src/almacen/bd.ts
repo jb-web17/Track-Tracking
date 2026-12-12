@@ -9,6 +9,9 @@ export const NOMBRE_BD = 'entreno-atletismo';
 /** Versión de la estructura de IndexedDB (almacenes e índices). No es `version_esquema` de los datos. */
 const VERSION_BD = 1;
 
+/** Cuántas copias automáticas se guardan como mucho (sección 10). */
+export const MAX_COPIAS_AUTOMATICAS = 3;
+
 export interface CopiaAutomatica {
   id: string;
   creado_en: Instante;
@@ -173,8 +176,13 @@ export class Almacen {
     await tx.done;
   }
 
+  /** Guarda una copia automática y borra las más antiguas: solo se quedan las tres últimas (sección 10). */
   async guardarCopiaAutomatica(copia: CopiaAutomatica): Promise<void> {
-    await this.bd.put('copias_automaticas', copia);
+    const tx = this.bd.transaction('copias_automaticas', 'readwrite');
+    await tx.store.put(copia);
+    const todas = (await tx.store.getAll()).sort((a, b) => a.creado_en - b.creado_en);
+    for (const vieja of todas.slice(0, -MAX_COPIAS_AUTOMATICAS)) await tx.store.delete(vieja.id);
+    await tx.done;
   }
 
   async copiasAutomaticas(): Promise<CopiaAutomatica[]> {

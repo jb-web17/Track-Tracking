@@ -2,7 +2,7 @@
 // copia (sección 10). La descarga y la elección de archivo son de la pantalla.
 import { datosIniciales } from '../dominio/ajustes';
 import { crearCopia, importarFusionando, importarReemplazando, leerCopia, nombreArchivoCopia, type ResultadoImportacion } from '../dominio/copia';
-import type { Fecha, Instante } from '../dominio/tipos';
+import type { Fecha, Instante, Sesion } from '../dominio/tipos';
 import type { Almacen, Meta } from './bd';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
@@ -20,20 +20,35 @@ export async function exportarCopia(almacen: Almacen, ahora: Instante, hoy: Fech
   return { nombre: nombreArchivoCopia(hoy), texto };
 }
 
+export type ResultadoImportarCopia =
+  | ResultadoImportacion
+  /** No se ha escrito nada: hay que avisar de que se perderá este entreno y volver a llamar con la confirmación. */
+  | { ok: false; pideConfirmacion: { entrenoEnCurso: Sesion } };
+
+export interface OpcionesImportar {
+  /** El usuario ha confirmado que reemplazar borra el entreno en curso (11.2). */
+  confirmaPerderEntreno?: boolean;
+}
+
 /**
  * Importa el texto de un archivo de copia (11.2). Todo o nada: si el archivo o
  * el resultado no son válidos, no se escribe nada y se devuelven los errores.
- * «Reemplazar» borra lo que haya en el dispositivo, incluido un entreno en curso:
- * la pantalla debe avisar antes.
+ * «Reemplazar» con un entreno en curso no escribe nada sin `confirmaPerderEntreno`:
+ * devuelve `pideConfirmacion` para que la pantalla avise y pregunte.
  */
 export async function importarCopia(
   almacen: Almacen,
   texto: string,
   modo: 'reemplazar' | 'fusionar',
   ahora: Instante,
-): Promise<ResultadoImportacion> {
+  opciones: OpcionesImportar = {},
+): Promise<ResultadoImportarCopia> {
   const leida = leerCopia(texto);
-  if (!leida.ok) return leida;
+  if (!leida.ok) return leida; // un archivo con errores no llega a pedir confirmación
+  if (modo === 'reemplazar' && !opciones.confirmaPerderEntreno) {
+    const entrenoEnCurso = await almacen.borradorActual();
+    if (entrenoEnCurso) return { ok: false, pideConfirmacion: { entrenoEnCurso } };
+  }
   const r =
     modo === 'reemplazar'
       ? importarReemplazando(leida.datos, ahora)

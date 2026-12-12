@@ -3,6 +3,7 @@ import { leerCopia } from '../dominio/copia';
 import { arrancar } from './arranque';
 import { abrirAlmacenDePrueba, idsPR } from './ayuda-pruebas';
 import { exportarCopia, importarCopia, necesitaAvisoCopia } from './copias';
+import { guardarBorrador } from './entreno';
 
 const AHORA = 1796300000000;
 const DIA = 86400000;
@@ -25,7 +26,7 @@ describe('importar una copia de seguridad', () => {
     const almacen = await abrirAlmacenDePrueba();
     await arrancar(almacen, AHORA);
     const r = await importarCopia(almacen, textoEjemplo(), 'reemplazar', AHORA);
-    if (!r.ok) throw new Error(JSON.stringify(r.errores));
+    if (!r.ok) throw new Error(JSON.stringify(r));
     const guardados = (await almacen.cargarDatos())!;
     expect(guardados.sesiones).toHaveLength(6);
     expect(guardados.ejercicios).toHaveLength(21);
@@ -37,7 +38,7 @@ describe('importar una copia de seguridad', () => {
     await arrancar(almacen, AHORA);
     await almacen.guardar('semanas', [{ id: 'sem_local', ciclo_id: null, fecha_inicio: '2026-12-07', tipo: 'Descarga', nota: null, creado_en: AHORA, actualizado_en: AHORA }], AHORA);
     const r = await importarCopia(almacen, textoEjemplo(), 'fusionar', AHORA);
-    if (!r.ok) throw new Error(JSON.stringify(r.errores));
+    if (!r.ok) throw new Error(JSON.stringify(r));
     const guardados = (await almacen.cargarDatos())!;
     expect(guardados.semanas.map((s) => s.id).sort()).toEqual(['sem_2026-11-23', 'sem_2026-11-30', 'sem_local']);
     expect(guardados.sesiones).toHaveLength(6);
@@ -52,6 +53,59 @@ describe('importar una copia de seguridad', () => {
     const r = await importarCopia(almacen, JSON.stringify(copia), 'reemplazar', AHORA);
     expect(r.ok).toBe(false);
     expect((await almacen.cargarDatos())!.sesiones).toHaveLength(6);
+  });
+});
+
+describe('reemplazar todo con un entreno en curso (11.2)', () => {
+  /** Un dispositivo nuevo con un entreno a medias (el del 1-dic del ejemplo, con otros id para no chocar con la copia). */
+  async function conEntrenoEnCurso() {
+    const almacen = await abrirAlmacenDePrueba();
+    await arrancar(almacen, AHORA);
+    const borrador = { ...datosDelEjemplo().sesiones[5]!, id: 'ses_en_curso', estado: 'borrador' as const, fin_ms: null, duracion_s: null };
+    for (const sec of borrador.secciones) for (const ej of sec.ejercicios) for (const s of 'series' in ej ? ej.series : []) s.id += '_en_curso';
+    await guardarBorrador(almacen, borrador, AHORA);
+    return { almacen, borrador };
+  }
+
+  it('sin confirmación no escribe nada y dice qué entreno se perdería', async () => {
+    const { almacen, borrador } = await conEntrenoEnCurso();
+    const r = await importarCopia(almacen, textoEjemplo(), 'reemplazar', AHORA);
+    expect(r.ok).toBe(false);
+    if (r.ok || !('pideConfirmacion' in r)) throw new Error('debía pedir confirmación');
+    expect(r.pideConfirmacion.entrenoEnCurso.id).toBe('ses_en_curso');
+    expect((await almacen.borradorActual())?.titulo).toBe(borrador.titulo);
+    expect((await almacen.cargarDatos())!.sesiones).toHaveLength(1);
+  });
+
+  it('con la confirmación reemplaza y el entreno en curso desaparece', async () => {
+    const { almacen } = await conEntrenoEnCurso();
+    const r = await importarCopia(almacen, textoEjemplo(), 'reemplazar', AHORA, { confirmaPerderEntreno: true });
+    expect(r.ok).toBe(true);
+    expect(await almacen.borradorActual()).toBeNull();
+    expect((await almacen.cargarDatos())!.sesiones).toHaveLength(6);
+  });
+
+  it('fusionar no pide confirmación y conserva el entreno en curso', async () => {
+    const { almacen } = await conEntrenoEnCurso();
+    const r = await importarCopia(almacen, textoEjemplo(), 'fusionar', AHORA);
+    if (!r.ok) throw new Error(JSON.stringify(r).slice(0, 600));
+    expect((await almacen.borradorActual())?.id).toBe('ses_en_curso');
+  });
+
+  it('un archivo con errores da sus errores antes de pedir confirmación', async () => {
+    const { almacen } = await conEntrenoEnCurso();
+    const r = await importarCopia(almacen, '{"formato":"otra-app"}', 'reemplazar', AHORA);
+    expect(r).toEqual({ ok: false, errores: [{ ruta: 'archivo', mensaje: 'Este archivo no es una copia de seguridad de la app.' }] });
+  });
+});
+
+describe('copias automáticas', () => {
+  it('se guardan solo las tres últimas', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    for (let i = 1; i <= 4; i++) {
+      await almacen.guardarCopiaAutomatica({ id: `copia_${i}`, creado_en: AHORA + i * DIA, motivo: `prueba ${i}`, texto: '{}' });
+    }
+    expect((await almacen.copiasAutomaticas()).map((c) => c.id)).toEqual(['copia_2', 'copia_3', 'copia_4']);
   });
 });
 
