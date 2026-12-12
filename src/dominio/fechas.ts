@@ -42,6 +42,14 @@ export function lunesDe(fecha: Fecha): Fecha {
 }
 
 /**
+ * Número de serie de una fecha en una hoja de cálculo: días desde el 30-12-1899
+ * («1970-01-01» → 25569). Con un formato de fecha, Excel lo enseña como fecha.
+ */
+export function serieHojaDeCalculo(fecha: Fecha): number {
+  return aUTC(fecha).getTime() / 86_400_000 + 25_569;
+}
+
+/**
  * Temporada de una fecha, nombrada por sus dos años (4.1).
  * Con inicio en septiembre: «2026-12-02» → «2026-27» y «2027-03-10» → «2026-27».
  */
