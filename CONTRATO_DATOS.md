@@ -173,7 +173,7 @@ Campos comunes a **todas** las series: `id`, `estado`, `es_test` (booleano), `no
 | `valor_plan` | Un porcentaje o unos kg, según el modo. |
 | `reps`, `kg`, `rpe` | Lo realmente hecho. `null` hasta confirmar la serie. En ejercicios de transición, `kg` es `null`. En calistenia, `kg = 0` es peso corporal y un número mayor son los kg de lastre. |
 
-Peso planeado: si `modo_plan = "pct"` y hay `Referencia` vigente (sección 4.6), es `redondear_a_2.5(RM × valor_plan / 100)`; si no, es `valor_plan`. Se calcula, no se guarda. Los borradores de edición de la fila del boceto (`dReps`, `dKg`) son estado de pantalla y **no se guardan**.
+Peso planeado: si `modo_plan = "kg"`, es `valor_plan`. Si `modo_plan = "pct"` y hay `Referencia` vigente (sección 4.6), es `redondear_a_2.5(RM × valor_plan / 100)`. Si `modo_plan = "pct"` y **no** hay referencia vigente, **no se propone peso** y la pantalla muestra «—»: un 80 % no son 80 kg. Se calcula, no se guarda. Los borradores de edición de la fila del boceto (`dReps`, `dKg`) son estado de pantalla y **no se guardan**.
 
 ### 5.2 Carrera (`carrera`)
 
@@ -311,7 +311,7 @@ Todos usan solo series `hecha` o `salvado`.
 
 ### Columna «anterior» dentro de una sesión
 
-En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **semana de carga anterior** (la misma del punto 1). Dentro de esa semana se busca el mismo ejercicio: si lo hiciste en varias sesiones, se usa la de **mismo título** que la actual y, si no hay, la más reciente. Se compara serie a serie por posición (la serie 2 con la serie 2). Si ese ejercicio no se hizo esa semana, no se enseña nada (no se busca más atrás); en la primera semana tampoco.
+En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **semana de carga anterior** (la misma del punto 1). Dentro de esa semana se busca el mismo ejercicio: si lo hiciste en varias sesiones, se usa la de **mismo título** que la actual y, si no hay, la más reciente. Se compara serie a serie por posición (la serie 2 con la serie 2). Si el mismo ejercicio aparece varias veces en la sesión (Salto de longitud con 12 apoyos y luego con 8), se empareja por **orden de aparición**: la segunda aparición con la segunda de aquella sesión; si allí no hubo segunda, no se enseña nada. Si ese ejercicio no se hizo esa semana, no se enseña nada (no se busca más atrás); en la primera semana tampoco.
 
 ---
 
@@ -488,6 +488,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-12 | La exportación a Excel añade la hoja `Referencias` (marcas a mano y de test). No cambia los datos guardados. |
 | 1 | 2026-12-12 | Decisiones previas cerradas: marcas previas a mano (`Referencia` generalizada con `seccion`, `origen`, `nota`), clave de carrera `distancia|clavos`, semana deducida de la fecha (se elimina `semana_id`), recuperaciones en segundos, `rpe` por serie en carrera, columna «anterior» de la semana previa, 1RM estimado en el Resumen. Aún sin datos reales: no sube `version_esquema`. |
 | 1 | 2026-12-12 | La fusión resuelve los choques de unicidad (semanas, ejercicios, borradores) y gana el `actualizado_en` más reciente; un ejercicio descartado reasigna sus sesiones, referencias y variantes al que queda (11.2). Sección 12 corregida: la referencia no tiene `ejercicio_id`; en gimnasio su `clave` es un `ejercicio_id` que debe existir. Una referencia creada durante una sesión en curso no cambia los pesos planeados de esa sesión: se aplica desde la siguiente (4.6). No cambia la estructura: no sube `version_esquema`. |
+| 1 | 2026-12-12 | Peso planeado en % sin referencia vigente: no se propone peso (5.1). Columna «anterior»: un ejercicio repetido en la sesión se empareja por orden de aparición (9). No cambia la estructura: no sube `version_esquema`. |
 
 ---
 
