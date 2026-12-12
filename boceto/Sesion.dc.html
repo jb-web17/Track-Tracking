@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión de hoy</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <!-- ============ PANEL DE SESIÓN ============ -->
+  <div style="display:{{hubShow}};flex:1;min-height:0;flex-direction:column">
+
+    <div style="flex-shrink:0;padding:18px 20px 6px;display:flex;align-items:center;gap:10px">
+      <button aria-label="Volver al inicio" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+      <div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
+        <div style="font-size:18px;font-weight:700;line-height:1.2">Entreno de hoy</div>
+        <div style="font-size:12px;color:#6B6F6C;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span>Miércoles 2 dic ·</span>
+          <button onClick="{{toggleTest}}" aria-label="Activar o desactivar día de test" style="background:{{testChipBg}};color:{{testChipColor}};border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer">{{testChipTxt}}</button>
+        </div>
+      </div>
+      <span style="font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;padding:5px 11px;border-radius:999px;white-space:nowrap">Carga 2</span>
+    </div>
+
+    <div style="flex-shrink:0;padding:2px 20px 8px;display:flex;align-items:center;gap:8px">
+      <button onClick="{{openTitle}}" style="background:{{titleBg}};color:{{titleColor}};border:{{titleBorder}};border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left">{{titleTxt}}</button>
+      <span style="flex:1"></span>
+      <span style="font-size:11px;color:#9A9A94">● Borrador guardado</span>
+    </div>
+
+    <div style="flex-shrink:0;display:flex;padding:0 20px 10px">
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Duración</span><span style="font-size:15px;font-weight:700;color:{{accent}}">{{durTxt}}</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Hecho</span><span style="font-size:15px;font-weight:700">{{doneTxt}}</span></div>
+      <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">PR</span><span style="font-size:15px;font-weight:700;color:{{prColor}}">{{prN}}</span></div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #EFEDE6">
+
+      <div style="display:{{toastShow}};background:#E1F5EE;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#085041;line-height:1.4">{{toast}}</div>
+
+      <div style="display:{{testBanner}};background:#EEEDFE;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.45;color:#3C3489">
+        <span style="font-weight:700">Día de test.</span> Vale para todas las secciones: en cada pantalla podrás marcar un intento como test y se guardará en Marcas.
+      </div>
+
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+        <button onClick="{{c.tap}}" style="display:flex;flex-direction:column;gap:8px;background:#FFFFFF;border:1px solid {{c.border}};border-radius:16px;padding:13px 14px;text-align:left;cursor:pointer;width:100%;box-sizing:border-box">
+          <span style="display:flex;align-items:center;gap:10px;width:100%">
+            <span style="width:10px;height:10px;border-radius:50%;background:{{c.color}};flex-shrink:0"></span>
+            <span style="flex:1;font-size:15px;font-weight:700;color:#1F2421">{{c.name}}</span>
+            <span style="font-size:11px;font-weight:700;color:{{c.stColor}};background:{{c.stBg}};border-radius:999px;padding:3px 10px;white-space:nowrap">{{c.status}}</span>
+            <span style="color:#B4B2A9;font-size:18px;line-height:1">›</span>
+          </span>
+          <span style="font-size:12.5px;color:#6B6F6C;line-height:1.4">{{c.exs}}</span>
+          <span style="display:flex;align-items:center;gap:10px;width:100%">
+            <span style="flex:1;height:5px;background:#EEF2F0;border-radius:3px;overflow:hidden"><span style="display:block;height:100%;width:{{c.pct}}%;background:{{c.color}}"></span></span>
+            <span style="font-size:12px;font-weight:600;color:#1F2421;white-space:nowrap">{{c.count}}</span>
+          </span>
+        </button>
+      </sc-for>
+
+      <div style="display:{{emptyShow}};flex-direction:column;align-items:center;gap:8px;padding:40px 20px;text-align:center">
+        <span style="font-size:15px;font-weight:700">Sesión vacía</span>
+        <span style="font-size:13px;color:#6B6F6C;line-height:1.45">Añade tu primer ejercicio. La sección (gimnasio, carrera, saltos…) se crea sola según su tipo.</span>
+      </div>
+    </div>
+
+    <div style="display:{{restShow}};flex-shrink:0;flex-direction:column;background:#FFFFFF;border-top:1px solid #E5E3DC">
+      <div style="height:3px;background:#EEF2F0"><div style="height:100%;width:{{restPct}}%;background:{{restColor}}"></div></div>
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 16px">
+        <button onClick="{{restMinus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">−15</button>
+        <span style="flex:1;text-align:center;display:flex;flex-direction:column;align-items:center">
+          <span style="font-size:11px;color:#6B6F6C">{{restLabel}}</span>
+          <span style="font-size:24px;font-weight:700;color:{{restColor}};letter-spacing:0.5px">{{restTxt}}</span>
+        </span>
+        <button onClick="{{restPlus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">+15</button>
+        <button onClick="{{restSkip}}" style="background:{{accent}};border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#FFFFFF">{{restSkipTxt}}</button>
+      </div>
+    </div>
+
+    <div style="flex-shrink:0;display:flex;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+      <button onClick="{{openAdd}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">+ Añadir ejercicio</button>
+      <button onClick="{{toSave}}" style="flex:1;background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Terminar entreno</button>
+    </div>
+  </div>
+
+  <!-- ============ GUARDAR ENTRENO ============ -->
+  <div style="display:{{saveShow}};flex:1;min-height:0;flex-direction:column">
+    <div style="flex-shrink:0;padding:18px 20px 10px;display:flex;align-items:center;gap:10px">
+      <button onClick="{{toHub}}" aria-label="Seguir entrenando" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:700;line-height:1.2">Terminar entreno</div>
+        <div style="font-size:12px;color:#6B6F6C">Miércoles 2 dic · Semana 2 · Carga 2 · {{durTxt}}</div>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #EFEDE6;padding-top:14px">
+
+      <div style="display:{{pendShow}};flex-direction:column;gap:4px;background:#FAEEDA;border:1px solid #EFD2A0;border-radius:14px;padding:11px 14px">
+        <span style="font-size:13px;font-weight:700;color:#633806">Quedan {{pendN}} pendientes</span>
+        <span style="font-size:12.5px;line-height:1.4;color:#633806">Al guardar se marcarán como no realizados. No cuentan en estadísticas ni gráficos. {{pendWhere}}</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:700">Título de la sesión</span>
+        <button onClick="{{openTitle}}" style="display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border:{{titleFieldBorder}};border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left">
+          <span style="font-size:15px;font-weight:{{titleFw}};color:{{titleFieldColor}}">{{titleFieldTxt}}</span>
+          <span style="color:#9A9A94;font-size:18px">›</span>
+        </button>
+        <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Con el mismo título la app compara esta sesión con las anteriores: «Pierna + saltos» contra «Pierna + saltos».</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:700">Comentario general <span style="font-weight:500;color:#9A9A94">(opcional)</span></span>
+        <textarea value="{{comment}}" onInput="{{commentInput}}" rows="3" placeholder="Ej.: buenas sensaciones, algo de fatiga en el isquio…" style="border:1px solid #D8D6CE;border-radius:12px;padding:12px 14px;font-size:14px;background:#FFFFFF;outline:none;resize:none;line-height:1.4"></textarea>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;font-weight:700">Esfuerzo de la sesión <span style="font-weight:500;color:#9A9A94">(RPE, opcional)</span></span>
+        <div style="display:flex;gap:5px">
+          <sc-for list="{{rpeChips}}" as="r" hint-placeholder-count="10">
+            <button onClick="{{r.pick}}" style="flex:1;height:36px;background:{{r.bg}};color:{{r.color}};border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;padding:0">{{r.n}}</button>
+          </sc-for>
+        </div>
+        <span style="font-size:11.5px;color:#6B6F6C">{{rpeNote}}</span>
+      </div>
+
+      <button onClick="{{askDiscard}}" style="align-self:flex-start;background:none;border:none;color:#A32D2D;font-size:12.5px;font-weight:600;cursor:pointer;padding:4px 0">Descartar este entreno</button>
+    </div>
+
+    <div style="flex-shrink:0;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC;display:flex;flex-direction:column;gap:6px">
+      <span style="display:{{saveHintShow}};font-size:12px;color:#6B6F6C;text-align:center">Elige un título para poder guardar.</span>
+      <button onClick="{{save}}" style="background:{{saveBg}};color:{{saveColor}};border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">Guardar entreno</button>
+    </div>
+  </div>
+
+  <!-- ============ FIN ============ -->
+  <div style="display:{{endShow}};flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px 24px;text-align:center">
+    <span style="width:64px;height:64px;border-radius:50%;background:{{endBg}};color:#FFFFFF;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center">{{endIcon}}</span>
+    <span style="font-size:20px;font-weight:700">{{endTitle}}</span>
+    <span style="font-size:13.5px;color:#6B6F6C;line-height:1.5">{{endSub}}</span>
+    <div style="display:{{endPrShow}};flex-direction:column;gap:5px;background:#E1F5EE;border-radius:12px;padding:10px 14px;text-align:left;max-width:300px">
+      <sc-for list="{{prList}}" as="p" hint-placeholder-count="2">
+        <span style="font-size:12.5px;line-height:1.35;color:#085041"><span style="font-weight:700">¡PR!</span> <span style="font-weight:600">{{p.ex}}</span> · {{p.txt}}</span>
+      </sc-for>
+    </div>
+    <button style="display:{{endViewShow}};background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px 26px;font-size:14.5px;font-weight:700;cursor:pointer">Ver resumen de la sesión ›</button>
+    <button style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:13px 26px;font-size:14px;font-weight:600;cursor:pointer">Volver al inicio</button>
+    <button onClick="{{restart}}" style="background:none;border:none;color:#9A9A94;font-size:12px;cursor:pointer;padding:6px">Reiniciar boceto</button>
+  </div>
+
+  <!-- ============ HOJAS ============ -->
+  <sc-if value="{{sheetSec}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{secTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <button style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Abrir {{secName}} ›</button>
+      <span style="font-size:12px;color:#6B6F6C;line-height:1.45">En la app se abriría la pantalla de esta sección y el botón «‹» volvería aquí. Para probar el panel, simula avances:</span>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Simular · {{secCount}}</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{simMinus}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:10px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421">− 1</button>
+          <button onClick="{{simPlus}}" style="flex:2;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:10px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421">+ 1 hecha (arranca descanso)</button>
+          <button onClick="{{simAll}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:10px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421">Todas</button>
+        </div>
+      </div>
+      <button onClick="{{removeSec}}" style="align-self:flex-start;background:none;border:none;color:#A32D2D;font-size:12.5px;font-weight:600;cursor:pointer;padding:2px">Quitar esta sección de la sesión</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Añadir ejercicio</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <span style="font-size:12px;color:#6B6F6C;line-height:1.45">En la app se abre la lista clasificada por tipo (la pantalla anterior). Aquí, algunos ejemplos para ver cómo se crea cada sección:</span>
+      <sc-for list="{{addList}}" as="x" hint-placeholder-count="5">
+        <button onClick="{{x.pick}}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid #E5E3DC;background:#FAFAF8;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left;opacity:{{x.op}}">
+          <span style="display:flex;flex-direction:column"><span style="font-weight:600">{{x.name}}</span><span style="font-size:11.5px;color:#6B6F6C">{{x.where}}</span></span>
+          <span style="font-size:11px;font-weight:700;color:{{x.tagColor}}">{{x.tag}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetTitle}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Título de la sesión</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <span style="font-size:12px;color:#6B6F6C;line-height:1.45">Elige uno de los que ya usaste: así la app sabe que es «la misma sesión» y las compara.</span>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{titleList}}" as="t" hint-placeholder-count="4">
+          <button onClick="{{t.pick}}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:{{t.border}};background:{{t.bg}};border-radius:12px;font-size:14.5px;font-weight:600;cursor:pointer;color:#1F2421;text-align:left">
+            <span>{{t.name}}</span><span style="font-size:11.5px;font-weight:500;color:#6B6F6C">{{t.sub}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #F0EFE9;padding-top:12px">
+        <span style="font-size:12.5px;font-weight:700">Título nuevo</span>
+        <div style="display:flex;gap:8px">
+          <input value="{{newTitle}}" onInput="{{newTitleInput}}" placeholder="Ej.: Velocidad + vallas" aria-label="Título nuevo" style="flex:1;min-width:0;border:1px solid {{newTitleBorder}};border-radius:10px;padding:10px 12px;font-size:14px;background:#FFFFFF;outline:none">
+          <button onClick="{{newTitleUse}}" style="background:{{newTitleBg}};color:{{newTitleColor}};border:none;border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:700;cursor:pointer">Usar</button>
+        </div>
+        <span style="display:{{newTitleNoteShow}};font-size:11.5px;color:#854F0B;line-height:1.4">{{newTitleNote}}</span>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetDiscard}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">¿Descartar este entreno?</div>
+      <div style="font-size:13px;color:#6B6F6C;line-height:1.45;margin-bottom:4px">Se borran las {{doneN}} series hechas y no se puede deshacer.</div>
+      <button onClick="{{discard}}" style="background:#A32D2D;color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Descartar entreno</button>
+      <button onClick="{{closeSheet}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer">Cancelar</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Sesión = título + semana + secciones. Cada sección agrupa ejercicios de un tipo y tiene su pantalla.
+  // Aquí solo se simula el avance (done/total) de cada sección: en la app salen de las propias pantallas.
+  state = this.freshState();
+
+  freshState() {
+    return {
+      view: 'hub',            // 'hub' | 'save' | 'end'
+      endMode: 'saved',       // 'saved' | 'discarded'
+      sheet: null, sel: null, toast: '',
+      title: '', titles: [
+        { name: 'Pierna + saltos', last: 'hace 1 sem' }, { name: 'Tren superior', last: 'hace 5 días' },
+        { name: 'Velocidad', last: 'hace 2 sem' }, { name: 'Velocidad + lanzamientos', last: 'hace 3 sem' } ],
+      newTitle: '', testDay: false, t0: Date.now() - 72 * 60000,
+      order: ['carrera', 'horiz', 'gym'],
+      secs: {
+        carrera: { exs: ['Series y rodajes'], done: 6, total: 6 },
+        horiz: { exs: ['Salto de longitud', 'Pies juntos', 'Multisaltos'], done: 5, total: 11 },
+        gym: { exs: ['Sentadilla', 'Press banca', 'Remo sentado', 'Saltos al cajón'], done: 9, total: 12 },
+        vert: { exs: [], done: 0, total: 0 }, lanz: { exs: [], done: 0, total: 0 }
+      },
+      // PR de ejemplo, ligados a la sección donde se consiguen
+      prs: [ { sec: 'horiz', ex: 'Salto de longitud', txt: '6,52 m · 12 apoyos · con clavos' }, { sec: 'gym', ex: 'Sentadilla', txt: '62 kg × 10' },
+        { sec: 'lanz', ex: 'Lanzamiento de peso', txt: '14,81 m · 6 kg · completo' } ],
+      rest: { on: false, left: 0, total: 0, done: false, label: '' },
+      comment: '', rpe: null
+    };
+  }
+  SEC() {
+    return {
+      carrera: { name: 'Carrera', color: '#0C447C', unit: 'series' },
+      horiz: { name: 'Saltos horizontales', color: '#16796B', unit: 'intentos' },
+      vert: { name: 'Saltos verticales', color: '#534AB7', unit: 'intentos' },
+      gym: { name: 'Gimnasio', color: '#993C1D', unit: 'series' },
+      lanz: { name: 'Lanzamientos', color: '#854F0B', unit: 'lanzamientos' }
+    };
+  }
+  addCatalog() {
+    return [
+      { name: 'Press banca', sec: 'gym', n: 3 }, { name: 'Triple salto', sec: 'horiz', n: 3 }, { name: 'Salto de altura', sec: 'vert', n: 5 },
+      { name: 'Lanzamiento de peso', sec: 'lanz', n: 5 }, { name: 'Disco', sec: 'lanz', n: 4 }
+    ];
+  }
+  norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  totals(S) { let d = 0, t = 0; S.order.forEach((id) => { d += S.secs[id].done; t += S.secs[id].total; }); return { d, t }; }
+  prsNow(S) { return S.prs.filter((p) => S.order.includes(p.sec) && S.secs[p.sec].done > 0); }
+  status(sc) {
+    if (sc.total === 0 || sc.done === 0) return { txt: 'Pendiente', c: '#5F5E5A', bg: '#F1EFE8' };
+    if (sc.done >= sc.total) return { txt: 'Hecha ✓', c: '#0F6E56', bg: '#E1F5EE' };
+    return { txt: 'En curso', c: '#854F0B', bg: '#FAEEDA' };
+  }
+  patch(fn, extra) {
+    const secs = JSON.parse(JSON.stringify(this.state.secs));
+    const order = this.state.order.slice();
+    const r = fn(secs, order);
+    this.setState(Object.assign({ secs, order }, r || {}, extra || {}));
+  }
+
+  // ---- descanso: de la sesión, no de cada pantalla ----
+  ensureTimer() {
+    if (this._iv) return;
+    this._iv = setInterval(() => {
+      const r = this.state.rest;
+      if (!r.on || r.done) { clearInterval(this._iv); this._iv = null; return; }
+      if (r.left <= 1) {
+        this.setState({ rest: Object.assign({}, r, { left: 0, done: true }) });
+        clearInterval(this._iv); this._iv = null;
+        return;
+      }
+      this.setState({ rest: Object.assign({}, r, { left: r.left - 1 }) });
+    }, 1000);
+  }
+  stopTimer() { if (this._iv) { clearInterval(this._iv); this._iv = null; } }
+  startRest(label, s) {
+    this.setState({ rest: { on: true, left: s, total: s, done: false, label } });
+    this.ensureTimer();
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const S = this.state;
+    const SEC = this.SEC();
+    const T = this.totals(S);
+    const prs = this.prsNow(S);
+    const pend = T.t - T.d;
+    const durMin = Math.max(0, Math.floor((Date.now() - S.t0) / 60000));
+    const durTxt = durMin >= 60 ? Math.floor(durMin / 60) + ' h ' + (durMin % 60) + ' min' : durMin + ' min';
+    const hasTitle = S.title.trim() !== '';
+
+    // tarjetas de sección, en el orden en que se añadieron
+    const cards = S.order.map((id) => {
+      const sc = S.secs[id], m = SEC[id], st = this.status(sc);
+      const names = sc.exs.slice(0, 3).join(' · ') + (sc.exs.length > 3 ? ' · +' + (sc.exs.length - 3) : '');
+      return {
+        name: m.name, color: m.color, status: st.txt, stColor: st.c, stBg: st.bg,
+        border: st.txt === 'En curso' ? m.color : '#E5E3DC',
+        exs: sc.exs.length + (sc.exs.length === 1 ? ' ejercicio' : ' ejercicios') + ' · ' + names,
+        pct: sc.total ? Math.round((sc.done / sc.total) * 100) : 0,
+        count: sc.done + ' / ' + sc.total + ' ' + m.unit,
+        tap: () => this.setState({ sheet: 'sec', sel: id })
+      };
+    });
+
+    // hoja de sección (simulación)
+    const sid = S.sel, ssc = sid && S.secs[sid], sm = sid && SEC[sid];
+    const sheetSec = S.sheet === 'sec' && !!ssc && S.order.includes(sid);
+
+    // añadir
+    const addList = this.addCatalog().map((x) => {
+      const have = S.secs[x.sec].exs.includes(x.name);
+      const isNew = !S.order.includes(x.sec);
+      return {
+        name: x.name, where: 'Sección: ' + SEC[x.sec].name, op: have ? 0.5 : 1,
+        tag: have ? 'EN LA SESIÓN' : (isNew ? 'CREA LA SECCIÓN' : 'SE AÑADE A LA SECCIÓN'), tagColor: have ? '#9A9A94' : (isNew ? '#534AB7' : '#0F6E56'),
+        pick: () => {
+          if (this.state.secs[x.sec].exs.includes(x.name)) return;
+          const created = !this.state.order.includes(x.sec);
+          this.patch((secs, order) => {
+            if (!order.includes(x.sec)) order.push(x.sec);
+            secs[x.sec].exs.push(x.name); secs[x.sec].total += x.n;
+          }, { sheet: null, toast: '«' + x.name + '» añadido' + (created ? ': se ha creado la sección ' + SEC[x.sec].name + '.' : ' a ' + SEC[x.sec].name + '.') });
+        }
+      };
+    });
+
+    // título
+    const titleList = S.titles.map((t) => ({
+      name: t.name, sub: t.last, bg: S.title === t.name ? '#E1F5EE' : '#FAFAF8', border: S.title === t.name ? '1px solid ' + accent : '1px solid #E5E3DC',
+      pick: () => this.setState({ title: t.name, sheet: null, newTitle: '' })
+    }));
+    const nt = this.norm(S.newTitle);
+    const ntDup = nt ? S.titles.find((t) => this.norm(t.name) === nt) : null;
+    const ntOk = nt.length >= 2;
+
+    // RPE
+    const rpeNotes = ['', 'Muy suave', 'Muy suave', 'Suave', 'Suave', 'Moderado', 'Moderado', 'Duro', 'Duro', 'Muy duro', 'Máximo'];
+    const rpeChips = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => ({
+      n, bg: S.rpe === n ? accent : '#F1EFE8', color: S.rpe === n ? '#FFFFFF' : '#1F2421',
+      pick: () => this.setState({ rpe: this.state.rpe === n ? null : n })
+    }));
+
+    // pendientes por sección (para el aviso de guardado)
+    const pendBySec = S.order.filter((id) => S.secs[id].total > S.secs[id].done)
+      .map((id) => SEC[id].name + ' (' + (S.secs[id].total - S.secs[id].done) + ')');
+
+    const rest = S.rest;
+    const restPct = rest.total > 0 ? Math.round(((rest.total - rest.left) / rest.total) * 100) : 0;
+    const canSave = hasTitle;
+
+    return {
+      accent,
+      hubShow: S.view === 'hub' ? 'flex' : 'none', saveShow: S.view === 'save' ? 'flex' : 'none', endShow: S.view === 'end' ? 'flex' : 'none',
+      durTxt, doneTxt: T.d + ' / ' + T.t, prN: String(prs.length), prColor: prs.length ? '#0F6E56' : '#1F2421', doneN: T.d,
+      testChipTxt: S.testDay ? 'Día de test ✓' : 'Día de test',
+      testChipBg: S.testDay ? '#534AB7' : '#F1EFE8', testChipColor: S.testDay ? '#FFFFFF' : '#1F2421',
+      toggleTest: () => this.setState({ testDay: !this.state.testDay }),
+      testBanner: S.testDay ? 'block' : 'none', testSumShow: S.testDay ? 'block' : 'none',
+      titleTxt: hasTitle ? S.title + ' ✎' : '+ Elegir título', titleBg: hasTitle ? '#F1EFE8' : '#FFFFFF', titleColor: hasTitle ? '#1F2421' : '#534AB7',
+      titleBorder: hasTitle ? 'none' : '1px dashed #C9C6BB',
+      openTitle: () => this.setState({ sheet: 'title', newTitle: '' }),
+      toastShow: S.toast ? 'block' : 'none', toast: S.toast,
+      cards, emptyShow: S.order.length ? 'none' : 'flex',
+      // descanso
+      restShow: rest.on ? 'flex' : 'none', restPct, restColor: rest.done ? '#0F6E56' : '#1F2421',
+      restTxt: this.mmss(rest.left), restLabel: rest.done ? '¡Descanso terminado!' : 'Descanso · ' + rest.label,
+      restSkipTxt: rest.done ? 'Cerrar' : 'Omitir',
+      restMinus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: Math.max(0, r.left - 15), done: false }) }); this.ensureTimer(); },
+      restPlus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: r.left + 15, total: r.total + 15, done: false }) }); this.ensureTimer(); },
+      restSkip: () => { this.stopTimer(); this.setState({ rest: { on: false, left: 0, total: 0, done: false, label: '' } }); },
+      // navegación
+      openAdd: () => this.setState({ sheet: 'add', toast: '' }),
+      closeSheet: () => this.setState({ sheet: null }),
+      toSave: () => this.setState({ view: 'save', toast: '' }),
+      toHub: () => this.setState({ view: 'hub' }),
+      sheetSec, secTitle: sm ? sm.name : '', secName: sm ? sm.name : '',
+      secCount: ssc ? ssc.done + ' / ' + ssc.total + ' ' + sm.unit : '',
+      simPlus: () => {
+        const id = this.state.sel; if (!id) return;
+        const sc = this.state.secs[id]; if (sc.done >= sc.total) return;
+        this.patch((secs) => { secs[id].done += 1; });
+        this.startRest(SEC[id].name, 90);
+      },
+      simMinus: () => { const id = this.state.sel; if (!id) return; this.patch((secs) => { secs[id].done = Math.max(0, secs[id].done - 1); }); },
+      simAll: () => { const id = this.state.sel; if (!id) return; this.patch((secs) => { secs[id].done = secs[id].total; }); },
+      removeSec: () => {
+        const id = this.state.sel; if (!id) return;
+        this.patch((secs, order) => { secs[id] = { exs: [], done: 0, total: 0 }; const i = order.indexOf(id); if (i >= 0) order.splice(i, 1); }, { sheet: null, sel: null });
+      },
+      sheetAdd: S.sheet === 'add', addList,
+      sheetTitle: S.sheet === 'title', titleList,
+      newTitle: S.newTitle, newTitleInput: (e) => this.setState({ newTitle: e.target.value }),
+      newTitleBorder: ntDup ? '#C98A2B' : '#D8D6CE',
+      newTitleBg: ntOk ? accent : '#D8D6CE', newTitleColor: ntOk ? '#FFFFFF' : '#888780',
+      newTitleNoteShow: ntDup ? 'block' : 'none', newTitleNote: ntDup ? 'Ya existe «' + ntDup.name + '»: se usará ese para no separar tus marcas.' : '',
+      newTitleUse: () => {
+        const v = this.state.newTitle.trim();
+        if (this.norm(v).length < 2) return;
+        const ex = this.state.titles.find((t) => this.norm(t.name) === this.norm(v));
+        if (ex) { this.setState({ title: ex.name, sheet: null, newTitle: '' }); return; }
+        this.setState({ title: v, titles: this.state.titles.concat([{ name: v, last: 'nuevo' }]), sheet: null, newTitle: '' });
+      },
+      // guardar
+      prListShow: prs.length ? 'flex' : 'none', prList: prs.map((p) => ({ ex: p.ex, txt: p.txt })),
+      pendShow: pend > 0 ? 'flex' : 'none', pendN: pend, pendWhere: pendBySec.length ? 'En: ' + pendBySec.join(', ') + '.' : '',
+      titleFieldTxt: hasTitle ? S.title : 'Elegir título', titleFw: hasTitle ? 700 : 500, titleFieldColor: hasTitle ? '#1F2421' : '#534AB7',
+      titleFieldBorder: hasTitle ? '1px solid #D8D6CE' : '1px dashed #C9C6BB',
+      comment: S.comment, commentInput: (e) => this.setState({ comment: e.target.value }),
+      rpeChips, rpeNote: S.rpe ? 'RPE ' + S.rpe + ' · ' + rpeNotes[S.rpe] : 'Cómo de duro fue el entreno completo, de 1 (muy suave) a 10 (máximo).',
+      saveBg: canSave ? accent : '#D8D6CE', saveColor: canSave ? '#FFFFFF' : '#888780', saveHintShow: canSave ? 'none' : 'block',
+      save: () => {
+        if (!this.state.title.trim()) return;
+        this.stopTimer();
+        // lo pendiente pasa a "no realizado": no cuenta en estadísticas
+        this.patch((secs, order) => { order.forEach((id) => { secs[id].total = secs[id].done; }); },
+          { view: 'end', endMode: 'saved', rest: { on: false, left: 0, total: 0, done: false, label: '' } });
+      },
+      askDiscard: () => this.setState({ sheet: 'discard' }),
+      sheetDiscard: S.sheet === 'discard',
+      discard: () => { this.stopTimer(); this.setState({ view: 'end', endMode: 'discarded', sheet: null, rest: { on: false, left: 0, total: 0, done: false, label: '' } }); },
+      // fin
+      endBg: S.endMode === 'saved' ? '#0F6E56' : '#888780', endIcon: S.endMode === 'saved' ? '✓' : '×',
+      endTitle: S.endMode === 'saved' ? 'Entreno guardado' : 'Entreno descartado',
+      endSub: S.endMode === 'saved' ? S.title + ' · ' + durTxt + '. Ya cuenta en tus semanas de carga.' : 'No se ha guardado nada.',
+      endPrShow: S.endMode === 'saved' && prs.length ? 'flex' : 'none',
+      endViewShow: S.endMode === 'saved' ? 'block' : 'none',
+      restart: () => { this.stopTimer(); this.setState(this.freshState()); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resumen de la semana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="flex-shrink:0;padding:20px 20px 4px">
+    <div style="font-size:22px;font-weight:700;letter-spacing:-0.3px">Resumen</div>
+    <div style="font-size:12.5px;color:#6B6F6C">Semanas de carga, comparadas con la anterior</div>
+  </div>
+
+  <div style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:10px 16px 8px">
+    <button onClick="{{prevWeek}}" aria-label="Semana anterior" style="width:38px;height:38px;border-radius:12px;background:#FFFFFF;border:1px solid #E5E3DC;font-size:20px;line-height:1;color:{{prevColor}};cursor:pointer;padding:0">‹</button>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:1px">
+      <span style="font-size:16px;font-weight:700">{{weekLabel}}</span>
+      <span style="font-size:12px;color:#6B6F6C">{{weekRange}} · {{cycle}}</span>
+    </div>
+    <button onClick="{{nextWeek}}" aria-label="Semana siguiente" style="width:38px;height:38px;border-radius:12px;background:#FFFFFF;border:1px solid #E5E3DC;font-size:20px;line-height:1;color:{{nextColor}};cursor:pointer;padding:0">›</button>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px;border-top:1px solid #EFEDE6;padding-top:12px">
+
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span style="font-size:11px;font-weight:700;color:{{statusColor}};background:{{statusBg}};border-radius:999px;padding:3px 10px">{{status}}</span>
+      <span style="font-size:12px;color:#6B6F6C">{{compareTxt}}</span>
+    </div>
+
+    <div style="display:flex;gap:8px">
+      <sc-for list="{{top}}" as="s" hint-placeholder-count="3">
+        <div style="flex:1;background:#FFFFFF;border:1px solid #E5E3DC;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px">
+          <span style="font-size:11px;color:#6B6F6C">{{s.label}}</span>
+          <span style="font-size:17px;font-weight:700">{{s.val}}</span>
+          <span style="display:{{s.dShow}};align-self:flex-start;font-size:11px;font-weight:700;color:{{s.dColor}};background:{{s.dBg}};border-radius:999px;padding:1px 7px">{{s.delta}}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:{{prShow}};flex-direction:column;gap:6px;background:#E1F5EE;border-radius:14px;padding:11px 14px">
+      <span style="font-size:13px;font-weight:700;color:#085041">PR de la semana · {{prN}}</span>
+      <sc-for list="{{prs}}" as="p" hint-placeholder-count="2">
+        <span style="font-size:12.5px;line-height:1.35;color:#085041"><span style="font-weight:700">{{p.ex}}</span> · {{p.txt}}</span>
+      </sc-for>
+    </div>
+
+    <sc-for list="{{secs}}" as="g" hint-placeholder-count="3">
+      <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="width:10px;height:10px;border-radius:50%;background:{{g.color}}"></span>
+          <span style="flex:1;font-size:14.5px;font-weight:700">{{g.name}}</span>
+          <span style="font-size:11.5px;color:#9A9A94;white-space:nowrap">{{g.load}}</span>
+        </div>
+        <sc-for list="{{g.items}}" as="r" hint-placeholder-count="3">
+          <button onClick="{{r.tap}}" style="display:flex;flex-direction:column;gap:7px;background:none;border:none;border-top:1px solid #F0EFE9;margin-top:8px;padding:10px 0 2px;cursor:pointer;text-align:left;width:100%">
+            <span style="display:flex;align-items:center;gap:8px;width:100%">
+              <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0">
+                <span style="font-size:13px;font-weight:600;color:#1F2421">{{r.label}}</span>
+                <span style="font-size:11px;color:#9A9A94">{{r.sub}}</span>
+              </span>
+              <span style="font-size:10.5px;font-weight:700;color:{{r.tagColor}};background:{{r.tagBg}};border-radius:999px;padding:2px 8px;white-space:nowrap">{{r.tag}}</span>
+              <span style="color:#C9C6BB;font-size:16px;line-height:1">›</span>
+            </span>
+            <span style="display:flex;gap:8px;width:100%">
+              <span style="flex:1;background:#FAFAF8;border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:10.5px;color:#6B6F6C">{{r.aL}}</span>
+                <span style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:15px;font-weight:700">{{r.aV}}</span>
+                  <span style="display:{{r.aDShow}};font-size:11px;font-weight:700;color:{{r.aDColor}}">{{r.aD}}</span>
+                </span>
+                <span style="display:{{r.aPShow}};font-size:10.5px;color:#9A9A94">antes {{r.aP}}</span>
+              </span>
+              <span style="flex:1;background:#FAFAF8;border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px">
+                <span style="font-size:10.5px;color:#6B6F6C">{{r.bL}}</span>
+                <span style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+                  <span style="font-size:15px;font-weight:700">{{r.bV}}</span>
+                  <span style="display:{{r.bDShow}};font-size:11px;font-weight:700;color:{{r.bDColor}}">{{r.bD}}</span>
+                </span>
+                <span style="display:{{r.bPShow}};font-size:10.5px;color:#9A9A94">antes {{r.bP}}</span>
+              </span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-for>
+
+    <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:4px">
+      <span style="font-size:14.5px;font-weight:700;padding-bottom:4px">Entrenos de la semana</span>
+      <sc-for list="{{sessions}}" as="s" hint-placeholder-count="3">
+        <button onClick="{{s.tap}}" style="display:flex;align-items:center;gap:10px;background:none;border:none;border-top:1px solid #F0EFE9;padding:9px 0 3px;cursor:pointer;text-align:left;width:100%">
+          <span style="flex:1;display:flex;flex-direction:column;gap:1px;min-width:0">
+            <span style="font-size:13px;font-weight:600">{{s.title}}</span>
+            <span style="font-size:11.5px;color:#6B6F6C">{{s.day}} · {{s.dur}}</span>
+          </span>
+          <span style="font-size:11.5px;font-weight:700;color:#5F5E5A;background:#F1EFE8;border-radius:999px;padding:2px 9px;white-space:nowrap">RPE {{s.rpe}}</span>
+          <span style="color:#C9C6BB;font-size:16px;line-height:1">›</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <span style="font-size:11.5px;color:#9A9A94;line-height:1.45;padding:0 2px">Solo se comparan series iguales (misma distancia, ejercicio, apoyos, peso del artefacto…) y solo entrenos guardados. Lo que no coincide con la semana anterior aparece como «Nuevo» y se queda en resumen de mejores marcas. El volumen y la carga van en gris: sirven de contexto, no son mejor ni peor.</span>
+  </div>
+
+  <div style="display:flex;border-top:1px solid #E5E3DC;background:#FFFFFF;flex-shrink:0;padding:8px 8px 14px">
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Inicio</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Historial</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Marcas</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;font-weight:700;color:{{accent}};cursor:pointer">Resumen</button>
+  </div>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{sheetTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="font-size:13px;color:#6B6F6C;line-height:1.5">{{sheetTxt}}</div>
+      <button onClick="{{closeSheet}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer">Entendido</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Datos de ejemplo. Marcas en cm (652 = 6,52 m); tiempos en centésimas (742 = 7,42 s).
+  // Cada "item" es una serie comparable: misma clave = mismo ejercicio/distancia/apoyos/peso de artefacto.
+  // En la app, todo esto sale de los entrenos guardados de cada semana; aquí solo se simula.
+  state = {
+    w: 1, sheet: null,
+    weeks: [
+      { label: 'Semana 1 · Carga 1', range: '23 – 29 nov', cycle: 'Mesociclo invierno', status: 'Completa',
+        sess: [ { d: 'Lun 23 nov', t: 'Velocidad', m: 62, rpe: 6 }, { d: 'Mar 24 nov', t: 'Pierna + saltos', m: 78, rpe: 7 },
+          { d: 'Jue 26 nov', t: 'Tren superior', m: 70, rpe: 6 }, { d: 'Sáb 28 nov', t: 'Velocidad + lanzamientos', m: 85, rpe: 6 } ],
+        load: { gym: { vol: 5320 }, carrera: { dist: 4200 }, horiz: { n: 9 }, vert: { n: 11 }, lanz: { n: 8 } },
+        items: {
+          gym: [ { key: 'Sentadilla', n: 5, best: 60, avg: 71 }, { key: 'Press banca', n: 4, best: 70, avg: 72 } ],
+          carrera: [ { key: '60 m', n: 6, best: 748, avg: 756 }, { key: '150 m', n: 4, best: 1790, avg: 1822 }, { key: '200 m', n: 2, best: 2390, avg: 2410 } ],
+          horiz: [ { key: 'Salto de longitud', ex: '12 apoyos · con clavos', n: 6, nul: 3, best: 641, avg: 630 } ],
+          vert: [ { key: 'Salto de altura', ex: 'con clavos', n: 11, best: 180, avg: 45 } ],
+          lanz: [ { key: 'Lanzamiento de peso', ex: '6 kg · completo', n: 6, nul: 2, best: 1452, avg: 1430 } ] },
+        prs: [ { ex: 'Press banca', txt: '70 kg × 5' } ] },
+      { label: 'Semana 2 · Carga 2', range: '30 nov – 6 dic', cycle: 'Mesociclo invierno', status: 'En curso',
+        sess: [ { d: 'Lun 30 nov', t: 'Velocidad + lanzamientos', m: 65, rpe: 8 }, { d: 'Mar 1 dic', t: 'Pierna + saltos', m: 72, rpe: 7 } ],
+        load: { gym: { vol: 5160 }, carrera: { dist: 3800 }, horiz: { n: 10 }, vert: { n: 14 }, lanz: { n: 11 } },
+        items: {
+          gym: [ { key: 'Sentadilla', n: 5, best: 62, avg: 74 }, { key: 'Peso muerto rumano', n: 3, best: 80, avg: 68 } ],
+          carrera: [ { key: '60 m', n: 6, best: 742, avg: 753 }, { key: '150 m', n: 3, best: 1800, avg: 1835 }, { key: '300 m', n: 1, best: 3810, avg: 3810 } ],
+          horiz: [ { key: 'Salto de longitud', ex: '12 apoyos · con clavos', n: 6, nul: 1, best: 652, avg: 638 },
+                   { key: 'Salto de longitud', ex: '8 apoyos · sin clavos', n: 4, nul: 0, best: 618, avg: 606 } ],
+          vert: [ { key: 'Salto de altura', ex: 'con clavos', n: 14, best: 185, avg: 50 } ],
+          lanz: [ { key: 'Lanzamiento de peso', ex: '6 kg · completo', n: 6, nul: 1, best: 1481, avg: 1467 },
+                  { key: 'Disco', ex: '1,75 kg · completo', n: 5, nul: 0, best: 3820, avg: 3745 } ] },
+        prs: [ { ex: 'Salto de longitud', txt: '6,52 m · 12 apoyos · con clavos' }, { ex: 'Lanzamiento de peso', txt: '14,81 m · 6 kg · completo' } ] }
+    ]
+  };
+
+  fmtN(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  fmtM(cm) { return (cm / 100).toFixed(2).replace('.', ',') + ' m'; }
+  fmtT(c) { return (c / 100).toFixed(2).replace('.', ',') + ' s'; }
+  fmtMin(m) { return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; }
+  sg(n) { return n > 0 ? '+' : (n < 0 ? '−' : ''); }
+  // Dos columnas por sección: a = mejor, b = media. d = tipo de diferencia, b = qué es "mejor" (high | low | null = sin juicio).
+  // minAvg: con menos series que esto la media no se muestra (una media de 1 o 2 series engaña).
+  defs() {
+    return {
+      gym: { a: { l: 'Mejor serie', f: (v) => v + ' kg', d: 'kg', b: 'high' }, b: { l: 'Intensidad media', f: (v) => v + ' % del PR', d: 'pp', b: null }, minAvg: 1 },
+      carrera: { a: { l: 'Mejor', f: (v) => this.fmtT(v), d: 't', b: 'low' }, b: { l: 'Media de las series', f: (v) => this.fmtT(v), d: 't', b: 'low' }, minAvg: 1 },
+      horiz: { a: { l: 'Mejor marca', f: (v) => this.fmtM(v), d: 'cm', b: 'high' }, b: { l: 'Media de válidos', f: (v) => this.fmtM(v), d: 'cm', b: 'high' }, minAvg: 1 },
+      vert: { a: { l: 'Mejor altura', f: (v) => this.fmtM(v), d: 'cm', b: 'high' }, b: { l: 'Alturas salvadas', f: (v) => v + ' %', d: 'pp', b: 'high' }, minAvg: 1 },
+      lanz: { a: { l: 'Mejor marca', f: (v) => this.fmtM(v), d: 'cm', b: 'high' }, b: { l: 'Media de válidos', f: (v) => this.fmtM(v), d: 'cm', b: 'high' }, minAvg: 1 }
+    };
+  }
+  SEC() {
+    return { gym: { name: 'Gimnasio', color: '#993C1D' }, carrera: { name: 'Carrera', color: '#0C447C' }, horiz: { name: 'Saltos horizontales', color: '#16796B' },
+      vert: { name: 'Saltos verticales', color: '#534AB7' }, lanz: { name: 'Lanzamientos', color: '#854F0B' } };
+  }
+  // Texto de contexto en gris de cada sección (volumen o nº de intentos), con su variación respecto a la semana anterior.
+  loadTxt(id, cur, prev) {
+    const pct = (a, b) => { if (b == null) return ''; const p = Math.round(((a - b) / b) * 100); return p === 0 ? ' (=)' : ' (' + this.sg(p) + Math.abs(p) + ' %)'; };
+    if (id === 'gym') return 'Volumen ' + this.fmtN(cur.vol) + ' kg' + pct(cur.vol, prev ? prev.vol : null);
+    if (id === 'carrera') return this.fmtN(cur.dist) + ' m' + pct(cur.dist, prev ? prev.dist : null);
+    return cur.n + (id === 'vert' ? ' intentos' : ' intentos') + pct(cur.n, prev ? prev.n : null);
+  }
+  // Diferencia con la semana anterior, ya formateada, y su color según sea mejor, peor o sin juicio.
+  delta(type, better, cur, prev) {
+    if (prev == null || cur == null) return null;
+    const diff = cur - prev;
+    let txt;
+    if (type === 'pct') { const p = Math.round((diff / prev) * 100); txt = p === 0 ? '=' : this.sg(p) + Math.abs(p) + ' %'; }
+    else if (type === 'pp') txt = diff === 0 ? '=' : this.sg(diff) + Math.abs(diff) + ' pp';
+    else if (type === 'kg') txt = diff === 0 ? '=' : this.sg(diff) + Math.abs(diff) + ' kg';
+    else if (type === 'cm') txt = diff === 0 ? '=' : this.sg(diff) + Math.abs(diff) + ' cm';
+    else if (type === 't') txt = diff === 0 ? '=' : this.sg(diff) + (Math.abs(diff) / 100).toFixed(2).replace('.', ',') + ' s';
+    else if (type === 'rpe') txt = diff === 0 ? '=' : this.sg(diff) + Math.abs(Math.round(diff * 10) / 10).toFixed(1).replace('.', ',');
+    else txt = diff === 0 ? '=' : this.sg(diff) + Math.abs(diff);
+    let good = null;
+    if (better === 'high') good = diff > 0 ? true : (diff < 0 ? false : null);
+    else if (better === 'low') good = diff < 0 ? true : (diff > 0 ? false : null);
+    const c = good === true ? { c: '#0F6E56', bg: '#E1F5EE' } : good === false ? { c: '#854F0B', bg: '#FAEEDA' } : { c: '#5F5E5A', bg: '#F1EFE8' };
+    return { txt, c: c.c, bg: c.bg };
+  }
+  rpeAvg(wk) { return wk.sess.length ? Math.round((wk.sess.reduce((a, s) => a + s.rpe, 0) / wk.sess.length) * 10) / 10 : null; }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const S = this.state;
+    const wk = S.weeks[S.w], pv = S.weeks[S.w - 1] || null;
+    const SEC = this.SEC(), DEFS = this.defs();
+    const open = (title, txt) => () => this.setState({ sheet: { title, txt } });
+
+    // tres cifras de cabecera
+    const mins = wk.sess.reduce((a, s) => a + s.m, 0), pmins = pv ? pv.sess.reduce((a, s) => a + s.m, 0) : null;
+    const rpe = this.rpeAvg(wk), prpe = pv ? this.rpeAvg(pv) : null;
+    const mk = (label, val, d) => ({ label, val, dShow: d ? 'block' : 'none', delta: d ? d.txt : '', dColor: d ? d.c : '', dBg: d ? d.bg : '' });
+    const top = [
+      mk('Entrenos', String(wk.sess.length), pv ? this.delta('n', null, wk.sess.length, pv.sess.length) : null),
+      mk('Tiempo', this.fmtMin(mins), pv ? this.delta('pct', null, mins, pmins) : null),
+      mk('RPE medio', rpe == null ? '—' : String(rpe).replace('.', ','), pv ? this.delta('rpe', null, rpe, prpe) : null)
+    ];
+
+    // tarjetas por sección: una fila por serie comparable. Solo se compara si la misma clave existe la semana anterior.
+    const secs = Object.keys(SEC).filter((id) => wk.items[id] && wk.items[id].length).map((id) => {
+      const D = DEFS[id];
+      const items = wk.items[id].map((it) => {
+        const pit = pv && pv.items[id] ? pv.items[id].find((x) => x.key === it.key && (x.ex || '') === (it.ex || '')) : null;
+        const showAvg = it.n >= D.minAvg;
+        const pAvg = pit && pit.n >= D.minAvg;
+        const dA = pit ? this.delta(D.a.d, D.a.b, it.best, pit.best) : null;
+        const dB = pit && showAvg && pAvg ? this.delta(D.b.d, D.b.b, it.avg, pit.avg) : null;
+        const sub = (id === 'gym' ? it.n + ' series' : id === 'carrera' ? it.n + (it.n === 1 ? ' serie' : ' series') : id === 'vert' ? it.n + ' intentos'
+          : it.n + ' válidos' + (it.nul ? ' · ' + it.nul + (it.nul === 1 ? ' nulo' : ' nulos') : ''));
+        return {
+          label: (id === 'horiz' || id === 'lanz' || id === 'vert') ? it.key : it.key,
+          sub: (it.ex ? it.ex + ' · ' : '') + sub,
+          tag: pit ? 'vs ' + pv.label.split(' · ')[0].toLowerCase() : (pv ? 'Nuevo' : 'Mejores marcas'),
+          tagColor: pit ? '#5F5E5A' : '#854F0B', tagBg: pit ? '#F1EFE8' : '#FAEEDA',
+          aL: D.a.l, aV: D.a.f(it.best), aDShow: dA ? 'block' : 'none', aD: dA ? dA.txt : '', aDColor: dA ? dA.c : '',
+          aPShow: dA ? 'block' : 'none', aP: pit ? D.a.f(pit.best) : '',
+          bL: D.b.l, bV: showAvg ? D.b.f(it.avg) : '—', bDShow: dB ? 'block' : 'none', bD: dB ? dB.txt : '', bDColor: dB ? dB.c : '',
+          bPShow: dB ? 'block' : 'none', bP: dB ? D.b.f(pit.avg) : '',
+          tap: open(it.key + (it.ex ? ' · ' + it.ex : ''), 'En la app, al tocar esta fila se abre la evolución de «' + it.key + (it.ex ? ' · ' + it.ex : '') + '»: una línea con la mejor marca y la media de cada semana, con los PR marcados.')
+        };
+      });
+      return { name: SEC[id].name, color: SEC[id].color, load: this.loadTxt(id, wk.load[id], pv && pv.load[id] ? pv.load[id] : null), items };
+    });
+
+    const sessions = wk.sess.map((s) => ({
+      title: s.t, day: s.d, dur: this.fmtMin(s.m), rpe: s.rpe,
+      tap: open(s.t, 'En la app, esto abre el detalle de la sesión en el Historial: sus ejercicios, series y marcas tal como las anotaste.')
+    }));
+
+    const statusEnCurso = wk.status === 'En curso';
+    return {
+      accent,
+      weekLabel: wk.label, weekRange: wk.range, cycle: wk.cycle,
+      prevColor: S.w > 0 ? '#1F2421' : '#D8D6CE', nextColor: S.w < S.weeks.length - 1 ? '#1F2421' : '#D8D6CE',
+      prevWeek: () => { if (this.state.w > 0) this.setState({ w: this.state.w - 1 }); },
+      nextWeek: () => { if (this.state.w < this.state.weeks.length - 1) this.setState({ w: this.state.w + 1 }); },
+      status: wk.status, statusColor: statusEnCurso ? '#854F0B' : '#0F6E56', statusBg: statusEnCurso ? '#FAEEDA' : '#E1F5EE',
+      compareTxt: pv ? 'Series iguales vs ' + pv.label.split(' · ')[0].toLowerCase() + ' (' + pv.label.split(' · ')[1] + ')' : 'Primera semana: solo resumen de mejores marcas',
+      top, secs, sessions,
+      prShow: wk.prs.length ? 'flex' : 'none', prN: wk.prs.length, prs: wk.prs,
+      sheetOpen: !!S.sheet, sheetTitle: S.sheet ? S.sheet.title : '', sheetTxt: S.sheet ? S.sheet.txt : '',
+      closeSheet: () => this.setState({ sheet: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

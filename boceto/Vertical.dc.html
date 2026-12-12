@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Saltos verticales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="flex-shrink:0;padding:18px 20px 8px;display:flex;align-items:center;gap:10px">
+    <button aria-label="Volver" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:700;line-height:1.2">Saltos verticales</div>
+      <div style="font-size:12px;color:#6B6F6C;display:flex;align-items:center;gap:6px">
+        <span>Viernes 4 dic ·</span>
+        <button onClick="{{toggleTest}}" aria-label="Activar o desactivar día de test" style="background:{{testChipBg}};color:{{testChipColor}};border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer">{{testChipTxt}}</button>
+      </div>
+    </div>
+    <span style="font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;padding:5px 11px;border-radius:999px;white-space:nowrap">Carga 2</span>
+  </div>
+
+  <div style="flex-shrink:0;display:flex;padding:0 20px 10px">
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Duración</span><span style="font-size:15px;font-weight:700;color:{{accent}}">{{durTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Intentos</span><span style="font-size:15px;font-weight:700">{{intTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Fallos</span><span style="font-size:15px;font-weight:700">{{failTxt}}</span></div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #EFEDE6">
+
+    <div style="display:{{testBanner}};background:#EEEDFE;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.45;color:#3C3489">
+      <span style="font-weight:700">Día de test.</span> Salva una altura (O), pulsa «✎ Editar» y márcala como test. Se guarda la altura con sus apoyos y queda enlazada a esta sesión.
+    </div>
+
+    <sc-for list="{{exs}}" as="e" hint-placeholder-count="2">
+      <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;font-weight:700">{{e.name}}</span>
+          <span style="flex:1"></span>
+          <button onClick="{{e.del}}" aria-label="Quitar ejercicio" style="background:none;border:none;color:#888780;font-size:15px;cursor:pointer;padding:2px 6px">✕</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;color:#6B6F6C">{{e.tag}}</span>
+          <span style="display:{{e.prShow}};font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;border-radius:999px;padding:2px 8px">{{e.prTxt}}</span>
+        </div>
+        <div style="font-size:11.5px;color:#9A9A94">{{e.prevTxt}}</div>
+        <div style="font-size:11.5px;color:#5F5E5A">Toca la altura para cambiarla. O, X o – marcan el resultado.</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button onClick="{{e.cfg}}" aria-label="Editar objetivo y escalón" style="font-size:11.5px;font-weight:600;color:{{e.objColor}};background:{{e.objBg}};border:none;border-radius:999px;padding:4px 10px;cursor:pointer">{{e.objTxt}}</button>
+          <button onClick="{{e.cfg}}" aria-label="Editar escalón" style="font-size:11.5px;font-weight:600;color:#5F5E5A;background:#F1EFE8;border:none;border-radius:999px;padding:4px 10px;cursor:pointer">Sube {{e.stepTxt}}</button>
+          <button onClick="{{e.cycleRest}}" aria-label="Cambiar descanso" style="font-size:11px;font-weight:600;color:#5F5E5A;background:#F1EFE8;border:none;border-radius:999px;padding:4px 9px;cursor:pointer">⏱ {{e.restTxt}}</button>
+        </div>
+
+        <div style="display:{{e.notShow}};background:#F7F6F2;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;letter-spacing:0.2px;line-height:1.5">{{e.notation}}</div>
+        <div style="display:{{e.alertShow}};background:#FCEBEB;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;color:#791F1F">{{e.alertTxt}}</div>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px 0;font-size:10px;font-weight:700;color:#9A9A94;letter-spacing:0.3px">
+          <span style="width:28px;text-align:center">Nº</span>
+          <span style="width:84px;text-align:center">ALTURA (m)</span>
+          <span style="flex:1"></span>
+          <span style="width:126px;text-align:center">O · X · PASO</span>
+        </div>
+
+        <sc-for list="{{e.rows}}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:4px;background:{{r.rowBg}};border:1px solid {{r.border}};box-shadow:{{r.shadow}};border-radius:12px;padding:8px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="width:28px;height:28px;border-radius:50%;background:{{r.numBg}};color:{{r.numColor}};font-size:13px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center">{{r.num}}</span>
+              <button onClick="{{r.tapH}}" style="width:84px;height:34px;flex-shrink:0;background:#FFFFFF;border:{{r.hBorder}};border-radius:9px;font-size:15px;font-weight:{{r.fw}};color:{{r.valColor}};cursor:pointer;padding:0">{{r.h}}</button>
+              <span style="display:{{r.noShow}};font-size:12.5px;color:#888780">No realizado</span>
+              <span style="flex:1"></span>
+              <span style="display:{{r.btnShow}};gap:6px">
+                <button onClick="{{r.setO}}" aria-label="Salvado" style="width:38px;height:34px;border-radius:10px;background:{{r.oBg}};color:{{r.oColor}};border:1px solid {{r.oBorder}};font-size:15px;font-weight:700;cursor:pointer;padding:0">O</button>
+                <button onClick="{{r.setX}}" aria-label="Fallo" style="width:38px;height:34px;border-radius:10px;background:{{r.xBg}};color:{{r.xColor}};border:1px solid {{r.xBorder}};font-size:15px;font-weight:700;cursor:pointer;padding:0">X</button>
+                <button onClick="{{r.setP}}" aria-label="Pasar esta altura" style="width:38px;height:34px;border-radius:10px;background:{{r.pBg}};color:{{r.pColor}};border:1px solid {{r.pBorder}};font-size:15px;font-weight:700;cursor:pointer;padding:0">–</button>
+              </span>
+            </div>
+            <div style="padding-left:36px;font-size:11px;color:{{r.subColor}};display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>{{r.sub}}</span><span style="display:{{r.testShow}};font-size:10px;font-weight:700;color:#3C3489;background:#EEEDFE;border-radius:6px;padding:1px 6px">TEST</span><span style="display:{{r.clShow}};font-size:10px;font-weight:700;color:#3C3489;background:#EEEDFE;border-radius:6px;padding:1px 6px">clavos</span><span style="display:{{r.prShow}};font-size:10px;font-weight:700;color:#085041;background:#E1F5EE;border-radius:6px;padding:1px 6px">¡Nuevo PR!</span><span style="flex:1"></span><button onClick="{{r.menu}}" aria-label="Editar intento" style="background:#F1EFE8;border:none;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600;color:#1F2421;cursor:pointer">✎ Editar</button></div>
+          </div>
+        </sc-for>
+
+        <div style="display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #F0EFE9;margin-top:4px">
+          <button onClick="{{e.addTry}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421">+ Intento</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11.5px;color:#6B6F6C;text-align:right">{{e.stats}}</span>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display:{{testsShow}};background:#FFFFFF;border:1px solid #CECBF6;border-radius:14px;padding:12px 14px;flex-direction:column;gap:8px">
+      <span style="font-size:13.5px;font-weight:700;color:#3C3489">Tests de hoy</span>
+      <span style="display:{{testsEmpty}};font-size:12.5px;color:#6B6F6C">Aún no has marcado ninguno. Salva una altura, pulsa «✎ Editar» y «Marcar como test».</span>
+      <sc-for list="{{testList}}" as="t" hint-placeholder-count="1">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px solid #F0EFE9;gap:8px">
+          <span><span style="font-weight:700">{{t.name}}</span> <span style="color:#6B6F6C">· {{t.real}}</span></span>
+          <span style="color:#3C3489;font-weight:600;font-size:12px;white-space:nowrap">{{t.flag}} · en Marcas ›</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:{{restShow}};flex-shrink:0;flex-direction:column;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <div style="height:3px;background:#EEF2F0"><div style="height:100%;width:{{restPct}}%;background:{{restColor}}"></div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 16px">
+      <button onClick="{{restMinus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">−15</button>
+      <span style="flex:1;text-align:center;display:flex;flex-direction:column;align-items:center">
+        <span style="font-size:11px;color:#6B6F6C">{{restLabel}}</span>
+        <span style="font-size:24px;font-weight:700;color:{{restColor}};letter-spacing:0.5px">{{restTxt}}</span>
+      </span>
+      <button onClick="{{restPlus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">+15</button>
+      <button onClick="{{restSkip}}" style="background:{{accent}};border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#FFFFFF">{{restSkipTxt}}</button>
+    </div>
+  </div>
+
+  <div style="display:{{kpShow}};flex-shrink:0;flex-direction:column;gap:8px;background:#F4F3EE;border-top:1px solid #E5E3DC;padding:10px 12px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+      <span style="font-size:12.5px;font-weight:600">{{kpCtx}}</span>
+      <span style="font-size:12px;color:#6B6F6C">{{kpHint}}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="16">
+        <button onClick="{{k.press}}" style="height:46px;background:{{k.bg}};color:{{k.color}};border:none;border-radius:11px;font-size:{{k.size}};font-weight:600;cursor:pointer;padding:0">{{k.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:{{barOpen}};flex-shrink:0;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <button onClick="{{openAddEx}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">+ Añadir salto</button>
+    <button onClick="{{finish}}" style="flex:1;background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Terminar saltos</button>
+  </div>
+  <div style="display:{{barDone}};flex-shrink:0;align-items:center;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <div style="flex:1;display:flex;flex-direction:column">
+      <span style="font-size:14px;font-weight:700;color:#0F6E56">✓ Saltos terminados</span>
+      <button onClick="{{reopen}}" style="background:none;border:none;color:#6B6F6C;font-size:12px;text-align:left;padding:0;cursor:pointer">Seguir editando</button>
+    </div>
+    <button style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;cursor:pointer">Ver resumen ›</button>
+  </div>
+
+  <sc-if value="{{sheetMenu}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:600">{{selTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Altura</span>
+          <span style="font-size:18px;font-weight:700">{{selH}} m</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onClick="{{hM5}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:9px;padding:8px 0;font-size:13px;font-weight:600;cursor:pointer">−5</button>
+          <button onClick="{{hM1}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:9px;padding:8px 0;font-size:13px;font-weight:600;cursor:pointer">−1</button>
+          <button onClick="{{hP1}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:9px;padding:8px 0;font-size:13px;font-weight:600;cursor:pointer">+1</button>
+          <button onClick="{{hP5}}" style="flex:1;background:#FFFFFF;border:1px solid #D8D6CE;border-radius:9px;padding:8px 0;font-size:13px;font-weight:600;cursor:pointer">+5</button>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Pasos en cm. {{selPrNote}}</div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Resultado</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{selO}}" style="flex:1;background:{{selOBg}};color:{{selOColor}};border:1px solid {{selOBorder}};border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer">O salvado</button>
+          <button onClick="{{selX}}" style="flex:1;background:{{selXBg}};color:{{selXColor}};border:1px solid {{selXBorder}};border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer">X fallo</button>
+          <button onClick="{{selP}}" style="flex:1;background:{{selPBg}};color:{{selPColor}};border:1px solid {{selPBorder}};border-radius:9px;padding:9px;font-size:13px;font-weight:700;cursor:pointer">– paso</button>
+        </div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Apoyos de carrera</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{apMinus}}" aria-label="Menos" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:16px;font-weight:700;min-width:26px;text-align:center">{{selAp}}</span>
+            <button onClick="{{apPlus}}" aria-label="Más" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <button onClick="{{toggleApNext}}" style="align-self:flex-start;background:{{apNextBg}};color:{{apNextColor}};border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer">{{apNextTxt}}</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Calzado</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{clOff}}" style="flex:1;background:{{clOffBg}};color:{{clOffColor}};border:none;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Sin clavos</button>
+          <button onClick="{{clOn}}" style="flex:1;background:{{clOnBg}};color:{{clOnColor}};border:none;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Con clavos</button>
+        </div>
+        <button onClick="{{toggleClNext}}" style="align-self:flex-start;background:{{clNextBg}};color:{{clNextColor}};border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer">{{clNextTxt}}</button>
+      </div>
+      <div style="display:{{selPoleShow}};background:#F7F6F2;border-radius:12px;padding:10px 12px;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Pértiga y agarre</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{poleChips}}" as="p" hint-placeholder-count="2">
+            <button onClick="{{p.pick}}" style="background:{{p.bg}};color:{{p.color}};border:1px solid {{p.border}};border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer">{{p.txt}}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:6px">
+          <input value="{{newPole}}" onInput="{{newPoleInput}}" placeholder="Pértiga nueva: marca, 4,60 m, 150 lb…" style="flex:1;min-width:0;border:1px solid #D8D6CE;border-radius:10px;padding:9px 12px;font-size:13px;background:#FFFFFF;outline:none">
+          <button onClick="{{addPole}}" style="background:{{addPoleBg}};color:#FFFFFF;border:none;border-radius:10px;padding:0 12px;font-size:12.5px;font-weight:700;cursor:pointer">+ Guardar</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12.5px;color:#6B6F6C">Agarre en</span>
+          <button onClick="{{unitP}}" style="background:{{unitPBg}};color:{{unitPColor}};border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer">Puños</button>
+          <button onClick="{{unitC}}" style="background:{{unitCBg}};color:{{unitCColor}};border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;cursor:pointer">cm</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;color:#6B6F6C">Agarre</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{agMinus}}" aria-label="Menos agarre" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:15px;font-weight:700;min-width:96px;text-align:center">{{selAg}}</span>
+            <button onClick="{{agPlus}}" aria-label="Más agarre" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{agNote}}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;color:#6B6F6C">Comentario, opcional</span>
+        <input value="{{selNote}}" onInput="{{noteInput}}" placeholder="Ej.: rocé el listón con los talones…" style="border:1px solid #D8D6CE;border-radius:10px;padding:10px 12px;font-size:13.5px;background:#FFFFFF;outline:none">
+      </div>
+      <button onClick="{{toggleTry}}" style="display:{{testBtnShow}};background:{{testBtnBg}};color:#3C3489;border:1px solid #CECBF6;border-radius:12px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">{{testBtnTxt}}</button>
+      <button onClick="{{insertBelow}}" style="align-self:flex-start;background:none;border:none;color:{{accent}};font-size:12.5px;font-weight:600;cursor:pointer;padding:2px">+ Insertar intento debajo</button>
+      <div style="display:flex;justify-content:space-between">
+        <button onClick="{{markNo}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">No realizado</button>
+        <button onClick="{{markPend}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Dejar pendiente</button>
+        <button onClick="{{delTry}}" style="background:none;border:none;color:#A32D2D;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Eliminar</button>
+      </div>
+      <button onClick="{{closeSheet}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer">Listo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetCfg}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{cfgTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Altura objetivo del día</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{objMinus}}" aria-label="Bajar objetivo" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:16px;font-weight:700;min-width:84px;text-align:center">{{cfgObj}}</span>
+            <button onClick="{{objPlus}}" aria-label="Subir objetivo" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{cfgObjNote}}</div>
+        <button onClick="{{objClear}}" style="display:{{cfgObjClearShow}};align-self:flex-start;background:none;border:none;color:#A32D2D;font-size:12px;font-weight:600;cursor:pointer;padding:2px">Quitar objetivo</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Cuánto sube el listón</span>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{stepChips}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.pick}}" style="flex:1;background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:9px;padding:9px 0;font-size:13px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Tras salvar o pasar una altura, el siguiente intento aparece a esta distancia por encima. Tras un fallo se repite la altura, hasta 3 fallos seguidos.</div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Apoyos por defecto</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{cfgApMinus}}" aria-label="Menos" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:16px;font-weight:700;min-width:26px;text-align:center">{{cfgAp}}</span>
+            <button onClick="{{cfgApPlus}}" aria-label="Más" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Se aplica a los intentos pendientes. Cada intento puede cambiarlo en «✎ Editar».</div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Calzado de los intentos pendientes</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{cfgClOff}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Sin clavos</button>
+          <button onClick="{{cfgClOn}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Con clavos</button>
+        </div>
+      </div>
+      <button onClick="{{closeSheet}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer">Listo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetPlan}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{planTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:#6B6F6C">Altura de inicio</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{phMinus}}" aria-label="Bajar altura" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="font-size:20px;font-weight:700;min-width:70px;text-align:center">{{ph}}</span>
+          <button onClick="{{phPlus}}" aria-label="Subir altura" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">+</button>
+        </span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#6B6F6C">Sube cada vez</span>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{planStepChips}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.pick}}" style="flex:1;background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:9px;padding:9px 0;font-size:13px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:#6B6F6C">Apoyos de carrera</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{paMinus}}" aria-label="Menos" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="font-size:20px;font-weight:700;min-width:26px;text-align:center">{{pa}}</span>
+          <button onClick="{{paPlus}}" aria-label="Más" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">+</button>
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:#6B6F6C">Calzado</span>
+        <span style="display:flex;gap:8px">
+          <button onClick="{{planClOff}}" style="background:{{planClOffBg}};color:{{planClOffColor}};border:none;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Sin clavos</button>
+          <button onClick="{{planClOn}}" style="background:{{planClOnBg}};color:{{planClOnColor}};border:none;border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Con clavos</button>
+        </span>
+      </div>
+      <div style="background:#E1F5EE;border-radius:12px;padding:12px;text-align:center;font-size:14px;font-weight:600;color:#085041;line-height:1.4">{{planPreview}}</div>
+      <button onClick="{{planAdd}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">Empezar</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAddEx}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Añadir salto vertical</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <sc-for list="{{catalog}}" as="x" hint-placeholder-count="4">
+        <button onClick="{{x.pick}}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #E5E3DC;background:#FAFAF8;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left">
+          <span style="display:flex;flex-direction:column"><span>{{x.name}}</span><span style="font-size:11.5px;color:#6B6F6C">{{x.tag}}</span></span>
+        </button>
+      </sc-for>
+      <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4;padding:2px 2px 0">Una variante (plataforma de 10 cm, carrera corta, otra pértiga…) es un ejercicio aparte: sus PR no se mezclan con el normal. Se crea en «Crear ejercicio» con «Duplicar».</span>
+      <button style="padding:12px 14px;border:1px dashed #C9C6BB;background:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#534AB7;text-align:left">+ Crear ejercicio o variante (plataforma…)</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetFin}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">Quedan {{nPend}} intentos pendientes</div>
+      <div style="font-size:13px;color:#6B6F6C;margin-bottom:4px">¿Los marcas como no realizados para terminar? No contarán en estadísticas ni gráficos.</div>
+      <button onClick="{{confirmFin}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Marcar como no realizados y terminar</button>
+      <button onClick="{{closeSheet}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer">Seguir saltando</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Alturas en centímetros (185 = 1,85 m). Sin viento.
+  // Intento: h = altura del listón, r = 'pend' | 'o' (salvado) | 'x' (fallo) | 'p' (pasado) | 'no' (no realizado).
+  // ap = apoyos de carrera, cl = con clavos. En pértiga: pole (de tu lista) y ag = agarre, un número en la unidad
+  // elegida (puños o cm), solo como registro: cada atleta lo mide a su manera. Sin esfuerzo percibido por intento.
+  // PR = mayor altura salvada por ejercicio y calzado (carrera completa, corta o con plataforma son ejercicios distintos).
+  state = {
+    // PR por ejercicio y calzado (|1 con clavos, |0 sin clavos).
+    pr: { 'Salto de altura|1': 190, 'Salto de altura|0': 175, 'Altura con carrera corta|1': 175, 'Pértiga|1': 400 },
+    prev: {
+      'Salto de altura': { best: 180, n: 6 },
+      'Altura con carrera corta': { best: 170, n: 5 },
+      'Pértiga': { best: 380, n: 5 },
+      'Pértiga con carrera corta': { best: 340, n: 4 }
+    },
+    catalog: [
+      { name: 'Salto de altura', type: 'altura', ap: 9, tag: 'Altura · carrera completa', h0: 170, step: 5, rest: 180 },
+      { name: 'Altura con carrera corta', type: 'altura', ap: 5, tag: 'Altura · carrera corta', h0: 160, step: 5, rest: 150 },
+      { name: 'Altura con plataforma 10 cm', type: 'altura', ap: 9, tag: 'Variante tuya · plataforma de 10 cm', h0: 180, step: 5, rest: 180 },
+      { name: 'Pértiga', type: 'pertiga', ap: 14, tag: 'Pértiga · carrera completa', h0: 340, step: 10, rest: 240 },
+      { name: 'Pértiga con carrera corta', type: 'pertiga', ap: 8, tag: 'Pértiga · carrera corta', h0: 300, step: 10, rest: 240 }
+    ],
+    poles: ['4,40 m · 140 lb', '4,60 m · 150 lb'],
+    testDay: false,
+    finished: false,
+    sheet: null,
+    sel: { x: 0, s: 0 },
+    kpa: null,
+    apNext: true,
+    clNext: true,
+    agUnit: 'puños', newPole: '',
+    weekPrev: 'Carga 1',
+    t0: Date.now() - 31 * 60000,
+    rest: { on: false, left: 0, total: 0, done: false },
+    np: { c: 0, h: 170, step: 5, ap: 9, cl: true },
+    cfg: { x: 0 },
+    exs: [
+      { name: 'Salto de altura', type: 'altura', tag: 'Altura · carrera completa', ap: 9, rest: 180, obj: 185, step: 5, series: [
+        { h: 170, r: 'o', ap: 9, cl: true, test: false, note: '', pole: '', ag: null },
+        { h: 175, r: 'o', ap: 9, cl: true, test: false, note: '', pole: '', ag: null },
+        { h: 180, r: 'x', ap: 9, cl: true, test: false, note: 'Rocé con los talones', pole: '', ag: null },
+        { h: 180, r: 'o', ap: 9, cl: true, test: false, note: '', pole: '', ag: null },
+        { h: 185, r: 'pend', ap: 9, cl: true, test: false, note: '', pole: '', ag: null } ] },
+      { name: 'Pértiga', type: 'pertiga', tag: 'Pértiga · carrera completa', ap: 14, rest: 240, obj: null, step: 10, series: [
+        { h: 340, r: 'o', ap: 14, cl: true, test: false, note: '', pole: '4,40 m · 140 lb', ag: 38 },
+        { h: 350, r: 'pend', ap: 14, cl: true, test: false, note: '', pole: '4,40 m · 140 lb', ag: 38 } ] }
+    ]
+  };
+
+  fmtH(cm) { return cm == null ? '—' : (cm / 100).toFixed(2).replace('.', ','); }
+  prOf(ex, cl) { return this.state.pr[ex.name + '|' + (cl ? 1 : 0)]; }
+  // Calzado de referencia: el del siguiente intento pendiente o, si no hay, el del último.
+  curCl(ex) {
+    const q = ex.series.find((t) => t.r === 'pend') || ex.series[ex.series.length - 1];
+    return q ? !!q.cl : true;
+  }
+  fmtAg(cm) {  // cm es el número tal cual lo anotó el atleta, en la unidad elegida
+    const S = this.state;
+    if (cm == null) return '—';
+    return S.agUnit === 'puños' ? cm.toFixed(1).replace('.', ',') + ' puños' : Math.round(cm) + ' cm';
+  }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  edit(fn, extra) {
+    const ex = JSON.parse(JSON.stringify(this.state.exs));
+    fn(ex);
+    this.setState(Object.assign({ exs: ex }, extra || {}));
+  }
+
+  // ---- temporizador de descanso ----
+  ensureTimer() {
+    if (this._iv) return;
+    this._iv = setInterval(() => {
+      const r = this.state.rest;
+      if (!r.on || r.done) { clearInterval(this._iv); this._iv = null; return; }
+      if (r.left <= 1) {
+        this.setState({ rest: Object.assign({}, r, { left: 0, done: true }) });
+        clearInterval(this._iv); this._iv = null;
+        return;
+      }
+      this.setState({ rest: Object.assign({}, r, { left: r.left - 1 }) });
+    }, 1000);
+  }
+  stopTimer() { if (this._iv) { clearInterval(this._iv); this._iv = null; } }
+  startRest(x) {
+    const ex = this.state.exs[x];
+    const s = ex ? ex.rest : 180;
+    this.setState({ rest: { on: true, left: s, total: s, done: false } });
+    this.ensureTimer();
+  }
+
+  // Fallos seguidos a la misma altura que terminan en el intento s.
+  failRun(ex, s) {
+    let n = 0;
+    for (let i = s; i >= 0 && ex.series[i].h === ex.series[s].h && ex.series[i].r === 'x'; i--) n++;
+    return n;
+  }
+  // Altura que se propone para un intento nuevo al final de la lista.
+  nextHeight(ex) {
+    const done = ex.series.filter((q) => q.r === 'o' || q.r === 'x' || q.r === 'p');
+    const ls = done[done.length - 1];
+    if (!ls) { const any = ex.series[ex.series.length - 1]; return any ? any.h : 100; }
+    if (ls.r === 'x') return ls.h;
+    return ls.h + ex.step;
+  }
+  // Marca el resultado de un intento. Si era el último, aparece el siguiente solo.
+  setResult(x, s, r) {
+    const cur = this.state.exs[x] && this.state.exs[x].series[s];
+    if (!cur || cur.r === 'no') return;
+    if (cur.r === r) { this.edit((e) => { const q = e[x].series[s]; q.r = 'pend'; q.test = false; }); return; }
+    this.edit((e) => {
+      const ex = e[x], q = ex.series[s];
+      q.r = r;
+      if (r !== 'o') q.test = false;
+      if (s === ex.series.length - 1) {
+        let nh = null;
+        if (r === 'o' || r === 'p') nh = q.h + ex.step;
+        else if (this.failRun(ex, s) < 3) nh = q.h;
+        if (nh != null) ex.series.push({ h: nh, r: 'pend', ap: q.ap, cl: q.cl, test: false, note: '', pole: q.pole, ag: q.ag });
+      }
+    }, { kpa: null });
+    if (r !== 'p') this.startRest(x);
+  }
+  focusH(x, s) {
+    const cur = this.state.exs[x] && this.state.exs[x].series[s];
+    if (!cur || cur.r === 'no') return;
+    this.setState({ kpa: { x, s, buf: '' } });
+  }
+  keyPress(k) {
+    const kp = this.state.kpa;
+    if (!kp) return;
+    const { x, s } = kp;
+    const ex = this.state.exs[x];
+    if (!ex || !ex.series[s]) { this.setState({ kpa: null }); return; }
+    if (k === 'close' || k === 'ok') { this.setState({ kpa: null }); return; }
+    const setH = (val, buf) => this.edit((e) => { e[x].series[s].h = val; }, { kpa: Object.assign({}, kp, { buf }) });
+    if (k === 'back') {
+      const buf = kp.buf.slice(0, -1);
+      if (buf !== '') setH(parseInt(buf, 10), buf);
+      else this.setState({ kpa: Object.assign({}, kp, { buf: '' }) });
+      return;
+    }
+    if (k === 'plus' || k === 'minus') { setH(Math.max(30, ex.series[s].h + (k === 'plus' ? 1 : -1)), ''); return; }
+    let buf = kp.buf === '0' ? '' : kp.buf;
+    buf += k;
+    if (buf.length > 3) return;
+    setH(parseInt(buf, 10), buf);
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const S = this.state;
+    const fH = (n) => this.fmtH(n);
+
+    let nH = 0, nP = 0, nX = 0, total = 0, next = null;
+    S.exs.forEach((ex, xi) => ex.series.forEach((se, si) => {
+      if (se.r === 'o') { nH++; total++; }
+      else if (se.r === 'x') { nH++; nX++; total++; }
+      else if (se.r === 'pend') { nP++; total++; if (!next) next = { xi, si }; }
+    }));
+    const kpa = S.kpa;
+
+    const tests = [];
+    const exs = S.exs.map((ex, xi) => {
+      const clRef = this.curCl(ex);
+      const pr = this.prOf(ex, clRef);
+      const pv = S.prev[ex.name];
+      let bestH = null, fails = 0;
+      const bestCl = {};
+      ex.series.forEach((q, i) => {
+        if (q.r === 'o' && (bestH == null || q.h > bestH)) bestH = q.h;
+        if (q.r === 'o') { const k = q.cl ? 1 : 0; if (!bestCl[k] || q.h > bestCl[k].h) bestCl[k] = { h: q.h, i }; }
+        if (q.r === 'x') fails++;
+      });
+      const groups = [];
+      ex.series.forEach((q) => {
+        if (q.r === 'pend' || q.r === 'no') return;
+        const sym = q.r === 'o' ? 'O' : q.r === 'x' ? 'X' : '–';
+        const g = groups[groups.length - 1];
+        if (g && g.h === q.h) g.s += sym; else groups.push({ h: q.h, s: sym });
+      });
+      const notation = groups.map((g) => fH(g.h) + ' ' + g.s).join('  ·  ');
+      const doneIdx = [];
+      ex.series.forEach((q, i) => { if (q.r === 'o' || q.r === 'x' || q.r === 'p') doneIdx.push(i); });
+      const li = doneIdx.length ? doneIdx[doneIdx.length - 1] : -1;
+      const lastFails = li >= 0 && ex.series[li].r === 'x' ? this.failRun(ex, li) : 0;
+      const alert = lastFails >= 3 ? '3 fallos seguidos a ' + fH(ex.series[li].h) + ' m: fin de alturas. Puedes seguir con «+ Intento» o bajar el listón.' : '';
+
+      const rows = ex.series.map((se, si) => {
+        const isNext = !!next && next.xi === xi && next.si === si;
+        const focus = !!kpa && kpa.x === xi && kpa.s === si;
+        const o = se.r === 'o', x = se.r === 'x', p = se.r === 'p', pend = se.r === 'pend', no = se.r === 'no';
+        const bits = [se.ap + ' apoyos'];
+        if (ex.type === 'pertiga' && se.pole) bits.push(se.pole);
+        if (ex.type === 'pertiga' && se.ag != null) bits.push('agarre ' + this.fmtAg(se.ag));
+        if (se.note) bits.push(se.note);
+        const prA = this.prOf(ex, se.cl);
+        const isPR = o && prA != null && bestCl[se.cl ? 1 : 0] && bestCl[se.cl ? 1 : 0].i === si && se.h > prA;
+        const r = {
+          num: si + 1, numBg: '#F1EFE8', numColor: '#5F5E5A',
+          h: fH(se.h), fw: pend ? 600 : 700, valColor: pend ? '#6B6F6C' : '#1F2421',
+          hBorder: focus ? '2px solid ' + accent : '1px solid #D8D6CE',
+          noShow: no ? 'block' : 'none', btnShow: no ? 'none' : 'flex',
+          oBg: o ? '#0F6E56' : '#FFFFFF', oColor: o ? '#FFFFFF' : '#0F6E56', oBorder: o ? '#0F6E56' : '#B7DDD0',
+          xBg: x ? '#C0504A' : '#FFFFFF', xColor: x ? '#FFFFFF' : '#A32D2D', xBorder: x ? '#C0504A' : '#EBC3C0',
+          pBg: p ? '#6B6F6C' : '#FFFFFF', pColor: p ? '#FFFFFF' : '#6B6F6C', pBorder: p ? '#6B6F6C' : '#D8D6CE',
+          rowBg: '#FFFFFF', border: '#E5E3DC', shadow: 'none',
+          sub: bits.join(' · '), subColor: '#9A9A94',
+          testShow: o && se.test ? 'inline' : 'none', prShow: isPR ? 'inline' : 'none', clShow: se.cl && !no ? 'inline' : 'none',
+          menu: () => this.setState({ sheet: 'menu', sel: { x: xi, s: si }, kpa: null }),
+          tapH: () => this.focusH(xi, si),
+          setO: () => this.setResult(xi, si, 'o'),
+          setX: () => this.setResult(xi, si, 'x'),
+          setP: () => this.setResult(xi, si, 'p')
+        };
+        if (o) { r.numBg = '#E1F5EE'; r.numColor = '#0F6E56'; r.border = '#B7DDD0'; r.subColor = '#6B6F6C';
+          if (ex.obj != null && se.h >= ex.obj) r.sub = '✓ objetivo · ' + r.sub; }
+        else if (x) { r.numBg = '#FCEBEB'; r.numColor = '#791F1F'; r.border = '#F1D0D0'; r.rowBg = '#FDF7F7'; r.subColor = '#791F1F'; }
+        else if (p) { r.rowBg = '#FAFAF8'; r.sub = 'pasada · ' + r.sub; r.subColor = '#6B6F6C'; }
+        else if (no) { r.rowBg = '#FAFAF8'; r.sub = 'no realizado'; }
+        else if (isNext) { r.shadow = '0 0 0 2px ' + accent; r.numBg = '#E1F5EE'; r.numColor = accent; }
+        if (o && se.test) tests.push({ name: ex.name, real: fH(se.h) + ' m', flag: se.ap + ' apoyos · ' + (se.cl ? 'con clavos' : 'sin clavos') });
+        return r;
+      });
+
+      const sp = [];
+      if (bestH != null) sp.push('Mejor ' + fH(bestH));
+      if (fails) sp.push(fails + (fails === 1 ? ' fallo' : ' fallos'));
+      const restOpts = [60, 90, 120, 150, 180, 240, 300];
+      const reached = ex.obj != null && bestH != null && bestH >= ex.obj;
+      return {
+        name: ex.name, tag: ex.tag,
+        prShow: pr != null ? 'inline' : 'none', prTxt: pr != null ? 'PR ' + fH(pr) + ' m · ' + (clRef ? 'con clavos' : 'sin clavos') : '',
+        prevTxt: pv ? S.weekPrev + ': mejor ' + fH(pv.best) + ' m en ' + pv.n + ' intentos' : S.weekPrev + ': sin datos',
+        objTxt: ex.obj != null ? 'Objetivo ' + fH(ex.obj) + ' m ' + (reached ? '✓' : '✎') : '+ Objetivo',
+        objColor: reached ? '#085041' : ex.obj != null ? '#0C447C' : '#5F5E5A',
+        objBg: reached ? '#E1F5EE' : ex.obj != null ? '#E6F1FB' : '#F1EFE8',
+        stepTxt: ex.step + ' cm',
+        restTxt: this.mmss(ex.rest),
+        cycleRest: () => this.edit((e) => { e[xi].rest = restOpts[(restOpts.indexOf(e[xi].rest) + 1) % restOpts.length]; }),
+        notation, notShow: notation ? 'block' : 'none', alertTxt: alert, alertShow: alert ? 'block' : 'none',
+        rows, stats: sp.join(' · '),
+        cfg: () => this.setState({ sheet: 'cfg', cfg: { x: xi }, kpa: null }),
+        del: () => this.edit((e) => { e.splice(xi, 1); }, { kpa: null }),
+        addTry: () => this.edit((e) => {
+          const t = e[xi], ls = t.series[t.series.length - 1];
+          t.series.push({ h: this.nextHeight(t), r: 'pend', ap: ls ? ls.ap : t.ap, cl: ls ? ls.cl : true, test: false, note: '', pole: ls ? ls.pole : '', ag: ls ? ls.ag : null });
+        }, { finished: false })
+      };
+    });
+
+    // Teclado
+    const kex = kpa && S.exs[kpa.x];
+    const kse = kex && kex.series[kpa.s];
+    const kpOpen = !!kse;
+    const keyDefs = [
+      ['1', '1'], ['2', '2'], ['3', '3'], ['close', '▾'],
+      ['4', '4'], ['5', '5'], ['6', '6'], ['plus', '+1'],
+      ['7', '7'], ['8', '8'], ['9', '9'], ['minus', '−1'],
+      ['00', '00'], ['0', '0'], ['back', '⌫'], ['ok', '✓']
+    ];
+    const keys = keyDefs.map(([k, label]) => {
+      const special = ['close', 'plus', 'minus', 'back'].includes(k);
+      return {
+        label, size: k === 'ok' ? '20px' : (k === 'plus' || k === 'minus') ? '15px' : '19px',
+        bg: k === 'ok' ? accent : (special ? '#E5E3DC' : '#FFFFFF'),
+        color: k === 'ok' ? '#FFFFFF' : '#1F2421',
+        press: () => this.keyPress(k)
+      };
+    });
+
+    // Descanso
+    const rest = S.rest;
+    const restPct = rest.total > 0 ? Math.round(((rest.total - rest.left) / rest.total) * 100) : 0;
+
+    // Menú del intento
+    const sx = S.exs[S.sel.x];
+    const sse = sx && sx.series[S.sel.s];
+    const sheetMenu = S.sheet === 'menu' && !!sse;
+    // Calzado: este intento y, si está activado, todos los siguientes de la sesión.
+    const setCl = (val) => () => {
+      const { x, s } = this.state.sel;
+      const all = this.state.clNext;
+      this.edit((ex) => {
+        ex.forEach((e, xi) => e.series.forEach((q, si) => {
+          if (xi === x && si === s) q.cl = val;
+          else if (all && (xi > x || (xi === x && si > s))) q.cl = val;
+        }));
+      });
+    };
+    const hPatch = (d) => () => {
+      const { x, s } = this.state.sel;
+      this.edit((e) => { const q = e[x] && e[x].series[s]; if (q) q.h = Math.max(30, Math.min(999, q.h + d)); });
+    };
+    const setE = (e2) => () => {
+      const { x, s } = this.state.sel;
+      this.edit((e) => { const q = e[x] && e[x].series[s]; if (q) { q.r = e2; q.test = false; } }, { sheet: null });
+    };
+    const apPatch = (d) => () => {
+      const { x, s } = this.state.sel;
+      this.edit((e) => {
+        const t = e[x], q = t && t.series[s];
+        if (!q) return;
+        q.ap = Math.max(1, Math.min(40, q.ap + d));
+        if (this.state.apNext) for (let i = s + 1; i < t.series.length; i++) if (t.series[i].r === 'pend') t.series[i].ap = q.ap;
+      });
+    };
+    const poleSet = (txt) => {
+      const { x, s } = this.state.sel;
+      this.edit((e) => {
+        const t = e[x]; if (!t || !t.series[s]) return;
+        t.series[s].pole = txt;
+        for (let i = s + 1; i < t.series.length; i++) if (t.series[i].r === 'pend') t.series[i].pole = txt;
+      });
+    };
+    const agStep = () => (this.state.agUnit === 'puños' ? 0.5 : 5);
+    const agBase = () => (this.state.agUnit === 'puños' ? 38 : 380);
+    const agMax = () => (this.state.agUnit === 'puños' ? 60 : 600);
+    const agPatch = (d) => () => {
+      const { x, s } = this.state.sel;
+      this.edit((e) => {
+        const t = e[x]; if (!t || !t.series[s]) return;
+        const v = Math.max(agStep(), Math.min(agMax(), (t.series[s].ag != null ? t.series[s].ag : agBase()) + d * agStep()));
+        t.series[s].ag = v;
+        for (let i = s + 1; i < t.series.length; i++) if (t.series[i].r === 'pend') t.series[i].ag = v;
+      });
+    };
+    // Cambiar de unidad convierte lo ya anotado con 1 puño ≈ 10 cm (orientativo).
+    const convertAg = (to) => {
+      const from = this.state.agUnit;
+      if (from === to) return;
+      this.edit((e) => e.forEach((t) => t.series.forEach((q) => {
+        if (q.ag == null) return;
+        q.ag = to === 'cm' ? Math.round(q.ag * 10) : Math.round((q.ag / 10) * 2) / 2;
+      })), { agUnit: to });
+    };
+    const poleChips = S.poles.map((p) => ({
+      txt: p, bg: sse && sse.pole === p ? accent : '#FFFFFF', color: sse && sse.pole === p ? '#FFFFFF' : '#1F2421',
+      border: sse && sse.pole === p ? accent : '#D8D6CE', pick: () => poleSet(p)
+    }));
+    const selPr = sx && sse ? this.prOf(sx, sse.cl) : null;
+    const rBtn = (r2, col) => ({
+      bg: sse && sse.r === r2 ? col : '#FFFFFF', c: sse && sse.r === r2 ? '#FFFFFF' : col, b: col
+    });
+    const sO = rBtn('o', '#0F6E56'), sXx = rBtn('x', '#C0504A'), sPp = rBtn('p', '#6B6F6C');
+
+    // Ajustes del ejercicio
+    const cx = S.exs[S.cfg.x];
+    const sheetCfg = S.sheet === 'cfg' && !!cx;
+    const cfgPatch = (fn) => this.edit((e) => { const t = e[this.state.cfg.x]; if (t) fn(t); });
+    const cfgPr = cx ? this.prOf(cx, this.curCl(cx)) : null;
+    const stepChips = [2, 3, 5, 10].map((n) => ({
+      txt: n + ' cm', bg: cx && cx.step === n ? accent : '#FFFFFF', color: cx && cx.step === n ? '#FFFFFF' : '#1F2421',
+      border: cx && cx.step === n ? accent : '#D8D6CE', pick: () => cfgPatch((t) => { t.step = n; })
+    }));
+
+    // Empezar un ejercicio
+    const np = S.np, nc = S.catalog[np.c];
+    const sheetPlan = S.sheet === 'plan' && !!nc;
+    const setNp = (patch) => this.setState({ np: Object.assign({}, this.state.np, patch) });
+    const planStepChips = [2, 3, 5, 10].map((n) => ({
+      txt: n + ' cm', bg: np.step === n ? accent : '#FFFFFF', color: np.step === n ? '#FFFFFF' : '#1F2421',
+      border: np.step === n ? accent : '#D8D6CE', pick: () => setNp({ step: n })
+    }));
+    const catalog = S.catalog.map((c, ci) => ({
+      name: c.name, tag: c.tag,
+      pick: () => this.setState({ sheet: 'plan', np: { c: ci, h: c.h0, step: c.step, ap: c.ap, cl: true } })
+    }));
+
+    const durMin = Math.max(0, Math.floor((Date.now() - S.t0) / 60000));
+    return {
+      accent,
+      durTxt: durMin >= 60 ? Math.floor(durMin / 60) + ' h ' + (durMin % 60) + ' min' : durMin + ' min',
+      intTxt: nH + ' / ' + total, failTxt: String(nX), nPend: nP,
+      testChipTxt: S.testDay ? 'Día de test ✓' : 'Día de test',
+      testChipBg: S.testDay ? '#534AB7' : '#F1EFE8', testChipColor: S.testDay ? '#FFFFFF' : '#1F2421',
+      toggleTest: () => this.setState({ testDay: !this.state.testDay }),
+      testBanner: S.testDay ? 'block' : 'none',
+      exs, testList: tests,
+      testsShow: S.testDay ? 'flex' : 'none', testsEmpty: tests.length ? 'none' : 'block',
+      keys, kpShow: kpOpen ? 'flex' : 'none',
+      kpCtx: kpOpen ? kex.name + ' · Intento ' + (kpa.s + 1) + ' · Altura (m)' : '',
+      kpHint: kpOpen ? 'escribe 185 → 1,85' : '',
+      restShow: rest.on ? 'flex' : 'none', restPct,
+      restColor: rest.done ? '#0F6E56' : '#1F2421',
+      restTxt: this.mmss(rest.left), restLabel: rest.done ? '¡Descanso terminado!' : 'Descanso',
+      restSkipTxt: rest.done ? 'Cerrar' : 'Omitir',
+      restMinus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: Math.max(0, r.left - 15), done: false }) }); this.ensureTimer(); },
+      restPlus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: r.left + 15, total: r.total + 15, done: false }) }); this.ensureTimer(); },
+      restSkip: () => { this.stopTimer(); this.setState({ rest: { on: false, left: 0, total: 0, done: false } }); },
+      barOpen: S.finished || kpOpen ? 'none' : 'flex', barDone: S.finished && !kpOpen ? 'flex' : 'none',
+      openAddEx: () => this.setState({ sheet: 'addEx', kpa: null }),
+      closeSheet: () => this.setState({ sheet: null }),
+      finish: () => (nP > 0 ? this.setState({ sheet: 'fin' }) : (this.stopTimer(), this.setState({ finished: true, rest: { on: false, left: 0, total: 0, done: false } }))),
+      confirmFin: () => {
+        this.stopTimer();
+        this.edit((e) => e.forEach((t) => t.series.forEach((q) => { if (q.r === 'pend') q.r = 'no'; })),
+          { sheet: null, finished: true, kpa: null, rest: { on: false, left: 0, total: 0, done: false } });
+      },
+      reopen: () => this.setState({ finished: false }),
+      sheetMenu, sheetCfg, sheetPlan, sheetAddEx: S.sheet === 'addEx', sheetFin: S.sheet === 'fin',
+      catalog,
+      // menú del intento
+      selTitle: sse ? sx.name + ' · Intento ' + (S.sel.s + 1) + ' de ' + sx.series.length : '',
+      selH: sse ? fH(sse.h) : '',
+      selPrNote: sx && sse ? (selPr != null ? 'Tu PR ' + (sse.cl ? 'con clavos' : 'sin clavos') + ': ' + fH(selPr) + ' m. Los PR se guardan por separado según el calzado.' : 'Aún no tienes PR ' + (sse.cl ? 'con clavos' : 'sin clavos') + ' en este ejercicio.') : '',
+      clOnBg: sse && sse.cl ? accent : '#FFFFFF', clOnColor: sse && sse.cl ? '#FFFFFF' : '#1F2421',
+      clOffBg: sse && !sse.cl ? accent : '#FFFFFF', clOffColor: sse && !sse.cl ? '#FFFFFF' : '#1F2421',
+      clOn: setCl(true), clOff: setCl(false),
+      clNextTxt: S.clNext ? '✓ Este y los siguientes intentos' : 'Solo este intento',
+      clNextBg: S.clNext ? '#E1F5EE' : '#FFFFFF', clNextColor: S.clNext ? '#085041' : '#5F5E5A',
+      toggleClNext: () => this.setState({ clNext: !this.state.clNext }),
+      cfgClOn: () => cfgPatch((t) => { t.series.forEach((q) => { if (q.r === 'pend') q.cl = true; }); }),
+      cfgClOff: () => cfgPatch((t) => { t.series.forEach((q) => { if (q.r === 'pend') q.cl = false; }); }),
+      planClOnBg: np.cl ? accent : '#F1EFE8', planClOnColor: np.cl ? '#FFFFFF' : '#1F2421',
+      planClOffBg: !np.cl ? accent : '#F1EFE8', planClOffColor: !np.cl ? '#FFFFFF' : '#1F2421',
+      planClOn: () => setNp({ cl: true }), planClOff: () => setNp({ cl: false }),
+      hM5: hPatch(-5), hM1: hPatch(-1), hP1: hPatch(1), hP5: hPatch(5),
+      selOBg: sO.bg, selOColor: sO.c, selOBorder: sO.b, selXBg: sXx.bg, selXColor: sXx.c, selXBorder: sXx.b,
+      selPBg: sPp.bg, selPColor: sPp.c, selPBorder: sPp.b,
+      selO: () => { const { x, s } = this.state.sel; this.setResult(x, s, 'o'); },
+      selX: () => { const { x, s } = this.state.sel; this.setResult(x, s, 'x'); },
+      selP: () => { const { x, s } = this.state.sel; this.setResult(x, s, 'p'); },
+      selAp: sse ? sse.ap : '',
+      apNextTxt: S.apNext ? '✓ También a los siguientes pendientes' : 'Solo este intento',
+      apNextBg: S.apNext ? '#E1F5EE' : '#FFFFFF', apNextColor: S.apNext ? '#085041' : '#5F5E5A',
+      toggleApNext: () => this.setState({ apNext: !this.state.apNext }),
+      apMinus: apPatch(-1), apPlus: apPatch(1),
+      selPoleShow: sx && sx.type === 'pertiga' ? 'flex' : 'none',
+      poleChips,
+      newPole: S.newPole,
+      newPoleInput: (e) => this.setState({ newPole: e.target.value }),
+      addPoleBg: S.newPole.trim() ? accent : '#B4B2A9',
+      addPole: () => {
+        const v = this.state.newPole.trim();
+        if (!v) return;
+        if (!this.state.poles.includes(v)) this.setState({ poles: this.state.poles.concat([v]), newPole: '' });
+        else this.setState({ newPole: '' });
+        poleSet(v);
+      },
+      unitP: () => convertAg('puños'), unitC: () => convertAg('cm'),
+      unitPBg: S.agUnit === 'puños' ? accent : '#FFFFFF', unitPColor: S.agUnit === 'puños' ? '#FFFFFF' : '#1F2421',
+      unitCBg: S.agUnit === 'cm' ? accent : '#FFFFFF', unitCColor: S.agUnit === 'cm' ? '#FFFFFF' : '#1F2421',
+      agNote: 'Solo es un registro: anótalo como lo midas tú (' + (S.agUnit === 'puños' ? 'de medio en medio puño' : 'de 5 en 5 cm') + '). Pasa a los intentos siguientes. Al cambiar de unidad se convierte con 1 puño ≈ 10 cm.',
+      selAg: sse && sse.ag != null ? this.fmtAg(sse.ag) : '—',
+      agMinus: agPatch(-1), agPlus: agPatch(1),
+      selNote: sse ? sse.note : '',
+      noteInput: (e) => { const { x, s } = this.state.sel; const v = e.target.value; this.edit((ex) => { const q = ex[x] && ex[x].series[s]; if (q) q.note = v; }); },
+      testBtnShow: S.testDay ? 'block' : 'none',
+      testBtnTxt: !sse ? '' : (sse.r !== 'o' ? 'Salva la altura (O) para poder marcarla como test'
+        : (sse.test ? '✓ Marcado como test (se guarda en Marcas)' : 'Marcar como test')),
+      testBtnBg: sse && sse.test ? '#EEEDFE' : '#FFFFFF',
+      toggleTry: () => {
+        const { x, s } = this.state.sel;
+        this.edit((ex) => { const q = ex[x] && ex[x].series[s]; if (q && q.r === 'o') q.test = !q.test; });
+      },
+      insertBelow: () => {
+        const { x, s } = this.state.sel;
+        this.edit((ex) => {
+          const t = ex[x], q = t && t.series[s];
+          if (!q) return;
+          t.series.splice(s + 1, 0, { h: q.h, r: 'pend', ap: q.ap, cl: q.cl, test: false, note: '', pole: q.pole, ag: q.ag });
+        }, { sheet: null, finished: false });
+      },
+      markNo: setE('no'), markPend: setE('pend'),
+      delTry: () => { const { x, s } = this.state.sel; this.edit((ex) => { if (ex[x]) ex[x].series.splice(s, 1); }, { sheet: null }); },
+      // ajustes del ejercicio
+      cfgTitle: cx ? cx.name + ' · objetivo y escalón' : '',
+      cfgObj: cx && cx.obj != null ? fH(cx.obj) + ' m' : 'Sin objetivo',
+      cfgObjNote: cx ? (cx.obj != null ? 'Lo fijas tú (pasos de 1 cm); es opcional. Al salvar esa altura, el objetivo se marca como cumplido.'
+        : 'Opcional. Al pulsar + parte de tu PR' + (cfgPr != null ? ' (' + fH(cfgPr) + ' m).' : ' (si no hay PR, de 1,50 m).')) : '',
+      cfgObjClearShow: cx && cx.obj != null ? 'block' : 'none',
+      objMinus: () => cfgPatch((t) => { const base = t.obj != null ? t.obj : (this.prOf(t, this.curCl(t)) || 150); t.obj = Math.max(30, base - 1); }),
+      objPlus: () => cfgPatch((t) => { const base = t.obj != null ? t.obj : (this.prOf(t, this.curCl(t)) || 150); t.obj = base + 1; }),
+      objClear: () => cfgPatch((t) => { t.obj = null; }),
+      stepChips,
+      cfgAp: cx ? cx.ap : '',
+      cfgApMinus: () => cfgPatch((t) => { t.ap = Math.max(1, t.ap - 1); t.series.forEach((q) => { if (q.r === 'pend') q.ap = t.ap; }); }),
+      cfgApPlus: () => cfgPatch((t) => { t.ap = Math.min(40, t.ap + 1); t.series.forEach((q) => { if (q.r === 'pend') q.ap = t.ap; }); }),
+      // empezar un ejercicio
+      planTitle: nc ? 'Empezar ' + nc.name : '',
+      ph: fH(np.h) + ' m', pa: np.ap, planStepChips,
+      phMinus: () => setNp({ h: Math.max(30, this.state.np.h - this.state.np.step) }),
+      phPlus: () => setNp({ h: Math.min(999, this.state.np.h + this.state.np.step) }),
+      paMinus: () => setNp({ ap: Math.max(1, this.state.np.ap - 1) }), paPlus: () => setNp({ ap: Math.min(40, this.state.np.ap + 1) }),
+      planPreview: nc ? 'Empiezas a ' + fH(np.h) + ' m, subes de ' + np.step + ' en ' + np.step + ' cm, con ' + np.ap + ' apoyos ' + (np.cl ? 'y clavos' : 'y sin clavos') : '',
+      planAdd: () => {
+        const cur = this.state.np, c = this.state.catalog[cur.c];
+        if (!c) return;
+        const exs2 = JSON.parse(JSON.stringify(this.state.exs));
+        exs2.push({ name: c.name, type: c.type, tag: c.tag, ap: cur.ap, rest: c.rest, obj: null, step: cur.step,
+          series: [{ h: cur.h, r: 'pend', ap: cur.ap, cl: cur.cl !== false, test: false, note: '', pole: c.type === 'pertiga' ? this.state.poles[0] : '', ag: null }] });
+        this.setState({ exs: exs2, sheet: null, finished: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sesión de carrera</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="flex-shrink:0;padding:18px 20px 10px;display:flex;align-items:center;gap:10px">
+    <button aria-label="Volver" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:700;line-height:1.2">Carrera · Series</div>
+      <div style="font-size:12px;color:#6B6F6C;display:flex;align-items:center;gap:6px">
+        <span>Viernes 4 dic ·</span>
+        <button onClick="{{cycleSurf}}" aria-label="Cambiar superficie" style="background:#F1EFE8;border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;color:#1F2421;cursor:pointer">{{surface}} ▾</button>
+      </div>
+    </div>
+    <span style="font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;padding:5px 11px;border-radius:999px;white-space:nowrap">Carga 2</span>
+  </div>
+
+  <div style="flex-shrink:0;display:flex;padding:0 20px 10px;border-bottom:1px solid #EFEDE6">
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Duración</span><span style="font-size:15px;font-weight:700;color:{{accent}}">{{durTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Distancia</span><span style="font-size:15px;font-weight:700">{{distTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Series</span><span style="font-size:15px;font-weight:700">{{serTxt}}</span></div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:10px">
+
+    <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13.5px;font-weight:600">Objetivos por distancia</span>
+        <button onClick="{{toggleEdit}}" style="background:none;border:none;color:{{accent}};font-size:12.5px;font-weight:600;cursor:pointer;padding:2px 4px">{{editLabel}}</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <sc-for list="{{objList}}" as="o" hint-placeholder-count="3">
+          <span style="display:inline-flex;align-items:center;gap:6px;background:#F1EFE8;border-radius:999px;padding:5px 10px;font-size:12.5px">
+            <button onClick="{{o.minus}}" aria-label="Bajar objetivo" style="display:{{o.ctl}};background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:20px;height:20px;line-height:1;font-size:13px;cursor:pointer;padding:0;align-items:center;justify-content:center">−</button>
+            <span><span style="color:#6B6F6C">{{o.d}}</span> <span style="font-weight:700">{{o.val}}</span></span>
+            <button onClick="{{o.plus}}" aria-label="Subir objetivo" style="display:{{o.ctl}};background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:20px;height:20px;line-height:1;font-size:13px;cursor:pointer;padding:0;align-items:center;justify-content:center">+</button>
+          </span>
+        </sc-for>
+      </div>
+      <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{objNote}}</div>
+    </div>
+
+    <sc-for list="{{blocks}}" as="b" hint-placeholder-count="2">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:{{b.sepShow}};align-self:center;font-size:11.5px;color:#5F5E5A;background:#F1EFE8;border-radius:999px;padding:5px 12px">{{b.sepText}}</div>
+        <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:center;gap:8px;padding-bottom:4px">
+            <span style="font-size:14.5px;font-weight:700">Bloque {{b.n}}</span>
+            <button onClick="{{b.cycleInt}}" aria-label="Cambiar intensidad" style="background:{{b.intBg}};color:{{b.intColor}};border:none;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{b.intTxt}}</button>
+            <span style="flex:1"></span>
+            <button onClick="{{b.del}}" aria-label="Eliminar bloque" style="background:none;border:none;color:#888780;font-size:15px;cursor:pointer;padding:2px 6px">✕</button>
+          </div>
+
+          <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="3">
+            <div style="display:flex;flex-direction:column">
+              <button onClick="{{r.pick}}" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;background:{{r.rowBg}};border:1px solid {{r.border}};box-shadow:{{r.shadow}};border-radius:12px;cursor:pointer;text-align:left;color:#1F2421">
+                <span style="width:24px;height:24px;border-radius:50%;background:{{r.iconBg}};color:{{r.iconColor}};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0">{{r.icon}}</span>
+                <span style="display:flex;flex-direction:column;flex:1;min-width:0">
+                  <span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px">{{r.dist}}<span style="display:{{r.clShow}};font-size:10.5px;font-weight:700;color:#3C3489;background:#EEEDFE;border-radius:6px;padding:1px 6px">clavos</span><span style="display:{{r.vaShow}};font-size:10.5px;font-weight:700;color:#7A3B0C;background:#FBE9D6;border-radius:6px;padding:1px 6px">{{r.vaTxt}}</span></span>
+                  <span style="font-size:11.5px;color:#6B6F6C">{{r.objTxt}}</span>
+                </span>
+                <span style="display:flex;flex-direction:column;align-items:flex-end">
+                  <span style="font-size:{{r.tsize}};font-weight:700;color:{{r.timeColor}}">{{r.time}}</span>
+                  <span style="font-size:11px;color:{{r.deltaColor}}">{{r.delta}}</span>
+                </span>
+              </button>
+              <div style="display:{{r.recShow}};padding:3px 0 1px 46px;font-size:10.5px;color:#888780">↓ {{r.recTxt}}</div>
+            </div>
+          </sc-for>
+
+          <div style="display:flex;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #F0EFE9;margin-top:4px">
+            <button onClick="{{b.addSerie}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421">+ Serie</button>
+            <span style="display:{{b.recBShow}};align-items:center;gap:5px;font-size:11.5px;color:#6B6F6C">
+              <span>Rec tras bloque</span>
+              <button onClick="{{b.recBMinus}}" aria-label="Menos recuperación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:22px;height:22px;line-height:1;font-size:13px;cursor:pointer;padding:0">−</button>
+              <span style="font-weight:700;color:#1F2421">{{b.recB}}</span>
+              <button onClick="{{b.recBPlus}}" aria-label="Más recuperación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:22px;height:22px;line-height:1;font-size:13px;cursor:pointer;padding:0">+</button>
+            </span>
+            <span style="flex:1"></span>
+            <button onClick="{{b.repeat}}" style="background:none;border:1px solid #C9C6BB;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer;color:#534AB7">Repetir bloque</button>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display:{{statsShow}};background:#FFFFFF;border:1px solid #E5E3DC;border-radius:14px;padding:12px 14px;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:14px;font-weight:700">Resumen: Carrera-series</span>
+        <span style="font-size:12px;font-weight:600"><span style="color:#0F6E56">{{totCumple}} cumplen</span> <span style="color:#B4B2A9">·</span> <span style="color:#A32D2D">{{totNo}} no</span></span>
+      </div>
+      <sc-for list="{{stats}}" as="st" hint-placeholder-count="1">
+        <div style="display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid #F0EFE9">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px">
+            <span style="font-weight:700">{{st.d}} <span style="font-weight:500;color:#6B6F6C">· {{st.n}}</span></span>
+            <span style="color:#6B6F6C">media <span style="font-weight:700;color:{{st.color}}">{{st.media}}</span></span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px">
+            <span><span style="color:#0F6E56;font-weight:600">✓ {{st.cumple}} cumplen</span> <span style="color:#B4B2A9">·</span> <span style="color:#A32D2D;font-weight:600">✗ {{st.no}} no</span></span>
+            <span style="color:#6B6F6C">{{st.obj}}</span>
+          </div>
+          <div style="display:{{st.clShow}};font-size:11.5px;color:#3C3489">{{st.clTxt}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:{{barOpen}};flex-shrink:0;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <button onClick="{{openAdd}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">+ Añadir bloque</button>
+    <button onClick="{{finish}}" style="flex:1;background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Terminar carrera</button>
+  </div>
+  <div style="display:{{barDone}};flex-shrink:0;align-items:center;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <div style="flex:1;display:flex;flex-direction:column">
+      <span style="font-size:14px;font-weight:700;color:#0F6E56">✓ Carrera terminada</span>
+      <button onClick="{{reopen}}" style="background:none;border:none;color:#6B6F6C;font-size:12px;text-align:left;padding:0;cursor:pointer">Seguir editando</button>
+    </div>
+    <button style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;cursor:pointer">Ver resumen ›</button>
+  </div>
+
+  <sc-if value="{{sheetSerie}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:600">{{selTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex;gap:10px">
+        <div style="flex:1;display:flex;align-items:center;justify-content:space-between;background:#F1EFE8;border-radius:12px;padding:8px 10px;font-size:12.5px">
+          <button onClick="{{objMinus}}" aria-label="Bajar objetivo" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="text-align:center"><span style="color:#6B6F6C;display:block;font-size:11px">{{selObjLabel}}</span><span style="font-weight:700">{{selObj}}</span></span>
+          <button onClick="{{objPlus}}" aria-label="Subir objetivo" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+        </div>
+        <div style="display:{{selRecShow}};flex:1;align-items:center;justify-content:space-between;background:#F1EFE8;border-radius:12px;padding:8px 10px;font-size:12.5px">
+          <button onClick="{{recMinus}}" aria-label="Menos recuperación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="text-align:center"><span style="color:#6B6F6C;display:block;font-size:11px">Rec. tras serie</span><span style="font-weight:700">{{selRec}}</span></span>
+          <button onClick="{{recPlus}}" aria-label="Más recuperación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:12px;color:#6B6F6C">Calzado</span>
+        <button onClick="{{setZap}}" style="background:{{zapBg}};color:{{zapColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Zapatillas</button>
+        <button onClick="{{setCl}}" style="background:{{clBg}};color:{{clColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Clavos</button>
+        <span style="flex:1"></span>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:#6B6F6C">Vallas</span>
+          <button onClick="{{vaOff}}" style="background:{{vaOffBg}};color:{{vaOffColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Sin vallas</button>
+          <button onClick="{{vaOn}}" style="background:{{vaOnBg}};color:{{vaOnColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Con vallas</button>
+          <span style="flex:1"></span>
+        </div>
+        <div style="display:{{vaShow}};flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#6B6F6C">Altura</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{vaHMinus}}" aria-label="Bajar altura" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-weight:700;font-size:13px;min-width:62px;text-align:center">{{vaH}}</span>
+              <button onClick="{{vaHPlus}}" aria-label="Subir altura" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{vaHChips}}" as="c" hint-placeholder-count="5">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#6B6F6C">Separación</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{vaSMinus}}" aria-label="Menos separación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-weight:700;font-size:13px;min-width:62px;text-align:center">{{vaS}}</span>
+              <button onClick="{{vaSPlus}}" aria-label="Más separación" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{vaSChips}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#6B6F6C">Nº de vallas</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{vaNMinus}}" aria-label="Menos vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-weight:700;font-size:13px;min-width:62px;text-align:center">{{vaN}}</span>
+              <button onClick="{{vaNPlus}}" aria-label="Más vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+          <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Con vallas el objetivo automático (de tus tests en llano) no se usa: solo vale uno manual. Los tiempos con vallas se resumen aparte.</div>
+        </div>
+        <button onClick="{{applyVa}}" style="align-self:flex-start;background:none;border:none;color:#534AB7;font-size:12px;font-weight:600;cursor:pointer;padding:0 2px">{{applyVaLabel}}</button>
+      </div>
+      <button onClick="{{applyRest}}" style="align-self:flex-start;background:none;border:none;color:#534AB7;font-size:12px;font-weight:600;cursor:pointer;padding:0 2px">{{applyLabel}}</button>
+      <button onClick="{{objReset}}" style="display:{{objResetShow}};align-self:flex-start;background:none;border:none;color:{{accent}};font-size:12px;font-weight:600;cursor:pointer;padding:0 2px">↺ Volver al objetivo automático</button>
+      <div style="text-align:center;padding:4px 0 2px">
+        <span style="font-size:40px;font-weight:700;letter-spacing:-1px;color:{{kpColor}}">{{kpText}}</span>
+        <span style="font-size:16px;color:#6B6F6C"> s</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <sc-for list="{{keys}}" as="k" hint-placeholder-count="12">
+          <button onClick="{{k.press}}" style="height:48px;background:{{k.bg}};color:{{k.color}};border:none;border-radius:12px;font-size:{{k.size}};font-weight:600;cursor:pointer">{{k.label}}</button>
+        </sc-for>
+      </div>
+      <button onClick="{{insertBelow}}" style="align-self:flex-start;background:none;border:none;color:{{accent}};font-size:12.5px;font-weight:600;cursor:pointer;padding:2px">+ Insertar serie debajo</button>
+      <div style="display:flex;justify-content:space-between;padding-top:2px">
+        <button onClick="{{markNo}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">No realizada</button>
+        <button onClick="{{markPend}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Dejar pendiente</button>
+        <button onClick="{{delSerie}}" style="background:none;border:none;color:#A32D2D;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Eliminar serie</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAdd}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Nuevo bloque</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;color:#6B6F6C">Series del bloque, en orden</span>
+        <span style="display:{{groupsEmpty}};font-size:13px;color:#888780">Aún no hay series. Toca una distancia para añadirla.</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{groupList}}" as="g" hint-placeholder-count="3">
+            <span style="display:inline-flex;align-items:center;gap:6px;background:#FFFFFF;border:1px solid #D3D1C7;border-radius:999px;padding:6px 8px 6px 12px;font-size:13px;font-weight:600">{{g.txt}}
+              <button onClick="{{g.del}}" aria-label="Quitar" style="background:none;border:none;color:#888780;font-size:12px;cursor:pointer;padding:0 2px">✕</button>
+            </span>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:13px;color:#6B6F6C">Añadir series</span>
+        <div style="display:flex;gap:10px;align-items:flex-end">
+          <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">
+            <span style="font-size:11.5px;color:#6B6F6C">Distancia (m)</span>
+            <input type="number" inputmode="numeric" min="1" placeholder="p. ej. 110" value="{{dVal}}" onInput="{{onD}}" style="padding:10px;border:1px solid #D8D6CE;border-radius:10px;font-size:16px;font-family:inherit;color:#1F2421;background:#FFFFFF;width:100%;box-sizing:border-box">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+            <span style="font-size:11.5px;color:#6B6F6C">Series</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{nMinus}}" aria-label="Menos series" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-size:17px;font-weight:700;min-width:18px;text-align:center">{{nbN}}</span>
+              <button onClick="{{nPlus}}" aria-label="Más series" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+        </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:#6B6F6C">Vallas</span>
+          <button onClick="{{nbVaOff}}" style="background:{{nbVaOffBg}};color:{{nbVaOffColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Sin vallas</button>
+          <button onClick="{{nbVaOn}}" style="background:{{nbVaOnBg}};color:{{nbVaOnColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Con vallas</button>
+        </div>
+        <div style="display:{{nbVaShow}};flex-direction:column;gap:8px">
+          <span style="font-size:12.5px;font-weight:700;color:#7A3B0C">{{nbVaSum}}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{nbVaHChips}}" as="c" hint-placeholder-count="5">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{nbVaSChips}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#6B6F6C">Nº de vallas</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{nbVaNMinus}}" aria-label="Menos vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-weight:700;font-size:13px;min-width:30px;text-align:center">{{nbVaN}}</span>
+              <button onClick="{{nbVaNPlus}}" aria-label="Más vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Se aplica a las series que añadas a continuación. Puedes cambiarlo en cada serie, y puedes mezclar series con y sin vallas en el mismo bloque.</div>
+      </div>
+        <button onClick="{{addGroup}}" style="background:{{addBg}};color:#FFFFFF;border:none;border-radius:12px;padding:11px;font-size:14px;font-weight:700;cursor:pointer">{{addLabel}}</button>
+        <div style="display:{{recentShow}};flex-wrap:wrap;align-items:center;gap:6px">
+          <span style="font-size:11.5px;color:#6B6F6C">Ya usadas:</span>
+          <sc-for list="{{recentChips}}" as="c" hint-placeholder-count="3">
+            <button onClick="{{c.pick}}" style="background:#F1EFE8;color:#1F2421;border:none;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#6B6F6C">Recuperación entre series</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{rsChips}}" as="c" hint-placeholder-count="6">
+            <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#6B6F6C">Recuperación tras el bloque</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{rbChips}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;color:#6B6F6C">Intensidad</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <sc-for list="{{intChips}}" as="c" hint-placeholder-count="6">
+            <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <button onClick="{{createBloque}}" style="background:{{createBg}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:4px">{{createLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAddSerie}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{asTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end">
+        <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0">
+          <span style="font-size:11.5px;color:#6B6F6C">Distancia (m)</span>
+          <input type="number" inputmode="numeric" min="1" placeholder="p. ej. 110" value="{{asD}}" onInput="{{onAsD}}" style="padding:10px;border:1px solid #D8D6CE;border-radius:10px;font-size:16px;font-family:inherit;color:#1F2421;background:#FFFFFF;width:100%;box-sizing:border-box">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+          <span style="font-size:11.5px;color:#6B6F6C">Series</span>
+          <span style="display:flex;align-items:center;gap:8px">
+            <button onClick="{{asMinus}}" aria-label="Menos series" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:17px;font-weight:700;min-width:18px;text-align:center">{{asN}}</span>
+            <button onClick="{{asPlus}}" aria-label="Más series" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:12px;color:#6B6F6C">Vallas</span>
+          <button onClick="{{asVaOff}}" style="background:{{asVaOffBg}};color:{{asVaOffColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Sin vallas</button>
+          <button onClick="{{asVaOn}}" style="background:{{asVaOnBg}};color:{{asVaOnColor}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">Con vallas</button>
+        </div>
+        <div style="display:{{asVaShow}};flex-direction:column;gap:8px">
+          <span style="font-size:12.5px;font-weight:700;color:#7A3B0C">{{asVaSum}}</span>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{asVaHChips}}" as="c" hint-placeholder-count="5">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            <sc-for list="{{asVaSChips}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.pick}}" style="background:{{c.bg}};color:{{c.color}};border:none;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+            </sc-for>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:#6B6F6C">Nº de vallas</span>
+            <span style="display:flex;align-items:center;gap:8px">
+              <button onClick="{{asVaNMinus}}" aria-label="Menos vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">−</button>
+              <span style="font-weight:700;font-size:13px;min-width:30px;text-align:center">{{asVaN}}</span>
+              <button onClick="{{asVaNPlus}}" aria-label="Más vallas" style="background:#FFFFFF;border:1px solid #D3D1C7;border-radius:50%;width:26px;height:26px;font-size:15px;cursor:pointer;padding:0;line-height:1">+</button>
+            </span>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Por defecto copia las vallas de la serie anterior.</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px">
+        <span style="font-size:11.5px;color:#6B6F6C">Ya usadas:</span>
+        <sc-for list="{{asRecent}}" as="c" hint-placeholder-count="3">
+          <button onClick="{{c.pick}}" style="background:#F1EFE8;color:#1F2421;border:none;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer">{{c.txt}}</button>
+        </sc-for>
+      </div>
+      <div style="font-size:11.5px;color:#6B6F6C">Heredan la recuperación y el calzado de la serie anterior; luego puedes cambiarlos en cada una.</div>
+      <button onClick="{{asAdd}}" style="background:{{asBg}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">{{asLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetFin}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">Quedan {{nPend}} series pendientes</div>
+      <div style="font-size:13px;color:#6B6F6C;margin-bottom:4px">¿Las marcas como no realizadas para terminar la carrera? No contarán en medias ni gráficos.</div>
+      <button onClick="{{confirmFin}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Marcar como no realizadas y terminar</button>
+      <button onClick="{{closeSheet}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer">Seguir entrenando</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Todos los tiempos se guardan en centésimas de segundo (2000 = 20,00 s).
+  _t0 = Date.now() - 42 * 60000;
+  state = {
+    objs: { 30: 400, 40: 530, 50: 650, 60: 750, 80: 900, 100: 1150, 120: 1400, 150: 2000, 200: 2700, 250: 3400, 300: 4100, 400: 5800, 500: 7600, 600: 9500 },
+    tests: { 150: 1700 },
+    editObjs: false,
+    sheet: null,
+    sel: { b: 0, s: 0 },
+    kp: '',
+    nb: { n: 1, d: '', groups: [], rs: 3, rb: 5, int: 85, va: null },
+    surface: 'Pista',
+    addTo: { b: 0, at: 0 },
+    as: { n: 1, d: '', va: null },
+    finished: false,
+    blocks: [
+      { int: 85, recB: 5, series: [
+        { d: 150, obj: null, t: 2013, e: 'hecha', rec: 3 },
+        { d: 150, obj: null, t: 2000, e: 'hecha', rec: 3 },
+        { d: 150, obj: null, t: 2041, e: 'hecha', rec: 3 } ] },
+      { int: 85, recB: 5, series: [
+        { d: 150, obj: null, t: 2018, e: 'hecha', rec: 3 },
+        { d: 150, obj: null, t: 2072, e: 'hecha', rec: 3, cl: true },
+        { d: 150, obj: null, t: null, e: 'no', rec: 3, cl: true } ] },
+      { int: 90, recB: 5, series: [
+        { d: 120, obj: null, t: null, e: 'pend', rec: 2, cl: true },
+        { d: 80, obj: null, t: null, e: 'pend', rec: 3, cl: true },
+        { d: 150, obj: null, t: null, e: 'pend', rec: 3, cl: true } ] },
+      { int: 90, recB: 5, series: [
+        { d: 60, obj: null, t: null, e: 'pend', rec: 3, cl: false, va: { h: 914, s: 850, n: 5 } },
+        { d: 60, obj: null, t: null, e: 'pend', rec: 3, cl: false, va: { h: 914, s: 850, n: 5 } } ] }
+    ]
+  };
+
+  pad2(n) { return String(n).padStart(2, '0'); }
+  fmtT(t) {
+    const secs = Math.floor(t / 100), cs = t % 100;
+    const min = Math.floor(secs / 60), s = secs % 60;
+    return min > 0 ? min + ':' + this.pad2(s) + ',' + this.pad2(cs) : s + ',' + this.pad2(cs);
+  }
+  parseKp(kp) {
+    if (!kp) return 0;
+    const cs = parseInt(kp.slice(-2), 10);
+    const rest = kp.slice(0, -2);
+    const sec = rest ? parseInt(rest.slice(-2), 10) : 0;
+    const min = rest.length > 2 ? parseInt(rest.slice(0, -2), 10) : 0;
+    return (min * 60 + sec) * 100 + cs;
+  }
+  digitsFrom(t) {
+    if (t == null) return '';
+    const secs = Math.floor(t / 100), cs = t % 100;
+    const min = Math.floor(secs / 60), s = secs % 60;
+    return (min > 0 ? '' + min + this.pad2(s) : '' + s) + this.pad2(cs);
+  }
+  // Objetivo de una serie: manual > calculado con el test y la intensidad del bloque > valor por defecto de la distancia.
+  objInfo(s, intensity) {
+    const st = this.state;
+    if (s.obj != null) return { v: s.obj, src: 'manual' };
+    if (s.va) return { v: null, src: 'ninguno' };
+    if (st.tests[s.d] != null) return { v: Math.round(st.tests[s.d] / (intensity / 100)), src: 'test' };
+    if (st.objs[s.d] != null) return { v: st.objs[s.d], src: 'defecto' };
+    return { v: null, src: 'ninguno' };
+  }
+  // Vallas: h en mm (914 = 91,4 cm), s = separación en cm (914 = 9,14 m), n = nº de vallas.
+  fmtVH(h) { return (h / 10).toFixed(1).replace('.', ',') + ' cm'; }
+  fmtVS(s) { return (s / 100).toFixed(2).replace('.', ',') + ' m'; }
+  vaTxt(va) { return va.n + ' × ' + this.fmtVH(va.h) + ' · ' + this.fmtVS(va.s); }
+  sKey(s) { return s.va ? s.d + 'v' + s.va.h + '_' + s.va.s + '_' + s.va.n : String(s.d); }
+  hex(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  mix(a, b, k) {
+    const A = this.hex(a), B = this.hex(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  // Valor orientativo para distancias sin objetivo (≈ 13,5 s cada 100 m), en centésimas y múltiplo de 5.
+  guess(d) { return Math.round((d * 13.5) / 5) * 5; }
+  // Verde si cumple; ámbar si falla por menos del 0,3 %; rojo cada vez más intenso hasta llegar al máximo con 1 % peor.
+  tone(df, obj) {
+    if (df <= 0) return { c: '#0F6E56', bg: '#E1F5EE', ic: '#0F6E56', border: '#E5E3DC' };
+    const pct = obj > 0 ? (df / obj) * 100 : 0;
+    if (pct < 0.3) return { c: '#854F0B', bg: '#FAEEDA', ic: '#854F0B', border: '#EFD2A0' };
+    const k = Math.min(1, (pct - 0.3) / 0.7);
+    return {
+      c: this.mix('#C0504A', '#9B1C1C', k),
+      bg: this.mix('#F9CFCF', '#D63C3C', k),
+      ic: k > 0.5 ? '#FFFFFF' : '#791F1F',
+      border: this.mix('#F5C6C6', '#D63C3C', k)
+    };
+  }
+  intColors(p) {
+    if (p < 80) return { bg: '#9FE1CB', c: '#04342C' };
+    if (p < 85) return { bg: '#5DCAA5', c: '#04342C' };
+    if (p < 90) return { bg: '#FAC775', c: '#412402' };
+    return { bg: '#F0997B', c: '#4A1B0C' };
+  }
+  edit(fn, extra) {
+    const bl = JSON.parse(JSON.stringify(this.state.blocks));
+    fn(bl);
+    this.setState(Object.assign({ blocks: bl }, extra || {}));
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const S = this.state;
+    const sig = (n) => (n === 0 ? '±0,00' : (n > 0 ? '+' : '−') + this.fmtT(Math.abs(n)));
+
+    let nH = 0, nP = 0, nN = 0, next = null, totM = 0, totS = 0;
+    S.blocks.forEach((b, bi) => b.series.forEach((s, si) => {
+      totS++;
+      if (s.e === 'hecha') { nH++; totM += s.d; }
+      else if (s.e === 'no') nN++;
+      else { nP++; if (!next) next = { bi, si }; }
+    }));
+
+    const intList = [70, 75, 80, 85, 90, 95, 100];
+    const blocks = S.blocks.map((b, bi) => {
+      const ic = this.intColors(b.int);
+      const lastB = bi === S.blocks.length - 1;
+      const rows = b.series.map((s, si) => {
+        const oi = this.objInfo(s, b.int);
+        const obj = oi.v;
+        const isNext = !!next && next.bi === bi && next.si === si;
+        const r = {
+          dist: s.d + ' m', clShow: s.cl ? 'inline' : 'none',
+          vaShow: s.va ? 'inline' : 'none', vaTxt: s.va ? 'vallas ' + s.va.n + ' × ' + this.fmtVH(s.va.h) : '',
+          objTxt: obj == null ? (s.va ? 'vallas · sin objetivo' : 'sin objetivo') : 'obj ' + this.fmtT(obj) + ' s' + (oi.src === 'test' ? ' · test' : oi.src === 'manual' ? ' · manual' : ''),
+          time: '—', timeColor: '#B4B2A9', tsize: '17px', delta: '', deltaColor: '#6B6F6C',
+          icon: '', iconBg: '#F1EFE8', iconColor: '#888780', rowBg: '#FFFFFF', border: '#E5E3DC', shadow: 'none',
+          recShow: si < b.series.length - 1 ? 'block' : 'none', recTxt: 'rec ' + s.rec + '′',
+          pick: () => this.setState({ sheet: 'serie', sel: { b: bi, s: si }, kp: this.digitsFrom(s.t) })
+        };
+        if (s.e === 'hecha') {
+          const df = obj == null ? 0 : s.t - obj;
+          const tn = this.tone(df, obj);
+          r.time = this.fmtT(s.t); r.timeColor = tn.c; r.icon = '✓'; r.iconBg = tn.bg; r.iconColor = tn.ic;
+          r.border = tn.border; r.delta = obj == null ? '' : sig(df); r.deltaColor = tn.c;
+        } else if (s.e === 'no') {
+          r.time = 'No realizada'; r.tsize = '12px'; r.timeColor = '#888780'; r.icon = '×'; r.rowBg = '#FAFAF8';
+        } else if (isNext) {
+          r.shadow = '0 0 0 2px ' + accent; r.icon = '▶'; r.iconBg = '#E1F5EE'; r.iconColor = accent;
+          r.delta = 'siguiente'; r.deltaColor = accent;
+        }
+        return r;
+      });
+      return {
+        n: bi + 1, intTxt: 'Intensidad ' + b.int + ' %', intBg: ic.bg, intColor: ic.c, rows,
+        sepShow: bi > 0 ? 'flex' : 'none',
+        sepText: bi > 0 ? 'Recuperación entre bloques · ' + S.blocks[bi - 1].recB + '′' : '',
+        cycleInt: () => this.edit((bl) => { bl[bi].int = intList[(intList.indexOf(bl[bi].int) + 1) % intList.length]; }),
+        del: () => this.edit((bl) => { bl.splice(bi, 1); }),
+        repeat: () => this.edit((bl) => {
+          const cp = JSON.parse(JSON.stringify(bl[bi]));
+          cp.series.forEach((s) => { s.t = null; s.e = 'pend'; });
+          bl.splice(bi + 1, 0, cp);
+        }),
+        addSerie: () => {
+          const ser = this.state.blocks[bi].series, ls = ser[ser.length - 1];
+          this.setState({ sheet: 'addSerie', addTo: { b: bi, at: ser.length }, as: { n: 1, d: ls ? String(ls.d) : '', va: ls && ls.va ? Object.assign({}, ls.va) : null } });
+        },
+        recBShow: lastB ? 'none' : 'flex', recB: b.recB + '′',
+        recBMinus: () => this.edit((bl) => { bl[bi].recB = Math.max(0, bl[bi].recB - 1); }),
+        recBPlus: () => this.edit((bl) => { bl[bi].recB = Math.min(20, bl[bi].recB + 1); })
+      };
+    });
+
+    const ds = [...new Set(S.blocks.flatMap((b) => b.series.filter((s) => !s.va).map((s) => s.d)))].sort((a, b) => a - b);
+    const anyTest = ds.some((d) => S.tests[d] != null);
+    const objList = ds.map((d) => {
+      const hasTest = S.tests[d] != null;
+      return {
+        d: d + ' m',
+        val: hasTest ? 'test ' + this.fmtT(S.tests[d]) + ' s' : (S.objs[d] != null ? this.fmtT(S.objs[d]) + ' s' : '—'),
+        ctl: S.editObjs && !hasTest ? 'inline-flex' : 'none',
+        minus: () => this.setState({ objs: Object.assign({}, this.state.objs, { [d]: Math.max(100, (this.state.objs[d] != null ? this.state.objs[d] : this.guess(d)) - 5) }) }),
+        plus: () => this.setState({ objs: Object.assign({}, this.state.objs, { [d]: (this.state.objs[d] != null ? this.state.objs[d] : this.guess(d)) + 5 }) })
+      };
+    });
+
+    // Resumen por distancia: cada serie se compara con SU objetivo real.
+    let totC = 0, totN = 0;
+    // Las series con vallas se resumen aparte: 60 m con vallas de 91,4 cm no es lo mismo que 60 m llanos.
+    const statKeys = [];
+    S.blocks.forEach((b) => b.series.forEach((s) => {
+      const k = this.sKey(s);
+      if (!statKeys.some((q) => q.k === k)) statKeys.push({ k, d: s.d, va: s.va || null });
+    }));
+    statKeys.sort((a, b) => a.d - b.d || (a.va ? 1 : 0) - (b.va ? 1 : 0) || a.k.localeCompare(b.k));
+    const stats = statKeys.map((sk) => {
+      const items = [];
+      S.blocks.forEach((b) => b.series.forEach((s) => {
+        if (this.sKey(s) === sk.k && s.e === 'hecha') items.push({ t: s.t, o: this.objInfo(s, b.int).v, cl: !!s.cl });
+      }));
+      if (!items.length) return null;
+      const media = Math.round(items.reduce((a, x) => a + x.t, 0) / items.length);
+      const withObj = items.filter((x) => x.o != null);
+      const cumple = withObj.filter((x) => x.t <= x.o).length;
+      const no = withObj.length - cumple;
+      totC += cumple; totN += no;
+      let objTxt = 'sin objetivo', color = '#1F2421';
+      if (withObj.length) {
+        const os = withObj.map((x) => x.o);
+        const lo = Math.min(...os), hi = Math.max(...os);
+        objTxt = 'obj ' + (lo === hi ? this.fmtT(lo) : this.fmtT(lo) + '–' + this.fmtT(hi)) + ' s';
+        const avgO = Math.round(os.reduce((a, x) => a + x, 0) / os.length);
+        color = this.tone(media - avgO, avgO).c;
+      }
+      const avg = (arr) => Math.round(arr.reduce((a, x) => a + x.t, 0) / arr.length);
+      const cls = items.filter((x) => x.cl), zaps = items.filter((x) => !x.cl);
+      const clTxt = cls.length
+        ? 'Clavos ' + this.fmtT(avg(cls)) + ' s (' + cls.length + ')' + (zaps.length ? ' · Zapatillas ' + this.fmtT(avg(zaps)) + ' s (' + zaps.length + ')' : '')
+        : '';
+      return { d: sk.d + ' m' + (sk.va ? ' · vallas ' + this.vaTxt(sk.va) : ''), n: items.length + (items.length === 1 ? ' serie' : ' series'),
+        media: this.fmtT(media) + ' s', color, cumple, no, obj: objTxt, clTxt, clShow: cls.length ? 'block' : 'none' };
+    }).filter(Boolean);
+
+    const sb = S.blocks[S.sel.b];
+    const ss = sb && sb.series[S.sel.s];
+    const sheetSerie = S.sheet === 'serie' && !!ss;
+    const oiSel = ss ? this.objInfo(ss, sb.int) : { v: null, src: 'ninguno' };
+    const kpHas = S.kp.length > 0;
+    const keyDefs = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
+    const keys = keyDefs.map((k) => {
+      if (k === '⌫') return { label: '⌫', size: '18px', bg: '#F1EFE8', color: '#1F2421',
+        press: () => this.setState({ kp: this.state.kp.slice(0, -1) }) };
+      if (k === 'OK') return { label: 'Guardar', size: '14px', bg: kpHas ? accent : '#C9E5DF', color: '#FFFFFF',
+        press: () => {
+          const kp = this.state.kp, t = this.parseKp(kp);
+          if (!kp || t <= 0) return;
+          const { b, s } = this.state.sel;
+          this.edit((bl) => { if (bl[b] && bl[b].series[s]) { bl[b].series[s].t = t; bl[b].series[s].e = 'hecha'; } }, { sheet: null });
+        } };
+      return { label: k, size: '20px', bg: '#F1EFE8', color: '#1F2421',
+        press: () => { const kp = this.state.kp; if (kp.length < 6 && !(kp === '' && k === '0')) this.setState({ kp: kp + k }); } };
+    });
+    const setE = (e) => () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => { if (bl[b] && bl[b].series[s]) { bl[b].series[s].e = e; bl[b].series[s].t = null; } }, { sheet: null });
+    };
+    const adjObj = (delta) => () => {
+      const { b, s } = this.state.sel;
+      const cur = oiSel.v != null ? oiSel.v : this.guess(ss ? ss.d : 100);
+      this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se) se.obj = Math.max(100, cur + delta); });
+    };
+    const adjRec = (delta) => () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se) se.rec = Math.min(20, Math.max(0, se.rec + delta)); });
+    };
+
+    const setCalz = (val) => () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se) se.cl = val; });
+    };
+    const vaDefault = () => {
+      let last = null;
+      this.state.blocks.forEach((bk) => bk.series.forEach((q) => { if (q.va) last = q.va; }));
+      return Object.assign({}, last || { h: 914, s: 914, n: 10 });
+    };
+    const setVa = (on) => () => {
+      const { b, s } = this.state.sel;
+      const dflt = vaDefault();
+      this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se) se.va = on ? (se.va || dflt) : null; });
+    };
+    const vaPatch = (fn) => () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se && se.va) fn(se.va); });
+    };
+    const applyVa = () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => {
+        const cur = bl[b] && bl[b].series[s];
+        if (!cur) return;
+        const v = cur.va ? Object.assign({}, cur.va) : null;
+        bl.forEach((bk, bi2) => bk.series.forEach((se, si2) => { if (bi2 > b || (bi2 === b && si2 > s)) se.va = v ? Object.assign({}, v) : null; }));
+      });
+    };
+    const vaHList = [762, 840, 914, 991, 1067], vaSList = [850, 914];
+    const applyRest = () => {
+      const { b, s } = this.state.sel;
+      this.edit((bl) => {
+        const cur = bl[b] && bl[b].series[s];
+        if (!cur) return;
+        const val = !!cur.cl;
+        bl.forEach((bk, bi2) => bk.series.forEach((se, si2) => { if (bi2 > b || (bi2 === b && si2 > s)) se.cl = val; }));
+      });
+    };
+    const asv = S.as;
+    const asDn = parseInt(asv.d, 10);
+    const asValid = asDn >= 1 && asDn <= 10000;
+    const addTo = S.addTo;
+    const tgt = S.blocks[addTo.b];
+    const asRecentList = [...new Set(S.blocks.flatMap((b) => b.series.map((s) => s.d)))].sort((a, b) => a - b);
+
+    const nb = S.nb;
+    const totalNb = nb.groups.reduce((a, g) => a + g.n, 0);
+    const dNum = parseInt(nb.d, 10);
+    const dValid = dNum >= 1 && dNum <= 10000;
+    const recent = [...new Set(S.blocks.flatMap((b) => b.series.map((s) => s.d)).concat(nb.groups.map((g) => g.d)))].sort((a, b) => a - b);
+    const mk = (arr, cur, key, lbl) => arr.map((v) => ({
+      txt: lbl(v), bg: cur === v ? accent : '#F1EFE8', color: cur === v ? '#FFFFFF' : '#1F2421',
+      pick: () => this.setState({ nb: Object.assign({}, this.state.nb, { [key]: v }) })
+    }));
+
+    // Vallas dentro de las hojas de añadir (state[key].va): mismos controles que en el menú de la serie.
+    const vaUI = (key, P) => {
+      const va = this.state[key].va;
+      const setV = (v) => this.setState({ [key]: Object.assign({}, this.state[key], { va: v }) });
+      const patch = (fn) => () => { const cur = this.state[key].va; if (!cur) return; const v = Object.assign({}, cur); fn(v); setV(v); };
+      return {
+        [P + 'On']: () => setV(this.state[key].va || vaDefault()), [P + 'Off']: () => setV(null),
+        [P + 'OnBg']: va ? '#B5651D' : '#FFFFFF', [P + 'OnColor']: va ? '#FFFFFF' : '#1F2421',
+        [P + 'OffBg']: !va ? accent : '#FFFFFF', [P + 'OffColor']: !va ? '#FFFFFF' : '#1F2421',
+        [P + 'Show']: va ? 'flex' : 'none', [P + 'Sum']: va ? this.vaTxt(va) : '',
+        [P + 'HChips']: vaHList.map((h) => ({ txt: this.fmtVH(h), bg: va && va.h === h ? '#B5651D' : '#FFFFFF', color: va && va.h === h ? '#FFFFFF' : '#1F2421', pick: patch((v) => { v.h = h; }) })),
+        [P + 'SChips']: vaSList.map((s2) => ({ txt: this.fmtVS(s2), bg: va && va.s === s2 ? '#B5651D' : '#FFFFFF', color: va && va.s === s2 ? '#FFFFFF' : '#1F2421', pick: patch((v) => { v.s = s2; }) })),
+        [P + 'N']: va ? String(va.n) : '',
+        [P + 'NMinus']: patch((v) => { v.n = Math.max(1, v.n - 1); }), [P + 'NPlus']: patch((v) => { v.n = Math.min(12, v.n + 1); })
+      };
+    };
+
+    return Object.assign({}, vaUI('nb', 'nbVa'), vaUI('as', 'asVa'), {
+      accent,
+      nHechas: nH, nPend: nP, nNo: nN,
+      durTxt: (() => { const m = Math.max(0, Math.floor((Date.now() - this._t0) / 60000)); return m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; })(),
+      distTxt: totM >= 1000 ? (Math.round(totM / 10) / 100).toString().replace('.', ',') + ' km' : totM + ' m',
+      serTxt: nH + ' / ' + totS,
+      editLabel: S.editObjs ? 'Listo' : 'Editar',
+      toggleEdit: () => this.setState({ editObjs: !this.state.editObjs }),
+      objNote: anyTest
+        ? 'Con un test hecho en una distancia, el objetivo sale solo de la intensidad del bloque (test ÷ intensidad). Sin test, es un valor tuyo; en cada serie puedes cambiarlo.'
+        : 'Valor por defecto de cada distancia; en cada serie puedes cambiarlo.',
+      objList, blocks, stats,
+      statsShow: stats.length ? 'flex' : 'none',
+      totCumple: totC, totNo: totN,
+      barOpen: S.finished ? 'none' : 'flex',
+      barDone: S.finished ? 'flex' : 'none',
+      openAdd: () => this.setState({ sheet: 'add' }),
+      closeSheet: () => this.setState({ sheet: null }),
+      finish: () => (nP > 0 ? this.setState({ sheet: 'fin' }) : this.setState({ finished: true })),
+      confirmFin: () => this.edit((bl) => bl.forEach((b) => b.series.forEach((s) => { if (s.e === 'pend') s.e = 'no'; })),
+        { sheet: null, finished: true }),
+      reopen: () => this.setState({ finished: false }),
+      sheetSerie, sheetAdd: S.sheet === 'add', sheetFin: S.sheet === 'fin',
+      sheetAddSerie: S.sheet === 'addSerie' && !!tgt,
+      zapBg: ss && !ss.cl ? accent : '#F1EFE8', zapColor: ss && !ss.cl ? '#FFFFFF' : '#1F2421',
+      clBg: ss && ss.cl ? '#534AB7' : '#F1EFE8', clColor: ss && ss.cl ? '#FFFFFF' : '#1F2421',
+      setZap: setCalz(false), setCl: setCalz(true), applyRest,
+      vaOnBg: ss && ss.va ? '#B5651D' : '#F1EFE8', vaOnColor: ss && ss.va ? '#FFFFFF' : '#1F2421',
+      vaOffBg: ss && !ss.va ? accent : '#F1EFE8', vaOffColor: ss && !ss.va ? '#FFFFFF' : '#1F2421',
+      vaOn: setVa(true), vaOff: setVa(false), vaShow: ss && ss.va ? 'flex' : 'none',
+      vaH: ss && ss.va ? this.fmtVH(ss.va.h) : '', vaS: ss && ss.va ? this.fmtVS(ss.va.s) : '', vaN: ss && ss.va ? String(ss.va.n) : '',
+      vaHMinus: vaPatch((v) => { v.h = Math.max(300, v.h - 10); }), vaHPlus: vaPatch((v) => { v.h = Math.min(1200, v.h + 10); }),
+      vaSMinus: vaPatch((v) => { v.s = Math.max(300, v.s - 10); }), vaSPlus: vaPatch((v) => { v.s = Math.min(5000, v.s + 10); }),
+      vaNMinus: vaPatch((v) => { v.n = Math.max(1, v.n - 1); }), vaNPlus: vaPatch((v) => { v.n = Math.min(12, v.n + 1); }),
+      vaHChips: vaHList.map((h) => ({ txt: this.fmtVH(h), bg: ss && ss.va && ss.va.h === h ? '#B5651D' : '#FFFFFF', color: ss && ss.va && ss.va.h === h ? '#FFFFFF' : '#1F2421', pick: vaPatch((v) => { v.h = h; }) })),
+      vaSChips: vaSList.map((v2) => ({ txt: this.fmtVS(v2), bg: ss && ss.va && ss.va.s === v2 ? '#B5651D' : '#FFFFFF', color: ss && ss.va && ss.va.s === v2 ? '#FFFFFF' : '#1F2421', pick: vaPatch((v) => { v.s = v2; }) })),
+      applyVa,
+      applyVaLabel: ss ? 'Aplicar «' + (ss.va ? 'con vallas' : 'sin vallas') + '» a esta y a todas las siguientes' : '',
+      applyLabel: ss ? 'Aplicar «' + (ss.cl ? 'Clavos' : 'Zapatillas') + '» a esta y a todas las siguientes' : '',
+      insertBelow: () => {
+        const { b, s } = this.state.sel, se = this.state.blocks[b] && this.state.blocks[b].series[s];
+        if (!se) return;
+        this.setState({ sheet: 'addSerie', addTo: { b, at: s + 1 }, as: { n: 1, d: String(se.d), va: se.va ? Object.assign({}, se.va) : null } });
+      },
+      asTitle: tgt ? (addTo.at >= tgt.series.length ? 'Añadir al final del Bloque ' + (addTo.b + 1) : 'Añadir al Bloque ' + (addTo.b + 1) + ' · tras la serie ' + addTo.at) : '',
+      asD: asv.d,
+      onAsD: (e) => this.setState({ as: Object.assign({}, this.state.as, { d: e.target.value }) }),
+      asN: asv.n,
+      asMinus: () => this.setState({ as: Object.assign({}, this.state.as, { n: Math.max(1, this.state.as.n - 1) }) }),
+      asPlus: () => this.setState({ as: Object.assign({}, this.state.as, { n: Math.min(10, this.state.as.n + 1) }) }),
+      asRecent: asRecentList.map((v) => ({
+        txt: v + ' m',
+        pick: () => this.setState({ as: Object.assign({}, this.state.as, { d: String(v) }) })
+      })),
+      asBg: asValid ? accent : '#B4B2A9',
+      asLabel: asValid ? 'Añadir ' + asv.n + ' × ' + asDn + ' m' : 'Escribe una distancia',
+      asAdd: () => {
+        const cur = this.state.as, dn = parseInt(cur.d, 10), at = this.state.addTo;
+        if (!(dn >= 1 && dn <= 10000)) return;
+        this.edit((bl) => {
+          const bk = bl[at.b];
+          if (!bk) return;
+          const pos = Math.min(at.at, bk.series.length);
+          const base = bk.series[pos - 1] || bk.series[0] || { rec: 3, cl: false };
+          const add = [];
+          for (let i = 0; i < cur.n; i++) add.push({ d: dn, obj: null, t: null, e: 'pend', rec: base.rec, cl: !!base.cl, va: cur.va ? Object.assign({}, cur.va) : null });
+          bk.series.splice(pos, 0, ...add);
+        }, { sheet: null, finished: false });
+      },
+      selTitle: ss ? 'Bloque ' + (S.sel.b + 1) + ' · Serie ' + (S.sel.s + 1) + ' · ' + ss.d + ' m' : '',
+      selObj: oiSel.v == null ? '—' : this.fmtT(oiSel.v) + ' s',
+      selObjLabel: oiSel.src === 'test' ? 'Objetivo (test)' : oiSel.src === 'manual' ? 'Objetivo (manual)' : 'Objetivo',
+      objResetShow: ss && ss.obj != null && (S.tests[ss.d] != null || S.objs[ss.d] != null) ? 'block' : 'none',
+      objReset: () => {
+        const { b, s } = this.state.sel;
+        this.edit((bl) => { const se = bl[b] && bl[b].series[s]; if (se) se.obj = null; });
+      },
+      selRecShow: ss && sb && S.sel.s < sb.series.length - 1 ? 'flex' : 'none',
+      selRec: ss ? ss.rec + '′' : '',
+      objMinus: adjObj(-5), objPlus: adjObj(5),
+      recMinus: adjRec(-1), recPlus: adjRec(1),
+      kpText: kpHas ? this.fmtT(this.parseKp(S.kp)) : '–,––',
+      kpColor: kpHas ? '#1F2421' : '#C9C6BB',
+      keys,
+      markNo: setE('no'), markPend: setE('pend'),
+      delSerie: () => {
+        const { b, s } = this.state.sel;
+        this.edit((bl) => {
+          if (!bl[b]) return;
+          bl[b].series.splice(s, 1);
+          if (!bl[b].series.length) bl.splice(b, 1);
+        }, { sheet: null });
+      },
+      nbN: nb.n,
+      nMinus: () => this.setState({ nb: Object.assign({}, this.state.nb, { n: Math.max(1, this.state.nb.n - 1) }) }),
+      nPlus: () => this.setState({ nb: Object.assign({}, this.state.nb, { n: Math.min(10, this.state.nb.n + 1) }) }),
+      groupsEmpty: nb.groups.length ? 'none' : 'block',
+      groupList: nb.groups.map((g, gi) => ({
+        txt: g.n + ' × ' + g.d + ' m' + (g.va ? ' · vallas ' + g.va.n + ' × ' + this.fmtVH(g.va.h) : ''),
+        del: () => this.setState({ nb: Object.assign({}, this.state.nb, { groups: this.state.nb.groups.filter((_, i) => i !== gi) }) })
+      })),
+      surface: S.surface,
+      cycleSurf: () => this.setState({ surface: this.state.surface === 'Pista' ? 'Calle' : 'Pista' }),
+      dVal: nb.d,
+      onD: (e) => this.setState({ nb: Object.assign({}, this.state.nb, { d: e.target.value }) }),
+      addBg: dValid ? accent : '#B4B2A9',
+      addLabel: dValid ? 'Añadir ' + nb.n + ' × ' + dNum + ' m' : 'Escribe una distancia',
+      addGroup: () => {
+        const cur = this.state.nb, dn = parseInt(cur.d, 10);
+        if (!(dn >= 1 && dn <= 10000)) return;
+        this.setState({ nb: Object.assign({}, cur, { groups: cur.groups.concat([{ n: cur.n, d: dn, va: cur.va ? Object.assign({}, cur.va) : null }]), d: '' }) });
+      },
+      recentShow: recent.length ? 'flex' : 'none',
+      recentChips: recent.map((v) => ({
+        txt: v + ' m',
+        pick: () => this.setState({ nb: Object.assign({}, this.state.nb, { groups: this.state.nb.groups.concat([{ n: this.state.nb.n, d: v, va: this.state.nb.va ? Object.assign({}, this.state.nb.va) : null }]) }) })
+      })),
+      rsChips: mk([1, 2, 3, 4, 5, 8], nb.rs, 'rs', (v) => v + '′'),
+      rbChips: mk([3, 5, 8, 10], nb.rb, 'rb', (v) => v + '′'),
+      intChips: mk([70, 75, 80, 85, 90, 95, 100], nb.int, 'int', (v) => v + ' %'),
+      createLabel: totalNb ? 'Crear bloque · ' + totalNb + (totalNb === 1 ? ' serie' : ' series') : 'Añade series al bloque',
+      createBg: totalNb ? accent : '#B4B2A9',
+      createBloque: () => {
+        const cur = this.state.nb;
+        if (!cur.groups.length) return;
+        this.edit((bl) => {
+          const series = [];
+          cur.groups.forEach((g) => { for (let i = 0; i < g.n; i++) series.push({ d: g.d, obj: null, t: null, e: 'pend', rec: cur.rs, va: g.va ? Object.assign({}, g.va) : null }); });
+          bl.push({ int: cur.int, recB: cur.rb, series });
+        }, { sheet: null, finished: false, nb: Object.assign({}, cur, { groups: [], n: 1, d: '' }) });
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

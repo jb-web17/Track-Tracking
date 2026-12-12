@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Pantalla de inicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="flex:1;overflow-y:auto;padding:24px 20px 24px;display:flex;flex-direction:column;gap:16px">
+
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div>
+        <div style="font-size:13px;color:#6B6F6C">Miércoles, 2 de diciembre</div>
+        <div style="font-size:24px;font-weight:700;line-height:1.2;margin-top:2px">Hoy toca entrenar</div>
+      </div>
+      <span style="font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;padding:5px 11px;border-radius:999px;white-space:nowrap">{{weekTipo}}</span>
+    </div>
+
+    <sc-if value="{{weekPrompt}}" hint-placeholder-val="{{true}}">
+      <div style="background:#FAEEDA;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:13.5px;font-weight:600;color:#412402">Ha empezado una semana nueva</div>
+        <div style="font-size:12.5px;color:#633806">Sugerencia: {{sugerida}}. ¿La aplicas?</div>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{acceptWeek}}" style="flex:1;background:#412402;color:#FFFFFF;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">Empezar {{sugerida}}</button>
+          <button onClick="{{openWeek}}" style="flex:1;background:#FFFFFF;color:#412402;border:1px solid #EF9F27;border-radius:10px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">Elegir otra</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <button onClick="{{openStart}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:18px;padding:22px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left;box-shadow:0 6px 18px rgba(22,121,107,0.28)">
+      <span style="display:flex;flex-direction:column;gap:3px">
+        <span style="font-size:20px;font-weight:700">Iniciar entreno</span>
+        <span style="font-size:12.5px;opacity:0.85">Elige con qué quieres empezar</span>
+      </span>
+      <span style="font-size:28px;line-height:1">›</span>
+    </button>
+
+    <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:600">Diciembre 2026</span>
+        <span style="font-size:12px;color:#6B6F6C">Mesociclo invierno</span>
+      </div>
+
+      <div style="display:flex;gap:0">
+        <div style="width:58px;flex-shrink:0"></div>
+        <sc-for list="{{dow}}" as="d" hint-placeholder-count="7">
+          <div style="flex:1;text-align:center;font-size:11px;color:#6B6F6C">{{d.t}}</div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center">
+            <span style="width:58px;flex-shrink:0;font-size:10.5px;font-weight:600;color:{{row.txt}};background:{{row.bg}};border-radius:8px;padding:5px 0;text-align:center;margin-right:0">{{row.label}}</span>
+            <sc-for list="{{row.days}}" as="day" hint-placeholder-count="7">
+              <button onClick="{{day.pick}}" aria-label="{{day.aria}}" style="flex:1;height:40px;background:none;border:{{day.border}};border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;margin:0 1px">
+                <span style="width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:{{day.weight}};background:{{day.numBg}};color:{{day.numColor}}">{{day.n}}</span>
+                <span style="width:5px;height:5px;border-radius:50%;background:{{day.dot}}"></span>
+              </button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:#6B6F6C">
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#E1F5EE;margin-right:4px"></span>Carga 1</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#9FE1CB;margin-right:4px"></span>Carga 2</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#5DCAA5;margin-right:4px"></span>Carga 3</span>
+        <span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#FAC775;margin-right:4px"></span>Descarga</span>
+        <span><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#D85A30;margin-right:5px"></span>Competición</span>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #F0EFE9">
+        <span style="font-size:13px;color:#1F2421">{{selTexto}}</span>
+        <button onClick="{{toggleComp}}" style="flex-shrink:0;background:{{compBg}};color:{{compColor}};border:1px solid {{compBorder}};border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer">{{compLabel}}</button>
+      </div>
+    </div>
+
+    <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:600">Tu objetivo</span>
+        <span style="font-size:12px;color:#6B6F6C">para el 30 jun</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span style="font-size:30px;font-weight:700;letter-spacing:-0.5px">11,10 s</span>
+        <span style="font-size:14px;color:#6B6F6C">100 m</span>
+      </div>
+      <div style="height:10px;background:#EEF2F0;border-radius:999px;overflow:hidden">
+        <div style="height:100%;width:{{pct}}%;background:{{accent}};border-radius:999px"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:#6B6F6C">
+        <span>Inicio 11,80 s</span>
+        <span style="font-weight:600;color:#1F2421">Ahora 11,48 s</span>
+        <span>Meta 11,10 s</span>
+      </div>
+      <div style="font-size:13px;color:#0F6E56;font-weight:600">{{pct}} % del camino · te faltan {{falta}} s</div>
+    </div>
+  </div>
+
+  <div style="display:flex;border-top:1px solid #E5E3DC;background:#FFFFFF;flex-shrink:0;padding:8px 8px 14px">
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;font-weight:700;color:{{accent}};cursor:pointer">Inicio</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Historial</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Marcas</button>
+    <button style="flex:1;background:none;border:none;padding:8px 0;font-size:12px;color:#6B6F6C;cursor:pointer">Resumen</button>
+  </div>
+
+  <sc-if value="{{sheetStart}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:9px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">¿Con qué empiezas?</div>
+      <div style="font-size:12.5px;color:#6B6F6C;margin-bottom:4px">Podrás añadir más bloques durante el entreno</div>
+      <sc-for list="{{tipos}}" as="t" hint-placeholder-count="5">
+        <button onClick="{{closeAll}}" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:1px solid #E5E3DC;background:#FAFAF8;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left">
+          <span style="display:flex;align-items:center;gap:10px"><span style="width:9px;height:9px;border-radius:50%;background:{{t.color}}"></span>{{t.nombre}}</span>
+          <span style="font-size:12px;color:#6B6F6C">{{t.sub}}</span>
+        </button>
+      </sc-for>
+      <button onClick="{{closeAll}}" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:1px dashed #C9C6BB;background:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#534AB7;text-align:left">Repetir una sesión anterior <span>›</span></button>
+      <button onClick="{{closeAll}}" style="background:none;border:none;color:#6B6F6C;font-size:13px;padding:6px;cursor:pointer">Cancelar</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetWeek}}" hint-placeholder-val="{{false}}">
+    <div style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:9px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">¿Qué semana es?</div>
+      <div style="font-size:12.5px;color:#6B6F6C;margin-bottom:4px">Puedes cambiarla cuando quieras desde el calendario</div>
+      <sc-for list="{{opciones}}" as="o" hint-placeholder-count="5">
+        <button onClick="{{o.pick}}" style="display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border:{{o.border}};background:{{o.bg}};border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left">
+          <span>{{o.nombre}}</span>
+          <span style="font-size:11.5px;color:#6B6F6C">{{o.nota}}</span>
+        </button>
+      </sc-for>
+      <button onClick="{{closeAll}}" style="background:none;border:none;color:#6B6F6C;font-size:13px;padding:6px;cursor:pointer">Cancelar</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { weekTipo: 'Carga 2', weekPrompt: true, sheet: null, sel: 2, comps: [19] };
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const palette = {
+      'Carga 1': { bg: '#E1F5EE', txt: '#085041' },
+      'Carga 2': { bg: '#9FE1CB', txt: '#04342C' },
+      'Carga 3': { bg: '#5DCAA5', txt: '#04342C' },
+      'Descarga': { bg: '#FAC775', txt: '#412402' }
+    };
+    const orden = ['Carga 1', 'Carga 2', 'Carga 3', 'Descarga'];
+    const names = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const sugerida = orden[(orden.indexOf(this.state.weekTipo) + 1) % orden.length];
+    const labels = [this.state.weekTipo, 'Carga 3', 'Descarga', 'Carga 1', 'Carga 2'];
+
+    const rows = labels.map((label, r) => {
+      const days = [];
+      for (let c = 0; c < 7; c++) {
+        const idx = r * 7 + c;
+        let n, muted = false, dec = true;
+        if (idx === 0) { n = 30; muted = true; dec = false; }
+        else if (idx <= 31) { n = idx; }
+        else { n = idx - 31; muted = true; dec = false; }
+        const today = dec && n === 2;
+        const sel = dec && n === this.state.sel;
+        const comp = dec && this.state.comps.includes(n);
+        days.push({
+          n,
+          aria: (dec ? n + ' de diciembre' : n + ' fuera de mes') + (comp ? ', competición' : ''),
+          weight: today ? 700 : 500,
+          numBg: today ? '#1F2421' : 'transparent',
+          numColor: today ? '#FFFFFF' : (muted ? '#B4B2A9' : '#1F2421'),
+          border: sel ? '2px solid ' + accent : '2px solid transparent',
+          dot: comp ? '#D85A30' : 'transparent',
+          pick: () => { if (dec) this.setState({ sel: n }); }
+        });
+      }
+      return { label, bg: palette[label].bg, txt: palette[label].txt, days };
+    });
+
+    const sel = this.state.sel;
+    const selRowLabel = labels[Math.floor((sel) / 7)];
+    const selHas = this.state.comps.includes(sel);
+    const selTexto = names[sel % 7] + ' ' + sel + ' dic · ' + selRowLabel + (selHas ? ' · Competición' : '');
+
+    const tipos = [
+      { nombre: 'Gimnasio', sub: 'pesas y calistenia', color: '#16796B' },
+      { nombre: 'Carrera', sub: 'series, rodajes, cuestas', color: '#378ADD' },
+      { nombre: 'Saltos', sub: 'multisaltos, técnica', color: '#D85A30' },
+      { nombre: 'Lanzamientos', sub: 'técnica, multilanzamientos', color: '#D85A30' },
+      { nombre: 'Sesión libre', sub: 'elijo sobre la marcha', color: '#888780' }
+    ];
+    const opciones = ['Carga 1', 'Carga 2', 'Carga 3', 'Descarga', 'Competición'].map((nombre) => ({
+      nombre,
+      nota: nombre === sugerida ? 'sugerida' : '',
+      border: nombre === sugerida ? '2px solid ' + accent : '1px solid #E5E3DC',
+      bg: nombre === sugerida ? '#EEF2F0' : '#FAFAF8',
+      pick: () => this.setState({ weekTipo: nombre === 'Competición' ? this.state.weekTipo : nombre, weekPrompt: false, sheet: null })
+    }));
+
+    const inicio = 11.80, ahora = 11.48, meta = 11.10;
+    const pct = Math.round((inicio - ahora) / (inicio - meta) * 100);
+    const falta = (ahora - meta).toFixed(2).replace('.', ',');
+
+    return {
+      accent,
+      weekTipo: this.state.weekTipo,
+      weekPrompt: this.state.weekPrompt,
+      sugerida,
+      acceptWeek: () => this.setState({ weekTipo: sugerida, weekPrompt: false }),
+      openWeek: () => this.setState({ sheet: 'week' }),
+      openStart: () => this.setState({ sheet: 'start' }),
+      closeAll: () => this.setState({ sheet: null }),
+      sheetStart: this.state.sheet === 'start',
+      sheetWeek: this.state.sheet === 'week',
+      dow: names.map((t) => ({ t })),
+      rows,
+      selTexto,
+      compLabel: selHas ? 'Quitar competición' : '+ Competición',
+      compBg: selHas ? '#FFFFFF' : '#FCEBEB',
+      compColor: '#791F1F',
+      compBorder: '#F09595',
+      toggleComp: () => this.setState({
+        comps: selHas ? this.state.comps.filter((d) => d !== sel) : [...this.state.comps, sel]
+      }),
+      tipos,
+      opciones,
+      pct,
+      falta
+    };
+  }
+}
+</script>
+</body>
+</html>

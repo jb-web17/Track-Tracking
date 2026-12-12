@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lanzamientos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="flex-shrink:0;padding:18px 20px 8px;display:flex;align-items:center;gap:10px">
+    <button aria-label="Volver" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:700;line-height:1.2">Lanzamientos</div>
+      <div style="font-size:12px;color:#6B6F6C;display:flex;align-items:center;gap:6px">
+        <span>Viernes 4 dic ·</span>
+        <button onClick="{{toggleTest}}" aria-label="Activar o desactivar día de test" style="background:{{testChipBg}};color:{{testChipColor}};border:none;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer">{{testChipTxt}}</button>
+      </div>
+    </div>
+    <span style="font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;padding:5px 11px;border-radius:999px;white-space:nowrap">Carga 2</span>
+  </div>
+
+  <div style="flex-shrink:0;display:flex;padding:0 20px 10px">
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Duración</span><span style="font-size:15px;font-weight:700;color:{{accent}}">{{durTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Lanzamientos</span><span style="font-size:15px;font-weight:700">{{intTxt}}</span></div>
+    <div style="flex:1;display:flex;flex-direction:column"><span style="font-size:11px;color:#6B6F6C">Nulos</span><span style="font-size:15px;font-weight:700">{{nuloTxt}}</span></div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:10px 16px 16px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #EFEDE6">
+
+    <div style="display:{{testBanner}};background:#EEEDFE;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.45;color:#3C3489">
+      <span style="font-weight:700">Día de test.</span> Confirma el lanzamiento, pulsa «✎ Editar» y márcalo como test. La marca se guarda con su peso de artefacto y su gesto, y queda enlazada a esta sesión.
+    </div>
+
+    <sc-for list="{{exs}}" as="e" hint-placeholder-count="2">
+      <div style="background:#FFFFFF;border:1px solid #E5E3DC;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;font-weight:700">{{e.name}}</span>
+          <span style="flex:1"></span>
+          <button onClick="{{e.del}}" aria-label="Quitar ejercicio" style="background:none;border:none;color:#888780;font-size:15px;cursor:pointer;padding:2px 6px">✕</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11.5px;color:#6B6F6C">{{e.tag}}</span>
+          <span style="display:{{e.prShow}};font-size:11px;font-weight:600;color:#085041;background:#E1F5EE;border-radius:999px;padding:2px 8px">{{e.prTxt}}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <button onClick="{{e.cfg}}" aria-label="Editar objetivo, peso y gesto" style="font-size:11.5px;font-weight:600;color:{{e.objColor}};background:{{e.objBg}};border:none;border-radius:999px;padding:4px 10px;cursor:pointer">{{e.objTxt}}</button>
+          <button onClick="{{e.cycleRest}}" aria-label="Cambiar descanso" style="font-size:11px;font-weight:600;color:#5F5E5A;background:#F1EFE8;border:none;border-radius:999px;padding:4px 9px;cursor:pointer">⏱ {{e.restTxt}}</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 10px 0;font-size:10px;font-weight:700;color:#9A9A94;letter-spacing:0.3px">
+          <span style="width:28px;text-align:center">Nº</span>
+          <span style="width:52px">{{e.prevHead}}</span>
+          <span style="width:100px;text-align:center">DISTANCIA (m)</span>
+          <span style="flex:1"></span>
+          <span style="width:34px;text-align:center">✓</span>
+        </div>
+
+        <sc-for list="{{e.rows}}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;flex-direction:column;gap:4px;background:{{r.rowBg}};border:1px solid {{r.border}};box-shadow:{{r.shadow}};border-radius:12px;padding:8px 10px">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="width:28px;height:28px;border-radius:50%;background:{{r.numBg}};color:{{r.numColor}};font-size:13px;font-weight:700;flex-shrink:0;display:flex;align-items:center;justify-content:center">{{r.num}}</span>
+              <span style="width:52px;font-size:12px;color:#6B6F6C;flex-shrink:0">{{r.prev}}</span>
+              <button onClick="{{r.tapD}}" style="display:{{r.dShow}};width:100px;height:34px;flex-shrink:0;background:#FFFFFF;border:{{r.dBorder}};border-radius:9px;font-size:15px;font-weight:{{r.fw}};color:{{r.valColor}};cursor:pointer;padding:0">{{r.d}}</button>
+              <span style="display:{{r.nuloShow}};flex:1;font-size:13px;font-weight:700;color:#791F1F">Nulo</span>
+              <span style="display:{{r.noShow}};flex:1;font-size:12.5px;color:#888780">No realizado</span>
+              <span style="flex:1"></span>
+              <button onClick="{{r.check}}" aria-label="Confirmar lanzamiento" style="width:34px;height:34px;flex-shrink:0;border-radius:10px;background:{{r.checkBg}};color:{{r.checkColor}};border:1px solid {{r.checkBorder}};font-size:16px;font-weight:700;cursor:pointer;padding:0">{{r.checkIcon}}</button>
+            </div>
+            <div style="padding-left:36px;font-size:11px;color:{{r.subColor}};display:flex;align-items:center;gap:6px;flex-wrap:wrap"><button onClick="{{r.menu}}" aria-label="Cambiar peso del artefacto" style="background:#F1EFE8;border:none;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;color:#1F2421;cursor:pointer">{{r.wTxt}}</button><span>{{r.sub}}</span><span style="display:{{r.gShow}};font-size:10px;font-weight:700;color:#3C3489;background:#EEEDFE;border-radius:6px;padding:1px 6px">parado</span><span style="display:{{r.testShow}};font-size:10px;font-weight:700;color:#3C3489;background:#EEEDFE;border-radius:6px;padding:1px 6px">TEST</span><span style="display:{{r.prShow}};font-size:10px;font-weight:700;color:#085041;background:#E1F5EE;border-radius:6px;padding:1px 6px">¡PR!</span><span style="flex:1"></span><button onClick="{{r.nulo}}" aria-label="Marcar nulo" style="display:{{r.nuloBtnShow}};background:{{r.nuloBg}};border:none;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600;color:{{r.nuloColor}};cursor:pointer">{{r.nuloTxt}}</button><button onClick="{{r.menu}}" aria-label="Editar lanzamiento" style="background:#F1EFE8;border:none;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:600;color:#1F2421;cursor:pointer">✎ Editar</button></div>
+          </div>
+        </sc-for>
+
+        <div style="display:flex;align-items:flex-start;gap:8px;padding-top:6px;border-top:1px solid #F0EFE9;margin-top:4px">
+          <button onClick="{{e.addTry}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:#1F2421;white-space:nowrap">+ Lanzamientos</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11.5px;color:#6B6F6C;text-align:right;white-space:pre-line;line-height:1.5">{{e.stats}}</span>
+        </div>
+      </div>
+    </sc-for>
+
+    <div style="display:{{testsShow}};background:#FFFFFF;border:1px solid #CECBF6;border-radius:14px;padding:12px 14px;flex-direction:column;gap:8px">
+      <span style="font-size:13.5px;font-weight:700;color:#3C3489">Tests de hoy</span>
+      <span style="display:{{testsEmpty}};font-size:12.5px;color:#6B6F6C">Aún no has marcado ninguno. Confirma un lanzamiento, pulsa «✎ Editar» y «Marcar como test».</span>
+      <sc-for list="{{testList}}" as="t" hint-placeholder-count="1">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;padding-top:6px;border-top:1px solid #F0EFE9;gap:8px">
+          <span><span style="font-weight:700">{{t.name}}</span> <span style="color:#6B6F6C">· {{t.real}}</span></span>
+          <span style="color:#3C3489;font-weight:600;font-size:12px;white-space:nowrap">{{t.flag}} · en Marcas ›</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:{{restShow}};flex-shrink:0;flex-direction:column;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <div style="height:3px;background:#EEF2F0"><div style="height:100%;width:{{restPct}}%;background:{{restColor}}"></div></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 16px">
+      <button onClick="{{restMinus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">−15</button>
+      <span style="flex:1;text-align:center;display:flex;flex-direction:column;align-items:center">
+        <span style="font-size:11px;color:#6B6F6C">{{restLabel}}</span>
+        <span style="font-size:24px;font-weight:700;color:{{restColor}};letter-spacing:0.5px">{{restTxt}}</span>
+      </span>
+      <button onClick="{{restPlus}}" style="background:#F1EFE8;border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#1F2421">+15</button>
+      <button onClick="{{restSkip}}" style="background:{{accent}};border:none;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer;color:#FFFFFF">{{restSkipTxt}}</button>
+    </div>
+  </div>
+
+  <div style="display:{{kpShow}};flex-shrink:0;flex-direction:column;gap:8px;background:#F4F3EE;border-top:1px solid #E5E3DC;padding:10px 12px 18px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+      <span style="font-size:12.5px;font-weight:600">{{kpCtx}}</span>
+      <span style="font-size:12px;color:#6B6F6C">{{kpHint}}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">
+      <sc-for list="{{keys}}" as="k" hint-placeholder-count="16">
+        <button onClick="{{k.press}}" style="height:46px;background:{{k.bg}};color:{{k.color}};border:none;border-radius:11px;font-size:{{k.size}};font-weight:600;cursor:pointer;padding:0">{{k.label}}</button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:{{barOpen}};flex-shrink:0;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <button onClick="{{openAddEx}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14px;font-weight:600;cursor:pointer">+ Añadir lanzamiento</button>
+    <button onClick="{{finish}}" style="flex:1;background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:700;cursor:pointer">Terminar</button>
+  </div>
+  <div style="display:{{barDone}};flex-shrink:0;align-items:center;gap:10px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+    <div style="flex:1;display:flex;flex-direction:column">
+      <span style="font-size:14px;font-weight:700;color:#0F6E56">✓ Lanzamientos terminados</span>
+      <button onClick="{{reopen}}" style="background:none;border:none;color:#6B6F6C;font-size:12px;text-align:left;padding:0;cursor:pointer">Seguir editando</button>
+    </div>
+    <button style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;cursor:pointer">Ver resumen ›</button>
+  </div>
+
+  <sc-if value="{{sheetMenu}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:18px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:15px;font-weight:600">{{selTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Peso del artefacto</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{wMinus}}" aria-label="Menos peso" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:16px;font-weight:700;min-width:70px;text-align:center">{{selW}}</span>
+            <button onClick="{{wPlus}}" aria-label="Más peso" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{selWs}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center"><input value="{{wIn}}" onInput="{{wInput}}" inputmode="decimal" placeholder="Otro peso, en kg (ej.: 8 o 7,26)" aria-label="Otro peso en kg" style="flex:1;min-width:0;border:1px solid {{wInBorder}};border-radius:10px;padding:8px 10px;font-size:13px;background:#FFFFFF;outline:none"><button onClick="{{wSave}}" style="background:#FFFFFF;color:#534AB7;border:1px solid #CECBF6;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">+ Guardar</button></div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{selPrNote}}</div>
+        <button onClick="{{toggleWNext}}" style="align-self:flex-start;background:{{wNextBg}};color:{{wNextColor}};border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer">{{wNextTxt}}</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Gesto</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{gC}}" style="flex:1;background:{{gCBg}};color:{{gCColor}};border:none;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Completo</button>
+          <button onClick="{{gP}}" style="flex:1;background:{{gPBg}};color:{{gPColor}};border:none;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Parado</button>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Completo = tu gesto de competición (deslizamiento, giro o carrera). Parado = sin desplazamiento ni giro. Cada combinación de peso y gesto tiene su propio PR.</div>
+        <button onClick="{{toggleGNext}}" style="align-self:flex-start;background:{{gNextBg}};color:{{gNextColor}};border:none;border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600;cursor:pointer">{{gNextTxt}}</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;color:#6B6F6C">Comentario, opcional</span>
+        <input value="{{selNote}}" onInput="{{noteInput}}" placeholder="Ej.: se me fue el apoyo, soltada tarde…" style="border:1px solid #D8D6CE;border-radius:10px;padding:10px 12px;font-size:13.5px;background:#FFFFFF;outline:none">
+      </div>
+      <button onClick="{{toggleTry}}" style="display:{{testBtnShow}};background:{{testBtnBg}};color:#3C3489;border:1px solid #CECBF6;border-radius:12px;padding:10px;font-size:13px;font-weight:600;cursor:pointer">{{testBtnTxt}}</button>
+      <button onClick="{{insertBelow}}" style="align-self:flex-start;background:none;border:none;color:{{accent}};font-size:12.5px;font-weight:600;cursor:pointer;padding:2px">+ Insertar lanzamiento debajo</button>
+      <div style="display:flex;justify-content:space-between">
+        <button onClick="{{markNo}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">No realizado</button>
+        <button onClick="{{markPend}}" style="background:none;border:none;color:#5F5E5A;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Dejar pendiente</button>
+        <button onClick="{{delTry}}" style="background:none;border:none;color:#A32D2D;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px">Eliminar</button>
+      </div>
+      <button onClick="{{closeSheet}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer">Listo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetCfg}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{cfgTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span style="font-size:12.5px;font-weight:700">Objetivo del día</span>
+          <span style="display:flex;align-items:center;gap:10px">
+            <button onClick="{{objMinus}}" aria-label="Bajar objetivo" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+            <span style="font-size:16px;font-weight:700;min-width:84px;text-align:center">{{cfgObj}}</span>
+            <button onClick="{{objPlus}}" aria-label="Subir objetivo" style="background:#FFFFFF;border:1px solid #D8D6CE;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+          </span>
+        </div>
+        <div style="display:{{cfgObjWShow}};flex-direction:column;gap:6px">
+          <span style="font-size:11.5px;color:#6B6F6C">El objetivo vale para este peso:</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <sc-for list="{{cfgObjWs}}" as="c" hint-placeholder-count="4">
+              <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{cfgObjNote}}</div>
+        <button onClick="{{objClear}}" style="display:{{cfgObjClearShow}};align-self:flex-start;background:none;border:none;color:#A32D2D;font-size:12px;font-weight:600;cursor:pointer;padding:2px">Quitar objetivo</button>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Peso y gesto de los lanzamientos pendientes</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{cfgWs}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.press}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{cfgGC}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Completo</button>
+          <button onClick="{{cfgGP}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Parado</button>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Se aplica a los pendientes de este ejercicio. Cada lanzamiento puede cambiarlo en «✎ Editar» (por ejemplo, en una pirámide de pesos).</div>
+      </div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:700">Mis pesos de este ejercicio</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{cfgDel}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.press}}" aria-label="Quitar este peso de la lista" style="background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Pulsa uno para quitarlo de la lista (los lanzamientos ya anotados conservan su peso). Para añadir otro, usa «Otro peso» al editar un lanzamiento o al añadir lanzamientos.</div>
+      </div>
+      <button onClick="{{closeSheet}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer">Listo</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetPlan}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">{{planTitle}}</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:#6B6F6C">Lanzamientos</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{pnMinus}}" aria-label="Menos lanzamientos" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="font-size:20px;font-weight:700;min-width:26px;text-align:center">{{pn}}</span>
+          <button onClick="{{pnPlus}}" aria-label="Más lanzamientos" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">+</button>
+        </span>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:13px;color:#6B6F6C">Peso del artefacto</span>
+        <span style="display:flex;align-items:center;gap:12px">
+          <button onClick="{{pwMinus}}" aria-label="Menos peso" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">−</button>
+          <span style="font-size:18px;font-weight:700;min-width:70px;text-align:center">{{pw}}</span>
+          <button onClick="{{pwPlus}}" aria-label="Más peso" style="background:#F1EFE8;border:none;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;padding:0;line-height:1">+</button>
+        </span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{planWs}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center"><input value="{{wIn}}" onInput="{{wInput}}" inputmode="decimal" placeholder="Otro peso, en kg (ej.: 8 o 7,26)" aria-label="Otro peso en kg" style="flex:1;min-width:0;border:1px solid {{wInBorder}};border-radius:10px;padding:9px 10px;font-size:13px;background:#FFFFFF;outline:none"><button onClick="{{wSave}}" style="background:#FFFFFF;color:#534AB7;border:1px solid #CECBF6;border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">+ Guardar</button></div>
+      <div style="display:flex;gap:8px">
+        <button onClick="{{pgC}}" style="flex:1;background:{{pgCBg}};color:{{pgCColor}};border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:600;cursor:pointer">Gesto completo</button>
+        <button onClick="{{pgP}}" style="flex:1;background:{{pgPBg}};color:{{pgPColor}};border:none;border-radius:9px;padding:9px;font-size:13px;font-weight:600;cursor:pointer">Parado</button>
+      </div>
+      <div style="background:#E1F5EE;border-radius:12px;padding:12px;text-align:center;font-size:14px;font-weight:600;color:#085041">{{planPreview}}</div>
+      <button onClick="{{planAdd}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">{{planLabel}}</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAddEx}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:88%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Añadir lanzamiento</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <sc-for list="{{catalog}}" as="x" hint-placeholder-count="5">
+        <button onClick="{{x.pick}}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #E5E3DC;background:#FAFAF8;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left">
+          <span style="display:flex;flex-direction:column"><span>{{x.name}}</span><span style="font-size:11.5px;color:#6B6F6C">{{x.tag}}</span></span>
+        </button>
+      </sc-for>
+      <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4;padding:2px 2px 0">El peso del artefacto y el gesto son datos de cada lanzamiento, no ejercicios distintos: los PR se guardan por separado según peso y gesto.</span>
+      <button onClick="{{openNewEx}}" style="padding:12px 14px;border:1px dashed #C9C6BB;background:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#534AB7;text-align:left">+ Crear ejercicio nuevo (otro balón, pesa rusa…)</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetNew}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Nuevo ejercicio de lanzamiento</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;font-weight:700">Nombre</span>
+        <input value="{{nxName}}" onInput="{{nxNameInput}}" placeholder="Ej.: Pesa rusa a dos manos" aria-label="Nombre del ejercicio" style="border:1px solid {{nxBorder}};border-radius:10px;padding:10px 12px;font-size:14px;background:#FFFFFF;outline:none">
+        <span style="display:{{nxErrShow}};font-size:11.5px;color:#791F1F">{{nxErr}}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;font-weight:700">¿Qué artefacto es? <span style="font-weight:500;color:#9A9A94">(rellena pesos habituales)</span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{nxPresets}}" as="c" hint-placeholder-count="6">
+            <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;background:#F7F6F2;border-radius:12px;padding:10px 12px">
+        <span style="font-size:12.5px;font-weight:700">Pesos disponibles <span style="font-weight:500;color:#9A9A94">(el marcado es el de partida)</span></span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <sc-for list="{{nxWs}}" as="c" hint-placeholder-count="4">
+            <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center"><input value="{{wIn}}" onInput="{{wInput}}" inputmode="decimal" placeholder="Otro peso, en kg (ej.: 8 o 7,26)" aria-label="Otro peso en kg" style="flex:1;min-width:0;border:1px solid {{wInBorder}};border-radius:10px;padding:8px 10px;font-size:13px;background:#FFFFFF;outline:none"><button onClick="{{wSave}}" style="background:#FFFFFF;color:#534AB7;border:1px solid #CECBF6;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">+ Guardar</button></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;font-weight:700">Gesto de partida</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{nxGC}}" style="flex:1;background:{{nxGCBg}};color:{{nxGCColor}};border:none;border-radius:9px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer">Completo</button>
+          <button onClick="{{nxGP}}" style="flex:1;background:{{nxGPBg}};color:{{nxGPColor}};border:none;border-radius:9px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer">Parado</button>
+        </div>
+      </div>
+      <button onClick="{{nxCreate}}" style="background:{{nxCreateBg}};color:{{nxCreateColor}};border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Crear y añadir a la sesión</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetFin}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:600">Quedan {{nPend}} lanzamientos pendientes</div>
+      <div style="font-size:13px;color:#6B6F6C;margin-bottom:4px">¿Los marcas como no realizados para terminar? No contarán en estadísticas ni gráficos.</div>
+      <button onClick="{{confirmFin}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Marcar como no realizados y terminar</button>
+      <button onClick="{{closeSheet}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer">Seguir lanzando</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#993C1D","options":["#993C1D","#16796B","#0C447C","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Distancias en centímetros (1542 = 15,42 m). Pesos del artefacto en gramos (7260 = 7,26 kg).
+  // Lanzamiento: w = peso del artefacto, g = gesto ('c' completo | 'p' parado), d = distancia,
+  // e = 'pend' | 'hecha' | 'nulo' | 'no'. Borrador mientras se escribe: dD. Un nulo no tiene marca (nunca 0).
+  // PR por ejercicio + peso + gesto: un 6 kg y un 7,26 kg, o completo y parado, no son comparables.
+  // Objetivo: ex.obj (cm) solo vale para los lanzamientos con ex.objW (el mismo peso).
+  state = {
+    pr: { 'Lanzamiento de peso|6000|c': 1478, 'Lanzamiento de peso|6000|p': 1320, 'Lanzamiento de peso|5000|c': 1630,
+      'Lanzamiento de peso|7260|c': 1295, 'Balón medicinal (atrás)|4000|p': 1285 },
+    prev: {
+      'Lanzamiento de peso': [{ d: 1431 }, { d: 1447 }, { nulo: true }, { d: 1462 }, { d: 1455 }],
+      'Balón medicinal (atrás)': [{ d: 1240 }, { d: 1262 }, { d: 1258 }]
+    },
+    catalog: [
+      { name: 'Lanzamiento de peso', type: 'peso', tag: 'Peso del artefacto · gesto', w: 6000, g: 'c', ws: [4000, 5000, 6000, 7260], step: 250, rest: 120 },
+      { name: 'Disco', type: 'disco', tag: 'Peso del artefacto · gesto', w: 1750, g: 'c', ws: [1000, 1500, 1750, 2000], step: 250, rest: 120 },
+      { name: 'Martillo', type: 'martillo', tag: 'Peso del artefacto · gesto', w: 6000, g: 'c', ws: [4000, 5000, 6000, 7260], step: 250, rest: 120 },
+      { name: 'Jabalina', type: 'jabalina', tag: 'Peso del artefacto · gesto', w: 700, g: 'c', ws: [600, 700, 800], step: 50, rest: 120 },
+      { name: 'Balón medicinal (atrás)', type: 'balon', tag: 'Peso del balón · lanzamiento por encima de la cabeza', w: 4000, g: 'p', ws: [3000, 4000, 5000, 6000], step: 500, rest: 90 }
+    ],
+    testDay: false,
+    finished: false,
+    sheet: null,
+    sel: { x: 0, s: 0 },
+    kpa: null,
+    wNext: true,
+    gNext: true,
+    weekPrev: 'Carga 1',
+    t0: Date.now() - 31 * 60000,
+    rest: { on: false, left: 0, total: 0, done: false },
+    addTo: { x: 0, at: 0 },
+    pl: { n: 3, w: 6000, g: 'c' },
+    cfg: { x: 0 },
+    wIn: '', wInErr: false,
+    nx: { name: '', preset: 'peso', ws: [4000, 5000, 6000, 7260], w: 6000, g: 'c', step: 250 },
+    exs: [
+      { name: 'Lanzamiento de peso', type: 'peso', tag: 'Peso del artefacto · gesto', w: 6000, g: 'c', ws: [4000, 5000, 6000, 7260], step: 250, rest: 120, obj: 1500, objW: 6000, series: [
+        { w: 6000, g: 'c', d: 1452, e: 'hecha', test: false, note: '', dD: null },
+        { w: 6000, g: 'c', d: null, e: 'nulo', test: false, note: 'Pisé el tope', dD: null },
+        { w: 6000, g: 'c', d: 1481, e: 'hecha', test: false, note: '', dD: null },
+        { w: 5000, g: 'c', d: null, e: 'pend', test: false, note: '', dD: null },
+        { w: 5000, g: 'c', d: null, e: 'pend', test: false, note: '', dD: null } ] },
+      { name: 'Balón medicinal (atrás)', type: 'balon', tag: 'Peso del balón · lanzamiento por encima de la cabeza', w: 4000, g: 'p', ws: [3000, 4000, 5000, 6000], step: 500, rest: 90, obj: null, objW: null, series: [
+        { w: 4000, g: 'p', d: null, e: 'pend', test: false, note: '', dD: null },
+        { w: 4000, g: 'p', d: null, e: 'pend', test: false, note: '', dD: null },
+        { w: 4000, g: 'p', d: null, e: 'pend', test: false, note: '', dD: null } ] }
+    ]
+  };
+
+  nulosTotal(S) {
+    let n = 0;
+    S.exs.forEach((ex) => ex.series.forEach((se) => { if (se.e === 'nulo') n++; }));
+    return n;
+  }
+  fmtD(cm) { return cm == null ? '—' : (cm / 100).toFixed(2).replace('.', ','); }
+  fmtW(g) {
+    if (g == null) return '—';
+    if (g < 1000) return g + ' g';
+    return String(parseFloat((g / 1000).toFixed(3))).replace('.', ',') + ' kg';
+  }
+  gTxt(g) { return g === 'p' ? 'parado' : 'completo'; }
+  // Pesos propios: se escriben en kg ("8" o "7,26") y se guardan en gramos.
+  parseKg(s) {
+    const v = parseFloat(String(s).replace(',', '.'));
+    if (!(v > 0)) return null;
+    const g = Math.round(v * 1000);
+    return g < 100 || g > 30000 ? null : g;
+  }
+  presets() {
+    return {
+      peso: { label: 'Peso', ws: [4000, 5000, 6000, 7260], w: 6000, g: 'c', step: 250, rest: 120 },
+      disco: { label: 'Disco', ws: [1000, 1500, 1750, 2000], w: 1750, g: 'c', step: 250, rest: 120 },
+      martillo: { label: 'Martillo', ws: [4000, 5000, 6000, 7260], w: 6000, g: 'c', step: 250, rest: 120 },
+      jabalina: { label: 'Jabalina', ws: [600, 700, 800], w: 700, g: 'c', step: 50, rest: 120 },
+      balon: { label: 'Balón medicinal', ws: [3000, 4000, 5000, 6000], w: 4000, g: 'p', step: 500, rest: 90 },
+      otro: { label: 'Otro', ws: [2000, 4000, 6000, 8000], w: 4000, g: 'p', step: 500, rest: 90 }
+    };
+  }
+  addW(arr, w) { return Array.from(new Set(arr.concat([w]))).sort((a, b) => a - b); }
+  normName(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+  prKey(name, w, g) { return name + '|' + w + '|' + g; }
+  prOf(ex, w, g) { return this.state.pr[this.prKey(ex.name, w, g)]; }
+  // Peso y gesto de referencia del ejercicio: los del siguiente intento pendiente o, si no hay, los del último.
+  ref(ex) {
+    const q = ex.series.find((t) => t.e === 'pend') || ex.series[ex.series.length - 1];
+    return q ? { w: q.w, g: q.g } : { w: ex.w, g: ex.g };
+  }
+  hex(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  mix(a, b, k) {
+    const A = this.hex(a), B = this.hex(b);
+    return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  // pct = % que falta respecto al objetivo. Verde si lo igualas; ámbar hasta el 1 %; rojo creciente del 1 al 5 %.
+  // Es relativo porque 50 cm son mucho en jabalina y poco en martillo.
+  tone(pct) {
+    if (pct <= 0) return { c: '#0F6E56', bg: '#E1F5EE', ic: '#0F6E56', border: '#E5E3DC' };
+    if (pct < 1) return { c: '#854F0B', bg: '#FAEEDA', ic: '#854F0B', border: '#EFD2A0' };
+    const k = Math.min(1, (pct - 1) / 4);
+    return { c: this.mix('#C0504A', '#9B1C1C', k), bg: this.mix('#F9CFCF', '#D63C3C', k),
+      ic: k > 0.5 ? '#FFFFFF' : '#791F1F', border: this.mix('#F5C6C6', '#D63C3C', k) };
+  }
+  edit(fn, extra) {
+    const ex = JSON.parse(JSON.stringify(this.state.exs));
+    fn(ex);
+    this.setState(Object.assign({ exs: ex }, extra || {}));
+  }
+
+  // ---- temporizador de descanso ----
+  ensureTimer() {
+    if (this._iv) return;
+    this._iv = setInterval(() => {
+      const r = this.state.rest;
+      if (!r.on || r.done) { clearInterval(this._iv); this._iv = null; return; }
+      if (r.left <= 1) {
+        this.setState({ rest: Object.assign({}, r, { left: 0, done: true }) });
+        clearInterval(this._iv); this._iv = null;
+        return;
+      }
+      this.setState({ rest: Object.assign({}, r, { left: r.left - 1 }) });
+    }, 1000);
+  }
+  stopTimer() { if (this._iv) { clearInterval(this._iv); this._iv = null; } }
+  startRest(x) {
+    const ex = this.state.exs[x];
+    const s = ex ? ex.rest : 120;
+    this.setState({ rest: { on: true, left: s, total: s, done: false } });
+    this.ensureTimer();
+  }
+  nextPending(x, s) {
+    const exs = this.state.exs;
+    for (let xi = x; xi < exs.length; xi++) {
+      for (let si = xi === x ? s + 1 : 0; si < exs[xi].series.length; si++) {
+        if (exs[xi].series[si].e === 'pend') return { x: xi, s: si };
+      }
+    }
+    return null;
+  }
+  // Confirma el lanzamiento con la distancia escrita. Sin distancia no se puede confirmar: se pide.
+  confirm(x, s, extra) {
+    const se0 = this.state.exs[x] && this.state.exs[x].series[s];
+    if (!se0) return;
+    if (se0.dD == null) { this.setState({ kpa: { x, s, f: 'd', buf: '' } }); return; }
+    this.edit((ex) => {
+      const se = ex[x].series[s];
+      se.d = se.dD;
+      se.dD = null; se.e = 'hecha';
+    }, extra || {});
+    this.startRest(x);
+  }
+  reopen(x, s) {
+    this.edit((ex) => {
+      const se = ex[x].series[s];
+      if (se.e === 'hecha') { se.dD = se.d; }
+      se.e = 'pend'; se.d = null; se.test = false;
+    });
+  }
+  focusField(x, s, f) {
+    const cur = this.state.exs[x] && this.state.exs[x].series[s];
+    if (!cur || cur.e === 'no') return;
+    if (cur.e !== 'pend') this.reopen(x, s);
+    this.setState({ kpa: { x, s, f, buf: '' } });
+  }
+  keyPress(k) {
+    const kp = this.state.kpa;
+    if (!kp) return;
+    const { x, s } = kp;
+    const ex = this.state.exs[x];
+    if (!ex || !ex.series[s]) { this.setState({ kpa: null }); return; }
+    const setDraft = (val, buf) => this.edit((e) => { e[x].series[s].dD = val; }, { kpa: Object.assign({}, kp, { buf }) });
+    if (k === 'close') { this.setState({ kpa: null }); return; }
+    if (k === 'back') {
+      const buf = kp.buf.slice(0, -1);
+      setDraft(buf === '' ? null : parseInt(buf, 10), buf);
+      return;
+    }
+    if (k === 'plus' || k === 'minus') {
+      const se = ex.series[s];
+      const prevD = ((this.state.prev[ex.name] || [])[s] || {}).d;
+      const base = se.dD != null ? se.dD : (prevD || 0);
+      setDraft(Math.max(0, base + (k === 'plus' ? 1 : -1)), '');
+      return;
+    }
+    if (k === 'ok') {
+      if (ex.series[s].dD == null) return;
+      const nx = this.nextPending(x, s);
+      this.confirm(x, s, { kpa: nx ? { x: nx.x, s: nx.s, f: 'd', buf: '' } : null });
+      return;
+    }
+    let buf = kp.buf === '0' ? '' : kp.buf;
+    buf += k;
+    if (buf.length > 5) return;
+    setDraft(parseInt(buf, 10), buf);
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#993C1D';
+    const S = this.state;
+    const fD = (n) => this.fmtD(n);
+    const fW = (n) => this.fmtW(n);
+
+    let nH = 0, nP = 0, total = 0, next = null;
+    S.exs.forEach((ex, xi) => ex.series.forEach((se, si) => {
+      total++;
+      if (se.e === 'hecha') nH++;
+      else if (se.e === 'nulo') nH++;
+      else if (se.e === 'pend') { nP++; if (!next) next = { xi, si }; }
+    }));
+    const kpa = S.kpa;
+
+    const chipsFor = (list, cur, onPick, solid) => (list || []).map((w) => ({
+      label: fW(w),
+      bg: solid === false ? '#FFFFFF' : (cur === w ? accent : '#FFFFFF'),
+      color: solid === false ? '#1F2421' : (cur === w ? '#FFFFFF' : '#1F2421'),
+      border: solid === false ? '#D8D6CE' : (cur === w ? accent : '#D8D6CE'),
+      press: () => onPick(w)
+    }));
+
+    const tests = [];
+    const exs = S.exs.map((ex, xi) => {
+      const rf = this.ref(ex);
+      const refPR = this.prOf(ex, rf.w, rf.g);
+      const groups = {};
+      const order = [];
+      const runBest = {};
+      let nulos = 0;
+      const rows = ex.series.map((se, si) => {
+        const isNext = !!next && next.xi === xi && next.si === si;
+        const focus = !!kpa && kpa.x === xi && kpa.s === si;
+        const hecha = se.e === 'hecha', nulo = se.e === 'nulo', no = se.e === 'no';
+        const showD = hecha ? se.d : se.dD;
+        const edited = !hecha && se.dD != null;
+        const pv = (S.prev[ex.name] || [])[si];
+        const hasObj = ex.obj != null && ex.objW === se.w;
+        const r = {
+          num: si + 1, numBg: '#F1EFE8', numColor: '#5F5E5A',
+          prev: pv ? (pv.nulo ? 'nulo' : fD(pv.d)) : '–',
+          d: fD(showD),
+          dShow: nulo || no ? 'none' : 'block',
+          nuloShow: nulo ? 'block' : 'none', noShow: no ? 'block' : 'none',
+          dBorder: focus && kpa.f === 'd' ? '2px solid ' + accent : '1px solid #D8D6CE',
+          fw: hecha || edited ? 700 : 600, valColor: hecha || edited ? '#1F2421' : '#6B6F6C',
+          checkBg: '#FFFFFF', checkColor: '#B4B2A9', checkBorder: '#D8D6CE', checkIcon: '✓',
+          rowBg: '#FFFFFF', border: '#E5E3DC', shadow: 'none',
+          wTxt: fW(se.w),
+          sub: hasObj ? 'objetivo ' + fD(ex.obj) : '',
+          subColor: '#9A9A94', testShow: se.test && hecha ? 'inline' : 'none',
+          gShow: se.g === 'p' && !no ? 'inline' : 'none',
+          prShow: 'none',
+          nuloBtnShow: no ? 'none' : 'block', nuloTxt: nulo ? 'Nulo ✓' : 'Nulo',
+          nuloBg: nulo ? '#FCEBEB' : '#F1EFE8', nuloColor: nulo ? '#791F1F' : '#1F2421',
+          menu: () => this.setState({ sheet: 'menu', sel: { x: xi, s: si }, kpa: null }),
+          tapD: () => this.focusField(xi, si, 'd'),
+          nulo: () => {
+            const cur = this.state.exs[xi].series[si];
+            if (cur.e === 'nulo') { this.edit((e) => { e[xi].series[si].e = 'pend'; }); return; }
+            this.edit((e) => { const q = e[xi].series[si]; q.e = 'nulo'; q.d = null; q.dD = null; q.test = false; }, { kpa: null });
+            this.startRest(xi);
+          },
+          check: () => {
+            const cur = this.state.exs[xi].series[si];
+            if (cur.e === 'no') return;
+            if (cur.e === 'hecha' || cur.e === 'nulo') { this.reopen(xi, si); return; }
+            const nx = this.nextPending(xi, si);
+            this.confirm(xi, si, this.state.kpa ? { kpa: nx ? { x: nx.x, s: nx.s, f: 'd', buf: '' } : null } : {});
+          }
+        };
+        const gk = se.w + '|' + se.g;
+        if (!groups[gk]) { groups[gk] = { w: se.w, g: se.g, goods: [], nulos: 0 }; order.push(gk); }
+        if (hecha) {
+          groups[gk].goods.push(se.d);
+          const def = hasObj ? ex.obj - se.d : null;
+          const tn = def == null ? { c: '#1F2421', bg: '#E1F5EE', ic: '#0F6E56', border: '#E5E3DC' } : this.tone((def / ex.obj) * 100);
+          r.border = tn.border; r.numBg = tn.bg; r.numColor = tn.ic; r.valColor = tn.c;
+          const ok = def == null ? '#0F6E56' : tn.c;
+          r.checkBg = ok; r.checkColor = '#FFFFFF'; r.checkBorder = ok;
+          if (def != null) r.sub = def <= 0 ? (def === 0 ? 'objetivo' : '+' + (-def) + ' cm') : '−' + def + ' cm';
+          else r.sub = '';
+          r.subColor = def == null ? '#6B6F6C' : tn.c;
+          // ¡PR!: supera el PR guardado de esa misma combinación (y lo que ya has superado hoy). Sin PR guardado no se marca.
+          const key = this.prKey(ex.name, se.w, se.g);
+          const stored = S.pr[key];
+          if (runBest[key] === undefined) runBest[key] = stored != null ? stored : Infinity;
+          if (se.d > runBest[key]) { r.prShow = 'inline'; runBest[key] = se.d; }
+          if (se.test) {
+            tests.push({ name: ex.name, real: fD(se.d) + ' m · ' + fW(se.w), flag: this.gTxt(se.g) });
+          }
+        } else if (nulo) {
+          nulos++; groups[gk].nulos++;
+          r.rowBg = '#FDF7F7'; r.border = '#F1D0D0'; r.checkIcon = '↺'; r.checkColor = '#791F1F'; r.checkBorder = '#F1D0D0';
+          r.numBg = '#FCEBEB'; r.numColor = '#791F1F';
+          r.sub = se.note || '';
+          r.subColor = '#791F1F';
+        } else if (no) {
+          r.rowBg = '#FAFAF8'; r.checkIcon = '×'; r.sub = 'no realizado';
+        } else if (isNext) {
+          r.shadow = '0 0 0 2px ' + accent; r.numBg = '#F8E7DF'; r.numColor = accent;
+        }
+        if (hecha && se.note) r.sub = (r.sub ? r.sub + ' · ' : '') + se.note;
+        return r;
+      });
+
+      // Estadísticas por peso y gesto: mezclar un 5 kg y un 7,26 kg no tiene sentido.
+      const lines = order.map((gk) => {
+        const G = groups[gk];
+        const sp = [];
+        if (G.goods.length) sp.push('mejor ' + fD(Math.max(...G.goods)) + ' m');
+        if (G.goods.length > 1) sp.push('media ' + fD(Math.round(G.goods.reduce((a, b) => a + b, 0) / G.goods.length)) + ' m');
+        if (G.nulos) sp.push(G.nulos + (G.nulos === 1 ? ' nulo' : ' nulos'));
+        if (!sp.length) return '';
+        return fW(G.w) + ' · ' + this.gTxt(G.g) + ': ' + sp.join(' · ');
+      }).filter((t) => t);
+      const restOpts = [60, 90, 120, 180, 240, 300];
+      return {
+        name: ex.name, tag: ex.tag,
+        prShow: refPR != null ? 'inline' : 'none',
+        prTxt: refPR != null ? 'PR ' + fD(refPR) + ' m · ' + fW(rf.w) + ' · ' + this.gTxt(rf.g) : '',
+        objTxt: ex.obj != null ? 'Objetivo ' + fD(ex.obj) + ' m con ' + fW(ex.objW) + ' ✎' : '+ Objetivo y pesos',
+        objColor: ex.obj != null ? '#0C447C' : '#5F5E5A', objBg: ex.obj != null ? '#E6F1FB' : '#F1EFE8',
+        restTxt: this.mmss(ex.rest),
+        cycleRest: () => this.edit((e) => { e[xi].rest = restOpts[(restOpts.indexOf(e[xi].rest) + 1) % restOpts.length]; }),
+        prevHead: S.weekPrev.toUpperCase(),
+        rows, stats: lines.join('\n'),
+        cfg: () => this.setState({ sheet: 'cfg', cfg: { x: xi }, kpa: null }),
+        del: () => this.edit((e) => { e.splice(xi, 1); }, { kpa: null }),
+        addTry: () => {
+          const ls = ex.series[ex.series.length - 1];
+          this.setState({ sheet: 'plan', kpa: null, addTo: { x: xi, at: ex.series.length }, pl: { n: 1, w: ls ? ls.w : ex.w, g: ls ? ls.g : ex.g } });
+        }
+      };
+    });
+
+    // Teclado
+    const kex = kpa && S.exs[kpa.x];
+    const kse = kex && kex.series[kpa.s];
+    const kpOpen = !!kse;
+    const keyDefs = [
+      ['1', '1'], ['2', '2'], ['3', '3'], ['close', '▾'],
+      ['4', '4'], ['5', '5'], ['6', '6'], ['plus', '+1'],
+      ['7', '7'], ['8', '8'], ['9', '9'], ['minus', '−1'],
+      ['00', '00'], ['0', '0'], ['back', '⌫'], ['ok', '✓']
+    ];
+    const keys = keyDefs.map(([k, label]) => {
+      const special = ['close', 'plus', 'minus', 'back'].includes(k);
+      return {
+        label, size: k === 'ok' ? '20px' : (k === 'plus' || k === 'minus') ? '15px' : '19px',
+        bg: k === 'ok' ? accent : (special ? '#E5E3DC' : '#FFFFFF'),
+        color: k === 'ok' ? '#FFFFFF' : '#1F2421',
+        press: () => this.keyPress(k)
+      };
+    });
+    let kpHint = '';
+    if (kpOpen) {
+      const pv = (S.prev[kex.name] || [])[kpa.s];
+      kpHint = (pv ? S.weekPrev + ': ' + (pv.nulo ? 'nulo' : fD(pv.d) + ' m') + ' · ' : '') + 'escribe 1542 → 15,42';
+    }
+
+    // Descanso
+    const rest = S.rest;
+    const restPct = rest.total > 0 ? Math.round(((rest.total - rest.left) / rest.total) * 100) : 0;
+
+    // Menú del lanzamiento
+    const sx = S.exs[S.sel.x];
+    const sse = sx && sx.series[S.sel.s];
+    const sheetMenu = S.sheet === 'menu' && !!sse;
+    const setE = (e2) => () => {
+      const { x, s } = this.state.sel;
+      this.edit((ex) => {
+        const se = ex[x] && ex[x].series[s];
+        if (se) { se.e = e2; se.d = null; se.dD = null; se.test = false; }
+      }, { sheet: null });
+    };
+    // Peso: este lanzamiento y, si está activado, los siguientes pendientes del mismo ejercicio.
+    const setW = (w) => {
+      const { x, s } = this.state.sel;
+      const all = this.state.wNext;
+      this.edit((ex) => {
+        const e = ex[x]; if (!e || !e.series[s]) return;
+        e.series[s].w = w;
+        if (all) for (let i = s + 1; i < e.series.length; i++) if (e.series[i].e === 'pend') e.series[i].w = w;
+      });
+    };
+    const wPatch = (d) => {
+      const { x, s } = this.state.sel;
+      const e = this.state.exs[x], se = e && e.series[s];
+      if (!se) return;
+      setW(Math.max(300, Math.min(20000, se.w + d * e.step)));
+    };
+    const setG = (val) => {
+      const { x, s } = this.state.sel;
+      const all = this.state.gNext;
+      this.edit((ex) => {
+        const e = ex[x]; if (!e || !e.series[s]) return;
+        e.series[s].g = val;
+        if (all) for (let i = s + 1; i < e.series.length; i++) if (e.series[i].e === 'pend') e.series[i].g = val;
+      });
+    };
+    const selPr = sx && sse ? this.prOf(sx, sse.w, sse.g) : null;
+
+    // Ajustes del ejercicio (objetivo, peso y gesto de los pendientes)
+    const cx = S.exs[S.cfg.x];
+    const sheetCfg = S.sheet === 'cfg' && !!cx;
+    const cfgRef = cx ? this.ref(cx) : null;
+    const cfgPr = cx ? this.prOf(cx, cfgRef.w, cfgRef.g) : null;
+    const cfgPatch = (fn) => this.edit((ex) => { const e = ex[this.state.cfg.x]; if (e) fn(e); });
+    const objBase = (e) => {
+      if (e.obj != null) return e.obj;
+      const r = this.ref(e);
+      return this.prOf(e, r.w, r.g) || 1000;
+    };
+    const objTouch = (e) => { if (e.objW == null) e.objW = this.ref(e).w; };
+
+    // Hoja de añadir lanzamientos
+    const pl = S.pl;
+    const tx = S.exs[S.addTo.x];
+    const sheetPlan = S.sheet === 'plan' && !!tx;
+    const setPl = (patch) => this.setState({ pl: Object.assign({}, this.state.pl, patch) });
+
+    const catalog = S.catalog.map((c) => ({
+      name: c.name, tag: c.tag,
+      pick: () => {
+        const exs2 = JSON.parse(JSON.stringify(this.state.exs));
+        // Si ya está en la sesión, se añaden lanzamientos a ese mismo ejercicio en vez de duplicarlo.
+        const have = exs2.findIndex((e) => e.name === c.name);
+        if (have >= 0) {
+          const ls = exs2[have].series[exs2[have].series.length - 1];
+          this.setState({ finished: false, sheet: 'plan', addTo: { x: have, at: exs2[have].series.length }, pl: { n: 1, w: ls ? ls.w : c.w, g: ls ? ls.g : c.g } });
+          return;
+        }
+        exs2.push({ name: c.name, type: c.type, tag: c.tag, w: c.w, g: c.g, ws: c.ws.slice(), step: c.step, rest: c.rest, obj: null, objW: null, series: [] });
+        this.setState({ exs: exs2, finished: false, sheet: 'plan', addTo: { x: exs2.length - 1, at: 0 }, pl: { n: 3, w: c.w, g: c.g } });
+      }
+    }));
+
+    // Pesos propios: se guardan en el ejercicio y en el catálogo para las próximas sesiones.
+    const catWith = (name, fn) => { const cat = JSON.parse(JSON.stringify(this.state.catalog)); cat.forEach((c) => { if (c.name === name) fn(c); }); return cat; };
+    const wSave = () => {
+      const w = this.parseKg(this.state.wIn);
+      if (w == null) { this.setState({ wInErr: true }); return; }
+      const sheet = this.state.sheet;
+      if (sheet === 'newEx') {
+        const nx = this.state.nx;
+        this.setState({ nx: Object.assign({}, nx, { ws: this.addW(nx.ws, w), w }), wIn: '', wInErr: false });
+        return;
+      }
+      if (sheet === 'menu') {
+        const { x, s } = this.state.sel;
+        const e0 = this.state.exs[x];
+        if (!e0 || !e0.series[s]) return;
+        const all = this.state.wNext;
+        this.edit((ex) => {
+          const e = ex[x];
+          e.ws = this.addW(e.ws, w);
+          e.series[s].w = w;
+          if (all) for (let i = s + 1; i < e.series.length; i++) if (e.series[i].e === 'pend') e.series[i].w = w;
+        }, { catalog: catWith(e0.name, (c) => { c.ws = this.addW(c.ws, w); }), wIn: '', wInErr: false });
+        return;
+      }
+      if (sheet === 'plan') {
+        const x = this.state.addTo.x;
+        const e0 = this.state.exs[x];
+        if (!e0) return;
+        this.edit((ex) => { ex[x].ws = this.addW(ex[x].ws, w); },
+          { catalog: catWith(e0.name, (c) => { c.ws = this.addW(c.ws, w); }), pl: Object.assign({}, this.state.pl, { w }), wIn: '', wInErr: false });
+      }
+    };
+
+    // Crear un ejercicio nuevo desde la sesión
+    const nx = S.nx;
+    const nxNorm = this.normName(nx.name);
+    const nxDup = nxNorm.length >= 2 && (S.catalog.some((c) => this.normName(c.name) === nxNorm) || S.exs.some((e) => this.normName(e.name) === nxNorm));
+    const nxOk = nxNorm.length >= 2 && !nxDup && nx.ws.length > 0;
+    const PS = this.presets();
+    const setNx = (patch) => this.setState({ nx: Object.assign({}, this.state.nx, patch) });
+
+    const durMin = Math.max(0, Math.floor((Date.now() - S.t0) / 60000));
+    return {
+      accent,
+      durTxt: durMin >= 60 ? Math.floor(durMin / 60) + ' h ' + (durMin % 60) + ' min' : durMin + ' min',
+      intTxt: nH + ' / ' + total, nuloTxt: String(this.nulosTotal(S)), nPend: nP,
+      testChipTxt: S.testDay ? 'Día de test ✓' : 'Día de test',
+      testChipBg: S.testDay ? '#534AB7' : '#F1EFE8', testChipColor: S.testDay ? '#FFFFFF' : '#1F2421',
+      toggleTest: () => this.setState({ testDay: !this.state.testDay }),
+      testBanner: S.testDay ? 'block' : 'none',
+      exs, testList: tests,
+      testsShow: S.testDay ? 'flex' : 'none', testsEmpty: tests.length ? 'none' : 'block',
+      keys, kpShow: kpOpen ? 'flex' : 'none',
+      kpCtx: kpOpen ? kex.name + ' · ' + fW(kse.w) + ' · Lanzamiento ' + (kpa.s + 1) : '',
+      kpHint,
+      restShow: rest.on ? 'flex' : 'none', restPct,
+      restColor: rest.done ? '#0F6E56' : '#1F2421',
+      restTxt: this.mmss(rest.left), restLabel: rest.done ? '¡Descanso terminado!' : 'Descanso',
+      restSkipTxt: rest.done ? 'Cerrar' : 'Omitir',
+      restMinus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: Math.max(0, r.left - 15), done: false }) }); this.ensureTimer(); },
+      restPlus: () => { const r = this.state.rest; this.setState({ rest: Object.assign({}, r, { left: r.left + 15, total: r.total + 15, done: false }) }); this.ensureTimer(); },
+      restSkip: () => { this.stopTimer(); this.setState({ rest: { on: false, left: 0, total: 0, done: false } }); },
+      barOpen: S.finished || kpOpen ? 'none' : 'flex', barDone: S.finished && !kpOpen ? 'flex' : 'none',
+      openAddEx: () => this.setState({ sheet: 'addEx', kpa: null }),
+      closeSheet: () => this.setState({ sheet: null, wIn: '', wInErr: false }),
+      // pesos propios
+      wIn: S.wIn, wInBorder: S.wInErr ? '#D63C3C' : '#D8D6CE',
+      wInput: (e) => this.setState({ wIn: e.target.value, wInErr: false }),
+      wSave,
+      // crear ejercicio
+      sheetNew: S.sheet === 'newEx',
+      openNewEx: () => this.setState({ sheet: 'newEx', wIn: '', wInErr: false, nx: { name: '', preset: 'peso', ws: PS.peso.ws.slice(), w: PS.peso.w, g: PS.peso.g, step: PS.peso.step } }),
+      nxName: nx.name,
+      nxNameInput: (e) => setNx({ name: e.target.value }),
+      nxBorder: nxDup ? '#D63C3C' : '#D8D6CE',
+      nxErrShow: nxDup ? 'block' : 'none', nxErr: nxDup ? 'Ya existe un ejercicio con ese nombre. Elígelo en la lista o cambia el nombre.' : '',
+      nxPresets: Object.keys(PS).map((k) => ({
+        label: PS[k].label, bg: nx.preset === k ? accent : '#FFFFFF', color: nx.preset === k ? '#FFFFFF' : '#1F2421', border: nx.preset === k ? accent : '#D8D6CE',
+        press: () => setNx({ preset: k, ws: PS[k].ws.slice(), w: PS[k].w, g: PS[k].g, step: PS[k].step })
+      })),
+      nxWs: chipsFor(nx.ws, nx.w, (w) => setNx({ w })),
+      nxGCBg: nx.g === 'c' ? accent : '#F1EFE8', nxGCColor: nx.g === 'c' ? '#FFFFFF' : '#1F2421',
+      nxGPBg: nx.g === 'p' ? accent : '#F1EFE8', nxGPColor: nx.g === 'p' ? '#FFFFFF' : '#1F2421',
+      nxGC: () => setNx({ g: 'c' }), nxGP: () => setNx({ g: 'p' }),
+      nxCreateBg: nxOk ? accent : '#D8D6CE', nxCreateColor: nxOk ? '#FFFFFF' : '#888780',
+      nxCreate: () => {
+        if (!nxOk) return;
+        const cur = this.state.nx, P = PS[cur.preset];
+        const tag = (cur.preset === 'balon' ? 'Peso del balón' : 'Peso del artefacto') + ' · gesto';
+        const item = { name: cur.name.trim(), type: cur.preset, tag, w: cur.w, g: cur.g, ws: cur.ws.slice(), step: cur.step, rest: P.rest };
+        const exs2 = JSON.parse(JSON.stringify(this.state.exs));
+        exs2.push({ name: item.name, type: item.type, tag, w: item.w, g: item.g, ws: item.ws.slice(), step: item.step, rest: item.rest, obj: null, objW: null, series: [] });
+        this.setState({ catalog: this.state.catalog.concat([item]), exs: exs2, finished: false, sheet: 'plan', wIn: '', wInErr: false,
+          addTo: { x: exs2.length - 1, at: 0 }, pl: { n: 3, w: item.w, g: item.g } });
+      },
+      cfgDel: cx ? (cx.ws || []).map((w) => ({
+        label: fW(w) + ' ✕',
+        press: () => {
+          if (cx.ws.length <= 1) return;
+          const name = cx.name;
+          this.edit((ex) => { const e = ex[this.state.cfg.x]; if (e) e.ws = e.ws.filter((v) => v !== w); },
+            { catalog: catWith(name, (c) => { c.ws = c.ws.filter((v) => v !== w); }) });
+        }
+      })) : [],
+      finish: () => (nP > 0 ? this.setState({ sheet: 'fin' }) : (this.stopTimer(), this.setState({ finished: true, rest: { on: false, left: 0, total: 0, done: false } }))),
+      confirmFin: () => {
+        this.stopTimer();
+        this.edit((ex) => ex.forEach((e) => e.series.forEach((se) => { if (se.e === 'pend') { se.e = 'no'; se.dD = null; } })),
+          { sheet: null, finished: true, kpa: null, rest: { on: false, left: 0, total: 0, done: false } });
+      },
+      reopen: () => this.setState({ finished: false }),
+      sheetMenu, sheetCfg, sheetPlan, sheetAddEx: S.sheet === 'addEx', sheetFin: S.sheet === 'fin',
+      catalog,
+      // menú del lanzamiento
+      selTitle: sse ? sx.name + ' · Lanzamiento ' + (S.sel.s + 1) + ' de ' + sx.series.length : '',
+      selW: sse ? fW(sse.w) : '',
+      selWs: sse ? chipsFor(sx.ws, sse.w, setW) : [],
+      selPrNote: !sse ? '' : (selPr != null ? 'PR con ' + fW(sse.w) + ' y gesto ' + this.gTxt(sse.g) + ': ' + fD(selPr) + ' m. Los PR se guardan por separado según peso y gesto.'
+        : 'Aún no tienes PR con ' + fW(sse.w) + ' y gesto ' + this.gTxt(sse.g) + '. Los PR se guardan por separado según peso y gesto.'),
+      wNextTxt: S.wNext ? '✓ También a los siguientes pendientes' : 'Solo este lanzamiento',
+      wNextBg: S.wNext ? '#E1F5EE' : '#FFFFFF', wNextColor: S.wNext ? '#085041' : '#5F5E5A',
+      toggleWNext: () => this.setState({ wNext: !this.state.wNext }),
+      wMinus: () => wPatch(-1), wPlus: () => wPatch(1),
+      gCBg: sse && sse.g === 'c' ? accent : '#FFFFFF', gCColor: sse && sse.g === 'c' ? '#FFFFFF' : '#1F2421',
+      gPBg: sse && sse.g === 'p' ? accent : '#FFFFFF', gPColor: sse && sse.g === 'p' ? '#FFFFFF' : '#1F2421',
+      gC: () => setG('c'), gP: () => setG('p'),
+      gNextTxt: S.gNext ? '✓ Este y los siguientes pendientes' : 'Solo este lanzamiento',
+      gNextBg: S.gNext ? '#E1F5EE' : '#FFFFFF', gNextColor: S.gNext ? '#085041' : '#5F5E5A',
+      toggleGNext: () => this.setState({ gNext: !this.state.gNext }),
+      selNote: sse ? sse.note : '',
+      noteInput: (e) => { const { x, s } = this.state.sel; const v = e.target.value; this.edit((ex) => { const q = ex[x] && ex[x].series[s]; if (q) q.note = v; }); },
+      testBtnShow: S.testDay ? 'block' : 'none',
+      testBtnTxt: !sse ? '' : (sse.e !== 'hecha' ? 'Confirma el lanzamiento con una marca para poder marcarlo como test'
+        : (sse.test ? '✓ Marcado como test (se guarda en Marcas)' : 'Marcar como test')),
+      testBtnBg: sse && sse.test ? '#EEEDFE' : '#FFFFFF',
+      toggleTry: () => {
+        const { x, s } = this.state.sel;
+        this.edit((ex) => { const se = ex[x] && ex[x].series[s]; if (se && se.e === 'hecha') se.test = !se.test; });
+      },
+      insertBelow: () => {
+        const { x, s } = this.state.sel, se = this.state.exs[x] && this.state.exs[x].series[s];
+        if (!se) return;
+        this.setState({ sheet: 'plan', addTo: { x, at: s + 1 }, pl: { n: 1, w: se.w, g: se.g } });
+      },
+      markNo: setE('no'), markPend: setE('pend'),
+      delTry: () => { const { x, s } = this.state.sel; this.edit((ex) => { if (ex[x]) ex[x].series.splice(s, 1); }, { sheet: null }); },
+      // ajustes del ejercicio
+      cfgTitle: cx ? cx.name + ' · objetivo, peso y gesto' : '',
+      cfgObj: cx && cx.obj != null ? fD(cx.obj) + ' m' : 'Sin objetivo',
+      cfgObjNote: cx ? (cx.obj != null ? 'Lo fijas tú (pasos de 10 cm); es opcional y solo vale para el peso elegido. Los lanzamientos se colorean según el % que les falte: verde si lo igualas, ámbar hasta el 1 %, rojo creciente hasta el 5 %.'
+        : 'Opcional. Sin objetivo los lanzamientos no se colorean. Al pulsar + parte de tu PR' + (cfgPr != null ? ' (' + fD(cfgPr) + ' m con ' + fW(cfgRef.w) + ').' : ' (si no hay PR, de 10,00 m).')) : '',
+      cfgObjClearShow: cx && cx.obj != null ? 'block' : 'none',
+      objMinus: () => cfgPatch((e) => { objTouch(e); e.obj = Math.max(100, objBase(e) - 10); }),
+      objPlus: () => cfgPatch((e) => { objTouch(e); e.obj = objBase(e) + 10; }),
+      objClear: () => cfgPatch((e) => { e.obj = null; e.objW = null; }),
+      cfgObjWShow: cx && cx.obj != null ? 'flex' : 'none',
+      cfgObjWs: cx ? chipsFor(cx.ws, cx.objW, (w) => cfgPatch((e) => { e.objW = w; })) : [],
+      cfgWs: cx ? chipsFor(cx.ws, null, (w) => cfgPatch((e) => { e.w = w; e.series.forEach((q) => { if (q.e === 'pend') q.w = w; }); }), false) : [],
+      cfgGC: () => cfgPatch((e) => { e.g = 'c'; e.series.forEach((q) => { if (q.e === 'pend') q.g = 'c'; }); }),
+      cfgGP: () => cfgPatch((e) => { e.g = 'p'; e.series.forEach((q) => { if (q.e === 'pend') q.g = 'p'; }); }),
+      // añadir lanzamientos
+      planTitle: tx ? (S.addTo.at >= tx.series.length ? 'Lanzamientos de ' + tx.name : 'Insertar en ' + tx.name + ' · tras el lanzamiento ' + S.addTo.at) : '',
+      pn: pl.n, pw: fW(pl.w),
+      pnMinus: () => setPl({ n: Math.max(1, this.state.pl.n - 1) }), pnPlus: () => setPl({ n: Math.min(12, this.state.pl.n + 1) }),
+      pwMinus: () => { const e = this.state.exs[this.state.addTo.x]; setPl({ w: Math.max(300, this.state.pl.w - (e ? e.step : 250)) }); },
+      pwPlus: () => { const e = this.state.exs[this.state.addTo.x]; setPl({ w: Math.min(20000, this.state.pl.w + (e ? e.step : 250)) }); },
+      planWs: tx ? chipsFor(tx.ws, pl.w, (w) => setPl({ w })) : [],
+      pgCBg: pl.g === 'c' ? accent : '#F1EFE8', pgCColor: pl.g === 'c' ? '#FFFFFF' : '#1F2421',
+      pgPBg: pl.g === 'p' ? accent : '#F1EFE8', pgPColor: pl.g === 'p' ? '#FFFFFF' : '#1F2421',
+      pgC: () => setPl({ g: 'c' }), pgP: () => setPl({ g: 'p' }),
+      planPreview: tx ? pl.n + (pl.n === 1 ? ' lanzamiento' : ' lanzamientos') + ' con ' + fW(pl.w) + ' · ' + this.gTxt(pl.g) : '',
+      planLabel: 'Añadir ' + pl.n + (pl.n === 1 ? ' lanzamiento' : ' lanzamientos'),
+      planAdd: () => {
+        const cur = this.state.pl, at = this.state.addTo;
+        this.edit((ex) => {
+          const e = ex[at.x];
+          if (!e) return;
+          const add = [];
+          for (let i = 0; i < cur.n; i++) add.push({ w: cur.w, g: cur.g, d: null, e: 'pend', test: false, note: '', dD: null });
+          e.series.splice(Math.min(at.at, e.series.length), 0, ...add);
+          e.w = cur.w; e.g = cur.g;
+        }, { sheet: null, finished: false });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

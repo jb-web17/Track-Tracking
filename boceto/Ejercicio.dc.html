@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Crear ejercicio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;background:#FAFAF8;font-family:system-ui,-apple-system,sans-serif;color:#1F2421;display:flex;flex-direction:column">
+
+  <div style="display:{{listShow}};flex:1;min-height:0;flex-direction:column">
+    <div style="flex-shrink:0;padding:18px 20px 8px;display:flex;align-items:center;gap:10px">
+      <button aria-label="Volver a la sesión" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+      <div style="flex:1">
+        <div style="font-size:18px;font-weight:700;line-height:1.2">Añadir ejercicio</div>
+        <div style="font-size:12px;color:#6B6F6C">Marca uno o varios y añádelos a la sesión de hoy.</div>
+      </div>
+    </div>
+    <div style="flex-shrink:0;padding:0 16px 8px">
+      <input value="{{q}}" onInput="{{qInput}}" placeholder="Buscar ejercicio" aria-label="Buscar ejercicio" style="width:100%;box-sizing:border-box;border:1px solid #D8D6CE;border-radius:12px;padding:11px 14px;font-size:14.5px;background:#FFFFFF;outline:none">
+    </div>
+    <div style="flex-shrink:0;display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+        <button onClick="{{f.pick}}" style="flex-shrink:0;background:{{f.bg}};color:{{f.color}};border:none;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">{{f.txt}}</button>
+      </sc-for>
+    </div>
+    <div style="display:{{toastShow}};flex-shrink:0;margin:0 16px 8px;background:#E1F5EE;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#085041;line-height:1.4">{{toast}}</div>
+    <div style="flex:1;overflow-y:auto;padding:0 16px 14px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #EFEDE6;padding-top:12px">
+      <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:11.5px;font-weight:700;color:#6B6F6C;letter-spacing:0.3px;text-transform:uppercase">{{g.title}}</span>
+          <sc-for list="{{g.items}}" as="it" hint-placeholder-count="3">
+            <button onClick="{{it.tap}}" style="display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:11px 12px;background:{{it.bg}};border:{{it.border}};border-radius:12px;text-align:left;cursor:pointer;opacity:{{it.op}}">
+              <span style="width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:{{it.dotBg}};color:#FFFFFF;border:{{it.dotBorder}};font-size:13px;font-weight:700;box-sizing:border-box">{{it.dot}}</span>
+              <span style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-size:14.5px;font-weight:600;color:#1F2421">{{it.name}}</span><span style="font-size:11.5px;color:#6B6F6C;line-height:1.35">{{it.sub}}</span></span>
+              <span style="display:{{it.badgeShow}};flex-shrink:0;font-size:10.5px;font-weight:700;color:{{it.badgeColor}};background:{{it.badgeBg}};border-radius:999px;padding:2px 8px">{{it.badge}}</span>
+            </button>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div style="display:{{emptyShow}};flex-direction:column;gap:8px;align-items:flex-start;padding:6px 2px">
+        <span style="font-size:13px;color:#6B6F6C;line-height:1.45">No hay ningún ejercicio que se llame «{{q}}».</span>
+        <button onClick="{{createFromSearch}}" style="background:{{accent}};color:#FFFFFF;border:none;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer">+ Crear «{{q}}»</button>
+      </div>
+    </div>
+    <div style="flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC">
+      <button onClick="{{toNew}}" style="background:#FFFFFF;color:#534AB7;border:1px dashed #C9C6BB;border-radius:14px;padding:12px;font-size:14px;font-weight:600;cursor:pointer">+ Crear ejercicio nuevo</button>
+      <button onClick="{{confirmAdd}}" style="background:{{addBg}};color:{{addColor}};border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">{{addTxt}}</button>
+    </div>
+  </div>
+
+  <div style="display:{{newShow}};flex:1;min-height:0;flex-direction:column">
+
+  <div style="flex-shrink:0;padding:18px 20px 10px;display:flex;align-items:center;gap:10px">
+    <button onClick="{{toList}}" aria-label="Volver a la lista" style="background:none;border:none;font-size:26px;line-height:1;color:#6B6F6C;cursor:pointer;padding:0 4px 0 0">‹</button>
+    <div style="flex:1">
+      <div style="font-size:18px;font-weight:700;line-height:1.2">Nuevo ejercicio</div>
+      <div style="font-size:12px;color:#6B6F6C;line-height:1.4">Se guarda en tu lista y queda marcado para añadirlo a la sesión.</div>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:4px 16px 16px;display:flex;flex-direction:column;gap:14px;border-top:1px solid #EFEDE6;padding-top:14px">
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <button onClick="{{openDup}}" style="align-self:flex-start;background:none;border:none;color:#534AB7;font-size:13px;font-weight:600;cursor:pointer;padding:2px 0">⧉ Partir de un ejercicio existente (variantes)</button>
+      <div style="display:{{dupShow}};align-items:center;gap:8px;background:#EEEDFE;border-radius:10px;padding:7px 12px;font-size:12.5px;color:#3C3489">
+        <span style="flex:1">Copiado de <b>{{dupName}}</b></span>
+        <button onClick="{{clearDup}}" aria-label="Quitar copia" style="background:none;border:none;color:#3C3489;font-size:14px;cursor:pointer;padding:0 4px">✕</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:13px;font-weight:700">1 · Nombre</span>
+      <input value="{{name}}" onInput="{{nameInput}}" placeholder="Ej.: Longitud con plataforma 10 cm" aria-label="Nombre del ejercicio" style="border:1px solid {{nameBorder}};border-radius:12px;padding:12px 14px;font-size:15px;background:#FFFFFF;outline:none">
+      <div style="display:{{simShow}};flex-direction:column;gap:8px;background:{{simBg}};border:1px solid {{simBorder}};border-radius:12px;padding:10px 12px">
+        <span style="font-size:12.5px;line-height:1.45;color:{{simColor}}">{{simTxt}}</span>
+        <div style="display:{{simBtnsShow}};gap:8px">
+          <button onClick="{{useSimilar}}" style="flex:1;background:#FFFFFF;color:#1F2421;border:1px solid #D8D6CE;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Usar «{{simName}}»</button>
+          <button onClick="{{ignoreSimilar}}" style="flex:1;background:{{accent}};color:#FFFFFF;border:none;border-radius:9px;padding:8px;font-size:12.5px;font-weight:600;cursor:pointer">Es otro, crear</button>
+        </div>
+      </div>
+      <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Puedes renombrarlo después: el historial y los PR siguen ligados al ejercicio, no al nombre.</span>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <span style="font-size:13px;font-weight:700">2 · Tipo <span style="font-weight:500;color:#9A9A94">(decide qué se anota en cada intento)</span></span>
+      <sc-for list="{{typeGroups}}" as="tg" hint-placeholder-count="4">
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:11.5px;font-weight:700;color:#6B6F6C;letter-spacing:0.3px;text-transform:uppercase">{{tg.title}}</span>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <sc-for list="{{tg.items}}" as="t" hint-placeholder-count="2">
+              <button onClick="{{t.pick}}" style="display:flex;flex-direction:column;align-items:flex-start;gap:3px;background:{{t.bg}};border:{{t.border}};border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left">
+                <span style="font-size:13.5px;font-weight:700;color:{{t.color}}">{{t.txt}}</span>
+                <span style="font-size:11.5px;color:{{t.sub}};line-height:1.35">{{t.desc}}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:{{recShow}};flex-direction:column;gap:6px;background:#E1F5EE;border-radius:12px;padding:11px 14px">
+      <span style="font-size:12.5px;font-weight:700;color:#085041">Se anotará en cada intento o serie</span>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{recChips}}" as="c" hint-placeholder-count="5">
+          <span style="font-size:11.5px;font-weight:600;color:#085041;background:#FFFFFF;border-radius:999px;padding:3px 9px">{{c}}</span>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:{{gymShow}};flex-direction:column;gap:12px">
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:700">Rol en la sesión</span>
+        <div style="display:flex;gap:8px">
+          <sc-for list="{{roles}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" style="flex:1;background:{{o.bg}};color:{{o.color}};border:none;border-radius:10px;padding:9px 4px;font-size:12.5px;font-weight:600;cursor:pointer">{{o.txt}}</button>
+          </sc-for>
+        </div>
+        <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4">{{roleNote}}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:700">Patrón y zona <span style="font-weight:500;color:#9A9A94">(para clasificar)</span></span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <sc-for list="{{patrons}}" as="o" hint-placeholder-count="2">
+            <button onClick="{{o.pick}}" style="background:{{o.bg}};color:{{o.color}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">{{o.txt}}</button>
+          </sc-for>
+          <sc-for list="{{zones}}" as="o" hint-placeholder-count="2">
+            <button onClick="{{o.pick}}" style="background:{{o.bg}};color:{{o.color}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">{{o.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:13px;font-weight:700">Modalidad</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <sc-for list="{{modals}}" as="o" hint-placeholder-count="3">
+            <button onClick="{{o.pick}}" style="background:{{o.bg}};color:{{o.color}};border:none;border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer">{{o.txt}}</button>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:{{apShow}};align-items:center;justify-content:space-between;background:#FFFFFF;border:1px solid #E5E3DC;border-radius:12px;padding:10px 14px">
+      <span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:700">{{apLabel}}</span><span style="font-size:11.5px;color:#6B6F6C">Valor por defecto; cada intento puede cambiarlo.</span></span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <button onClick="{{apMinus}}" aria-label="Menos" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+        <span style="font-size:16px;font-weight:700;min-width:24px;text-align:center">{{ap}}</span>
+        <button onClick="{{apPlus}}" aria-label="Más" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+      </span>
+    </div>
+
+    <div style="display:{{lanShow}};flex-direction:column;gap:10px;background:#FFFFFF;border:1px solid #E5E3DC;border-radius:12px;padding:12px 14px">
+      <span style="font-size:13px;font-weight:700">3 · Pesos del artefacto</span>
+      <span style="font-size:11.5px;color:#6B6F6C;line-height:1.4">Rellena con los habituales y añade los tuyos. El marcado es el de partida. Cada lanzamiento puede cambiarlo y el PR se guarda por peso.</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{lanPresets}}" as="c" hint-placeholder-count="5">
+          <button onClick="{{c.press}}" style="background:#F1EFE8;color:#1F2421;border:none;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{lanWs}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.press}}" style="background:{{c.bg}};color:{{c.color}};border:1px solid {{c.border}};border-radius:999px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center"><input value="{{wIn}}" onInput="{{wInput}}" inputmode="decimal" placeholder="Otro peso, en kg (ej.: 8 o 7,26)" aria-label="Otro peso en kg" style="flex:1;min-width:0;border:1px solid {{wInBorder}};border-radius:10px;padding:8px 10px;font-size:13px;background:#FFFFFF;outline:none"><button onClick="{{wSave}}" style="background:#FFFFFF;color:#534AB7;border:1px solid #CECBF6;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap">+ Guardar</button></div>
+      <span style="font-size:11.5px;color:#6B6F6C">Quitar un peso: pulsa «✕» en su etiqueta de abajo.</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <sc-for list="{{lanDel}}" as="c" hint-placeholder-count="4">
+          <button onClick="{{c.press}}" aria-label="Quitar este peso" style="background:#FFFFFF;color:#6B6F6C;border:1px solid #D8D6CE;border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600;cursor:pointer">{{c.label}}</button>
+        </sc-for>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12.5px;font-weight:700">Gesto de partida</span>
+        <div style="display:flex;gap:8px">
+          <button onClick="{{lanGC}}" style="flex:1;background:{{lanGCBg}};color:{{lanGCColor}};border:none;border-radius:9px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer">Completo</button>
+          <button onClick="{{lanGP}}" style="flex:1;background:{{lanGPBg}};color:{{lanGPColor}};border:none;border-radius:9px;padding:9px;font-size:12.5px;font-weight:600;cursor:pointer">Parado</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:{{restShow}};align-items:center;justify-content:space-between;background:#FFFFFF;border:1px solid #E5E3DC;border-radius:12px;padding:10px 14px">
+      <span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:700">Descanso por defecto</span><span style="font-size:11.5px;color:#6B6F6C">Es el que arranca el temporizador.</span></span>
+      <span style="display:flex;align-items:center;gap:10px">
+        <button onClick="{{restMinus}}" aria-label="Menos descanso" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">−</button>
+        <span style="font-size:16px;font-weight:700;min-width:44px;text-align:center">{{restTxt}}</span>
+        <button onClick="{{restPlus}}" aria-label="Más descanso" style="background:#F1EFE8;border:none;border-radius:50%;width:30px;height:30px;font-size:16px;cursor:pointer;padding:0;line-height:1">+</button>
+      </span>
+    </div>
+
+  </div>
+
+  <div style="flex-shrink:0;padding:10px 16px 18px;background:#FFFFFF;border-top:1px solid #E5E3DC;display:flex;flex-direction:column;gap:6px">
+    <span style="display:{{hintShow}};font-size:12px;color:#6B6F6C;text-align:center">{{hint}}</span>
+    <button onClick="{{create}}" style="background:{{createBg}};color:{{createColor}};border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer">Crear y marcar para la sesión</button>
+  </div>
+
+  </div>
+
+  <sc-if value="{{sheetDup}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;max-height:86%;overflow-y:auto;background:#FFFFFF;border-radius:20px 20px 0 0;padding:20px 18px 22px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:16px;font-weight:600">Duplicar ejercicio</span>
+        <button onClick="{{closeSheet}}" aria-label="Cerrar" style="background:none;border:none;color:#888780;font-size:16px;cursor:pointer">✕</button>
+      </div>
+      <span style="font-size:12.5px;color:#6B6F6C;line-height:1.4">Elige el ejercicio del que partir. Se copia el tipo y los ajustes; luego pones el nombre de la variante.</span>
+      <sc-for list="{{dupList}}" as="x" hint-placeholder-count="8">
+        <button onClick="{{x.pick}}" style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid #E5E3DC;background:#FAFAF8;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;color:#1F2421;text-align:left">
+          <span style="display:flex;flex-direction:column"><span>{{x.name}}</span><span style="font-size:11.5px;color:#6B6F6C">{{x.tag}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{sheetAdded}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(20,20,19,0.4)"></div>
+    <div style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:20px 20px 0 0;padding:22px 20px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,0.14)">
+      <div style="font-size:16px;font-weight:700;color:#0F6E56">✓ Añadido a la sesión de hoy</div>
+      <div style="background:#F7F6F2;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <sc-for list="{{addedList}}" as="a" hint-placeholder-count="2">
+          <span style="display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:700">{{a.name}}</span><span style="font-size:12px;color:#6B6F6C">{{a.where}}</span></span>
+        </sc-for>
+      </div>
+      <button style="background:{{accent}};color:#FFFFFF;border:none;border-radius:14px;padding:14px;font-size:14.5px;font-weight:700;cursor:pointer">Volver a la sesión</button>
+      <button onClick="{{closeSheet}}" style="background:#FFFFFF;color:#1F2421;border:1px solid #C9C6BB;border-radius:14px;padding:14px;font-size:14.5px;font-weight:600;cursor:pointer">Seguir añadiendo</button>
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#16796B","options":["#16796B","#0C447C","#993C1D","#534AB7"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  // Un ejercicio = id interno + nombre + tipo. El tipo decide los campos que se anotan.
+  state = {
+    catalog: [
+      { name: 'Series y rodajes', type: 'run', rest: 120, ap: 0 },
+      { name: 'Sentadilla', type: 'gym', rol: 'Principal', patron: 'Empuje', zona: 'Inferior', modal: 'Peso libre', rest: 180, ap: 0 },
+      { name: 'Press banca', type: 'gym', rol: 'Principal', patron: 'Empuje', zona: 'Superior', modal: 'Peso libre', rest: 180, ap: 0 },
+      { name: 'Peso muerto', type: 'gym', rol: 'Principal', patron: 'Tracción', zona: 'Inferior', modal: 'Peso libre', rest: 180, ap: 0 },
+      { name: 'Remo sentado', type: 'gym', rol: 'Complementario', patron: 'Tracción', zona: 'Superior', modal: 'Máquina', rest: 90, ap: 0 },
+      { name: 'Dominadas', type: 'gym', rol: 'Complementario', patron: 'Tracción', zona: 'Superior', modal: 'Calistenia', rest: 90, ap: 0 },
+      { name: 'Saltos al cajón', type: 'gym', rol: 'Transición', patron: 'Empuje', zona: 'Inferior', modal: 'Calistenia', rest: 60, ap: 0 },
+      { name: 'Salto de longitud', type: 'carrera', rest: 180, ap: 12 },
+      { name: 'Triple salto', type: 'carrera', rest: 180, ap: 12 },
+      { name: 'Pies juntos', type: 'sin', rest: 120, ap: 0 },
+      { name: 'Multisaltos', type: 'multi', rest: 180, ap: 5 },
+      { name: 'Salto de altura', type: 'altura', rest: 180, ap: 9 },
+      { name: 'Pértiga', type: 'pertiga', rest: 240, ap: 14 },
+      { name: 'Lanzamiento de peso', type: 'lanzamiento', rest: 120, ap: 0, ws: [4000, 5000, 6000, 7260], w: 6000, g: 'c' },
+      { name: 'Disco', type: 'lanzamiento', rest: 120, ap: 0, ws: [1000, 1500, 1750, 2000], w: 1750, g: 'c' },
+      { name: 'Jabalina', type: 'lanzamiento', rest: 120, ap: 0, ws: [600, 700, 800], w: 700, g: 'c' }
+    ],
+    view: 'list', q: '', filt: 'all', sel: [], toast: '', addedNames: [],
+    inSes: ['Sentadilla', 'Salto de longitud', 'Series y rodajes'],
+    name: '', type: null, rol: 'Complementario', patron: 'Empuje', zona: 'Superior', modal: 'Peso libre',
+    rest: 120, ap: 12, dupOf: null, ignoreSim: false, sheet: null, done: null, added: false,
+    ws: [4000, 5000, 6000, 7260], w: 6000, g: 'c', wIn: '', wInErr: false,
+  };
+
+  typeInfo(t) {
+    return {
+      run: { txt: 'Carrera', desc: 'Bloques por distancia', rec: [], tag: 'Carrera' },
+      gym: { txt: 'Gimnasio', desc: 'Series con repeticiones y kg', rec: ['Repeticiones', 'Peso (kg)', '% del PR', 'RPE'], tag: 'Gimnasio' },
+      carrera: { txt: 'Salto con carrera', desc: 'Longitud, triple…', rec: ['Distancia (m)', 'Apoyos de carrera', 'Clavos', 'Nulo'], tag: 'Salto con carrera' },
+      sin: { txt: 'Salto sin carrera', desc: 'Pies juntos, parado…', rec: ['Distancia (m)', 'Clavos', 'Nulo'], tag: 'Salto sin carrera' },
+      multi: { txt: 'Multisalto', desc: 'Varios saltos seguidos', rec: ['Distancia total (m)', 'Nº de saltos', 'Clavos', 'Nulo'], tag: 'Multisalto' },
+      altura: { txt: 'Salto de altura', desc: 'Listón: salvado, fallo o paso', rec: ['Altura del listón (m)', 'O / X / paso', 'Apoyos de carrera', 'Clavos'], tag: 'Salto de altura' },
+      lanzamiento: { txt: 'Lanzamiento', desc: 'Peso, disco, martillo, jabalina, balón…', rec: ['Distancia (m)', 'Peso del artefacto', 'Gesto (completo o parado)', 'Nulo'], tag: 'Lanzamiento' },
+      pertiga: { txt: 'Pértiga', desc: 'Listón, pértiga y agarre', rec: ['Altura del listón (m)', 'O / X / paso', 'Apoyos de carrera', 'Pértiga', 'Agarre (puños o cm)', 'Clavos'], tag: 'Pértiga' }
+    }[t];
+  }
+  norm(s) { return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  tokens(s) {
+    const stop = ['de', 'del', 'con', 'a', 'al', 'el', 'la', 'los', 'las', 'en', 'y', 'salto', 'saltos'];
+    return this.norm(s).split(' ').filter((w) => w && !stop.includes(w));
+  }
+  // Devuelve { kind: 'same' | 'similar', ex } si el nombre choca con alguno existente.
+  similar(name) {
+    const n = this.norm(name);
+    if (n.length < 3) return null;
+    const A = this.tokens(name);
+    const all = this.state.catalog.filter((c) => c.type !== 'run');
+    for (const ex of all) {
+      const B = this.tokens(ex.name);
+      if (this.norm(ex.name) === n || (A.length && A.length === B.length && A.every((w) => B.includes(w)))) return { kind: 'same', ex };
+    }
+    for (const ex of all) {
+      const B = this.tokens(ex.name);
+      if (!A.length || !B.length) continue;
+      const inter = A.filter((w) => B.includes(w)).length;
+      if (inter / Math.min(A.length, B.length) >= 1) return { kind: 'similar', ex };
+    }
+    return null;
+  }
+  defaultsFor(t) {
+    return { rest: t === 'gym' ? 90 : (t === 'sin' || t === 'lanzamiento' ? 120 : t === 'pertiga' ? 240 : 180), ap: t === 'multi' ? 5 : t === 'altura' ? 9 : t === 'pertiga' ? 14 : 12 };
+  }
+  fmtW(g) { return g < 1000 ? g + ' g' : String(parseFloat((g / 1000).toFixed(3))).replace('.', ',') + ' kg'; }
+  parseKg(s) { const v = parseFloat(String(s).replace(',', '.')); if (!(v > 0)) return null; const g = Math.round(v * 1000); return g < 100 || g > 30000 ? null : g; }
+  groupOf(t) { return t === 'gym' ? 'Gimnasio' : t === 'run' ? 'Carrera' : (t === 'carrera' || t === 'sin' || t === 'multi') ? 'Saltos horizontales' : (t === 'altura' || t === 'pertiga') ? 'Saltos verticales' : 'Lanzamientos'; }
+  subOf(c) {
+    const i = this.typeInfo(c.type);
+    if (c.type === 'gym') return c.zona + ' · ' + c.patron + ' · ' + c.rol;
+    if (c.type === 'run') return 'Bloques por distancia, tiempos y recuperaciones';
+    if (c.type === 'lanzamiento') return 'Pesos: ' + (c.ws || []).map((w) => this.fmtW(w)).join(' · ');
+    if (c.type === 'sin') return i.tag;
+    return i.tag + (c.ap ? ' · ' + (c.type === 'multi' ? c.ap + ' saltos' : c.ap + ' apoyos') : '');
+  }
+  mmss(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#16796B';
+    const S = this.state;
+    const t = S.type;
+    const info = t ? this.typeInfo(t) : null;
+    const sim = this.similar(S.name);
+    const blocked = !!sim && sim.kind === 'same';
+    const warn = !!sim && sim.kind === 'similar' && !S.ignoreSim;
+    const nameOk = S.name.trim().length >= 2;
+    const canCreate = nameOk && !!t && !blocked && !warn && !(t === 'lanzamiento' && !S.ws.length);
+    const chip = (list, key, label) => list.map((v) => ({
+      txt: v, bg: S[key] === v ? accent : '#F1EFE8', color: S[key] === v ? '#FFFFFF' : '#1F2421',
+      pick: () => this.setState({ [key]: v, ...(key === 'rol' ? { rest: v === 'Principal' ? 180 : (v === 'Transición' ? 60 : 90) } : {}) })
+    }));
+
+    let simTxt = '', simBg = '#FAEEDA', simBorder = '#EFD2A0', simColor = '#633806';
+    if (sim && sim.kind === 'same') {
+      simTxt = 'Ya existe «' + sim.ex.name + '». Elige otro nombre para la variante, por ejemplo añadiendo qué la distingue.';
+      simBg = '#FCEBEB'; simBorder = '#F1D0D0'; simColor = '#791F1F';
+    } else if (sim) {
+      simTxt = 'Ya tienes uno parecido: «' + sim.ex.name + '». Si es el mismo, úsalo y tus marcas siguen juntas. Si es una variante (otra plataforma, otro peso), créalo aparte: sus marcas no se mezclarán.';
+    }
+
+    const mkType = (k) => {
+      const i = this.typeInfo(k), on = t === k;
+      return { txt: i.txt, desc: i.desc, bg: on ? accent : '#FFFFFF', border: on ? '1px solid ' + accent : '1px solid #E5E3DC',
+        color: on ? '#FFFFFF' : '#1F2421', sub: on ? '#E1F5EE' : '#6B6F6C',
+        pick: () => this.setState(Object.assign({ type: k }, this.defaultsFor(k), k === 'gym' ? { rol: 'Complementario' } : {})) };
+    };
+    const typeGroups = [
+      { title: 'Gimnasio', items: ['gym'].map(mkType) },
+      { title: 'Saltos horizontales', items: ['carrera', 'sin', 'multi'].map(mkType) },
+      { title: 'Saltos verticales', items: ['altura', 'pertiga'].map(mkType) },
+      { title: 'Lanzamientos', items: ['lanzamiento'].map(mkType) }
+    ];
+
+    const isGym = t === 'gym';
+    const hasAp = t === 'carrera' || t === 'multi' || t === 'altura' || t === 'pertiga';
+    let hint = '';
+    if (!nameOk) hint = 'Escribe un nombre.'; else if (!t) hint = 'Elige un tipo.'; else if (blocked) hint = 'Cambia el nombre: ya existe.'; else if (warn) hint = 'Decide arriba si usas el parecido o lo creas aparte.';
+
+    const dupList = S.catalog.filter((c) => c.type !== 'run').map((c) => {
+      const i = this.typeInfo(c.type);
+      return { name: c.name, tag: i.tag + (c.type === 'gym' ? ' · ' + c.rol : ''),
+        pick: () => this.setState({
+          dupOf: c.name, name: c.name, type: c.type, rol: c.rol || 'Complementario', patron: c.patron || 'Empuje', zona: c.zona || 'Superior',
+          modal: c.modal || 'Peso libre', rest: c.rest, ap: c.ap || 12, ignoreSim: false, sheet: null,
+          ws: (c.ws || [4000, 5000, 6000, 7260]).slice(), w: c.w || 6000, g: c.g || 'c'
+        }) };
+    });
+
+
+    // ---- vista lista: clasificada por tipo, con búsqueda y filtro ----
+    const GROUPS = ['Gimnasio', 'Carrera', 'Saltos horizontales', 'Saltos verticales', 'Lanzamientos'];
+    const qn = this.norm(S.q);
+    const visible = S.catalog.filter((c) => (S.filt === 'all' || this.groupOf(c.type) === S.filt) && (!qn || this.norm(c.name).includes(qn)));
+    const itemVals = (c) => {
+      const inS = S.inSes.includes(c.name), on = S.sel.includes(c.name);
+      return {
+        name: c.name, sub: this.subOf(c),
+        bg: on ? '#E1F5EE' : '#FFFFFF', border: on ? '1px solid ' + accent : '1px solid #E5E3DC', op: inS ? 0.55 : 1,
+        dot: inS ? '✓' : (on ? '✓' : ''), dotBg: inS ? '#B4B2A9' : (on ? accent : '#FFFFFF'), dotBorder: inS || on ? 'none' : '1.5px solid #C9C6BB',
+        badgeShow: inS || c.mine ? 'block' : 'none', badge: inS ? 'En la sesión' : 'Tuyo',
+        badgeColor: inS ? '#5F5E5A' : '#3C3489', badgeBg: inS ? '#F1EFE8' : '#EEEDFE',
+        tap: () => {
+          if (this.state.inSes.includes(c.name)) return;
+          const cur = this.state.sel;
+          this.setState({ sel: cur.includes(c.name) ? cur.filter((n) => n !== c.name) : cur.concat([c.name]), toast: '' });
+        }
+      };
+    };
+    const groups = GROUPS.map((g) => ({ g, its: visible.filter((c) => this.groupOf(c.type) === g) })).filter((x) => x.its.length)
+      .map((x) => ({ title: x.g + ' · ' + x.its.length, items: x.its.map(itemVals) }));
+    const filters = [['all', 'Todos']].concat(GROUPS.map((g) => [g, g])).map(([k, txt]) => ({
+      txt, bg: S.filt === k ? accent : '#F1EFE8', color: S.filt === k ? '#FFFFFF' : '#1F2421', pick: () => this.setState({ filt: k })
+    }));
+    const selN = S.sel.length;
+
+    return {
+      accent,
+      openDup: () => this.setState({ sheet: 'dup' }),
+      closeSheet: () => this.setState({ sheet: null }),
+      sheetDup: S.sheet === 'dup', sheetAdded: S.sheet === 'added',
+      dupList,
+      dupShow: S.dupOf ? 'flex' : 'none', dupName: S.dupOf || '',
+      clearDup: () => this.setState({ dupOf: null, name: '', ignoreSim: false }),
+      name: S.name,
+      nameInput: (e) => this.setState({ name: e.target.value, ignoreSim: false }),
+      nameBorder: blocked ? '#D63C3C' : (warn ? '#C98A2B' : '#D8D6CE'),
+      simShow: sim && !(sim.kind === 'similar' && S.ignoreSim) ? 'flex' : 'none', simTxt, simBg, simBorder, simColor,
+      simBtnsShow: warn ? 'flex' : 'none', simName: sim ? sim.ex.name : '',
+      useSimilar: () => this.setState({ name: '', dupOf: null, ignoreSim: false, sheet: null }),
+      ignoreSimilar: () => this.setState({ ignoreSim: true }),
+      typeGroups,
+      recShow: info ? 'flex' : 'none', recChips: info ? info.rec : [],
+      gymShow: isGym ? 'flex' : 'none',
+      roles: chip(['Principal', 'Complementario', 'Transición'], 'rol'),
+      roleNote: S.rol === 'Principal' ? 'Ejercicio de fuerza clave: se mide y cuenta para volumen y % del PR.'
+        : S.rol === 'Complementario' ? 'Trabajo de apoyo: se mide y cuenta para el volumen.' : 'No se mide: solo se anotan las repeticiones. No cuenta en volumen ni en %.',
+      patrons: chip(['Empuje', 'Tracción'], 'patron'), zones: chip(['Superior', 'Inferior'], 'zona'), modals: chip(['Peso libre', 'Máquina', 'Calistenia'], 'modal'),
+      apShow: hasAp ? 'flex' : 'none', apLabel: t === 'multi' ? 'Nº de saltos por defecto' : 'Apoyos de carrera por defecto', ap: S.ap,
+      apMinus: () => this.setState({ ap: Math.max(t === 'multi' ? 2 : 1, this.state.ap - 1) }),
+      apPlus: () => this.setState({ ap: Math.min(60, this.state.ap + 1) }),
+      lanShow: t === 'lanzamiento' ? 'flex' : 'none',
+      lanPresets: [['Peso', [4000, 5000, 6000, 7260], 6000, 'c'], ['Disco', [1000, 1500, 1750, 2000], 1750, 'c'], ['Martillo', [4000, 5000, 6000, 7260], 6000, 'c'],
+        ['Jabalina', [600, 700, 800], 700, 'c'], ['Balón', [3000, 4000, 5000, 6000], 4000, 'p']].map(([label, ws, w, g]) => ({ label, press: () => this.setState({ ws: ws.slice(), w, g }) })),
+      lanWs: S.ws.map((w) => ({ label: this.fmtW(w), bg: S.w === w ? accent : '#FFFFFF', color: S.w === w ? '#FFFFFF' : '#1F2421', border: S.w === w ? accent : '#D8D6CE', press: () => this.setState({ w }) })),
+      lanDel: S.ws.map((w) => ({ label: this.fmtW(w) + ' ✕', press: () => {
+        const ws = this.state.ws.filter((v) => v !== w);
+        if (!ws.length) return;
+        this.setState({ ws, w: this.state.w === w ? ws[0] : this.state.w });
+      } })),
+      wIn: S.wIn, wInBorder: S.wInErr ? '#D63C3C' : '#D8D6CE',
+      wInput: (e) => this.setState({ wIn: e.target.value, wInErr: false }),
+      wSave: () => {
+        const w = this.parseKg(this.state.wIn);
+        if (w == null) { this.setState({ wInErr: true }); return; }
+        this.setState({ ws: Array.from(new Set(this.state.ws.concat([w]))).sort((a, b) => a - b), w, wIn: '', wInErr: false });
+      },
+      lanGC: () => this.setState({ g: 'c' }), lanGP: () => this.setState({ g: 'p' }),
+      lanGCBg: S.g === 'c' ? accent : '#F1EFE8', lanGCColor: S.g === 'c' ? '#FFFFFF' : '#1F2421',
+      lanGPBg: S.g === 'p' ? accent : '#F1EFE8', lanGPColor: S.g === 'p' ? '#FFFFFF' : '#1F2421',
+      restShow: t ? 'flex' : 'none', restTxt: this.mmss(S.rest),
+      restMinus: () => this.setState({ rest: Math.max(15, this.state.rest - 15) }),
+      restPlus: () => this.setState({ rest: Math.min(600, this.state.rest + 15) }),
+      hintShow: hint ? 'block' : 'none', hint,
+      createBg: canCreate ? accent : '#D8D6CE', createColor: canCreate ? '#FFFFFF' : '#888780',
+      create: () => {
+        if (!canCreate) return;
+        const ex = { name: S.name.trim(), type: t, rol: S.rol, patron: S.patron, zona: S.zona, modal: S.modal, rest: S.rest, ap: hasAp ? S.ap : 0, mine: true };
+        if (t === 'lanzamiento') { ex.ws = S.ws.slice(); ex.w = S.w; ex.g = S.g; }
+        // Se guarda en la lista y queda marcado para añadirlo a la sesión (como en Gymbook).
+        this.setState({ catalog: this.state.catalog.concat([ex]), sel: this.state.sel.concat([ex.name]), view: 'list', filt: 'all', q: '',
+          toast: '«' + ex.name + '» creado: ya está en tu lista y marcado para añadirlo a la sesión.',
+          name: '', type: null, dupOf: null, ignoreSim: false });
+      },
+      // vista lista
+      listShow: S.view === 'list' ? 'flex' : 'none', newShow: S.view === 'new' ? 'flex' : 'none',
+      toList: () => this.setState({ view: 'list' }), toNew: () => this.setState({ view: 'new', toast: '' }),
+      q: S.q, qInput: (e) => this.setState({ q: e.target.value, toast: '' }),
+      filters, groups,
+      toastShow: S.toast ? 'block' : 'none', toast: S.toast,
+      emptyShow: !visible.length && qn ? 'flex' : 'none',
+      createFromSearch: () => this.setState({ view: 'new', name: this.state.q.trim(), q: '', ignoreSim: false }),
+      addBg: selN ? accent : '#D8D6CE', addColor: selN ? '#FFFFFF' : '#888780',
+      addTxt: selN ? 'Añadir ' + selN + (selN === 1 ? ' ejercicio' : ' ejercicios') + ' a la sesión' : 'Marca uno o más ejercicios',
+      confirmAdd: () => {
+        if (!this.state.sel.length) return;
+        this.setState({ inSes: this.state.inSes.concat(this.state.sel), addedNames: this.state.sel.slice(), sel: [], toast: '', sheet: 'added' });
+      },
+      addedList: S.addedNames.map((n) => { const c = S.catalog.find((x) => x.name === n); return { name: n, where: c ? 'Sección: ' + this.groupOf(c.type) : '' }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>
