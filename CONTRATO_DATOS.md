@@ -318,9 +318,12 @@ En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **se
 ## 10. Persistencia
 
 - **Almacén:** IndexedDB. Un almacén por entidad (`ajustes`, `ejercicios`, `ciclos`, `semanas`, `sesiones`, `referencias`, `competiciones`). La sesión se guarda entera como un documento.
+- **Almacenes auxiliares** (no son entidades: no van en la copia de seguridad ni en el Excel, y no tienen `version_esquema` propio):
+  - `meta`: dos fechas para el aviso de copia, `ultima_copia_ms` (cuándo se exportó la última copia; `null` si nunca) y `cambios_sin_copia_desde_ms` (primer cambio de datos posterior a esa copia; `null` si no hay datos nuevos). Crear los datos iniciales y migrar no cuentan como cambio.
+  - `copias_automaticas`: copias que la app guarda sola antes de una operación arriesgada (por ahora, antes de migrar; sección 13). Cada una lleva `id`, `creado_en`, `motivo` (por ejemplo «antes de migrar del esquema 1 al 2») y `texto`, la copia de 11.1 entera. **Se guardan solo las tres últimas**: al guardar la cuarta se borra la más antigua.
 - **Autoguardado obligatorio:** cada cambio en una sesión en curso se escribe en IndexedDB (máximo 1 s de retraso). Si el navegador se cierra o Android mata la pestaña, al abrir la app se ofrece **continuar el entreno**.
 - Al instalar y al guardar el primer entreno se pide `navigator.storage.persist()`.
-- **Aviso de copia de seguridad:** el navegador puede borrar datos locales. La app recuerda exportar si han pasado más de 14 días desde la última copia con datos nuevos.
+- **Aviso de copia de seguridad:** el navegador puede borrar datos locales. La app recuerda exportar si hay datos nuevos sin copiar y han pasado más de 14 días desde la última copia (si nunca se hizo, desde el primer cambio). La copia cuenta como hecha al generar el archivo.
 - No hay servidor, ni cuentas, ni red. Todo funciona sin conexión.
 
 ---
@@ -354,6 +357,8 @@ En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **se
    - **Dos borradores:** se queda el más reciente y el otro se descarta.
 
    Ejemplo: el móvil crea la semana del 7 de diciembre (`sem_a`, actualizada el día 7) y la tableta también (`sem_b`, actualizada el día 8). Tras fusionar solo queda `sem_b`.
+
+   **Reemplazar todo con un entreno en curso.** Reemplazar borra también el borrador. Si hay un entreno en curso, la app no reemplaza sin antes avisar y pedir confirmación expresa (por ejemplo: «Tienes un entreno en curso (Velocidad + pesas, empezado a las 17:30). Si reemplazas todo, se perderá. ¿Reemplazar igualmente?»). Sin esa confirmación no se escribe nada. Fusionar no lo necesita: el borrador del dispositivo se conserva (salvo choque con otro borrador más reciente, arriba).
 4. Tras importar, recalcular los `pr`.
 5. Los ejercicios predefinidos (anexo A) que no vengan en el archivo se vuelven a crear.
 
@@ -489,6 +494,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-12 | Decisiones previas cerradas: marcas previas a mano (`Referencia` generalizada con `seccion`, `origen`, `nota`), clave de carrera `distancia|clavos`, semana deducida de la fecha (se elimina `semana_id`), recuperaciones en segundos, `rpe` por serie en carrera, columna «anterior» de la semana previa, 1RM estimado en el Resumen. Aún sin datos reales: no sube `version_esquema`. |
 | 1 | 2026-12-12 | La fusión resuelve los choques de unicidad (semanas, ejercicios, borradores) y gana el `actualizado_en` más reciente; un ejercicio descartado reasigna sus sesiones, referencias y variantes al que queda (11.2). Sección 12 corregida: la referencia no tiene `ejercicio_id`; en gimnasio su `clave` es un `ejercicio_id` que debe existir. Una referencia creada durante una sesión en curso no cambia los pesos planeados de esa sesión: se aplica desde la siguiente (4.6). No cambia la estructura: no sube `version_esquema`. |
 | 1 | 2026-12-12 | Peso planeado en % sin referencia vigente: no se propone peso (5.1). Columna «anterior»: un ejercicio repetido en la sesión se empareja por orden de aparición (9). No cambia la estructura: no sube `version_esquema`. |
+| 1 | 2026-12-12 | Persistencia: se documentan los almacenes auxiliares `meta` y `copias_automaticas` (solo las tres últimas copias) y se precisa el aviso de copia (10). «Reemplazar todo» con un entreno en curso exige aviso y confirmación (11.2). No cambia los datos guardados ni la copia: no sube `version_esquema`. |
 
 ---
 
