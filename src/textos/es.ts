@@ -49,6 +49,8 @@ export const es = {
     sinSemana: 'Sin definir',
     cambiarSemana: (semana: string) => `Cambiar el tipo de la semana: ${semana}`,
     etiquetaSemana: (tipo: string) => `Semana · ${tipo}`,
+    mesAnterior: 'Mes anterior',
+    mesSiguiente: 'Mes siguiente',
     estaSemana: (n: number) => `Esta semana: ${cuenta(n, 'entreno', 'entrenos')}`,
     diaAria: (fecha: string, entrenos: number) => (entrenos > 0 ? `${fecha} · ${cuenta(entrenos, 'entreno', 'entrenos')}` : fecha),
     /** Detrás de los puntos de un día con más entrenos de los que caben. */

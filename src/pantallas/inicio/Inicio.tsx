@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { DIAS_AVISO_COPIA } from '../../almacen/copias';
-import { lunesDe } from '../../dominio/fechas';
+import { limitesDelMes, lunesDe, primeroDelMes } from '../../dominio/fechas';
 import {
   diasDeLaSemana,
   formatearDia,
@@ -56,12 +56,15 @@ export function Inicio(props: Props) {
   const { datos, borrador, hoy, alIniciar, alContinuar, alElegirTipoSemana } = props;
   const [hoja, setHoja] = useState<HojaAbierta>(null);
   const [elegido, setElegido] = useState<Fecha>(hoy);
+  /** Primer día del mes que enseña el calendario; las flechas lo mueven. */
+  const [mes, setMes] = useState<Fecha>(() => primeroDelMes(hoy));
   const tipos = datos.ajustes.tipos_semana;
   const lunesHoy = lunesDe(hoy);
   const semanaHoy = semanaDeFecha(datos.semanas, hoy);
   const sugerida = sugerirTipoSemana(tipos, datos.semanas, lunesHoy);
-  const ciclo = semanaHoy?.ciclo_id ? (datos.ciclos.find((c) => c.id === semanaHoy.ciclo_id) ?? null) : cicloDeFecha(datos.ciclos, hoy);
-  const filas = filasDelMes(hoy, datos.semanas);
+  const esMesDeHoy = mes === primeroDelMes(hoy);
+  const ciclo = esMesDeHoy ? cicloDeHoy(datos, hoy) : cicloDelMes(datos, mes);
+  const filas = filasDelMes(mes, datos.semanas);
   const cerrar = () => setHoja(null);
   const abrirInicio = () => setHoja({ tipo: 'inicio' });
 
@@ -131,7 +134,15 @@ export function Inicio(props: Props) {
 
         <div class="tarjeta">
           <div class="tarjeta-cabecera">
-            <span class="tarjeta-titulo">{mayusculaInicial(formatearMesAnio(hoy))}</span>
+            <span class="calendario-mes">
+              <button class="calendario-flecha" aria-label={es.inicio.mesAnterior} onClick={() => setMes(primeroDelMes(mes, -1))}>
+                ‹
+              </button>
+              <span class="tarjeta-titulo">{mayusculaInicial(formatearMesAnio(mes))}</span>
+              <button class="calendario-flecha" aria-label={es.inicio.mesSiguiente} onClick={() => setMes(primeroDelMes(mes, 1))}>
+                ›
+              </button>
+            </span>
             {ciclo && <span class="tarjeta-nota">{ciclo.nombre}</span>}
           </div>
 
@@ -179,7 +190,6 @@ export function Inicio(props: Props) {
                         class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
                         aria-pressed={dia.fecha === elegido}
                         aria-label={es.inicio.diaAria(formatearFechaLarga(dia.fecha), entrenos)}
-                        disabled={!dia.delMes}
                         onClick={() => setElegido(dia.fecha)}
                       >
                         <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
@@ -323,6 +333,18 @@ function HojaSemana({ tipos, actual, sugerida, alElegir, alCerrar }: PropsHojaSe
       </button>
     </Hoja>
   );
+}
+
+/** El ciclo de hoy: el de su semana de carga o, si no tiene, el que abarca la fecha. */
+function cicloDeHoy(datos: Datos, hoy: Fecha) {
+  const semana = semanaDeFecha(datos.semanas, hoy);
+  return semana?.ciclo_id ? (datos.ciclos.find((c) => c.id === semana.ciclo_id) ?? null) : cicloDeFecha(datos.ciclos, hoy);
+}
+
+/** El ciclo de otro mes: el que abarca su primer día o, si no hay, su último día. */
+function cicloDelMes(datos: Datos, mes: Fecha) {
+  const { primero, ultimo } = limitesDelMes(mes);
+  return cicloDeFecha(datos.ciclos, primero) ?? cicloDeFecha(datos.ciclos, ultimo);
 }
 
 function TarjetaObjetivo({ objetivo, datos }: { objetivo: Objetivo; datos: Datos }) {

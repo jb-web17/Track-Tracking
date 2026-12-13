@@ -40,6 +40,15 @@ export function limitesDelMes(fecha: Fecha): { primero: Fecha; ultimo: Fecha } {
   return { primero, ultimo };
 }
 
+/**
+ * Primer día del mes que está `meses` meses antes (negativo) o después de la
+ * fecha: «2026-12-13» y -1 → «2026-11-01»; «2026-12-31» y +2 → «2027-02-01».
+ */
+export function primeroDelMes(fecha: Fecha, meses = 0): Fecha {
+  const d = aUTC(fecha);
+  return deUTC(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + meses, 1)));
+}
+
 /** Días de `desde` a `hasta` («2026-12-01» a «2026-12-08» → 7). */
 export function diasEntre(desde: Fecha, hasta: Fecha): number {
   return Math.round((aUTC(hasta).getTime() - aUTC(desde).getTime()) / 86_400_000);

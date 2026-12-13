@@ -406,6 +406,32 @@ button:disabled {
   align-items: center;
 }
 
+/* «‹ Diciembre de 2026 ›»: las flechas cambian de mes. */
+.calendario-mes {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.calendario-flecha {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--texto);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 3px;
+}
+
+.calendario-flecha:active {
+  background: var(--gris-chip);
+}
+
 .calendario-etiqueta {
   width: 58px;
   flex-shrink: 0;

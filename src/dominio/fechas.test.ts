@@ -1,4 +1,4 @@
-import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
+import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, primeroDelMes, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
 
 describe('fechas', () => {
   it('valida el formato AAAA-MM-DD y que el día exista', () => {
@@ -41,6 +41,15 @@ describe('fechas para el calendario', () => {
   it('primer y último día del mes, también en febrero bisiesto', () => {
     expect(limitesDelMes('2026-12-13')).toEqual({ primero: '2026-12-01', ultimo: '2026-12-31' });
     expect(limitesDelMes('2028-02-10')).toEqual({ primero: '2028-02-01', ultimo: '2028-02-29' });
+  });
+
+  it('mes anterior y siguiente (flechas del calendario), también al cambiar de año', () => {
+    expect(primeroDelMes('2026-12-13')).toBe('2026-12-01');
+    expect(primeroDelMes('2026-12-13', -1)).toBe('2026-11-01');
+    expect(primeroDelMes('2026-12-31', 1)).toBe('2027-01-01');
+    expect(primeroDelMes('2027-01-31', -2)).toBe('2026-11-01');
+    // El 31 no se desborda al mes siguiente: de enero a febrero es febrero.
+    expect(primeroDelMes('2027-01-31', 1)).toBe('2027-02-01');
   });
 
   it('días entre dos fechas', () => {
