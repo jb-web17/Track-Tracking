@@ -1,0 +1,57 @@
+// Lo que la pantalla Sesión calcula para enseñar, sin interfaz: el estado de
+// cada tarjeta de sección y cómo se describe un PR. Se prueba aparte.
+import { es, IDIOMA } from '../../textos/es';
+import { formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
+import type { SerieEnContexto } from '../../dominio/series';
+import type { Progreso } from '../../dominio/sesion';
+import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert } from '../../dominio/tipos';
+
+export type EstadoTarjeta = 'pendiente' | 'en_curso' | 'hecha';
+
+/** «Pendiente» si no se ha hecho nada, «Hecha» si está todo, «En curso» si va a medias. */
+export function estadoDeProgreso(p: Progreso): EstadoTarjeta {
+  if (p.total === 0 || p.hechas === 0) return 'pendiente';
+  return p.hechas >= p.total ? 'hecha' : 'en_curso';
+}
+
+/** «3 ejercicios · Salto de longitud · Pies juntos · Multisaltos»; desde el cuarto, «· +1». */
+export function resumenEjercicios(seccion: Seccion): string {
+  const nombres = seccion.ejercicios.map((e) => e.nombre);
+  const vistos = nombres.slice(0, 3);
+  if (nombres.length > 3) vistos.push(es.sesion.masEjercicios(nombres.length - 3));
+  return es.sesion.detalle.partes([es.sesion.ejercicios(nombres.length), ...vistos]);
+}
+
+/** Cómo se enseña un PR en la pantalla final: «Salto de longitud» y «6,52 m · 12 apoyos · con clavos». */
+export function describirPR(ctx: SerieEnContexto): { ejercicio: string; detalle: string } {
+  const clavos = (c: boolean) => (c ? es.sesion.detalle.conClavos : es.sesion.detalle.sinClavos);
+  let partes: string[] = [];
+  switch (ctx.seccion) {
+    case 'carrera': {
+      const s = ctx.serie as SerieCarrera;
+      partes = [formatearTiempo(s.tiempo_cs ?? 0), formatearMetros(s.distancia_m ?? 0), clavos(s.clavos)];
+      break;
+    }
+    case 'horiz': {
+      const s = ctx.serie as SerieHoriz;
+      partes = [formatearMarca(s.distancia_cm ?? 0), es.sesion.detalle.apoyos(s.apoyos), clavos(s.clavos)];
+      break;
+    }
+    case 'vert': {
+      const s = ctx.serie as SerieVert;
+      partes = [formatearMarca(s.altura_cm ?? 0), clavos(s.clavos)];
+      break;
+    }
+    case 'lanz': {
+      const s = ctx.serie as SerieLanz;
+      partes = [formatearMarca(s.distancia_cm ?? 0), ...(s.peso_g ? [formatearPesoArtefacto(s.peso_g)] : []), es.gestos[s.gesto].toLocaleLowerCase(IDIOMA)];
+      break;
+    }
+    case 'gym': {
+      const s = ctx.serie as SerieGym;
+      partes = [es.sesion.detalle.kgPorReps(formatearKg(s.kg ?? 0), s.reps ?? 0)];
+      break;
+    }
+  }
+  return { ejercicio: ctx.ejercicio.nombre, detalle: es.sesion.detalle.partes(partes) };
+}
