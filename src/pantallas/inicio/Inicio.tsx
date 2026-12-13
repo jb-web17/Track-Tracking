@@ -1,5 +1,6 @@
 // Pantalla de inicio (boceto/Inicio.dc.html): entrenos de hoy, iniciar o
-// continuar el entreno, calendario de semanas de carga y objetivo.
+// continuar el entreno, calendario de semanas de carga y objetivo. Desde la
+// lista de un día se edita un entreno guardado o se añade uno pasado (4.4.1).
 // La semana de carga no es un tipo de sesión: tiene muchos entrenos (incluso dos
 // el mismo día), así que va como etiqueta del calendario y no en el titular.
 import { useMemo, useState } from 'preact/hooks';
@@ -7,7 +8,7 @@ import { es } from '../../textos/es';
 import { DIAS_AVISO_COPIA } from '../../almacen/copias';
 import type { Entrega } from '../datos/entregar';
 import { mensajeCopia, type Mensaje } from '../datos/logica';
-import { limitesDelMes, lunesDe, primeroDelMes } from '../../dominio/fechas';
+import { instanteLocal, limitesDelMes, lunesDe, primeroDelMes } from '../../dominio/fechas';
 import {
   diasDeLaSemana,
   formatearDia,
@@ -23,8 +24,10 @@ import {
 import { progresoObjetivo } from '../../dominio/objetivo';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { cicloDeFecha, sugerirTipoSemana } from '../../dominio/semanas';
+import { errorDeMomento, horaPorDefecto, progresoSesion } from '../../dominio/sesion';
 import type { Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
 import { COLOR_SECCION, Hoja } from '../comunes';
+import { leerHora, valorHora } from '../sesion/edicion';
 import { colorTipoSemana, entrenosDeLaSemana, filasDelMes, guardadasPorDia, puntosDelDia, sesionesDelDia } from './calendario';
 
 export type OpcionInicio = 'gym' | 'carrera' | 'saltos' | 'lanz' | 'libre';
@@ -41,8 +44,20 @@ interface Props {
   datos: Datos;
   borrador: Sesion | null;
   hoy: Fecha;
+  ahora: number;
+  /** El día cuyos entrenos se ven debajo del calendario. */
+  elegido: Fecha;
+  alElegirDia: (fecha: Fecha) => void;
+  /** Primer día del mes que enseña el calendario; las flechas lo mueven. */
+  mes: Fecha;
+  alCambiarMes: (mes: Fecha) => void;
   alIniciar: (opcion: OpcionInicio) => void;
   alContinuar: () => void;
+  /** Abre un entreno guardado en modo edición (4.4.1). */
+  alEditar: (sesion: Sesion) => void;
+  /** «Añadir entreno este día», con la hora elegida (4.4.1). */
+  alAnadirPasado: (fecha: Fecha, inicio_ms: number) => void;
+  alDescartarEnCurso: () => Promise<void>;
   alElegirTipoSemana: (lunes: Fecha, tipo: string) => Promise<void>;
   /** Hace más de 14 días de la última copia y hay cambios (sección 10). */
   avisoCopia: boolean;
@@ -52,10 +67,10 @@ interface Props {
   alAbrirDatos: () => void;
 }
 
-type HojaAbierta = null | { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha };
+type HojaAbierta = null | { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha } | { tipo: 'hora' | 'enCurso'; fecha: Fecha };
 
 export function Inicio(props: Props) {
-  const { datos, borrador, hoy, alIniciar, alContinuar, alElegirTipoSemana } = props;
+  const { datos, borrador, hoy, elegido, mes, alIniciar, alContinuar, alElegirTipoSemana } = props;
   const [hoja, setHoja] = useState<HojaAbierta>(null);
   /** Lo que pasó al tocar «Guardar copia» en el aviso: si se canceló o falló, se dice ahí mismo. */
   const [copia, setCopia] = useState<{ ocupado: boolean; mensaje: Mensaje | null }>({ ocupado: false, mensaje: null });
@@ -63,9 +78,6 @@ export function Inicio(props: Props) {
     setCopia({ ocupado: true, mensaje: { texto: es.datos.copia.generando, tono: 'neutro' } });
     setCopia({ ocupado: false, mensaje: mensajeCopia(await props.alGuardarCopia()) });
   };
-  const [elegido, setElegido] = useState<Fecha>(hoy);
-  /** Primer día del mes que enseña el calendario; las flechas lo mueven. */
-  const [mes, setMes] = useState<Fecha>(() => primeroDelMes(hoy));
   const tipos = datos.ajustes.tipos_semana;
   const lunesHoy = lunesDe(hoy);
   const semanaHoy = semanaDeFecha(datos.semanas, hoy);
@@ -144,11 +156,11 @@ export function Inicio(props: Props) {
         <div class="tarjeta">
           <div class="tarjeta-cabecera">
             <span class="calendario-mes">
-              <button class="calendario-flecha" aria-label={es.inicio.mesAnterior} onClick={() => setMes(primeroDelMes(mes, -1))}>
+              <button class="calendario-flecha" aria-label={es.inicio.mesAnterior} onClick={() => props.alCambiarMes(primeroDelMes(mes, -1))}>
                 ‹
               </button>
               <span class="tarjeta-titulo">{mayusculaInicial(formatearMesAnio(mes))}</span>
-              <button class="calendario-flecha" aria-label={es.inicio.mesSiguiente} onClick={() => setMes(primeroDelMes(mes, 1))}>
+              <button class="calendario-flecha" aria-label={es.inicio.mesSiguiente} onClick={() => props.alCambiarMes(primeroDelMes(mes, 1))}>
                 ›
               </button>
             </span>
@@ -199,7 +211,7 @@ export function Inicio(props: Props) {
                         class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
                         aria-pressed={dia.fecha === elegido}
                         aria-label={es.inicio.diaAria(formatearFechaLarga(dia.fecha), entrenos)}
-                        onClick={() => setElegido(dia.fecha)}
+                        onClick={() => props.alElegirDia(dia.fecha)}
                       >
                         <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
                         {/* Un punto por entreno guardado; siempre ocupa su sitio para que los números no bailen. */}
@@ -226,7 +238,14 @@ export function Inicio(props: Props) {
             ))}
           </div>
 
-          <DiaElegido fecha={elegido} sesiones={delDia} alContinuar={alContinuar} />
+          <DiaElegido
+            fecha={elegido}
+            hoy={hoy}
+            sesiones={delDia}
+            alContinuar={alContinuar}
+            alEditar={props.alEditar}
+            alAnadir={() => setHoja({ tipo: borrador ? 'enCurso' : 'hora', fecha: elegido })}
+          />
         </div>
 
         {datos.ajustes.objetivo && <TarjetaObjetivo objetivo={datos.ajustes.objetivo} datos={datos} />}
@@ -256,6 +275,52 @@ export function Inicio(props: Props) {
         </Hoja>
       )}
 
+      {hoja?.tipo === 'hora' && (
+        <HojaHora
+          fecha={hoja.fecha}
+          ahora={props.ahora}
+          alAnadir={(inicio) => {
+            cerrar();
+            props.alAnadirPasado(hoja.fecha, inicio);
+          }}
+          alCerrar={cerrar}
+        />
+      )}
+
+      {hoja?.tipo === 'enCurso' && borrador && (
+        <Hoja
+          titulo={es.edicion.hojaEnCurso.titulo}
+          sub={es.edicion.hojaEnCurso.sub(borrador.titulo.trim() || es.inicio.sinTitulo, formatearHora(borrador.inicio_ms))}
+          alCerrar={cerrar}
+          sinCruz
+        >
+          {/* Descartar no se puede deshacer: lo dice como la hoja de «Descartar este entreno». */}
+          <p class="hoja-texto">{es.sesion.hojaDescartar.aviso(progresoSesion(borrador).hechas)}</p>
+          <button
+            class="boton boton-acento"
+            onClick={() => {
+              cerrar();
+              alContinuar();
+            }}
+          >
+            {es.edicion.hojaEnCurso.ir}
+          </button>
+          <button
+            class="boton boton-borde boton-borde-peligro"
+            onClick={async () => {
+              const fecha = hoja.fecha;
+              await props.alDescartarEnCurso();
+              setHoja({ tipo: 'hora', fecha });
+            }}
+          >
+            {es.edicion.hojaEnCurso.descartar}
+          </button>
+          <button class="boton-texto" onClick={cerrar}>
+            {es.navegacion.cancelar}
+          </button>
+        </Hoja>
+      )}
+
       {hoja?.tipo === 'semana' && (
         <HojaSemana
           tipos={tipos}
@@ -274,16 +339,20 @@ export function Inicio(props: Props) {
 
 interface PropsDiaElegido {
   fecha: Fecha;
+  hoy: Fecha;
   /** Los entrenos de ese día, por hora: guardados y el que está en curso. */
   sesiones: Sesion[];
   alContinuar: () => void;
+  alEditar: (sesion: Sesion) => void;
+  alAnadir: () => void;
 }
 
 /**
  * Debajo del calendario: los entrenos del día elegido, con su título y su hora.
- * El que está en curso se marca y se continúa tocándolo.
+ * El que está en curso se marca y se continúa tocándolo; uno guardado se abre
+ * para editarlo. Hoy o un día pasado, se puede añadir otro (nunca en el futuro).
  */
-function DiaElegido({ fecha, sesiones, alContinuar }: PropsDiaElegido) {
+function DiaElegido({ fecha, hoy, sesiones, alContinuar, alEditar, alAnadir }: PropsDiaElegido) {
   return (
     <div class="dia-elegido">
       <div class="dia-elegido-fecha">{mayusculaInicial(formatearFechaCorta(fecha))}</div>
@@ -303,17 +372,59 @@ function DiaElegido({ fecha, sesiones, alContinuar }: PropsDiaElegido) {
                     <span class="dia-entreno-hora">{hora}</span>
                   </button>
                 ) : (
-                  <div class="dia-entreno">
+                  <button class="dia-entreno" aria-label={es.edicion.editarAria(titulo)} onClick={() => alEditar(s)}>
                     <span class="dia-entreno-titulo">{titulo}</span>
                     <span class="dia-entreno-hora">{hora}</span>
-                  </div>
+                    <span class="dia-entreno-flecha" aria-hidden="true">
+                      ›
+                    </span>
+                  </button>
                 )}
               </li>
             );
           })}
         </ul>
       )}
+      {fecha <= hoy && (
+        <button class="dia-anadir" onClick={alAnadir}>
+          + {es.edicion.anadirDia}
+        </button>
+      )}
     </div>
+  );
+}
+
+interface PropsHojaHora {
+  fecha: Fecha;
+  ahora: number;
+  alAnadir: (inicio_ms: number) => void;
+  alCerrar: () => void;
+}
+
+/** «¿A qué hora empezó?»: la hora propuesta (4.4.1), que se puede cambiar; nunca posterior a ahora. */
+function HojaHora({ fecha, ahora, alAnadir, alCerrar }: PropsHojaHora) {
+  const [texto, setTexto] = useState(() => valorHora(horaPorDefecto(fecha, ahora)));
+  const hora = leerHora(texto);
+  const inicio = hora ? instanteLocal(fecha, hora.horas, hora.minutos) : null;
+  const error = inicio === null ? es.edicion.horaNoValida : errorDeMomento(fecha, inicio, Date.now());
+  return (
+    <Hoja titulo={es.edicion.hojaHora.titulo} sub={es.edicion.hojaHora.sub(formatearFechaLarga(fecha))} alCerrar={alCerrar} sinCruz>
+      <label class="campo">
+        <span class="campo-nombre">{es.edicion.hojaHora.hora}</span>
+        <input class="entrada" type="time" value={texto} onInput={(e) => setTexto((e.target as HTMLInputElement).value)} />
+      </label>
+      {error && texto !== '' && (
+        <span class="error-texto" role="alert">
+          {error}
+        </span>
+      )}
+      <button class="boton boton-acento" disabled={error !== null || inicio === null} onClick={() => inicio !== null && alAnadir(inicio)}>
+        {es.edicion.hojaHora.anadir}
+      </button>
+      <button class="boton-texto" onClick={alCerrar}>
+        {es.navegacion.cancelar}
+      </button>
+    </Hoja>
   );
 }
 

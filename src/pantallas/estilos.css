@@ -133,6 +133,10 @@ button:disabled {
   color: #fff;
 }
 
+.boton-borde-peligro {
+  color: var(--rojo);
+}
+
 .boton-texto {
   background: none;
   border: none;
@@ -596,7 +600,24 @@ button:disabled {
 
 .dia-entreno.en-curso {
   background: var(--verde-claro);
-  cursor: pointer;
+}
+
+.dia-entreno-flecha {
+  color: #b4b2a9;
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* «+ Añadir entreno este día»: hoy o un día pasado (4.4.1). */
+.dia-anadir {
+  background: none;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acento);
+  text-align: left;
 }
 
 .dia-entreno-titulo {
@@ -742,6 +763,12 @@ button:disabled {
 
 .estado-guardado.error {
   color: var(--rojo);
+}
+
+/* Modo edición: la copia de trabajo no se autoguarda (4.4.1). */
+.estado-guardado.sin-guardar {
+  color: #c98a2b;
+  font-weight: 600;
 }
 
 .sesion-cifras {
@@ -997,6 +1024,37 @@ button:disabled {
 
 .entrada.aviso {
   border-color: #c98a2b;
+}
+
+/* Fecha y hora, una al lado de la otra. */
+.campos-fila {
+  display: flex;
+  gap: 10px;
+}
+
+.campos-fila .campo {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Un número con su unidad detrás: «75 min». */
+.campo-con-unidad {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.campo-con-unidad .entrada {
+  flex: 0 1 110px;
+}
+
+/* «Descartar cambios» y «Borrar entreno», al final del modo edición. */
+.terminar-enlaces {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .rpe {

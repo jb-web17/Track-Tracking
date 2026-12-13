@@ -175,6 +175,71 @@ export const es = {
     },
   },
 
+  /** Editar, añadir a posteriori y borrar entrenos (4.4.1). */
+  edicion: {
+    anadirDia: 'Añadir entreno este día',
+    editarAria: (titulo: string) => `Editar el entreno: ${titulo}`,
+    hojaHora: {
+      titulo: '¿A qué hora empezó?',
+      sub: (fecha: string) => `Entreno del ${fecha}. Basta con la hora aproximada.`,
+      hora: 'Hora de inicio',
+      anadir: 'Añadir entreno',
+    },
+    hojaEnCurso: {
+      titulo: 'Tienes un entreno en curso',
+      sub: (titulo: string, hora: string) => `${titulo}, empezado a las ${hora}. Solo puede haber uno a la vez: termínalo o descártalo antes de añadir otro.`,
+      ir: 'Ir al entreno en curso',
+      descartar: 'Descartarlo y añadir este',
+    },
+    titulo: 'Editar entreno',
+    entrenoPasado: 'Entreno añadido',
+    sinGuardar: 'Cambios sin guardar',
+    sinDuracion: '—',
+    guardarCambios: 'Guardar cambios',
+    guardando: 'Guardando…',
+    descartarCambios: 'Descartar cambios',
+    borrar: 'Borrar entreno',
+    fecha: 'Fecha',
+    hora: 'Hora de inicio',
+    duracion: 'Duración',
+    minutos: 'min',
+    duracionAyuda: 'En minutos. Déjala vacía si no te acuerdas.',
+    duracionNoValida: 'Escribe la duración en minutos, por ejemplo 75.',
+    horaNoValida: 'Elige la fecha y la hora.',
+    hojaSalir: {
+      titulo: '¿Descartar los cambios?',
+      sub: 'Lo que has cambiado en este entreno se perderá. Lo guardado queda como estaba.',
+      descartar: 'Descartar cambios',
+      seguir: 'Seguir editando',
+    },
+    hojaBorrar: {
+      titulo: '¿Borrar este entreno?',
+      sub: (titulo: string, fecha: string) => `Se borrará «${titulo}» del ${fecha}. No se puede deshacer.`,
+      boton: 'Borrar entreno',
+    },
+    hojaConfirmar: {
+      titulo: 'Esto cambia otros datos',
+      sub: 'Al guardar:',
+      guardar: 'Guardar cambios',
+      volver: 'Volver a editar',
+    },
+    prGana: (ejercicio: string, fecha: string, detalle: string) => `Pasa a ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
+    prPierde: (ejercicio: string, fecha: string, detalle: string) => `Deja de ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
+    marcaCambia: (nombre: string, antes: string, despues: string) => `Tu marca de ${nombre} pasa de ${antes} a ${despues}.`,
+    marcaSeMueve: (nombre: string, valor: string, fecha: string) => `Tu marca de ${nombre} (${valor}) pasa al ${fecha}.`,
+    marcaAMano: (nombre: string, valor: string) =>
+      `Tu marca de ${nombre} de ${valor} ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.`,
+    posteriores: (n: number, pesos: boolean, valor: string) =>
+      `${cuenta(n, 'entreno posterior', 'entrenos posteriores')} ${reglasPlural.select(n) === 'one' ? 'calculará' : 'calcularán'} ${pesos ? 'sus pesos' : 'sus objetivos'} con ${valor}.`,
+    semanaCreada: (fecha: string, tipo: string) => `La semana del ${fecha} se ha creado como ${tipo}. Puedes cambiarla en el calendario.`,
+    fin: {
+      guardado: 'Cambios guardados',
+      sub: (titulo: string, fecha: string) => `${titulo} · ${fecha}.`,
+      borrado: 'Entreno borrado',
+      subBorrado: (titulo: string, fecha: string) => `«${titulo}» del ${fecha} ya no está en tus entrenos.`,
+    },
+  },
+
   si: 'Sí',
   no: 'No',
 

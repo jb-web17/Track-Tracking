@@ -1,6 +1,7 @@
 // La app: abre los datos del dispositivo, guarda el entreno en curso con el
-// autoguardado (sección 10), hace el trabajo de «Tus datos» con el almacén
-// (copias, importar, Excel) y decide qué pantalla se ve.
+// autoguardado (sección 10), lleva la copia de trabajo de un entreno que se
+// edita (4.4.1), hace el trabajo de «Tus datos» con el almacén (copias,
+// importar, Excel) y decide qué pantalla se ve.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../textos/es';
 import { Almacen, type CopiaAutomatica, type Meta } from '../almacen/bd';
@@ -9,14 +10,15 @@ import { crearAutoguardado } from '../almacen/autoguardado';
 import { generarCopia, importarCopia, necesitaAvisoCopia, nombreArchivoCopiaAutomatica } from '../almacen/copias';
 import { exportarExcel } from '../almacen/exportarExcel';
 import { abiertaInstalada, pedirPersistencia } from '../almacen/persistencia';
-import { guardarBorrador, terminarEntreno, type ResultadoTerminarEntreno } from '../almacen/entreno';
-import { fechaLocal, inicioDelDiaSiguiente } from '../dominio/fechas';
+import { borrarEntreno, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoTerminarEntreno } from '../almacen/entreno';
+import { aplicarEdicion, borrarSesion, type ResultadoEdicion } from '../dominio/edicion';
+import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
-import { crearBorrador } from '../dominio/sesion';
+import { crearBorrador, crearBorradorAPosteriori } from '../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion } from '../dominio/tipos';
 import { Navegacion, Provisional, useAhora, type Pestana } from './comunes';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
-import { Sesion as PantallaSesion, type EstadoGuardado } from './sesion/Sesion';
+import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
 import { entornoNavegador, entregarArchivo, puedeCompartirArchivos, type Entrega } from './datos/entregar';
 
@@ -70,8 +72,17 @@ export function App() {
 type Ruta =
   | { nombre: Pestana }
   | { nombre: 'sesion' }
+  /** Modo edición de un entreno guardado (4.4.1). */
+  | { nombre: 'editar' }
   | { nombre: 'datos' }
-  | { nombre: 'provisional'; titulo: string };
+  /** Una pantalla aún sin construir; al volver se regresa a `volverA`. */
+  | { nombre: 'provisional'; titulo: string; volverA: 'sesion' | 'editar' };
+
+/** El entreno guardado que se edita y su copia de trabajo, que no se autoguarda (4.4.1). */
+interface Edicion {
+  original: Sesion;
+  copia: Sesion;
+}
 
 interface PropsAppAbierta {
   almacen: Almacen;
@@ -91,6 +102,10 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const [meta, setMeta] = useState<Meta | null>(null);
   const [copias, setCopias] = useState<CopiaAutomatica[]>([]);
   const puedeCompartir = useMemo(() => puedeCompartirArchivos(entornoNavegador(), 'copia.json', TIPO_JSON), []);
+  const [edicion, setEdicion] = useState<Edicion | null>(null);
+  // El día elegido y el mes del calendario viven aquí: al volver de editar un entreno, siguen donde estaban.
+  const [diaElegido, setDiaElegido] = useState<Fecha>(hoy);
+  const [mesCalendario, setMesCalendario] = useState<Fecha>(() => primeroDelMes(hoy));
 
   // El estado de la copia se relee al cambiar los datos o de pantalla (para el aviso de 14 días).
   useEffect(() => {
@@ -162,6 +177,48 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
       void auto.vaciar(); // el entreno existe en la base desde el primer momento
     }
     setRuta({ nombre: 'sesion' });
+  };
+
+  /** «Añadir entreno este día» (4.4.1): un borrador con esa fecha y esa hora. Solo si no hay otro en curso. */
+  const anadirPasado = (fecha: Fecha, inicio_ms: number) => {
+    if (borradorRef.current) return;
+    const nuevo = crearBorradorAPosteriori(crypto.randomUUID(), fecha, inicio_ms, Date.now());
+    ponerBorrador(nuevo);
+    setGuardado('guardando');
+    auto.programar(nuevo);
+    void auto.vaciar();
+    setRuta({ nombre: 'sesion' });
+  };
+
+  // ---------- Editar un entreno guardado (4.4.1) ----------
+
+  const abrirEdicion = (s: Sesion) => {
+    setEdicion({ original: s, copia: structuredClone(s) });
+    setRuta({ nombre: 'editar' });
+  };
+
+  const accionesEdicion: AccionesEdicion | undefined = edicion
+    ? {
+        original: edicion.original,
+        preparar: (accion) =>
+          accion === 'guardar' ? aplicarEdicion(datos, edicion.copia, Date.now()) : borrarSesion(datos, edicion.original.id, Date.now()),
+        guardar: () => escribirEdicion(() => guardarEdicion(almacen, edicion.copia, Date.now())),
+        borrar: () => escribirEdicion(() => borrarEntreno(almacen, edicion.original.id, Date.now())),
+        salir: () => {
+          setEdicion(null);
+          irA('inicio');
+        },
+      }
+    : undefined;
+
+  /** Guarda o borra; si sale bien, la copia de trabajo ya no hace falta (la pantalla enseña el final). */
+  const escribirEdicion = async (escribir: () => Promise<ResultadoEdicion>): Promise<ResultadoEdicion> => {
+    const r = await escribir();
+    if (r.ok) {
+      setDatos(r.datos);
+      setEdicion(null);
+    }
+    return r;
   };
 
   const terminar = async (): Promise<ResultadoTerminarEntreno> => {
@@ -265,8 +322,16 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           datos={datos}
           borrador={borrador}
           hoy={hoy}
+          ahora={ahora}
+          elegido={diaElegido}
+          alElegirDia={setDiaElegido}
+          mes={mesCalendario}
+          alCambiarMes={setMesCalendario}
           alIniciar={iniciar}
           alContinuar={() => setRuta({ nombre: 'sesion' })}
+          alEditar={abrirEdicion}
+          alAnadirPasado={anadirPasado}
+          alDescartarEnCurso={descartar}
           alElegirTipoSemana={elegirTipoSemana}
           avisoCopia={meta !== null && necesitaAvisoCopia(meta, ahora)}
           alGuardarCopia={() => guardarCopia()}
@@ -299,7 +364,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     case 'sesion':
       pantalla = (
         <PantallaSesion
-          borrador={borrador}
+          key="sesion"
+          sesion={borrador}
           datos={datos}
           hoy={hoy}
           ahora={ahora}
@@ -308,14 +374,33 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           alTerminar={terminar}
           alDescartar={descartar}
           alVolverInicio={() => irA('inicio')}
-          alAbrirSeccion={(tipo: SeccionId) => setRuta({ nombre: 'provisional', titulo: es.secciones[tipo] })}
-          alAnadirEjercicio={() => setRuta({ nombre: 'provisional', titulo: es.provisional.listaEjercicios })}
+          alAbrirSeccion={(tipo: SeccionId) => setRuta({ nombre: 'provisional', titulo: es.secciones[tipo], volverA: 'sesion' })}
+          alAnadirEjercicio={() => setRuta({ nombre: 'provisional', titulo: es.provisional.listaEjercicios, volverA: 'sesion' })}
         />
       );
       break;
-    case 'provisional':
-      pantalla = <Provisional titulo={ruta.titulo} alVolver={() => setRuta({ nombre: 'sesion' })} />;
+    case 'editar':
+      pantalla = (
+        <PantallaSesion
+          key="editar"
+          sesion={edicion?.copia ?? null}
+          edicion={accionesEdicion}
+          datos={datos}
+          hoy={hoy}
+          ahora={ahora}
+          guardado="guardado"
+          alCambiar={(cambio) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e))}
+          alVolverInicio={() => irA('inicio')}
+          alAbrirSeccion={(tipo: SeccionId) => setRuta({ nombre: 'provisional', titulo: es.secciones[tipo], volverA: 'editar' })}
+          alAnadirEjercicio={() => setRuta({ nombre: 'provisional', titulo: es.provisional.listaEjercicios, volverA: 'editar' })}
+        />
+      );
       break;
+    case 'provisional': {
+      const volverA = ruta.volverA;
+      pantalla = <Provisional titulo={ruta.titulo} alVolver={() => setRuta({ nombre: volverA })} />;
+      break;
+    }
   }
 
   return (
