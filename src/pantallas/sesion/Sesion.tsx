@@ -10,7 +10,7 @@ import { seriesDeSesion } from '../../dominio/series';
 import { contarPendientes, progresoSeccion, progresoSesion, prsProvisionales, tituloParecido, titulosUsados } from '../../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../dominio/tipos';
 import { normalizarNombre } from '../../dominio/catalogo';
-import { COLOR_SECCION, EtiquetaTipo, Hoja } from '../comunes';
+import { COLOR_SECCION, Hoja } from '../comunes';
 import { describirPR, estadoDeProgreso, resumenEjercicios } from './logica';
 
 export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
@@ -42,7 +42,6 @@ export function Sesion(props: Props) {
   if (!borrador) return null;
 
   const minutos = Math.max(0, Math.floor((ahora - borrador.inicio_ms) / 60_000));
-  const semana = semanaDeFecha(datos.semanas, borrador.fecha);
   const cambiarTitulo = (titulo: string) => {
     props.alCambiar((s) => ({ ...s, titulo }));
     setHoja(null);
@@ -51,13 +50,12 @@ export function Sesion(props: Props) {
   return (
     <>
       {vista === 'panel' ? (
-        <Panel {...props} borrador={borrador} minutos={minutos} semana={semana?.tipo ?? null} alElegirTitulo={() => setHoja('titulo')} alIrATerminar={() => setVista('terminar')} />
+        <Panel {...props} borrador={borrador} minutos={minutos} alElegirTitulo={() => setHoja('titulo')} alIrATerminar={() => setVista('terminar')} />
       ) : (
         <Terminar
           {...props}
           borrador={borrador}
           minutos={minutos}
-          semana={semana?.tipo ?? null}
           alSeguir={() => setVista('panel')}
           alElegirTitulo={() => setHoja('titulo')}
           alPedirDescartar={() => setHoja('descartar')}
@@ -97,12 +95,11 @@ export function Sesion(props: Props) {
 interface PropsPanel extends Props {
   borrador: TipoSesion;
   minutos: number;
-  semana: string | null;
   alElegirTitulo: () => void;
   alIrATerminar: () => void;
 }
 
-function Panel({ borrador, datos, hoy, guardado, minutos, semana, alCambiar, alVolverInicio, alAbrirSeccion, alAnadirEjercicio, alElegirTitulo, alIrATerminar }: PropsPanel) {
+function Panel({ borrador, datos, hoy, guardado, minutos, alCambiar, alVolverInicio, alAbrirSeccion, alAnadirEjercicio, alElegirTitulo, alIrATerminar }: PropsPanel) {
   const total = progresoSesion(borrador);
   const prs = useMemo(() => prsProvisionales(datos.sesiones, datos.referencias, borrador), [datos, borrador]);
   const titulo = borrador.titulo.trim();
@@ -127,7 +124,6 @@ function Panel({ borrador, datos, hoy, guardado, minutos, semana, alCambiar, alV
             </button>
           </div>
         </div>
-        {semana && <EtiquetaTipo tipos={datos.ajustes.tipos_semana} tipo={semana} />}
       </div>
 
       <div class="sesion-titulo-fila">
@@ -218,14 +214,13 @@ function Cifra({ nombre, valor, color }: { nombre: string; valor: string; color?
 interface PropsTerminar extends Props {
   borrador: TipoSesion;
   minutos: number;
-  semana: string | null;
   alSeguir: () => void;
   alElegirTitulo: () => void;
   alPedirDescartar: () => void;
   alGuardar: () => Promise<ResultadoTerminarEntreno>;
 }
 
-function Terminar({ borrador, minutos, semana, alCambiar, alSeguir, alElegirTitulo, alPedirDescartar, alGuardar }: PropsTerminar) {
+function Terminar({ borrador, minutos, alCambiar, alSeguir, alElegirTitulo, alPedirDescartar, alGuardar }: PropsTerminar) {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const pendientes = contarPendientes(borrador);
@@ -234,7 +229,8 @@ function Terminar({ borrador, minutos, semana, alCambiar, alSeguir, alElegirTitu
     .map((sec) => ({ sec, p: progresoSeccion(sec) }))
     .filter(({ p }) => p.total > p.hechas)
     .map(({ sec, p }) => es.sesion.pendientesDeSeccion(es.secciones[sec.tipo], p.total - p.hechas));
-  const partesCabecera = [mayusculaInicial(formatearFechaMedia(borrador.fecha)), ...(semana ? [semana] : []), formatearMinutos(minutos)];
+  // Sin el tipo de semana: una semana tiene muchos entrenos y no es un tipo de sesión.
+  const partesCabecera = [mayusculaInicial(formatearFechaMedia(borrador.fecha)), formatearMinutos(minutos)];
 
   const guardar = async () => {
     if (!titulo || guardando) return;

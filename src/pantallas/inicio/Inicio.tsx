@@ -71,11 +71,21 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
     <div class="pantalla">
       <div class="desplazable inicio">
         <div class="inicio-cabecera">
-          <div>
-            <div class="inicio-fecha">{mayusculaInicial(formatearFechaLarga(hoy))}</div>
-            <div class="inicio-titulo">{es.inicio.titularHoy(porDia.get(hoy) ?? 0, borrador !== null)}</div>
-          </div>
+          <div class="inicio-fecha">{mayusculaInicial(formatearFechaLarga(hoy))}</div>
         </div>
+
+        {/* El botón principal: «Iniciar entreno» o, si hay uno a medias, «Continuar entreno». */}
+        <button class="boton-iniciar" onClick={borrador ? alContinuar : abrirInicio}>
+          <span class="boton-iniciar-textos">
+            <span class="boton-iniciar-titulo">{borrador ? es.inicio.continuar : es.inicio.iniciar}</span>
+            <span class="boton-iniciar-sub">
+              {borrador ? es.inicio.continuarSub(formatearHora(borrador.inicio_ms), borrador.titulo.trim()) : es.inicio.iniciarSub}
+            </span>
+          </span>
+          <span class="flecha" aria-hidden="true">
+            ›
+          </span>
+        </button>
 
         {!semanaHoy && (
           <div class="aviso-semana">
@@ -91,18 +101,6 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
             </div>
           </div>
         )}
-
-        <button class="boton-iniciar" onClick={borrador ? alContinuar : abrirInicio}>
-          <span class="boton-iniciar-textos">
-            <span class="boton-iniciar-titulo">{borrador ? es.inicio.continuar : es.inicio.iniciar}</span>
-            <span class="boton-iniciar-sub">
-              {borrador ? es.inicio.continuarSub(formatearHora(borrador.inicio_ms), borrador.titulo.trim()) : es.inicio.iniciarSub}
-            </span>
-          </span>
-          <span class="flecha" aria-hidden="true">
-            ›
-          </span>
-        </button>
 
         <div class="tarjeta">
           <div class="tarjeta-cabecera">
@@ -182,14 +180,7 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
             ))}
           </div>
 
-          <DiaElegido
-            fecha={elegido}
-            esHoy={elegido === hoy}
-            sesiones={delDia}
-            hayEnCurso={borrador !== null}
-            alContinuar={alContinuar}
-            alAnadir={abrirInicio}
-          />
+          <DiaElegido fecha={elegido} sesiones={delDia} alContinuar={alContinuar} />
         </div>
 
         {datos.ajustes.objetivo && <TarjetaObjetivo objetivo={datos.ajustes.objetivo} datos={datos} />}
@@ -237,20 +228,16 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
 
 interface PropsDiaElegido {
   fecha: Fecha;
-  esHoy: boolean;
   /** Los entrenos de ese día, por hora: guardados y el que está en curso. */
   sesiones: Sesion[];
-  hayEnCurso: boolean;
   alContinuar: () => void;
-  alAnadir: () => void;
 }
 
 /**
- * Debajo del calendario: los entrenos del día elegido (título y hora) y, si es hoy,
- * «Añadir otro entreno». Solo puede haber un entreno en curso (contrato, 4.4):
- * mientras lo haya, el botón se desactiva y el entreno en curso se continúa tocándolo.
+ * Debajo del calendario: los entrenos del día elegido, con su título y su hora.
+ * El que está en curso se marca y se continúa tocándolo.
  */
-function DiaElegido({ fecha, esHoy, sesiones, hayEnCurso, alContinuar, alAnadir }: PropsDiaElegido) {
+function DiaElegido({ fecha, sesiones, alContinuar }: PropsDiaElegido) {
   return (
     <div class="dia-elegido">
       <div class="dia-elegido-fecha">{mayusculaInicial(formatearFechaCorta(fecha))}</div>
@@ -279,14 +266,6 @@ function DiaElegido({ fecha, esHoy, sesiones, hayEnCurso, alContinuar, alAnadir 
             );
           })}
         </ul>
-      )}
-      {esHoy && (
-        <>
-          <button class="boton boton-borde dia-anadir" disabled={hayEnCurso} onClick={alAnadir}>
-            {sesiones.length > 0 ? es.inicio.anadirOtro : es.inicio.anadirEntreno}
-          </button>
-          {hayEnCurso && <div class="dia-elegido-vacio">{es.inicio.anadirBloqueado}</div>}
-        </>
       )}
     </div>
   );

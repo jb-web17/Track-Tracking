@@ -275,7 +275,7 @@ button:disabled {
 
 .inicio-cabecera {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
@@ -283,13 +283,6 @@ button:disabled {
 .inicio-fecha {
   font-size: 13px;
   color: var(--suave);
-}
-
-.inicio-titulo {
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.2;
-  margin-top: 2px;
 }
 
 .aviso-semana {
@@ -521,7 +514,7 @@ button:disabled {
   font-family: inherit;
 }
 
-/* ---------- Día elegido: sus entrenos y «Añadir otro entreno» ---------- */
+/* ---------- Día elegido: sus entrenos ---------- */
 
 .dia-elegido {
   padding-top: 10px;
@@ -590,16 +583,6 @@ button:disabled {
   padding: 3px 8px;
 }
 
-.dia-anadir {
-  padding: 11px;
-  font-size: 13.5px;
-  color: var(--texto);
-}
-
-.dia-anadir:disabled {
-  color: var(--apagado);
-  border-color: var(--borde);
-}
 
 .objetivo-marca {
   display: flex;

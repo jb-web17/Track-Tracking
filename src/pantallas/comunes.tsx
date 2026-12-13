@@ -4,7 +4,6 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { es } from '../textos/es';
 import type { SeccionId } from '../dominio/tipos';
-import { colorTipoSemana } from './inicio/calendario';
 
 /** Colores de cada sección, como en el boceto de la pantalla Sesión. */
 export const COLOR_SECCION: Record<SeccionId, string> = {
@@ -59,16 +58,6 @@ export function Hoja({ titulo, sub, alCerrar, sinCruz, children }: PropsHoja) {
         {children}
       </div>
     </>
-  );
-}
-
-/** Etiqueta con el tipo de semana («Carga 2»), en su color del calendario. */
-export function EtiquetaTipo({ tipos, tipo }: { tipos: readonly string[]; tipo: string }) {
-  const color = colorTipoSemana(tipos, tipo);
-  return (
-    <span class="chip" style={{ background: color.fondo, color: color.texto }}>
-      {tipo}
-    </span>
   );
 }
 

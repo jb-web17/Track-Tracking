@@ -37,9 +37,6 @@ export const es = {
   },
 
   inicio: {
-    // Titular neutro: cuenta los entrenos de hoy, sin el tipo de semana (una semana tiene muchos entrenos).
-    titularHoy: (hechos: number, enCurso: boolean) =>
-      hechos > 0 ? `Hoy: ${cuenta(hechos, 'entreno hecho', 'entrenos hechos')}` : enCurso ? 'Hoy: entreno en curso' : 'Aún no has entrenado hoy',
     semanaNueva: 'Ha empezado una semana nueva',
     sugerencia: (tipo: string) => `Sugerencia: ${tipo}. ¿La aplicas?`,
     empezarSemana: (tipo: string) => `Empezar ${tipo}`,
@@ -59,9 +56,6 @@ export const es = {
     enCurso: 'En curso',
     sinTitulo: 'Entreno sin título',
     continuarAria: (titulo: string) => `Continuar el entreno en curso: ${titulo}`,
-    anadirEntreno: 'Añadir entreno',
-    anadirOtro: 'Añadir otro entreno',
-    anadirBloqueado: 'Termina o descarta el entreno en curso para empezar otro.',
     objetivo: 'Tu objetivo',
     objetivoPara: (fecha: string) => `para el ${fecha}`,
     marcaInicio: (t: string) => `Inicio ${t}`,
