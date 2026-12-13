@@ -2,7 +2,7 @@ import { es } from '../../textos/es';
 import { datosDelEjemplo, textoEjemplo } from '../../dominio/ayuda-pruebas';
 import { datosIniciales } from '../../dominio/ajustes';
 import { importarFusionando, type InformeFusion } from '../../dominio/copia';
-import { avisoReemplazar, cuandoCopiaAutomatica, erroresVisibles, estadoCopia, importarArchivo, leerArchivo, lineasInforme, resumenArchivo } from './logica';
+import { avisoReemplazar, cuandoCopiaAutomatica, erroresVisibles, estadoCopia, importarArchivo, leerArchivo, lineasInforme, mensajeCopia, resumenArchivo } from './logica';
 
 const AHORA = 1796300000000;
 const A_LAS_1930 = new Date(2026, 11, 13, 19, 30).getTime();
@@ -69,6 +69,13 @@ describe('pantalla «Tus datos»', () => {
       '1 dato estaba repetido (mismo nombre, misma semana o dos entrenos en curso): se ha quedado el más reciente.',
     ]);
     expect(lineasInforme({ nuevos: cero, actualizados: cero, choques: [] })).toEqual(['La copia no traía nada nuevo.']);
+  });
+
+  it('qué pasó al guardar la copia: guardada, cancelada o error (también en el aviso de Inicio)', () => {
+    expect(mensajeCopia('compartido')).toEqual({ texto: 'Copia guardada.', tono: 'ok' });
+    expect(mensajeCopia('descargado')).toEqual({ texto: 'Copia guardada.', tono: 'ok' });
+    expect(mensajeCopia('cancelado')).toEqual({ texto: es.datos.copia.cancelada, tono: 'neutro' });
+    expect(mensajeCopia('error')).toEqual({ texto: es.datos.copia.error, tono: 'error' });
   });
 
   it('fecha de una copia automática', () => {

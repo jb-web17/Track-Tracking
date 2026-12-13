@@ -9,6 +9,17 @@ import { fechaLocal } from '../../dominio/fechas';
 import { formatearFechaMedia, formatearHora, mayusculaInicial } from '../../dominio/formato';
 import type { Datos, Instante, Sesion } from '../../dominio/tipos';
 import type { ErrorValidacion } from '../../dominio/validacion';
+import type { Entrega } from './entregar';
+
+/** Un mensaje bajo el botón: verde si salió bien, rojo si falló, gris si no pasó nada (por ejemplo, se canceló). */
+export type Mensaje = { texto: string; tono: 'ok' | 'error' | 'neutro' };
+
+/** Qué pasó al guardar la copia, en «Tus datos» y en el aviso de Inicio. */
+export function mensajeCopia(r: Entrega | 'error'): Mensaje {
+  if (r === 'error') return { texto: es.datos.copia.error, tono: 'error' };
+  if (r === 'cancelado') return { texto: es.datos.copia.cancelada, tono: 'neutro' };
+  return { texto: es.datos.copia.guardada, tono: 'ok' };
+}
 
 export type ModoImportar = 'reemplazar' | 'fusionar';
 

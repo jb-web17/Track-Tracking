@@ -5,6 +5,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { DIAS_AVISO_COPIA } from '../../almacen/copias';
+import type { Entrega } from '../datos/entregar';
+import { mensajeCopia, type Mensaje } from '../datos/logica';
 import { limitesDelMes, lunesDe, primeroDelMes } from '../../dominio/fechas';
 import {
   diasDeLaSemana,
@@ -44,7 +46,7 @@ interface Props {
   alElegirTipoSemana: (lunes: Fecha, tipo: string) => Promise<void>;
   /** Hace más de 14 días de la última copia y hay cambios (sección 10). */
   avisoCopia: boolean;
-  alGuardarCopia: () => void;
+  alGuardarCopia: () => Promise<Entrega | 'error'>;
   /** «Ahora no»: el aviso de copia calla hasta mañana. */
   alPosponerAviso: () => void;
   alAbrirDatos: () => void;
@@ -55,6 +57,12 @@ type HojaAbierta = null | { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha };
 export function Inicio(props: Props) {
   const { datos, borrador, hoy, alIniciar, alContinuar, alElegirTipoSemana } = props;
   const [hoja, setHoja] = useState<HojaAbierta>(null);
+  /** Lo que pasó al tocar «Guardar copia» en el aviso: si se canceló o falló, se dice ahí mismo. */
+  const [copia, setCopia] = useState<{ ocupado: boolean; mensaje: Mensaje | null }>({ ocupado: false, mensaje: null });
+  const guardarCopia = async () => {
+    setCopia({ ocupado: true, mensaje: { texto: es.datos.copia.generando, tono: 'neutro' } });
+    setCopia({ ocupado: false, mensaje: mensajeCopia(await props.alGuardarCopia()) });
+  };
   const [elegido, setElegido] = useState<Fecha>(hoy);
   /** Primer día del mes que enseña el calendario; las flechas lo mueven. */
   const [mes, setMes] = useState<Fecha>(() => primeroDelMes(hoy));
@@ -107,13 +115,14 @@ export function Inicio(props: Props) {
             <div class="aviso-semana-titulo">{es.datos.aviso.titulo}</div>
             <div class="aviso-semana-texto">{es.datos.aviso.texto(DIAS_AVISO_COPIA)}</div>
             <div class="aviso-semana-botones">
-              <button class="boton-ambar" onClick={props.alGuardarCopia}>
+              <button class="boton-ambar" disabled={copia.ocupado} onClick={() => void guardarCopia()}>
                 {es.datos.aviso.guardar}
               </button>
-              <button class="boton-ambar-borde" onClick={props.alPosponerAviso}>
+              <button class="boton-ambar-borde" disabled={copia.ocupado} onClick={props.alPosponerAviso}>
                 {es.datos.aviso.ahoraNo}
               </button>
             </div>
+            {copia.mensaje && <div class={`datos-mensaje ${copia.mensaje.tono}`}>{copia.mensaje.texto}</div>}
           </div>
         )}
 

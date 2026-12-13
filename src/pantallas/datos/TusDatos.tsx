@@ -17,8 +17,10 @@ import {
   estadoCopia,
   importarArchivo,
   leerArchivo,
+  mensajeCopia,
   resumenArchivo,
   type Importacion,
+  type Mensaje,
   type ModoImportar,
 } from './logica';
 
@@ -38,25 +40,20 @@ interface Props {
   alDescargarAutomatica: (copia: CopiaAutomatica) => Promise<void>;
 }
 
-/** Un mensaje bajo el botón: verde si salió bien, rojo si falló, gris si no pasó nada (por ejemplo, se canceló). */
-type Mensaje = null | { texto: string; tono: 'ok' | 'error' | 'neutro' };
-
 export function TusDatos(props: Props) {
   const { datos, borrador, meta, copias, puedeCompartir, alVolver } = props;
   const [ocupado, setOcupado] = useState<null | 'copia' | 'excel'>(null);
-  const [mensajeCopia, setMensajeCopia] = useState<Mensaje>(null);
-  const [mensajeExcel, setMensajeExcel] = useState<Mensaje>(null);
+  const [mensaje, setMensaje] = useState<Mensaje | null>(null);
+  const [mensajeExcel, setMensajeExcel] = useState<Mensaje | null>(null);
   const [imp, setImp] = useState<Importacion>({ fase: 'nada' });
   const archivo = useRef<HTMLInputElement>(null);
 
   const guardarCopia = async (soloDescargar: boolean) => {
     setOcupado('copia');
-    setMensajeCopia({ texto: es.datos.copia.generando, tono: 'neutro' });
+    setMensaje({ texto: es.datos.copia.generando, tono: 'neutro' });
     const r = await props.alGuardarCopia(soloDescargar);
     setOcupado(null);
-    if (r === 'error') setMensajeCopia({ texto: es.datos.copia.error, tono: 'error' });
-    else if (r === 'cancelado') setMensajeCopia({ texto: es.datos.copia.cancelada, tono: 'neutro' });
-    else setMensajeCopia({ texto: es.datos.copia.guardada, tono: 'ok' });
+    setMensaje(mensajeCopia(r));
   };
 
   const exportarExcel = async () => {
@@ -115,7 +112,7 @@ export function TusDatos(props: Props) {
               {es.datos.copia.soloDescargar}
             </button>
           )}
-          {mensajeCopia && <span class={`datos-mensaje ${mensajeCopia.tono}`}>{mensajeCopia.texto}</span>}
+          {mensaje && <span class={`datos-mensaje ${mensaje.tono}`}>{mensaje.texto}</span>}
         </div>
 
         {/* Importar */}

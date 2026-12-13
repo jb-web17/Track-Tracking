@@ -269,7 +269,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           alContinuar={() => setRuta({ nombre: 'sesion' })}
           alElegirTipoSemana={elegirTipoSemana}
           avisoCopia={meta !== null && necesitaAvisoCopia(meta, ahora)}
-          alGuardarCopia={() => void guardarCopia()}
+          alGuardarCopia={() => guardarCopia()}
           alPosponerAviso={() => void posponerAviso()}
           alAbrirDatos={() => setRuta({ nombre: 'datos' })}
         />
