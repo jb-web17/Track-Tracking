@@ -3,7 +3,7 @@
 import { normalizarNombre, PREDEFINIDOS } from './catalogo';
 import { lunesDe } from './fechas';
 import { ordenarSesiones } from './pr';
-import { epley, referenciaVigente } from './referencias';
+import { epley, iniciosPorSerie, referenciaVigente, type InicioPorSerie } from './referencias';
 import { claveHoriz, claveLanz, claveVert, marcaDeSerie, seriesDeSesion, type EjercicioEnSesion } from './series';
 import type { Datos, Fecha, SeccionId, SemanaCarga, Serie, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
 import { SECCIONES } from './tipos';
@@ -114,7 +114,7 @@ function esTransicion(datos: Pick<Datos, 'ejercicios'>, ejercicioId: string): bo
   return rol === 'transicion';
 }
 
-function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: readonly Sesion[]): AgregadoSemana {
+function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: readonly Sesion[], inicios: InicioPorSerie): AgregadoSemana {
   const porSeccion = new Map<SeccionId, Map<string, Agregado>>();
   const contexto = new Map<SeccionId, number>();
   const sumar = (s: SeccionId, v: number) => contexto.set(s, (contexto.get(s) ?? 0) + v);
@@ -138,7 +138,7 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
           a.valores.push(s.kg);
           const e1rm = epley(s.kg, s.reps);
           if (!a.mejorSerie || e1rm > a.mejorSerie.e1rm) a.mejorSerie = { kg: s.kg, reps: s.reps, e1rm };
-          const rm = referenciaVigente(datos.referencias, 'gym', idEj, sesion)?.valor;
+          const rm = referenciaVigente(datos.referencias, 'gym', idEj, sesion, inicios)?.valor;
           if (rm) a.intensidades.push((s.kg / rm) * 100);
           break;
         }
@@ -228,8 +228,9 @@ export function resumenSemanal(datos: Datos, fechaInicio: Fecha): ResumenSemanal
   const sesiones = sesionesDeSemana(datos.sesiones, fechaInicio);
   const sesionesAnt = anterior ? sesionesDeSemana(datos.sesiones, anterior.fecha_inicio) : [];
 
-  const actual = agregar(datos, sesiones);
-  const previo = anterior ? agregar(datos, sesionesAnt) : null;
+  const inicios = iniciosPorSerie(datos.sesiones);
+  const actual = agregar(datos, sesiones, inicios);
+  const previo = anterior ? agregar(datos, sesionesAnt, inicios) : null;
 
   const secciones: ResumenSeccion[] = [];
   for (const seccion of SECCIONES) {

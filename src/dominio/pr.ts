@@ -1,7 +1,7 @@
 // Cálculo de PR (sección 7). Es una función pura: recibe todas las sesiones y
 // referencias y devuelve qué series son PR. Se recalcula entero al guardar,
 // editar, borrar o importar.
-import { esReferenciaAnterior } from './referencias';
+import { esReferenciaAnterior, iniciosPorSerie } from './referencias';
 import { esMejor, mapearSeries, marcaDeSerie, seriesDeSesion, type Marca } from './series';
 import type { Referencia, SerieGym, Sesion } from './tipos';
 
@@ -17,13 +17,15 @@ export function calcularPR(sesiones: readonly Sesion[], referencias: readonly Re
   const prs = new Set<string>();
   /** Mejor marca de cada clave en las sesiones ya recorridas. */
   const historial = new Map<string, number>();
+  /** El momento de las referencias que vienen de una serie: el inicio de su sesión (4.6). */
+  const inicios = iniciosPorSerie(sesiones);
 
   for (const sesion of ordenarSesiones(sesiones.filter((s) => s.estado === 'guardada'))) {
     const series = seriesDeSesion(sesion);
     const idsDeEstaSesion = new Set(series.map((c) => c.serie.id));
     // Referencias anteriores a esta sesión, sin las creadas desde sus propias series.
     const refsAnteriores = referencias.filter(
-      (r) => !(r.serie_id !== null && idsDeEstaSesion.has(r.serie_id)) && esReferenciaAnterior(r, sesion),
+      (r) => !(r.serie_id !== null && idsDeEstaSesion.has(r.serie_id)) && esReferenciaAnterior(r, sesion, inicios),
     );
 
     // --- Carrera, saltos y lanzamientos: la mejor serie de cada clave en esta sesión (regla 3).
