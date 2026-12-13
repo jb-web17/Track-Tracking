@@ -1,0 +1,1048 @@
+{
+ "formato": "entreno-atletismo",
+ "version_esquema": 1,
+ "exportado_en": 1796932800000,
+ "ajustes": {
+  "id": "ajustes",
+  "version_esquema": 1,
+  "nombre_atleta": null,
+  "objetivo": {
+   "prueba": "100 m",
+   "distancia_m": 100,
+   "inicio_cs": 1180,
+   "meta_cs": 1110,
+   "fecha_limite": "2027-06-30"
+  },
+  "objetivos_distancia_cs": {
+   "60": 750,
+   "150": 2000
+  },
+  "tipos_semana": [
+   "Carga 1",
+   "Carga 2",
+   "Carga 3",
+   "Descarga"
+  ],
+  "pertigas": [],
+  "unidad_agarre": "puños",
+  "temporada_mes_inicio": 9,
+  "creado_en": 1796400000000,
+  "actualizado_en": 1796400000000
+ },
+ "ejercicios": [
+  {
+   "id": "pre:series-rodajes",
+   "nombre": "Series y rodajes",
+   "tipo": "carrera",
+   "descanso_s": 120,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  },
+  {
+   "id": "pre:sentadilla",
+   "nombre": "Sentadilla",
+   "tipo": "gym",
+   "descanso_s": 180,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000,
+   "rol": "principal",
+   "patron": "empuje",
+   "zona": "inferior",
+   "modalidad": "peso_libre"
+  },
+  {
+   "id": "pre:press-banca",
+   "nombre": "Press banca",
+   "tipo": "gym",
+   "descanso_s": 180,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000,
+   "rol": "principal",
+   "patron": "empuje",
+   "zona": "superior",
+   "modalidad": "peso_libre"
+  },
+  {
+   "id": "pre:salto-longitud",
+   "nombre": "Salto de longitud",
+   "tipo": "salto_carrera",
+   "descanso_s": 180,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000,
+   "apoyos_defecto": 12
+  },
+  {
+   "id": "pre:salto-altura",
+   "nombre": "Salto de altura",
+   "tipo": "salto_altura",
+   "descanso_s": 180,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000,
+   "apoyos_defecto": 9,
+   "altura_inicial_cm": 170,
+   "paso_cm": 5
+  },
+  {
+   "id": "pre:lanz-peso",
+   "nombre": "Lanzamiento de peso",
+   "tipo": "lanzamiento",
+   "descanso_s": 120,
+   "predefinido": true,
+   "archivado": false,
+   "base_id": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000,
+   "pesos_g": [
+    4000,
+    5000,
+    6000,
+    7260
+   ],
+   "peso_defecto_g": 6000,
+   "gesto_defecto": "completo",
+   "paso_g": 250
+  }
+ ],
+ "ciclos": [
+  {
+   "id": "cic_demo",
+   "nombre": "Ciclo de ejemplo",
+   "fecha_inicio": "2026-11-30",
+   "fecha_fin": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  }
+ ],
+ "semanas": [
+  {
+   "id": "sem_2026-11-30",
+   "ciclo_id": "cic_demo",
+   "fecha_inicio": "2026-11-30",
+   "tipo": "Carga 1",
+   "nota": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  },
+  {
+   "id": "sem_2026-12-07",
+   "ciclo_id": "cic_demo",
+   "fecha_inicio": "2026-12-07",
+   "tipo": "Carga 2",
+   "nota": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  }
+ ],
+ "sesiones": [
+  {
+   "id": "ses_e4163207-d094-4996-02f0-ee99731c9452",
+   "fecha": "2026-11-30",
+   "titulo": "Velocidad",
+   "estado": "guardada",
+   "inicio_ms": 1796061600000,
+   "fin_ms": 1796065080000,
+   "duracion_s": 3480,
+   "es_dia_test": false,
+   "comentario": "",
+   "rpe": 6,
+   "secciones": [
+    {
+     "tipo": "carrera",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:series-rodajes",
+       "nombre": "Series y rodajes",
+       "descanso_s": 120,
+       "superficie": "pista",
+       "bloques": [
+        {
+         "id": "blq_14aa4e71-9d3c-7dec-00a6-1f933d6c51e3",
+         "intensidad_pct": 90,
+         "recuperacion_bloque_s": 240,
+         "series": [
+          {
+           "id": "ser_f3f49249-dc28-ff90-a5ae-c7978306d03b",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 749,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_e5121482-3929-2d22-e255-accb1a466884",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 753,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_6bad6be2-8e7a-a6e9-9f19-950499dd251d",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 751,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_d7a7a3cc-8c3d-5f16-9293-de8fc88b2875",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 758,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          }
+         ]
+        },
+        {
+         "id": "blq_1919e93a-d117-45ad-4988-93101c593af5",
+         "intensidad_pct": 90,
+         "recuperacion_bloque_s": 360,
+         "series": [
+          {
+           "id": "ser_7dabe929-c4a3-34bf-c6cd-75e9bb049a79",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 150,
+           "tiempo_cs": 1832,
+           "objetivo_cs": null,
+           "recuperacion_s": 360,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_70eb9a0a-9626-3ae6-c5e8-18fac0433cbd",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 150,
+           "tiempo_cs": 1846,
+           "objetivo_cs": null,
+           "recuperacion_s": 360,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "creado_en": 1796061600000,
+   "actualizado_en": 1796065080000
+  },
+  {
+   "id": "ses_b7a1774f-1a42-721e-aba4-c70ee306f0c4",
+   "fecha": "2026-12-02",
+   "titulo": "Fuerza + saltos",
+   "estado": "guardada",
+   "inicio_ms": 1796234400000,
+   "fin_ms": 1796238900000,
+   "duracion_s": 4500,
+   "es_dia_test": false,
+   "comentario": "",
+   "rpe": 7,
+   "secciones": [
+    {
+     "tipo": "gym",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:sentadilla",
+       "nombre": "Sentadilla",
+       "descanso_s": 180,
+       "series": [
+        {
+         "id": "ser_5071950e-adec-6f11-7d83-6e77af67d461",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 90,
+         "rpe": null
+        },
+        {
+         "id": "ser_59001ac9-4063-29bc-65b0-0a2d35d14880",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 90,
+         "rpe": null
+        },
+        {
+         "id": "ser_5b4c8012-ede7-bd0c-ffb8-8309fadb8908",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 87.5,
+         "rpe": null
+        },
+        {
+         "id": "ser_bef7e268-ffe9-76ab-6058-1ccace1d62e0",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 87.5,
+         "rpe": null
+        }
+       ]
+      },
+      {
+       "ejercicio_id": "pre:press-banca",
+       "nombre": "Press banca",
+       "descanso_s": 180,
+       "series": [
+        {
+         "id": "ser_b91dddd9-1389-b372-a341-738c837a7935",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 80,
+         "reps": 5,
+         "kg": 65,
+         "rpe": null
+        },
+        {
+         "id": "ser_89be9c1c-8eb5-140f-16f4-488157241955",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 80,
+         "reps": 5,
+         "kg": 65,
+         "rpe": null
+        },
+        {
+         "id": "ser_24114258-751b-4c83-49a0-47dc4ac87fc0",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 80,
+         "reps": 5,
+         "kg": 65,
+         "rpe": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "horiz",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:salto-longitud",
+       "nombre": "Salto de longitud",
+       "descanso_s": 180,
+       "objetivo_cm": null,
+       "series": [
+        {
+         "id": "ser_b766ff10-b437-bdb5-a511-49bbe060a724",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": 625,
+         "clavos": true
+        },
+        {
+         "id": "ser_d9090b89-0655-5096-4f1a-8a1d93d20470",
+         "estado": "nulo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": null,
+         "clavos": true
+        },
+        {
+         "id": "ser_7608d942-5d11-1a9d-5e6c-9992b5fb12e0",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": 631,
+         "clavos": true
+        },
+        {
+         "id": "ser_e41686cd-6616-0227-1737-14726c167229",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": 619,
+         "clavos": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "vert",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:salto-altura",
+       "nombre": "Salto de altura",
+       "descanso_s": 180,
+       "objetivo_cm": null,
+       "paso_cm": 5,
+       "series": [
+        {
+         "id": "ser_de0279e1-7f9a-c098-8df0-5f2595f19a51",
+         "estado": "salvado",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 160,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_cd73de00-81a0-ba05-6ce9-da661dcf884c",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 165,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_e01c683e-99a4-6df0-dde3-a361c0099eba",
+         "estado": "salvado",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 165,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_864fa3f3-eab0-6e9b-65ed-0de47db4304d",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 170,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_90624fe3-6b82-e6c9-d82f-b0f1423674a6",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 170,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_8350a73f-7aac-319f-fb75-9e0fed1d9d16",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 170,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "lanz",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:lanz-peso",
+       "nombre": "Lanzamiento de peso",
+       "descanso_s": 120,
+       "objetivo_cm": null,
+       "objetivo_peso_g": null,
+       "series": [
+        {
+         "id": "ser_93550840-067f-0cfc-ce1f-d3d9849acfb5",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": 1365
+        },
+        {
+         "id": "ser_d1711cbd-2106-119e-c40d-31b5397a7623",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": 1370
+        },
+        {
+         "id": "ser_85f184e0-b464-c554-f675-299b0c83e786",
+         "estado": "nulo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": null
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "creado_en": 1796234400000,
+   "actualizado_en": 1796238900000
+  },
+  {
+   "id": "ses_66e61127-e26b-524a-ce0d-8d877a98b9ac",
+   "fecha": "2026-12-07",
+   "titulo": "Velocidad",
+   "estado": "guardada",
+   "inicio_ms": 1796666400000,
+   "fin_ms": 1796670000000,
+   "duracion_s": 3600,
+   "es_dia_test": false,
+   "comentario": "Buenas sensaciones",
+   "rpe": 7,
+   "secciones": [
+    {
+     "tipo": "carrera",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:series-rodajes",
+       "nombre": "Series y rodajes",
+       "descanso_s": 120,
+       "superficie": "pista",
+       "bloques": [
+        {
+         "id": "blq_8c53765f-4ec0-a954-ff8b-2a6aab74fe57",
+         "intensidad_pct": 90,
+         "recuperacion_bloque_s": 240,
+         "series": [
+          {
+           "id": "ser_2475263c-7854-9014-6ded-c86a9f4fb02b",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": true,
+           "distancia_m": 60,
+           "tiempo_cs": 742,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_d9814559-3a9a-fa39-e261-e34a7b6bc3c6",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 747,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_b3618e1c-a06d-7a69-1f3c-42b2e2cbbb93",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 750,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_b6eafff5-782a-fe6b-ac9f-21df74f09af5",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 60,
+           "tiempo_cs": 756,
+           "objetivo_cs": null,
+           "recuperacion_s": 180,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          }
+         ]
+        },
+        {
+         "id": "blq_b2c55523-807c-7e30-a598-d0dbccbfd2ec",
+         "intensidad_pct": 90,
+         "recuperacion_bloque_s": 360,
+         "series": [
+          {
+           "id": "ser_fa97002c-fcba-d167-f5a9-ca5fedf165da",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": true,
+           "distancia_m": 150,
+           "tiempo_cs": 1810,
+           "objetivo_cs": null,
+           "recuperacion_s": 360,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          },
+          {
+           "id": "ser_66eebc57-8f4e-cb4f-4041-f5ee8bae8e66",
+           "estado": "hecha",
+           "es_test": false,
+           "nota": null,
+           "pr": false,
+           "distancia_m": 150,
+           "tiempo_cs": 1822,
+           "objetivo_cs": null,
+           "recuperacion_s": 360,
+           "rpe": null,
+           "clavos": true,
+           "vallas": null
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "creado_en": 1796666400000,
+   "actualizado_en": 1796670000000
+  },
+  {
+   "id": "ses_ea9e7ab5-730b-89dc-2577-c324694baad6",
+   "fecha": "2026-12-09",
+   "titulo": "Fuerza + saltos",
+   "estado": "guardada",
+   "inicio_ms": 1796839200000,
+   "fin_ms": 1796844000000,
+   "duracion_s": 4800,
+   "es_dia_test": false,
+   "comentario": "",
+   "rpe": 7,
+   "secciones": [
+    {
+     "tipo": "gym",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:sentadilla",
+       "nombre": "Sentadilla",
+       "descanso_s": 180,
+       "series": [
+        {
+         "id": "ser_f38b2ffc-80a4-df5a-51c9-bc701e7ea419",
+         "estado": "hecha",
+         "es_test": true,
+         "nota": null,
+         "pr": true,
+         "reps_plan": 1,
+         "modo_plan": "kg",
+         "valor_plan": 125,
+         "reps": 1,
+         "kg": 125,
+         "rpe": null
+        },
+        {
+         "id": "ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 95,
+         "rpe": null
+        },
+        {
+         "id": "ser_265c28ea-0879-d955-025f-f87c44df8a13",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 95,
+         "rpe": null
+        },
+        {
+         "id": "ser_f5ee8c72-98e6-e5b7-e1cd-7be8a7d83351",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "reps_plan": 5,
+         "modo_plan": "pct",
+         "valor_plan": 75,
+         "reps": 5,
+         "kg": 95,
+         "rpe": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "horiz",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:salto-longitud",
+       "nombre": "Salto de longitud",
+       "descanso_s": 180,
+       "objetivo_cm": null,
+       "series": [
+        {
+         "id": "ser_ed4d19b8-85dc-0a68-cdb5-4088754e64f4",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": 638,
+         "clavos": true
+        },
+        {
+         "id": "ser_33288e16-ebe8-0fa9-5c24-c1ae7d510557",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": 633,
+         "clavos": true
+        },
+        {
+         "id": "ser_7776c655-7c4e-4248-b151-5fff42969a50",
+         "estado": "nulo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "apoyos": 12,
+         "distancia_cm": null,
+         "clavos": true
+        },
+        {
+         "id": "ser_7f45b096-d380-1b73-c446-ab8c82e26123",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": true,
+         "apoyos": 12,
+         "distancia_cm": 640,
+         "clavos": true
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "vert",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:salto-altura",
+       "nombre": "Salto de altura",
+       "descanso_s": 180,
+       "objetivo_cm": null,
+       "paso_cm": 5,
+       "series": [
+        {
+         "id": "ser_a9f5307c-8ece-78b0-6f29-a9f1ced66b44",
+         "estado": "salvado",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 165,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_4a41f8e4-d4d6-d278-089b-5123e842997d",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 170,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_cfd8c364-eab4-2bd6-7528-ea79511070a7",
+         "estado": "salvado",
+         "es_test": false,
+         "nota": null,
+         "pr": true,
+         "altura_cm": 170,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_b76dc0c3-b078-22db-703e-53cf192f09a9",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 175,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_4242c225-83e2-665a-f654-0600c8fb4456",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 175,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        },
+        {
+         "id": "ser_2edc49c1-f71b-d135-ec06-43b173f29c6a",
+         "estado": "fallo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "altura_cm": 175,
+         "apoyos": 9,
+         "clavos": true,
+         "pertiga": null,
+         "agarre": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tipo": "lanz",
+     "ejercicios": [
+      {
+       "ejercicio_id": "pre:lanz-peso",
+       "nombre": "Lanzamiento de peso",
+       "descanso_s": 120,
+       "objetivo_cm": null,
+       "objetivo_peso_g": null,
+       "series": [
+        {
+         "id": "ser_ba5c875c-d7aa-2208-6cff-b0f0f79edc82",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": 1380
+        },
+        {
+         "id": "ser_a60741f3-1075-a5b0-f0ac-debe7aa95416",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": true,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": 1402
+        },
+        {
+         "id": "ser_5ec0c260-7f98-80a6-e73c-49ea44371ff3",
+         "estado": "nulo",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": null
+        },
+        {
+         "id": "ser_db4c9492-bf5f-85e2-31d0-6d9c18bee074",
+         "estado": "hecha",
+         "es_test": false,
+         "nota": null,
+         "pr": false,
+         "peso_g": 6000,
+         "gesto": "completo",
+         "distancia_cm": 1395
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "creado_en": 1796839200000,
+   "actualizado_en": 1796844000000
+  }
+ ],
+ "referencias": [
+  {
+   "id": "ref_sentadilla_nov",
+   "seccion": "gym",
+   "clave": "pre:sentadilla",
+   "valor": 120,
+   "metodo": "real",
+   "reps_test": 1,
+   "serie_id": null,
+   "origen": "test",
+   "fecha": "2026-11-10",
+   "nota": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  },
+  {
+   "id": "ref_press_nov",
+   "seccion": "gym",
+   "clave": "pre:press-banca",
+   "valor": 80,
+   "metodo": "real",
+   "reps_test": 1,
+   "serie_id": null,
+   "origen": "test",
+   "fecha": "2026-11-10",
+   "nota": null,
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  },
+  {
+   "id": "ref_60m",
+   "seccion": "carrera",
+   "clave": "60|1",
+   "valor": 748,
+   "metodo": "manual",
+   "reps_test": null,
+   "serie_id": null,
+   "origen": "competicion",
+   "fecha": "2026-02-14",
+   "nota": "Marca de la temporada pasada",
+   "creado_en": 1796400000000,
+   "actualizado_en": 1796400000000
+  },
+  {
+   "id": "ref_sentadilla_dic",
+   "seccion": "gym",
+   "clave": "pre:sentadilla",
+   "valor": 125,
+   "metodo": "real",
+   "reps_test": 1,
+   "serie_id": "ser_f38b2ffc-80a4-df5a-51c9-bc701e7ea419",
+   "origen": "test",
+   "fecha": "2026-12-09",
+   "nota": null,
+   "creado_en": 1796842800000,
+   "actualizado_en": 1796842800000
+  }
+ ],
+ "competiciones": []
+}
