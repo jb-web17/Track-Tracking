@@ -8,15 +8,23 @@ import type { Almacen } from './bd';
 
 export const TIPO_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-/** Una celda en el formato de la librería: números con su formato de celda, textos como texto. */
-function celda(v: Celda, formato: string | null) {
-  if (v === null) return null;
-  if (typeof v === 'number') return { value: v, type: Number, format: formato ?? undefined };
-  return { value: v, type: String };
+/** Fondo de las filas sombreadas (una sesión sí y otra no): un gris muy suave. */
+export const FONDO_SOMBREADO = '#F0F0EC';
+
+/**
+ * Una celda en el formato de la librería: números con su formato de celda, textos
+ * como texto. En una fila sombreada, también las vacías llevan el fondo.
+ */
+function celda(v: Celda, formato: string | null, sombreada: boolean) {
+  const fondo = sombreada ? { backgroundColor: FONDO_SOMBREADO } : {};
+  if (v === null) return sombreada ? { value: null, ...fondo } : null;
+  if (typeof v === 'number') return { value: v, type: Number, format: formato ?? undefined, ...fondo };
+  return { value: v, type: String, ...fondo };
 }
 
 /**
- * Escribe el .xlsx: cabecera en negrita, primera fila fija y filtros activados (11.3).
+ * Escribe el .xlsx: cabecera en negrita, primera fila fija, filtros activados y,
+ * en las hojas de series, sombreado alterno por sesión (11.3).
  * Devuelve los bytes del archivo.
  */
 export async function escribirXlsx(hojas: readonly HojaExcel[]): Promise<ArrayBuffer> {
@@ -26,7 +34,7 @@ export async function escribirXlsx(hojas: readonly HojaExcel[]): Promise<ArrayBu
       sheet: h.nombre,
       data: [
         h.columnas.map((c) => ({ value: c.titulo, type: String, fontWeight: 'bold' as const })),
-        ...h.filas.map((fila) => fila.map((v, i) => celda(v, h.columnas[i]!.formato))),
+        ...h.filas.map((fila, f) => fila.map((v, i) => celda(v, h.columnas[i]!.formato, h.sombreadas[f] ?? false))),
       ],
       columns: h.columnas.map((c) => ({ width: c.ancho })),
       stickyRowsCount: 1,

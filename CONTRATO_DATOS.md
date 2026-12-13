@@ -373,25 +373,47 @@ Reglas para que sea cómodo en una hoja de cálculo:
 - **Cabeceras en español con acentos** y la unidad entre paréntesis. Primera fila fija y con filtros activados.
 - **Booleanos como «Sí» / «No»** y celda vacía cuando no hay dato (nunca `0`, ni `null`).
 
-**Hoja `Series`** (una fila por serie con estado `hecha`, `nulo`, `salvado`, `fallo` o `pasado`; sin `pendiente` ni `no_realizada`; los fallos hacen falta para el % de alturas salvadas):
+**Una hoja por tema.** Siete hojas, en este orden: `Sesiones`, `Gimnasio`, `Carrera`, `Saltos horizontales`, `Saltos verticales`, `Lanzamientos` y `Marcas`. Cada una lleva solo las columnas que le aplican. Las cinco hojas de series salen siempre, aunque esa sección no tenga ninguna serie (entonces solo llevan la cabecera).
 
-`Fecha · Temporada · Ciclo · Semana (tipo) · Sesión (título) · Sección · Ejercicio · Orden · Bloque · Estado · Test · PR · Origen · Clavos · Superficie · Recuperación (s) · Distancia (m) · Tiempo (s) · Ritmo (s/km) · Intensidad (%) · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · Reps previstas · Reps · Peso (kg) · RPE · Apoyos · Marca (m) · Altura (m) · Pértiga · Agarre · Peso artefacto (kg) · Gesto · Nota`
-
-**Hoja `Sesiones`** (una fila por sesión guardada):
+**Hoja `Sesiones`** (una fila por sesión guardada; es la única con temporada, ciclo y semana: para cruzarla con las series se usan `Fecha` y `Sesión (título)`):
 
 `Fecha · Temporada · Ciclo · Semana (tipo) · Título · Duración (min) · Día de test · RPE · Comentario`
 
-**Hoja `Referencias`** (una fila por `Referencia`: marcas escritas a mano y las creadas desde un test):
+**Hojas de series:** una fila por serie con estado `hecha`, `nulo`, `salvado`, `fallo` o `pasado` (sin `pendiente` ni `no_realizada`; los fallos hacen falta para el % de alturas salvadas), en el orden de las sesiones. Todas llevan `Fecha` y `Sesión (título)` en cada fila.
 
-`Fecha · Temporada · Sección · Ejercicio · Distancia (m) · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · Apoyos · Peso artefacto (kg) · Gesto · Valor · Unidad · Método · Reps test · Origen · Nota`
+**Hoja `Gimnasio`** (sin `Estado`: en gimnasio solo sale `hecha`):
 
-- `Valor` va en la unidad legible de la sección y `Unidad` dice cuál es (`s`, `kg` o `m`), igual que en `Series`. `Fecha` vacía si la marca no tiene fecha. Las columnas de la clave que no aplican a la sección van vacías. `Ejercicio` es el nombre actual del ejercicio (vacío en carrera).
-- Las tres columnas de vallas tienen los mismos nombres y unidades que en `Series` y salen de la clave de carrera (`distancia|clavos|n|altura_mm|separacion_cm`, sección 7). Una marca sin vallas las deja vacías: así un 60 m vallas no se confunde con un 60 m liso.
+`Fecha · Sesión (título) · Ejercicio · Orden · Test · PR · Reps previstas · Reps · Peso (kg) · RPE · Nota`
 
-- `Orden`: posición de la serie dentro de la sesión (1, 2, 3…). `Bloque`: número de bloque en carrera; vacío en el resto.
-- Las columnas que no aplican a una sección van vacías.
+**Hoja `Carrera`** (sin `Ejercicio`: en carrera solo existe «Series y rodajes»; sin `Estado`: en carrera solo sale `hecha`):
+
+`Fecha · Sesión (título) · Bloque · Orden · Test · PR · Distancia (m) · Tiempo (s) · Ritmo (s/km) · Intensidad (%) · Recuperación (s) · Superficie · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · RPE · Nota`
+
+**Hoja `Saltos horizontales`**:
+
+`Fecha · Sesión (título) · Ejercicio · Orden · Estado · Test · PR · Marca (m) · Apoyos · Clavos · Nota`
+
+**Hoja `Saltos verticales`**:
+
+`Fecha · Sesión (título) · Ejercicio · Orden · Estado · Test · PR · Altura (m) · Apoyos · Clavos · Pértiga · Agarre · Nota`
+
+**Hoja `Lanzamientos`**:
+
+`Fecha · Sesión (título) · Ejercicio · Orden · Estado · Test · PR · Marca (m) · Peso artefacto (kg) · Gesto · Nota`
+
+- `Orden`: posición de la serie dentro de su sección en esa sesión (1, 2, 3…), así que en cada hoja vuelve a empezar en 1 con cada sesión. Si un ejercicio se repite en la sesión, sus series siguen contando y no se confunden con las del primero. Cuenta también las series que no salen (pendientes o no realizadas): si la tercera no se hizo, se ve 1, 2, 4. `Bloque`: número del bloque de carrera (1, 2…).
+- Sin columna `Origen` en las hojas de series: `Test` ya dice si la serie es de test o de entreno (sección 7, punto 4).
+- **Sombreado por sesión:** las filas de una misma sesión comparten fondo, y el fondo alterna (blanco y gris muy claro) de una sesión a la siguiente, para ver dónde empieza cada una. Es solo formato, no un dato.
 - En carrera, `Ritmo (s/km)` se calcula como `tiempo / distancia × 1000`. Es una columna de la hoja, no cambia los datos guardados.
-- En la hoja `Series`, los nombres de ejercicio son los que tenía la sesión cuando se hizo (principio 7).
+- Los nombres de ejercicio son los que tenía la sesión cuando se hizo (principio 7).
+
+**Hoja `Marcas`** (antes `Referencias`; una fila por `Referencia`: marcas escritas a mano y las creadas desde un test):
+
+`Fecha · Sección · Ejercicio · Distancia (m) · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · Apoyos · Peso artefacto (kg) · Gesto · Valor · Unidad · Método · Reps test · Origen · Nota`
+
+- `Valor` va en la unidad legible de la sección y `Unidad` dice cuál es (`s`, `kg` o `m`), igual que en las hojas de series. `Fecha` vacía si la marca no tiene fecha (esas van primero). Como esta hoja mezcla secciones, las columnas de la clave que no aplican a una sección van vacías. `Ejercicio` es el nombre actual del ejercicio (vacío en carrera).
+- Las tres columnas de vallas tienen los mismos nombres y unidades que en `Carrera` y salen de la clave de carrera (`distancia|clavos|n|altura_mm|separacion_cm`, sección 7). Una marca sin vallas las deja vacías: así un 60 m vallas no se confunde con un 60 m liso.
+- `Origen` sí va en `Marcas`: es un dato guardado de la referencia (entreno, test o competición) y es lo único que distingue una marca de competición.
 
 **Mejora futura (no v1):** botón «Exportar CSV» para quien lo prefiera. Si se hace: UTF-8 con BOM, separador `;` y coma decimal, porque es lo que espera el Excel en español.
 
@@ -497,6 +519,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-12 | Peso planeado en % sin referencia vigente: no se propone peso (5.1). Columna «anterior»: un ejercicio repetido en la sesión se empareja por orden de aparición (9). No cambia la estructura: no sube `version_esquema`. |
 | 1 | 2026-12-12 | Persistencia: se documentan los almacenes auxiliares `meta` y `copias_automaticas` (solo las tres últimas copias) y se precisa el aviso de copia (10). «Reemplazar todo» con un entreno en curso exige aviso y confirmación (11.2). No cambia los datos guardados ni la copia: no sube `version_esquema`. |
 | 1 | 2026-12-13 | Excel, hoja `Referencias`: tres columnas de vallas (nº, altura en cm, separación en m), como en `Series`, para distinguir una marca con vallas de una sin vallas (11.3). No cambia los datos guardados: no sube `version_esquema`. |
+| 1 | 2026-12-13 | Excel en una hoja por tema: `Sesiones`, `Gimnasio`, `Carrera`, `Saltos horizontales`, `Saltos verticales`, `Lanzamientos` y `Marcas` (antes `Referencias`), cada una solo con sus columnas. Temporada, ciclo y semana solo en `Sesiones`; `Fecha` y `Sesión (título)` en cada fila de series, con sombreado alterno por sesión; sin `Origen` en las series; `Orden` cuenta dentro de la sección y no de la sesión entera; `Estado` sale de `Gimnasio` y `Carrera`, donde siempre era «Hecha» (11.3). No cambia los datos guardados: no sube `version_esquema`. |
 
 ---
 

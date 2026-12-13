@@ -311,7 +311,16 @@ export const es = {
 
   /** Exportación a Excel (contrato, 11.3): nombres de hoja y cabeceras. */
   excel: {
-    hojas: { series: 'Series', sesiones: 'Sesiones', referencias: 'Referencias' },
+    // Una hoja por tema (11.3), en este orden.
+    hojas: {
+      sesiones: 'Sesiones',
+      gym: 'Gimnasio',
+      carrera: 'Carrera',
+      horiz: 'Saltos horizontales',
+      vert: 'Saltos verticales',
+      lanz: 'Lanzamientos',
+      marcas: 'Marcas',
+    },
     columnas: {
       fecha: 'Fecha',
       temporada: 'Temporada',
