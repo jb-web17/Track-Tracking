@@ -1,4 +1,4 @@
-import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, sumarDias, temporadaDe } from './fechas';
+import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
 
 describe('fechas', () => {
   it('valida el formato AAAA-MM-DD y que el día exista', () => {
@@ -48,5 +48,13 @@ describe('fechas para el calendario', () => {
     expect(diasEntre('2026-12-08', '2026-12-01')).toBe(-7);
     // El cambio de hora de marzo no descuadra la cuenta.
     expect(diasEntre('2027-03-27', '2027-03-29')).toBe(2);
+  });
+});
+
+describe('inicioDelDiaSiguiente («Ahora no»: hasta mañana)', () => {
+  it('las 0:00 del día siguiente, en hora del dispositivo', () => {
+    expect(inicioDelDiaSiguiente(new Date(2026, 11, 13, 19, 30).getTime())).toBe(new Date(2026, 11, 14).getTime());
+    expect(inicioDelDiaSiguiente(new Date(2026, 11, 13, 0, 0).getTime())).toBe(new Date(2026, 11, 14).getTime());
+    expect(inicioDelDiaSiguiente(new Date(2026, 11, 31, 23, 59).getTime())).toBe(new Date(2027, 0, 1).getTime());
   });
 });

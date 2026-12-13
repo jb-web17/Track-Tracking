@@ -26,6 +26,12 @@ export function fechaLocal(instante: number): Fecha {
   return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 }
 
+/** Las 0:00 del día siguiente, en hora del dispositivo (para «Ahora no»: hasta mañana). */
+export function inicioDelDiaSiguiente(instante: number): number {
+  const d = new Date(instante);
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+}
+
 /** Primer y último día del mes de una fecha: «2026-12-13» → «2026-12-01» y «2026-12-31». */
 export function limitesDelMes(fecha: Fecha): { primero: Fecha; ultimo: Fecha } {
   const d = aUTC(fecha);

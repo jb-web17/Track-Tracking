@@ -31,7 +31,15 @@ export function nombreArchivoCopia(hoy: Fecha): string {
 
 // ---------- Leer ----------
 
-export type ResultadoLectura = { ok: true; datos: Datos; versionOriginal: number } | { ok: false; errores: ErrorValidacion[] };
+export type ResultadoLectura =
+  | {
+      ok: true;
+      datos: Datos;
+      versionOriginal: number;
+      /** Cuándo se generó la copia (`exportado_en`), para enseñarlo antes de importar. */
+      exportadoEn: Instante;
+    }
+  | { ok: false; errores: ErrorValidacion[] };
 
 const fallo = (mensaje: string, ruta = 'archivo'): { ok: false; errores: ErrorValidacion[] } => ({ ok: false, errores: [{ ruta, mensaje }] });
 
@@ -57,7 +65,7 @@ export function leerCopia(texto: string, migraciones: Readonly<Record<number, Mi
 
   // Se quitan los campos de cabecera; cualquier otro campo desconocido se conserva (principio 8).
   const { formato: _f, version_esquema: _v, exportado_en: _e, ...datos } = migrada.copia;
-  return { ok: true, datos: datos as unknown as Datos, versionOriginal: migrada.desde };
+  return { ok: true, datos: datos as unknown as Datos, versionOriginal: migrada.desde, exportadoEn: migrada.copia.exportado_en as Instante };
 }
 
 // ---------- Reemplazar todo ----------

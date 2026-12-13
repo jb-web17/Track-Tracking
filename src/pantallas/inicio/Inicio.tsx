@@ -4,6 +4,7 @@
 // el mismo día), así que va como etiqueta del calendario y no en el titular.
 import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
+import { DIAS_AVISO_COPIA } from '../../almacen/copias';
 import { lunesDe } from '../../dominio/fechas';
 import {
   diasDeLaSemana,
@@ -41,11 +42,18 @@ interface Props {
   alIniciar: (opcion: OpcionInicio) => void;
   alContinuar: () => void;
   alElegirTipoSemana: (lunes: Fecha, tipo: string) => Promise<void>;
+  /** Hace más de 14 días de la última copia y hay cambios (sección 10). */
+  avisoCopia: boolean;
+  alGuardarCopia: () => void;
+  /** «Ahora no»: el aviso de copia calla hasta mañana. */
+  alPosponerAviso: () => void;
+  alAbrirDatos: () => void;
 }
 
 type HojaAbierta = null | { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha };
 
-export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirTipoSemana }: Props) {
+export function Inicio(props: Props) {
+  const { datos, borrador, hoy, alIniciar, alContinuar, alElegirTipoSemana } = props;
   const [hoja, setHoja] = useState<HojaAbierta>(null);
   const [elegido, setElegido] = useState<Fecha>(hoy);
   const tipos = datos.ajustes.tipos_semana;
@@ -72,6 +80,9 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
       <div class="desplazable inicio">
         <div class="inicio-cabecera">
           <div class="inicio-fecha">{mayusculaInicial(formatearFechaLarga(hoy))}</div>
+          <button class="boton-datos" onClick={props.alAbrirDatos}>
+            {es.inicio.tusDatos}
+          </button>
         </div>
 
         {/* El botón principal: «Iniciar entreno» o, si hay uno a medias, «Continuar entreno». */}
@@ -86,6 +97,22 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
             ›
           </span>
         </button>
+
+        {/* Recordatorio de copia (sección 10). Usa el mismo aviso ámbar que la semana nueva. */}
+        {props.avisoCopia && (
+          <div class="aviso-semana">
+            <div class="aviso-semana-titulo">{es.datos.aviso.titulo}</div>
+            <div class="aviso-semana-texto">{es.datos.aviso.texto(DIAS_AVISO_COPIA)}</div>
+            <div class="aviso-semana-botones">
+              <button class="boton-ambar" onClick={props.alGuardarCopia}>
+                {es.datos.aviso.guardar}
+              </button>
+              <button class="boton-ambar-borde" onClick={props.alPosponerAviso}>
+                {es.datos.aviso.ahoraNo}
+              </button>
+            </div>
+          </div>
+        )}
 
         {!semanaHoy && (
           <div class="aviso-semana">

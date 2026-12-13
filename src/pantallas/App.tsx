@@ -1,18 +1,26 @@
 // La app: abre los datos del dispositivo, guarda el entreno en curso con el
-// autoguardado (sección 10) y decide qué pantalla se ve.
+// autoguardado (sección 10), hace el trabajo de «Tus datos» con el almacén
+// (copias, importar, Excel) y decide qué pantalla se ve.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../textos/es';
-import { Almacen } from '../almacen/bd';
+import { Almacen, type CopiaAutomatica, type Meta } from '../almacen/bd';
 import { arrancar } from '../almacen/arranque';
 import { crearAutoguardado } from '../almacen/autoguardado';
+import { generarCopia, importarCopia, necesitaAvisoCopia, nombreArchivoCopiaAutomatica } from '../almacen/copias';
+import { exportarExcel } from '../almacen/exportarExcel';
+import { abiertaInstalada, esPrimerEntreno, pedirPersistencia } from '../almacen/persistencia';
 import { guardarBorrador, terminarEntreno, type ResultadoTerminarEntreno } from '../almacen/entreno';
-import { fechaLocal } from '../dominio/fechas';
+import { fechaLocal, inicioDelDiaSiguiente } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
 import { crearBorrador } from '../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion } from '../dominio/tipos';
 import { Navegacion, Provisional, useAhora, type Pestana } from './comunes';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Sesion as PantallaSesion, type EstadoGuardado } from './sesion/Sesion';
+import { TusDatos, type ModoImportar } from './datos/TusDatos';
+import { entornoNavegador, entregarArchivo, puedeCompartirArchivos, type Entrega } from './datos/entregar';
+
+const TIPO_JSON = 'application/json';
 
 type Carga =
   | { fase: 'cargando' }
@@ -62,6 +70,7 @@ export function App() {
 type Ruta =
   | { nombre: Pestana }
   | { nombre: 'sesion' }
+  | { nombre: 'datos' }
   | { nombre: 'provisional'; titulo: string };
 
 interface PropsAppAbierta {
@@ -79,6 +88,27 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const [guardado, setGuardado] = useState<EstadoGuardado>('guardado');
   const ahora = useAhora(30_000);
   const hoy = fechaLocal(ahora);
+  const [meta, setMeta] = useState<Meta | null>(null);
+  const [copias, setCopias] = useState<CopiaAutomatica[]>([]);
+  const puedeCompartir = useMemo(() => puedeCompartirArchivos(entornoNavegador(), 'copia.json', TIPO_JSON), []);
+
+  // El estado de la copia se relee al cambiar los datos o de pantalla (para el aviso de 14 días).
+  useEffect(() => {
+    void almacen.leerMeta().then(setMeta);
+  }, [almacen, datos, ruta.nombre]);
+
+  // Las copias automáticas solo hacen falta en «Tus datos».
+  useEffect(() => {
+    if (ruta.nombre === 'datos') void almacen.copiasAutomaticas().then(setCopias);
+  }, [almacen, ruta.nombre]);
+
+  // Que el navegador no borre los datos (sección 10): al instalar la app y al abrirla instalada.
+  useEffect(() => {
+    if (abiertaInstalada()) void pedirPersistencia();
+    const alInstalar = () => void pedirPersistencia();
+    window.addEventListener('appinstalled', alInstalar);
+    return () => window.removeEventListener('appinstalled', alInstalar);
+  }, []);
 
   const auto = useMemo(() => {
     const a = crearAutoguardado(
@@ -142,6 +172,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     if (r.ok) {
       setDatos(r.datos);
       ponerBorrador(null);
+      if (esPrimerEntreno(r.datos)) void pedirPersistencia();
     }
     return r;
   };
@@ -163,6 +194,61 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setDatos((d) => ({ ...d, semanas: [...d.semanas.filter((s) => s.id !== semana.id), semana] }));
   };
 
+  /**
+   * Guarda una copia de seguridad: con el menú de compartir o descargándola.
+   * Cuenta como hecha solo si el archivo sale de la app (sección 10).
+   */
+  const guardarCopia = async (soloDescargar = false): Promise<Entrega | 'error'> => {
+    try {
+      await auto.vaciar(); // que la copia lleve el entreno en curso tal como está
+      const t = Date.now();
+      const { nombre, texto } = await generarCopia(almacen, t, fechaLocal(t));
+      const entrega = await entregarArchivo(nombre, new Blob([texto], { type: TIPO_JSON }), undefined, soloDescargar);
+      if (entrega !== 'cancelado') await almacen.marcarCopiaHecha(Date.now());
+      setMeta(await almacen.leerMeta());
+      return entrega;
+    } catch {
+      return 'error';
+    }
+  };
+
+  const posponerAviso = async () => {
+    await almacen.posponerAvisoCopia(inicioDelDiaSiguiente(Date.now()));
+    setMeta(await almacen.leerMeta());
+  };
+
+  /** El Excel no cuenta como copia de seguridad: no se puede importar. */
+  const exportarAExcel = async (): Promise<Entrega | 'error'> => {
+    try {
+      await auto.vaciar();
+      const { nombre, archivo } = await exportarExcel(almacen, fechaLocal(Date.now()));
+      return await entregarArchivo(nombre, archivo);
+    } catch {
+      return 'error';
+    }
+  };
+
+  /** Importa una copia (11.2). La hoja roja de «Reemplazar todo» ya avisó del entreno en curso. */
+  const importar = async (texto: string, modo: ModoImportar) => {
+    await auto.vaciar(); // ninguna escritura tardía del entreno en curso pisa lo importado
+    const r = await importarCopia(almacen, texto, modo, Date.now(), { confirmaPerderEntreno: true });
+    if (r.ok) {
+      const abierta = await arrancar(almacen, Date.now());
+      if (abierta.ok) {
+        setDatos(abierta.datos);
+        ponerBorrador(abierta.borrador);
+      }
+      setCopias(await almacen.copiasAutomaticas());
+      setMeta(await almacen.leerMeta());
+    }
+    return r;
+  };
+
+  /** Una copia automática se descarga tal cual. No cuenta como copia hecha: no es el estado actual. */
+  const descargarAutomatica = async (c: CopiaAutomatica) => {
+    await entregarArchivo(nombreArchivoCopiaAutomatica(c.creado_en), new Blob([c.texto], { type: TIPO_JSON }), undefined, true);
+  };
+
   const irA = (p: Pestana) => setRuta({ nombre: p });
 
   let pantalla;
@@ -178,6 +264,26 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           alIniciar={iniciar}
           alContinuar={() => setRuta({ nombre: 'sesion' })}
           alElegirTipoSemana={elegirTipoSemana}
+          avisoCopia={meta !== null && necesitaAvisoCopia(meta, ahora)}
+          alGuardarCopia={() => void guardarCopia()}
+          alPosponerAviso={() => void posponerAviso()}
+          alAbrirDatos={() => setRuta({ nombre: 'datos' })}
+        />
+      );
+      break;
+    case 'datos':
+      pantalla = (
+        <TusDatos
+          datos={datos}
+          borrador={borrador}
+          meta={meta}
+          copias={copias}
+          puedeCompartir={puedeCompartir}
+          alVolver={() => irA('inicio')}
+          alGuardarCopia={guardarCopia}
+          alExportarExcel={exportarAExcel}
+          alImportar={importar}
+          alDescargarAutomatica={descargarAutomatica}
         />
       );
       break;

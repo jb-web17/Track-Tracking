@@ -41,6 +41,7 @@ export const es = {
     sugerencia: (tipo: string) => `Sugerencia: ${tipo}. ¿La aplicas?`,
     empezarSemana: (tipo: string) => `Empezar ${tipo}`,
     elegirOtra: 'Elegir otra',
+    tusDatos: 'Tus datos',
     iniciar: 'Iniciar entreno',
     iniciarSub: 'Elige con qué quieres empezar',
     continuar: 'Continuar entreno',
@@ -293,6 +294,98 @@ export const es = {
   },
 
   /** Importar una copia de seguridad y migrar datos de una versión anterior (11.2 y 13). */
+  /** Pantalla «Tus datos» (secciones 10 y 11): copia de seguridad, importar, Excel y copias automáticas. */
+  datos: {
+    titulo: 'Tus datos',
+    sub: 'Se guardan solo en este móvil',
+    volver: 'Volver al inicio',
+    copia: {
+      titulo: 'Copia de seguridad',
+      explicacion: 'Un archivo con todos tus entrenos. Guárdalo en Drive, en el correo o donde quieras: con él los recuperas si cambias de móvil o se borran los datos.',
+      nunca: 'Aún no has guardado ninguna copia.',
+      ultima: (fecha: string, hora: string) => `Última copia: ${fecha} a las ${hora}.`,
+      sinCambios: 'Todo lo de este móvil está en esa copia.',
+      cambiosDesde: (fecha: string) => `Hay cambios sin copiar desde el ${fecha}.`,
+      guardar: 'Guardar copia',
+      soloDescargar: 'o descargar el archivo',
+      generando: 'Preparando la copia…',
+      guardada: 'Copia guardada.',
+      cancelada: 'No se ha guardado: cerraste el menú sin elegir dónde.',
+      error: 'No se pudo preparar la copia.',
+    },
+    importar: {
+      titulo: 'Importar una copia',
+      explicacion: 'Trae los datos de un archivo de copia de esta app, por ejemplo al cambiar de móvil.',
+      elegir: 'Elegir archivo',
+      otro: 'Elegir otro archivo',
+      leyendo: 'Leyendo el archivo…',
+      noValido: 'Este archivo no se puede importar:',
+      masErrores: (n: number) => `… y ${cuenta(n, 'error más', 'errores más')}.`,
+      resumen: (fecha: string, entrenos: number, marcas: number) =>
+        `Copia del ${fecha}: ${cuenta(entrenos, 'entreno', 'entrenos')} y ${cuenta(marcas, 'marca', 'marcas')}.`,
+      fusionar: 'Fusionar',
+      fusionarSub: 'Añade lo de la copia y conserva lo de este móvil.',
+      reemplazar: 'Reemplazar todo',
+      reemplazarSub: 'Borra lo de este móvil y pone lo de la copia.',
+      importando: 'Importando…',
+      hoja: {
+        titulo: '¿Reemplazar todo?',
+        texto: (local: number, copia: number) =>
+          `Se borrará todo lo de este móvil (${cuenta(local, 'entreno', 'entrenos')}) y se pondrá lo de la copia (${cuenta(copia, 'entreno', 'entrenos')}).`,
+        enCurso: (titulo: string, hora: string) => `También se perderá el entreno en curso (${titulo}, empezado a las ${hora}).`,
+        copiaAntes: 'Antes se guarda una copia automática de lo que hay ahora: la tienes abajo, en «Copias automáticas».',
+        confirmar: 'Reemplazar todo',
+        cancelar: 'Cancelar',
+      },
+      reemplazado: 'Listo: ahora tienes los datos de la copia.',
+      fusionado: 'Listo: copia fusionada.',
+    },
+    /** Lo que trajo una fusión, una línea por tipo de dato (solo lo que cambió). */
+    informe: {
+      nuevos: {
+        sesiones: (n: number) => cuenta(n, 'entreno nuevo', 'entrenos nuevos'),
+        semanas: (n: number) => cuenta(n, 'semana nueva', 'semanas nuevas'),
+        referencias: (n: number) => cuenta(n, 'marca nueva', 'marcas nuevas'),
+        ejercicios: (n: number) => cuenta(n, 'ejercicio nuevo', 'ejercicios nuevos'),
+        ciclos: (n: number) => cuenta(n, 'ciclo nuevo', 'ciclos nuevos'),
+        competiciones: (n: number) => cuenta(n, 'competición nueva', 'competiciones nuevas'),
+      },
+      actualizados: {
+        sesiones: (n: number) => cuenta(n, 'entreno actualizado', 'entrenos actualizados'),
+        semanas: (n: number) => cuenta(n, 'semana actualizada', 'semanas actualizadas'),
+        referencias: (n: number) => cuenta(n, 'marca actualizada', 'marcas actualizadas'),
+        ejercicios: (n: number) => cuenta(n, 'ejercicio actualizado', 'ejercicios actualizados'),
+        ciclos: (n: number) => cuenta(n, 'ciclo actualizado', 'ciclos actualizados'),
+        competiciones: (n: number) => cuenta(n, 'competición actualizada', 'competiciones actualizadas'),
+      },
+      y: ' y ',
+      choques: (n: number) =>
+        `${cuenta(n, 'dato estaba repetido', 'datos estaban repetidos')} (mismo nombre, misma semana o dos entrenos en curso): se ha quedado el más reciente.`,
+      nada: 'La copia no traía nada nuevo.',
+    },
+    excel: {
+      titulo: 'Exportar a Excel',
+      explicacion: 'Una hoja de cálculo para analizar tus entrenos. No sirve como copia de seguridad: no se puede importar.',
+      exportar: 'Exportar Excel',
+      generando: 'Preparando el Excel…',
+      error: 'No se pudo preparar el Excel.',
+    },
+    automaticas: {
+      titulo: 'Copias automáticas',
+      explicacion: 'La app guarda una sola antes de importar o de actualizar tus datos. Se quedan las cinco últimas.',
+      ninguna: 'Aún no hay ninguna.',
+      cuando: (fecha: string, hora: string) => `${fecha}, ${hora}`,
+      descargar: 'Descargar',
+      descargarAria: (cuando: string) => `Descargar la copia automática del ${cuando}`,
+    },
+    /** Aviso de Inicio cuando hace más de 14 días de la última copia (sección 10). */
+    aviso: {
+      titulo: 'Guarda una copia de tus datos',
+      texto: (dias: number) => `Tienes entrenos sin copiar y hace más de ${cuenta(dias, 'día', 'días')} de la última copia. Si el navegador borra los datos, la copia es lo que te salva.`,
+      guardar: 'Guardar copia',
+      ahoraNo: 'Ahora no',
+    },
+  },
   importar: {
     noEsJson: 'El archivo no es un JSON válido.',
     noEsCopia: 'Este archivo no es una copia de seguridad de la app.',
@@ -305,6 +398,8 @@ export const es = {
     migracionNoValida: (ruta: string, mensaje: string) => `La migración dejó datos no válidos: ${ruta}: ${mensaje}`,
     /** Motivo que se guarda con la copia automática previa a una migración (sección 10). */
     motivoCopiaMigracion: (desde: number, hasta: number) => `antes de migrar del esquema ${desde} al ${hasta}`,
+    motivoCopiaReemplazar: 'antes de reemplazar todo con una copia importada',
+    motivoCopiaFusionar: 'antes de fusionar una copia importada',
   },
 
   /** Guardar el entreno, las marcas y exportar. */

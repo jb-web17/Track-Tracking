@@ -30,11 +30,13 @@ interface PropsHoja {
   alCerrar: () => void;
   /** Sin la cruz de cerrar: la hoja tiene su propio botón «Cancelar». */
   sinCruz?: boolean;
+  /** Para confirmar algo que borra datos: el título va en rojo. */
+  peligro?: boolean;
   children: ComponentChildren;
 }
 
 /** Panel que sube desde abajo, sobre un velo oscuro. Tocar el velo lo cierra. */
-export function Hoja({ titulo, sub, alCerrar, sinCruz, children }: PropsHoja) {
+export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, children }: PropsHoja) {
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.key === 'Escape') alCerrar();
@@ -45,7 +47,7 @@ export function Hoja({ titulo, sub, alCerrar, sinCruz, children }: PropsHoja) {
   return (
     <>
       <div class="velo" onClick={alCerrar} />
-      <div class="hoja" role="dialog" aria-modal="true" aria-label={titulo}>
+      <div class={peligro ? 'hoja hoja-peligro' : 'hoja'} role="dialog" aria-modal="true" aria-label={titulo}>
         <div class="hoja-cabecera">
           <span class="hoja-titulo">{titulo}</span>
           {!sinCruz && (

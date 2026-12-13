@@ -13,7 +13,7 @@ describe('abrir la app', () => {
     if (!r.ok) throw new Error(r.error);
     expect(r.nueva).toBe(true);
     expect((await almacen.cargarDatos())!.ejercicios).toHaveLength(21);
-    expect(await almacen.leerMeta()).toEqual({ ultima_copia_ms: null, cambios_sin_copia_desde_ms: null });
+    expect(await almacen.leerMeta()).toEqual({ ultima_copia_ms: null, cambios_sin_copia_desde_ms: null, aviso_copia_pospuesto_hasta_ms: null });
   });
 
   it('guarda y lee los datos tal cual', async () => {

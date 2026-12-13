@@ -1,7 +1,7 @@
 // Base de datos IndexedDB (sección 10): un almacén por entidad. La sesión se
 // guarda entera, como un documento. Además hay dos almacenes auxiliares:
-// `meta` (fechas de la última copia y del primer cambio sin copiar) y
-// `copias_automaticas` (la copia que se guarda antes de migrar, sección 13).
+// `meta` (última copia, primer cambio sin copiar y aviso pospuesto) y
+// `copias_automaticas` (las que se guardan antes de migrar o de importar, sección 10).
 import { openDB, type DBSchema, type IDBPDatabase, type StoreNames } from 'idb';
 import type { Ajustes, Ciclo, Competicion, Datos, Ejercicio, Instante, Referencia, SemanaCarga, Sesion } from '../dominio/tipos';
 
@@ -9,23 +9,28 @@ export const NOMBRE_BD = 'entreno-atletismo';
 /** Versión de la estructura de IndexedDB (almacenes e índices). No es `version_esquema` de los datos. */
 const VERSION_BD = 1;
 
-/** Cuántas copias automáticas se guardan como mucho (sección 10). */
-export const MAX_COPIAS_AUTOMATICAS = 3;
+/**
+ * Cuántas copias automáticas se guardan como mucho (sección 10). Cinco, para que
+ * importar dos o tres veces seguidas no expulse la de antes de migrar.
+ */
+export const MAX_COPIAS_AUTOMATICAS = 5;
 
 export interface CopiaAutomatica {
   id: string;
   creado_en: Instante;
-  /** Por qué se hizo, por ejemplo «antes de migrar del esquema 1 al 2». */
+  /** Por qué se hizo, por ejemplo «antes de migrar del esquema 1 al 2» o «antes de fusionar una copia importada». */
   motivo: string;
   /** La copia de seguridad entera, como texto JSON. */
   texto: string;
 }
 
 export interface Meta {
-  /** Cuándo se exportó la última copia de seguridad. `null` si nunca. */
+  /** Cuándo salió de la app la última copia de seguridad (sección 10). `null` si nunca. */
   ultima_copia_ms: Instante | null;
   /** Primer cambio de datos posterior a la última copia. `null` si no hay datos nuevos. */
   cambios_sin_copia_desde_ms: Instante | null;
+  /** Hasta cuándo está oculto el aviso de copia tras pulsar «Ahora no». `null` si no lo está. */
+  aviso_copia_pospuesto_hasta_ms: Instante | null;
 }
 
 interface EsquemaBD extends DBSchema {
@@ -180,12 +185,15 @@ export class Almacen {
 
   async leerMeta(): Promise<Meta> {
     const filas = await this.bd.getAll('meta');
-    const meta: Meta = { ultima_copia_ms: null, cambios_sin_copia_desde_ms: null };
+    const meta: Meta = { ultima_copia_ms: null, cambios_sin_copia_desde_ms: null, aviso_copia_pospuesto_hasta_ms: null };
     for (const f of filas) meta[f.clave] = f.valor;
     return meta;
   }
 
-  /** Apunta que se acaba de exportar una copia: ya no hay datos sin copiar. */
+  /**
+   * Apunta que una copia acaba de salir de la app (descargada o compartida): ya no
+   * hay datos sin copiar. Si se canceló el menú de compartir, no se llama (sección 10).
+   */
   async marcarCopiaHecha(ahora: Instante): Promise<void> {
     const tx = this.bd.transaction('meta', 'readwrite');
     await tx.store.put({ clave: 'ultima_copia_ms', valor: ahora });
@@ -193,7 +201,12 @@ export class Almacen {
     await tx.done;
   }
 
-  /** Guarda una copia automática y borra las más antiguas: solo se quedan las tres últimas (sección 10). */
+  /** Oculta el aviso de copia hasta `hasta` («Ahora no»: hasta mañana, sección 10). */
+  async posponerAvisoCopia(hasta: Instante): Promise<void> {
+    await this.bd.put('meta', { clave: 'aviso_copia_pospuesto_hasta_ms', valor: hasta });
+  }
+
+  /** Guarda una copia automática y borra las más antiguas: solo se quedan las cinco últimas (sección 10). */
   async guardarCopiaAutomatica(copia: CopiaAutomatica): Promise<void> {
     const tx = this.bd.transaction('copias_automaticas', 'readwrite');
     await tx.store.put(copia);
