@@ -6,14 +6,23 @@ import { useRef, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { CopiaAutomatica, Meta } from '../../almacen/bd';
 import type { ResultadoImportarCopia } from '../../almacen/copias';
-import { leerCopia } from '../../dominio/copia';
-import type { Datos, Instante, Sesion } from '../../dominio/tipos';
+import type { Datos, Sesion } from '../../dominio/tipos';
 import type { ErrorValidacion } from '../../dominio/validacion';
 import { Hoja } from '../comunes';
 import type { Entrega } from './entregar';
-import { avisoReemplazar, cuandoCopiaAutomatica, erroresVisibles, estadoCopia, lineasInforme, resumenArchivo } from './logica';
+import {
+  avisoReemplazar,
+  cuandoCopiaAutomatica,
+  erroresVisibles,
+  estadoCopia,
+  importarArchivo,
+  leerArchivo,
+  resumenArchivo,
+  type Importacion,
+  type ModoImportar,
+} from './logica';
 
-export type ModoImportar = 'reemplazar' | 'fusionar';
+export type { ModoImportar } from './logica';
 
 interface Props {
   datos: Datos;
@@ -31,14 +40,6 @@ interface Props {
 
 /** Un mensaje bajo el botón: verde si salió bien, rojo si falló, gris si no pasó nada (por ejemplo, se canceló). */
 type Mensaje = null | { texto: string; tono: 'ok' | 'error' | 'neutro' };
-
-type Importacion =
-  | { fase: 'nada' }
-  | { fase: 'leyendo' }
-  | { fase: 'errores'; errores: ErrorValidacion[] }
-  | { fase: 'lista'; texto: string; copia: Datos; exportadoEn: Instante; confirmar: boolean }
-  | { fase: 'importando' }
-  | { fase: 'hecho'; lineas: string[] };
 
 export function TusDatos(props: Props) {
   const { datos, borrador, meta, copias, puedeCompartir, alVolver } = props;
@@ -72,21 +73,12 @@ export function TusDatos(props: Props) {
     input.value = ''; // así se puede volver a elegir el mismo archivo
     if (!elegido) return;
     setImp({ fase: 'leyendo' });
-    const texto = await elegido.text();
-    const leida = leerCopia(texto);
-    setImp(leida.ok ? { fase: 'lista', texto, copia: leida.datos, exportadoEn: leida.exportadoEn, confirmar: false } : { fase: 'errores', errores: leida.errores });
+    setImp(await leerArchivo(elegido));
   };
 
   const importar = async (texto: string, modo: ModoImportar) => {
     setImp({ fase: 'importando' });
-    const r = await props.alImportar(texto, modo);
-    if (r.ok) {
-      setImp({ fase: 'hecho', lineas: modo === 'reemplazar' ? [es.datos.importar.reemplazado] : [es.datos.importar.fusionado, ...lineasInforme(r.informe)] });
-    } else if ('errores' in r) {
-      setImp({ fase: 'errores', errores: r.errores });
-    } else {
-      setImp({ fase: 'nada' }); // no ocurre: App siempre confirma, porque la hoja roja ya avisó
-    }
+    setImp(await importarArchivo(props.alImportar, texto, modo));
   };
 
   const elegirArchivo = () => archivo.current?.click();
@@ -136,6 +128,7 @@ export function TusDatos(props: Props) {
           {imp.fase === 'importando' && <span class="datos-mensaje neutro">{es.datos.importar.importando}</span>}
 
           {imp.fase === 'errores' && <ErroresArchivo errores={imp.errores} />}
+          {imp.fase === 'fallo' && <span class="datos-mensaje error">{imp.texto}</span>}
 
           {imp.fase === 'lista' && (
             <>

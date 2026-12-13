@@ -321,6 +321,8 @@ export const es = {
       elegir: 'Elegir archivo',
       otro: 'Elegir otro archivo',
       leyendo: 'Leyendo el archivo…',
+      falloLeer: 'No se pudo leer el archivo. Prueba otra vez o elige otro.',
+      falloImportar: 'No se pudo importar la copia. Tus datos no han cambiado.',
       noValido: 'Este archivo no se puede importar:',
       masErrores: (n: number) => `… y ${cuenta(n, 'error más', 'errores más')}.`,
       resumen: (fecha: string, entrenos: number, marcas: number) =>

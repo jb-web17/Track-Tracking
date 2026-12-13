@@ -3,11 +3,60 @@
 // Funciones puras, con pruebas.
 import { es } from '../../textos/es';
 import type { Meta } from '../../almacen/bd';
-import type { InformeFusion } from '../../dominio/copia';
+import type { ResultadoImportarCopia } from '../../almacen/copias';
+import { leerCopia, type InformeFusion } from '../../dominio/copia';
 import { fechaLocal } from '../../dominio/fechas';
 import { formatearFechaMedia, formatearHora, mayusculaInicial } from '../../dominio/formato';
 import type { Datos, Instante, Sesion } from '../../dominio/tipos';
 import type { ErrorValidacion } from '../../dominio/validacion';
+
+export type ModoImportar = 'reemplazar' | 'fusionar';
+
+/** Lo que enseña la tarjeta «Importar una copia», paso a paso. */
+export type Importacion =
+  | { fase: 'nada' }
+  | { fase: 'leyendo' }
+  | { fase: 'errores'; errores: ErrorValidacion[] }
+  /** Algo falló al leer o al importar: se dice y se deja elegir otro archivo. */
+  | { fase: 'fallo'; texto: string }
+  | { fase: 'lista'; texto: string; copia: Datos; exportadoEn: Instante; confirmar: boolean }
+  | { fase: 'importando' }
+  | { fase: 'hecho'; lineas: string[] };
+
+/**
+ * Lee el archivo elegido y dice qué enseñar. Si el móvil no puede leerlo (un
+ * archivo de Drive que no baja, un permiso…), lo dice en vez de quedarse en
+ * «Leyendo el archivo…».
+ */
+export async function leerArchivo(archivo: { text(): Promise<string> }): Promise<Importacion> {
+  try {
+    const texto = await archivo.text();
+    const leida = leerCopia(texto);
+    return leida.ok ? { fase: 'lista', texto, copia: leida.datos, exportadoEn: leida.exportadoEn, confirmar: false } : { fase: 'errores', errores: leida.errores };
+  } catch {
+    return { fase: 'fallo', texto: es.datos.importar.falloLeer };
+  }
+}
+
+/**
+ * Importa y dice qué enseñar. Si la importación falla a medias, no se queda en
+ * «Importando…»: los datos se escriben en una sola transacción, así que no han cambiado.
+ */
+export async function importarArchivo(
+  importar: (texto: string, modo: ModoImportar) => Promise<ResultadoImportarCopia>,
+  texto: string,
+  modo: ModoImportar,
+): Promise<Importacion> {
+  let r: ResultadoImportarCopia;
+  try {
+    r = await importar(texto, modo);
+  } catch {
+    return { fase: 'fallo', texto: es.datos.importar.falloImportar };
+  }
+  if (r.ok) return { fase: 'hecho', lineas: modo === 'reemplazar' ? [es.datos.importar.reemplazado] : [es.datos.importar.fusionado, ...lineasInforme(r.informe)] };
+  if ('errores' in r) return { fase: 'errores', errores: r.errores };
+  return { fase: 'nada' }; // no ocurre: App siempre confirma, porque la hoja roja ya avisó
+}
 
 /** Cuántos errores del archivo se enseñan; del resto solo se dice cuántos son. */
 export const MAX_ERRORES_VISIBLES = 5;

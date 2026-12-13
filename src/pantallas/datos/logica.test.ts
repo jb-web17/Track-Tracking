@@ -1,8 +1,8 @@
 import { es } from '../../textos/es';
-import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
+import { datosDelEjemplo, textoEjemplo } from '../../dominio/ayuda-pruebas';
 import { datosIniciales } from '../../dominio/ajustes';
 import { importarFusionando, type InformeFusion } from '../../dominio/copia';
-import { avisoReemplazar, cuandoCopiaAutomatica, erroresVisibles, estadoCopia, lineasInforme, resumenArchivo } from './logica';
+import { avisoReemplazar, cuandoCopiaAutomatica, erroresVisibles, estadoCopia, importarArchivo, leerArchivo, lineasInforme, resumenArchivo } from './logica';
 
 const AHORA = 1796300000000;
 const A_LAS_1930 = new Date(2026, 11, 13, 19, 30).getTime();
@@ -73,5 +73,37 @@ describe('pantalla «Tus datos»', () => {
 
   it('fecha de una copia automática', () => {
     expect(cuandoCopiaAutomatica(A_LAS_1930)).toBe('domingo, 13 dic, 19:30');
+  });
+});
+
+describe('«Tus datos»: si leer o importar falla, se dice y no se queda esperando', () => {
+  it('el archivo de ejemplo se lee y queda listo para importar', async () => {
+    const r = await leerArchivo({ text: async () => textoEjemplo() });
+    expect(r.fase).toBe('lista');
+  });
+
+  it('un archivo que el móvil no puede leer da un error, no «Leyendo…»', async () => {
+    const r = await leerArchivo({ text: () => Promise.reject(new DOMException('No se puede leer', 'NotReadableError')) });
+    expect(r).toEqual({ fase: 'fallo', texto: es.datos.importar.falloLeer });
+  });
+
+  it('un archivo que no es una copia enseña sus errores', async () => {
+    const r = await leerArchivo({ text: async () => '{ esto no es JSON' });
+    expect(r.fase).toBe('errores');
+  });
+
+  it('si la importación falla, se dice que los datos no han cambiado', async () => {
+    const r = await importarArchivo(() => Promise.reject(new Error('QuotaExceededError')), textoEjemplo(), 'fusionar');
+    expect(r).toEqual({ fase: 'fallo', texto: es.datos.importar.falloImportar });
+  });
+
+  it('si sale bien, el informe; si la copia trae errores, los errores', async () => {
+    const informe = { nuevos: { ejercicios: 0, ciclos: 1, semanas: 0, sesiones: 2, referencias: 0, competiciones: 0 }, actualizados: { ejercicios: 0, ciclos: 0, semanas: 0, sesiones: 0, referencias: 0, competiciones: 0 }, choques: [] } satisfies InformeFusion;
+    const bien = await importarArchivo(async () => ({ ok: true, datos: datosIniciales(AHORA), informe }), '', 'fusionar');
+    expect(bien).toEqual({ fase: 'hecho', lineas: [es.datos.importar.fusionado, '2 entrenos nuevos', '1 ciclo nuevo'] });
+    const reemplazo = await importarArchivo(async () => ({ ok: true, datos: datosIniciales(AHORA), informe }), '', 'reemplazar');
+    expect(reemplazo).toEqual({ fase: 'hecho', lineas: [es.datos.importar.reemplazado] });
+    const mal = await importarArchivo(async () => ({ ok: false, errores: [{ ruta: 'x', mensaje: 'mal' }] }), '', 'fusionar');
+    expect(mal).toEqual({ fase: 'errores', errores: [{ ruta: 'x', mensaje: 'mal' }] });
   });
 });

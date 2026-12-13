@@ -232,13 +232,18 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     await auto.vaciar(); // ninguna escritura tardía del entreno en curso pisa lo importado
     const r = await importarCopia(almacen, texto, modo, Date.now(), { confirmaPerderEntreno: true });
     if (r.ok) {
-      const abierta = await arrancar(almacen, Date.now());
-      if (abierta.ok) {
-        setDatos(abierta.datos);
-        ponerBorrador(abierta.borrador);
+      // Lo importado ya está guardado. Si falla al volver a leerlo, se recarga la app, que lo lee al abrir.
+      try {
+        const abierta = await arrancar(almacen, Date.now());
+        if (abierta.ok) {
+          setDatos(abierta.datos);
+          ponerBorrador(abierta.borrador);
+        }
+        setCopias(await almacen.copiasAutomaticas());
+        setMeta(await almacen.leerMeta());
+      } catch {
+        location.reload();
       }
-      setCopias(await almacen.copiasAutomaticas());
-      setMeta(await almacen.leerMeta());
     }
     return r;
   };
