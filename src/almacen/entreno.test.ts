@@ -1,11 +1,14 @@
 import { es } from '../textos/es';
-import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo } from '../dominio/ayuda-pruebas';
+import { instanteLocal } from '../dominio/fechas';
 import { aplicarPR } from '../dominio/pr';
-import type { Datos, Referencia, Sesion } from '../dominio/tipos';
+import { seriesDeSesion } from '../dominio/series';
+import { cambiarDuracion, crearBorradorAPosteriori } from '../dominio/sesion';
+import type { Datos, Referencia, SerieGym, Sesion } from '../dominio/tipos';
 import { arrancar } from './arranque';
 import { crearAutoguardado } from './autoguardado';
-import { abrirAlmacenDePrueba, idsPR } from './ayuda-pruebas';
-import { borrarReferencia, guardarBorrador, guardarReferencia, terminarEntreno } from './entreno';
+import { abrirAlmacenDePrueba, idsPR, ordenadoPorId } from './ayuda-pruebas';
+import { borrarEntreno, borrarReferencia, guardarBorrador, guardarEdicion, guardarReferencia, terminarEntreno } from './entreno';
 
 const AHORA = 1796300000000;
 
@@ -168,5 +171,73 @@ describe('referencias y PR', () => {
     const r = await guardarReferencia(almacen, { ...marcaAMano, clave: '60 metros' }, AHORA);
     expect(r.ok).toBe(false);
     expect((await almacen.cargarDatos())!.referencias.map((x) => x.id)).not.toContain('ref_a_mano');
+  });
+});
+
+describe('editar, añadir a posteriori y borrar entrenos (4.4.1)', () => {
+  const HOY = new Date(2026, 11, 13, 21, 0).getTime();
+  const TEST_125 = 'ser_f38b2ffc-80a4-df5a-51c9-bc701e7ea419';
+  const del9 = (d: Datos) => structuredClone(d.sesiones.find((s) => s.fecha === '2026-12-09')!);
+  const serieGym = (s: Sesion, id: string) => seriesDeSesion(s).find((c) => c.serie.id === id)!.serie as SerieGym;
+
+  it('guardar cambios escribe la sesión, su marca y los PR juntos (demo: el test de 125 pasa a 120)', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const d = datosDeDemo();
+    await almacen.reemplazarDatos(d, AHORA);
+    const copia = del9(d);
+    serieGym(copia, TEST_125).kg = 120;
+    const r = await guardarEdicion(almacen, copia, HOY);
+    if (!r.ok) throw new Error(r.error);
+
+    const enLaBase = (await almacen.cargarDatos())!;
+    expect(serieGym(enLaBase.sesiones.find((s) => s.id === copia.id)!, TEST_125)).toMatchObject({ kg: 120, pr: false });
+    expect(enLaBase.referencias.find((x) => x.serie_id === TEST_125)!.valor).toBe(120);
+    expect(idsPR(enLaBase)).toEqual(idsPR(r.datos));
+    expect(await almacen.borradorActual()).toBeNull(); // editar no crea un entreno en curso
+  });
+
+  it('si la edición no vale, no escribe nada', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const d = datosDeDemo();
+    await almacen.reemplazarDatos(d, AHORA);
+    const r = await guardarEdicion(almacen, { ...del9(d), fecha: '2026-12-20' }, HOY);
+    expect(r).toEqual({ ok: false, error: es.guardar.diaFuturo });
+    expect(ordenadoPorId((await almacen.cargarDatos())!)).toEqual(ordenadoPorId(d));
+  });
+
+  it('borrar quita la sesión y deja su marca como marca a mano, en una escritura', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const d = datosDeDemo();
+    await almacen.reemplazarDatos(d, AHORA);
+    const id = del9(d).id;
+    expect((await borrarEntreno(almacen, id, HOY)).ok).toBe(true);
+    const enLaBase = (await almacen.cargarDatos())!;
+    expect(enLaBase.sesiones.some((s) => s.id === id)).toBe(false);
+    expect(enLaBase.referencias.find((x) => x.valor === 125)).toMatchObject({ serie_id: null, fecha: '2026-12-09' });
+  });
+
+  it('un entreno añadido a posteriori se guarda con la duración escrita y crea su semana si falta', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    await almacen.reemplazarDatos(datosDeDemo(), AHORA); // semanas del 30-nov y del 7-dic
+    const inicio = instanteLocal('2026-11-25', 10, 0);
+    const b = cambiarDuracion({ ...crearBorradorAPosteriori('ses_pasado', '2026-11-25', inicio, HOY), titulo: 'Técnica' }, 3600);
+    await guardarBorrador(almacen, b, HOY);
+    const r = await terminarEntreno(almacen, b, HOY + 60_000);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.sesion).toMatchObject({ estado: 'guardada', duracion_s: 3600, fin_ms: inicio + 3_600_000 });
+    expect(r.semanaNueva).toMatchObject({ fecha_inicio: '2026-11-23', tipo: 'Carga 1' });
+    const enLaBase = (await almacen.cargarDatos())!;
+    expect(enLaBase.semanas.map((s) => s.fecha_inicio).sort()).toEqual(['2026-11-23', '2026-11-30', '2026-12-07']);
+    expect(await almacen.borradorActual()).toBeNull();
+  });
+
+  it('un entreno en directo sin semana no la crea: la pide Inicio', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const { datos, borrador } = conBorrador();
+    await almacen.reemplazarDatos({ ...datos, semanas: [] }, AHORA);
+    const r = await terminarEntreno(almacen, borrador, borrador.inicio_ms + 3_600_000);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.semanaNueva).toBeNull();
+    expect((await almacen.cargarDatos())!.semanas).toEqual([]);
   });
 });
