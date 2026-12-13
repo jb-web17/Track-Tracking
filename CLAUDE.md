@@ -45,6 +45,8 @@ En Windows, si PowerShell bloquea `npm`, usa `npm.cmd` con los mismos argumentos
 - Comprobar tipos: `npm run tipos`
 - Generar el Excel de ejemplo (`pruebas/ejemplo_v1.xlsx`, a partir de `ejemplo_v1.json`): `npm run excel:ejemplo`
 - Compilar para publicar: `npm run build`
+- Probar la versión compilada (la que funciona sin conexión): `npm run build` y después `npm run preview`
+- Regenerar los iconos de `public/` (solo si cambia el dibujo): `node scripts/iconos.mjs`
 
 Pila aprobada: Preact + TypeScript + Vite, Vitest para pruebas, `idb` para IndexedDB, `vite-plugin-pwa` para funcionar sin conexión. La validación es propia, sin librería.
 
