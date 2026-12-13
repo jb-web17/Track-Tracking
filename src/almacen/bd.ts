@@ -155,6 +155,23 @@ export class Almacen {
     return true;
   }
 
+  /**
+   * Borra el entreno en curso («Descartar este entreno»). Solo borra si en la
+   * base sigue siendo un borrador: una sesión guardada no se borra por aquí.
+   * Devuelve `false` si no había nada que borrar.
+   */
+  async borrarBorrador(id: string): Promise<boolean> {
+    const tx = this.bd.transaction('sesiones', 'readwrite');
+    const actual = await tx.store.get(id);
+    if (!actual || actual.estado !== 'borrador') {
+      await tx.done;
+      return false;
+    }
+    await tx.store.delete(id);
+    await tx.done;
+    return true;
+  }
+
   /** El entreno en curso, si lo hay (solo puede haber uno). */
   async borradorActual(): Promise<Sesion | null> {
     const [borrador] = await this.bd.getAllFromIndex('sesiones', 'estado', 'borrador');

@@ -17,4 +17,24 @@ describe('mensajes con parámetros', () => {
     expect(es.importar.faltaMigracion(2)).toBe('Falta la migración de la versión 2 a la 3.');
     expect(es.importar.motivoCopiaMigracion(1, 2)).toBe('antes de migrar del esquema 1 al 2');
   });
+
+  it('sesión: plurales y contadores', () => {
+    expect(es.sesion.ejercicios(1)).toBe('1 ejercicio');
+    expect(es.sesion.ejercicios(3)).toBe('3 ejercicios');
+    expect(es.sesion.contador(5, 11, 'horiz')).toBe('5 / 11 intentos');
+    expect(es.sesion.contador(1, 1, 'gym')).toBe('1 / 1 serie');
+    expect(es.sesion.contador(0, 4, 'lanz')).toBe('0 / 4 lanzamientos');
+    expect(es.sesion.quedanPendientes(1)).toBe('Queda 1 pendiente');
+    expect(es.sesion.quedanPendientes(3)).toBe('Quedan 3 pendientes');
+    expect(es.sesion.hojaDescartar.aviso(0)).toBe('Se borra el entreno y no se puede deshacer.');
+    expect(es.sesion.hojaDescartar.aviso(1)).toBe('Se borra la serie hecha y no se puede deshacer.');
+    expect(es.sesion.hojaDescartar.aviso(20)).toBe('Se borran las 20 series hechas y no se puede deshacer.');
+    expect(es.sesion.detalle.apoyos(12)).toBe('12 apoyos');
+  });
+
+  it('inicio: progreso del objetivo y día elegido', () => {
+    expect(es.inicio.progreso('63 %', '0,22 s')).toBe('63 % del camino · te faltan 0,22 s');
+    expect(es.inicio.continuarSub('18:05', '')).toBe('Empezado a las 18:05');
+    expect(es.inicio.continuarSub('18:05', 'Velocidad')).toBe('Velocidad · empezado a las 18:05');
+  });
 });

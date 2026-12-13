@@ -117,6 +117,30 @@ describe('autoguardado sobre IndexedDB', () => {
   });
 });
 
+describe('descartar el entreno', () => {
+  it('borra el borrador, con lo que tuviera pendiente de autoguardar, y nada más', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const { datos, borrador } = conBorrador();
+    await almacen.reemplazarDatos(datos, AHORA);
+    const auto = crearAutoguardado((s) => guardarBorrador(almacen, s, AHORA), { retrasoMs: 10 });
+    auto.programar({ ...borrador, comentario: 'cambio sin guardar' });
+    // La pantalla vacía el autoguardado antes de borrar: así no queda una escritura que lo resucite.
+    await auto.vaciar();
+    expect(await almacen.borrarBorrador(borrador.id)).toBe(true);
+    const quedan = (await almacen.cargarDatos())!.sesiones;
+    expect(await almacen.borradorActual()).toBeNull();
+    expect(quedan.map((s) => s.id).sort()).toEqual(datos.sesiones.filter((s) => s.id !== borrador.id).map((s) => s.id).sort());
+  });
+
+  it('no borra una sesión guardada', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const datos = datosDelEjemplo();
+    await almacen.reemplazarDatos(datos, AHORA);
+    expect(await almacen.borrarBorrador(datos.sesiones[0]!.id)).toBe(false);
+    expect((await almacen.cargarDatos())!.sesiones).toHaveLength(datos.sesiones.length);
+  });
+});
+
 describe('referencias y PR', () => {
   const marcaAMano: Referencia = {
     id: 'ref_a_mano', seccion: 'carrera', clave: '60|1', valor: 740, metodo: 'manual', reps_test: null, serie_id: null,

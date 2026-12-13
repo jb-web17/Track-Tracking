@@ -1,4 +1,4 @@
-import { diaSemana, esFechaValida, esLunes, lunesDe, sumarDias, temporadaDe } from './fechas';
+import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, sumarDias, temporadaDe } from './fechas';
 
 describe('fechas', () => {
   it('valida el formato AAAA-MM-DD y que el día exista', () => {
@@ -28,5 +28,25 @@ describe('fechas', () => {
     expect(temporadaDe('2027-03-10', 9)).toBe('2026-27');
     expect(temporadaDe('2027-08-31', 9)).toBe('2026-27');
     expect(temporadaDe('2027-09-01', 9)).toBe('2027-28');
+  });
+});
+
+describe('fechas para el calendario', () => {
+  it('el «hoy» es el día local del móvil, no el de UTC', () => {
+    // Un instante construido en hora local: sea cual sea la zona, es el 13-dic a las 23:30.
+    expect(fechaLocal(new Date(2026, 11, 13, 23, 30).getTime())).toBe('2026-12-13');
+    expect(fechaLocal(new Date(2026, 0, 5, 0, 10).getTime())).toBe('2026-01-05');
+  });
+
+  it('primer y último día del mes, también en febrero bisiesto', () => {
+    expect(limitesDelMes('2026-12-13')).toEqual({ primero: '2026-12-01', ultimo: '2026-12-31' });
+    expect(limitesDelMes('2028-02-10')).toEqual({ primero: '2028-02-01', ultimo: '2028-02-29' });
+  });
+
+  it('días entre dos fechas', () => {
+    expect(diasEntre('2026-12-01', '2026-12-08')).toBe(7);
+    expect(diasEntre('2026-12-08', '2026-12-01')).toBe(-7);
+    // El cambio de hora de marzo no descuadra la cuenta.
+    expect(diasEntre('2027-03-27', '2027-03-29')).toBe(2);
   });
 });

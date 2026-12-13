@@ -15,6 +15,30 @@ function deUTC(d: Date): Fecha {
   return d.toISOString().slice(0, 10);
 }
 
+/**
+ * La fecha de un instante en la hora local del dispositivo: el «hoy» del
+ * atleta. A las 23:30 del 13 de diciembre en Madrid es «2026-12-13», aunque en
+ * UTC ya sea otro día.
+ */
+export function fechaLocal(instante: number): Fecha {
+  const d = new Date(instante);
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
+}
+
+/** Primer y último día del mes de una fecha: «2026-12-13» → «2026-12-01» y «2026-12-31». */
+export function limitesDelMes(fecha: Fecha): { primero: Fecha; ultimo: Fecha } {
+  const d = aUTC(fecha);
+  const primero = deUTC(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)));
+  const ultimo = deUTC(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)));
+  return { primero, ultimo };
+}
+
+/** Días de `desde` a `hasta` («2026-12-01» a «2026-12-08» → 7). */
+export function diasEntre(desde: Fecha, hasta: Fecha): number {
+  return Math.round((aUTC(hasta).getTime() - aUTC(desde).getTime()) / 86_400_000);
+}
+
 /** `true` si es texto `AAAA-MM-DD` y el día existe («2026-02-30» no existe). */
 export function esFechaValida(valor: unknown): valor is Fecha {
   if (typeof valor !== 'string' || !PATRON_FECHA.test(valor)) return false;

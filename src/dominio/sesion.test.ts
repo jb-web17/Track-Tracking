@@ -1,7 +1,8 @@
 import { es } from '../textos/es';
 import { datosIniciales } from './ajustes';
 import { cargarEjemplo } from './ayuda-pruebas';
-import { contarPendientes, terminarSesion } from './sesion';
+import { aplicarPR } from './pr';
+import { contarPendientes, crearBorrador, progresoSeccion, progresoSesion, prsProvisionales, terminarSesion, tituloParecido, titulosUsados } from './sesion';
 import { seriesDeSesion } from './series';
 import type { Sesion } from './tipos';
 import { validarDatos } from './validacion';
@@ -56,5 +57,54 @@ describe('datos de una instalación nueva', () => {
     const d = datosIniciales(1800000000000);
     expect(d.ejercicios).toHaveLength(21);
     expect(validarDatos(d)).toEqual([]);
+  });
+});
+
+describe('entreno en curso: lo que enseña la pantalla Sesión', () => {
+  it('un entreno nuevo está vacío y es válido como borrador', () => {
+    const b = crearBorrador('ses_nueva', 1796300000000, '2026-12-13');
+    expect(b).toMatchObject({ estado: 'borrador', titulo: '', secciones: [], inicio_ms: 1796300000000, fin_ms: null, es_dia_test: false });
+    expect(validarDatos({ ...datosIniciales(0), sesiones: [b] })).toEqual([]);
+  });
+
+  it('progreso: lo pendiente falta; lo marcado como no realizado sale de la cuenta', () => {
+    const b = borradorDel1Dic();
+    const gym = b.secciones[0]!;
+    const antes = progresoSeccion(gym);
+    expect(antes.total - antes.hechas).toBe(2); // las dos series de sentadilla sin hacer
+    expect(progresoSesion(b).total - progresoSesion(b).hechas).toBe(contarPendientes(b));
+
+    if (gym.tipo !== 'gym') throw new Error('se esperaba gimnasio');
+    gym.ejercicios[0]!.series[4]!.estado = 'no_realizada';
+    expect(progresoSeccion(gym)).toEqual({ hechas: antes.hechas, total: antes.total - 1 });
+  });
+
+  it('títulos ya usados: sin repetir y el más reciente primero', () => {
+    const titulos = titulosUsados(cargarEjemplo().sesiones);
+    expect(titulos).toEqual([
+      { titulo: 'Pierna + saltos', fecha: '2026-12-01' },
+      { titulo: 'Velocidad + lanzamientos', fecha: '2026-11-30' },
+      { titulo: 'Tren superior', fecha: '2026-11-26' },
+      { titulo: 'Velocidad', fecha: '2026-11-23' },
+    ]);
+    // Los borradores no cuentan.
+    expect(titulosUsados([borradorDel1Dic()])).toEqual([]);
+  });
+
+  it('un título nuevo casi igual que uno usado se cambia por el usado (decisión 11)', () => {
+    const titulos = titulosUsados(cargarEjemplo().sesiones);
+    expect(tituloParecido(titulos, '  pierna+SALTOS ')).toBe('Pierna + saltos');
+    expect(tituloParecido(titulos, 'Velocidad y vallas')).toBeNull();
+    expect(tituloParecido(titulos, '   ')).toBeNull();
+  });
+
+  it('PR provisionales del entreno en curso: los mismos que salen al guardarlo', () => {
+    const datos = cargarEjemplo();
+    const [borrador] = aplicarPR([datos.sesiones[5]!], new Set());
+    const b = { ...borrador!, estado: 'borrador' as const, fin_ms: null, duracion_s: null };
+    expect(prsProvisionales(datos.sesiones, datos.referencias, b).sort()).toEqual([
+      'ser_1a4f44f9-a651-1445-b9f3-635cf88c422b',
+      'ser_597a1ecf-fcf0-0fec-b91e-e9e5efe09f07',
+    ]);
   });
 });

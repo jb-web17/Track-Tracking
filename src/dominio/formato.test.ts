@@ -1,5 +1,18 @@
 import {
+  diasDeLaSemana,
   formatearAlturaValla,
+  formatearDia,
+  formatearDiaMes,
+  formatearEntero,
+  formatearFechaCorta,
+  formatearFechaLarga,
+  formatearFechaMedia,
+  formatearHace,
+  formatearMesAnio,
+  formatearMetros,
+  formatearMinutos,
+  formatearPorcentaje,
+  mayusculaInicial,
   formatearDecimal,
   formatearDuracion,
   formatearKg,
@@ -79,5 +92,40 @@ describe('lectura de lo que escribe el usuario', () => {
     expect(leerMarca('6,5')).toBe(650);
     expect(leerMarca('14.81')).toBe(1481);
     expect(leerMarca('6,525')).toBeNull();
+  });
+});
+
+describe('formatos de las pantallas Inicio y Sesión', () => {
+  // Intl separa número y unidad con un espacio especial (no se parte de línea): aquí se compara como espacio normal.
+  const plano = (t: string) => t.replace(/\s/g, ' ');
+
+  it('fechas en español, sin que la zona horaria cambie el día', () => {
+    expect(formatearFechaLarga('2026-12-02')).toBe('miércoles, 2 de diciembre');
+    expect(mayusculaInicial(formatearFechaLarga('2026-12-02'))).toBe('Miércoles, 2 de diciembre');
+    expect(formatearFechaMedia('2026-12-02')).toBe('miércoles, 2 dic');
+    expect(formatearFechaCorta('2026-12-02')).toBe('mié, 2 dic');
+    expect(formatearDiaMes('2027-06-30')).toBe('30 jun');
+    expect(formatearMesAnio('2026-12-13')).toBe('diciembre de 2026');
+    expect(formatearDia('2026-12-02')).toBe('2');
+    expect(diasDeLaSemana()).toEqual(['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']);
+  });
+
+  it('cuánto hace de una fecha', () => {
+    const hoy = '2026-12-13';
+    expect(formatearHace('2026-12-13', hoy)).toBe('hoy');
+    expect(formatearHace('2026-12-12', hoy)).toBe('ayer');
+    expect(formatearHace('2026-12-08', hoy)).toBe('hace 5 días');
+    expect(formatearHace('2026-12-06', hoy)).toBe('la semana pasada');
+    expect(formatearHace('2026-11-29', hoy)).toBe('hace 2 semanas');
+    expect(formatearHace('2026-09-10', hoy)).toBe('hace 3 meses');
+  });
+
+  it('duración del entreno, porcentajes, metros y enteros', () => {
+    expect(plano(formatearMinutos(45))).toBe('45 min');
+    expect(plano(formatearMinutos(60))).toBe('1 h');
+    expect(plano(formatearMinutos(72))).toBe('1 h 12 min');
+    expect(plano(formatearPorcentaje(38 / 60))).toBe('63 %');
+    expect(plano(formatearMetros(60))).toBe('60 m');
+    expect(formatearEntero(12500)).toBe('12.500');
   });
 });

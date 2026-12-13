@@ -5,7 +5,166 @@
 /** Idioma para Intl (números, fechas, unidades). */
 export const IDIOMA = 'es-ES';
 
+const numero = new Intl.NumberFormat(IDIOMA);
+const reglasPlural = new Intl.PluralRules(IDIOMA);
+/** «1 serie», «3 series»: el número con Intl y la palabra en singular o plural. */
+const cuenta = (n: number, uno: string, varios: string) => `${numero.format(n)} ${reglasPlural.select(n) === 'one' ? uno : varios}`;
+
 export const es = {
+  app: {
+    nombre: 'Entreno de atletismo',
+    nombreCorto: 'Entreno',
+    descripcion: 'Registro de entrenamientos de atletismo: gimnasio, carrera, saltos y lanzamientos.',
+    cargando: 'Abriendo tus datos…',
+    errorAbrir: 'No se han podido abrir los datos de este dispositivo.',
+    reintentar: 'Reintentar',
+  },
+
+  navegacion: {
+    inicio: 'Inicio',
+    marcas: 'Marcas',
+    resumen: 'Resumen',
+    cerrar: 'Cerrar',
+    cancelar: 'Cancelar',
+  },
+
+  /** Pantallas que aún no están construidas (se quitan cuando llegue cada bloque). */
+  provisional: {
+    titulo: 'En construcción',
+    texto: (pantalla: string) => `${pantalla}: esta pantalla llega en un próximo bloque.`,
+    listaEjercicios: 'Añadir ejercicio',
+    volver: 'Volver',
+  },
+
+  inicio: {
+    hoyToca: 'Hoy toca entrenar',
+    semanaNueva: 'Ha empezado una semana nueva',
+    sugerencia: (tipo: string) => `Sugerencia: ${tipo}. ¿La aplicas?`,
+    empezarSemana: (tipo: string) => `Empezar ${tipo}`,
+    elegirOtra: 'Elegir otra',
+    iniciar: 'Iniciar entreno',
+    iniciarSub: 'Elige con qué quieres empezar',
+    continuar: 'Continuar entreno',
+    continuarSub: (hora: string, titulo: string) => (titulo ? `${titulo} · empezado a las ${hora}` : `Empezado a las ${hora}`),
+    sinSemana: 'Sin definir',
+    cambiarSemana: (semana: string) => `Cambiar el tipo de la semana: ${semana}`,
+    dia: (fecha: string, semana: string) => `${fecha} · ${semana}`,
+    objetivo: 'Tu objetivo',
+    objetivoPara: (fecha: string) => `para el ${fecha}`,
+    marcaInicio: (t: string) => `Inicio ${t}`,
+    marcaAhora: (t: string) => `Ahora ${t}`,
+    marcaMeta: (t: string) => `Meta ${t}`,
+    sinMarca: '—',
+    progreso: (pct: string, falta: string) => `${pct} del camino · te faltan ${falta}`,
+    sinMarcaAun: (prueba: string) => `Aún no hay ninguna marca de ${prueba}.`,
+    cumplido: '¡Objetivo cumplido!',
+    hojaInicio: {
+      titulo: '¿Con qué empiezas?',
+      sub: 'Podrás añadir más bloques durante el entreno',
+      gym: { nombre: 'Gimnasio', sub: 'pesas y calistenia' },
+      carrera: { nombre: 'Carrera', sub: 'series, rodajes, cuestas' },
+      saltos: { nombre: 'Saltos', sub: 'multisaltos, técnica' },
+      lanz: { nombre: 'Lanzamientos', sub: 'técnica, multilanzamientos' },
+      libre: { nombre: 'Sesión libre', sub: 'elijo sobre la marcha' },
+    },
+    hojaSemana: {
+      titulo: '¿Qué semana es?',
+      sub: 'Puedes cambiarla cuando quieras desde el calendario',
+      sugerida: 'sugerida',
+      actual: 'actual',
+    },
+  },
+
+  sesion: {
+    entrenoDeHoy: 'Entreno de hoy',
+    entrenoEnCurso: 'Entreno en curso',
+    volverInicio: 'Volver al inicio',
+    diaTest: 'Día de test',
+    diaTestActivo: 'Día de test ✓',
+    diaTestAria: 'Activar o desactivar día de test',
+    elegirTitulo: '+ Elegir título',
+    editarTitulo: (titulo: string) => `${titulo} ✎`,
+    guardado: {
+      guardado: 'Borrador guardado',
+      guardando: 'Guardando…',
+      error: 'No se pudo guardar: se reintentará',
+    },
+    duracion: 'Duración',
+    hecho: 'Hecho',
+    pr: 'PR',
+    bannerTestNegrita: 'Día de test.',
+    bannerTest: 'Vale para todas las secciones: en cada pantalla podrás marcar un intento como test y se guardará en Marcas.',
+    vacia: 'Sesión vacía',
+    vaciaSub: 'Añade tu primer ejercicio. La sección (gimnasio, carrera, saltos…) se crea sola según su tipo.',
+    estadoSeccion: { pendiente: 'Pendiente', en_curso: 'En curso', hecha: 'Hecha ✓' },
+    ejercicios: (n: number) => cuenta(n, 'ejercicio', 'ejercicios'),
+    masEjercicios: (n: number) => `+${numero.format(n)}`,
+    contador: (hechas: number, total: number, seccion: 'gym' | 'carrera' | 'horiz' | 'vert' | 'lanz') => {
+      const unidades = { gym: ['serie', 'series'], carrera: ['serie', 'series'], horiz: ['intento', 'intentos'], vert: ['intento', 'intentos'], lanz: ['lanzamiento', 'lanzamientos'] } as const;
+      const [uno, varios] = unidades[seccion];
+      return `${numero.format(hechas)} / ${cuenta(total, uno, varios)}`;
+    },
+    anadirEjercicio: '+ Añadir ejercicio',
+    terminar: 'Terminar entreno',
+    seguirEntrenando: 'Seguir entrenando',
+    quedanPendientes: (n: number) => (reglasPlural.select(n) === 'one' ? 'Queda 1 pendiente' : `Quedan ${numero.format(n)} pendientes`),
+    avisoPendientes: 'Al guardar se marcarán como no realizados. No cuentan en estadísticas ni gráficos.',
+    pendientesEn: (lista: string) => `En: ${lista}.`,
+    pendientesDeSeccion: (seccion: string, n: number) => `${seccion} (${numero.format(n)})`,
+    tituloSesion: 'Título de la sesión',
+    elegirTituloCampo: 'Elegir título',
+    ayudaTitulo: 'Con el mismo título la app compara esta sesión con las anteriores: «Pierna + saltos» contra «Pierna + saltos».',
+    comentario: 'Comentario general',
+    opcional: '(opcional)',
+    comentarioEjemplo: 'Ej.: buenas sensaciones, algo de fatiga en el isquio…',
+    esfuerzo: 'Esfuerzo de la sesión',
+    rpeOpcional: '(RPE, opcional)',
+    rpeAyuda: 'Cómo de duro fue el entreno completo, de 1 (muy suave) a 10 (máximo).',
+    rpeNotas: ['Muy suave', 'Muy suave', 'Suave', 'Suave', 'Moderado', 'Moderado', 'Duro', 'Duro', 'Muy duro', 'Máximo'],
+    rpeElegido: (n: number, nota: string) => `RPE ${numero.format(n)} · ${nota}`,
+    descartar: 'Descartar este entreno',
+    pistaTitulo: 'Elige un título para poder guardar.',
+    guardar: 'Guardar entreno',
+    guardandoEntreno: 'Guardando…',
+    cabeceraTerminar: (partes: readonly string[]) => partes.join(' · '),
+    hojaTitulo: {
+      titulo: 'Título de la sesión',
+      ayuda: 'Elige uno de los que ya usaste: así la app sabe que es «la misma sesión» y las compara.',
+      nuevo: 'Título nuevo',
+      ejemplo: 'Ej.: Velocidad + vallas',
+      usar: 'Usar',
+      yaExiste: (titulo: string) => `Ya existe «${titulo}»: se usará ese para no separar tus marcas.`,
+    },
+    hojaDescartar: {
+      titulo: '¿Descartar este entreno?',
+      aviso: (n: number) =>
+        n === 0
+          ? 'Se borra el entreno y no se puede deshacer.'
+          : reglasPlural.select(n) === 'one'
+            ? 'Se borra la serie hecha y no se puede deshacer.'
+            : `Se borran las ${numero.format(n)} series hechas y no se puede deshacer.`,
+      boton: 'Descartar entreno',
+    },
+    fin: {
+      guardado: 'Entreno guardado',
+      descartado: 'Entreno descartado',
+      subGuardado: (titulo: string, duracion: string) => `${titulo} · ${duracion}. Ya cuenta en tus semanas de carga.`,
+      subSinSemana: (titulo: string, duracion: string) =>
+        `${titulo} · ${duracion}. Para que cuente en el Resumen, define su semana en el calendario del Inicio.`,
+      subDescartado: 'No se ha guardado nada.',
+      pr: '¡PR!',
+      volverInicio: 'Volver al inicio',
+    },
+    /** Detalles de una marca, para la lista de PR: «6,52 m · 12 apoyos · con clavos». */
+    detalle: {
+      conClavos: 'con clavos',
+      sinClavos: 'sin clavos',
+      apoyos: (n: number) => cuenta(n, 'apoyo', 'apoyos'),
+      kgPorReps: (kg: string, reps: number) => `${kg} × ${numero.format(reps)}`,
+      partes: (partes: readonly string[]) => partes.join(' · '),
+    },
+  },
+
   si: 'Sí',
   no: 'No',
 

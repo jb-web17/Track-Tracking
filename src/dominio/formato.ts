@@ -2,6 +2,7 @@
 // coma decimal, la separación de miles y los símbolos de unidad salen de Intl
 // con el idioma de la app, nunca escritos a mano.
 import { IDIOMA } from '../textos/es';
+import { diasEntre, sumarDias } from './fechas';
 
 const formateadores = new Map<string, Intl.NumberFormat>();
 
@@ -59,6 +60,102 @@ export function formatearAlturaValla(mm: number): string {
 /** Décimas de m/s → «+1,8 m/s», «-0,5 m/s». */
 export function formatearViento(dms: number): string {
   return nf({ ...unidad('meter-per-second', 1), signDisplay: 'exceptZero' }).format(dms / 10);
+}
+
+/** Número entero: 12500 → «12.500». */
+export function formatearEntero(n: number): string {
+  return nf({ maximumFractionDigits: 0 }).format(n);
+}
+
+/** Metros de carrera → «60 m». */
+export function formatearMetros(m: number): string {
+  return nf(unidad('meter', 0)).format(m);
+}
+
+/** Fracción de 0 a 1 → «63 %». */
+export function formatearPorcentaje(fraccion: number): string {
+  return nf({ style: 'percent', maximumFractionDigits: 0 }).format(fraccion);
+}
+
+/** Minutos de entreno → «45 min», «1 h» o «1 h 12 min». */
+export function formatearMinutos(minutos: number): string {
+  const h = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  const min = nf(unidad('minute', 0)).format(resto);
+  if (h === 0) return min;
+  const horas = nf(unidad('hour', 0)).format(h);
+  return resto === 0 ? horas : `${horas} ${min}`;
+}
+
+// ---------- Fechas ----------
+
+const formateadoresFecha = new Map<string, Intl.DateTimeFormat>();
+
+/** Formatea una fecha `AAAA-MM-DD` en el idioma de la app. Se lee en UTC para que la zona horaria no cambie el día. */
+function fechaCon(fecha: string, opciones: Intl.DateTimeFormatOptions): string {
+  const clave = JSON.stringify(opciones);
+  let f = formateadoresFecha.get(clave);
+  if (!f) formateadoresFecha.set(clave, (f = new Intl.DateTimeFormat(IDIOMA, { ...opciones, timeZone: 'UTC' })));
+  return f.format(new Date(`${fecha}T00:00:00Z`));
+}
+
+/** Primera letra en mayúscula, para un texto que abre una línea: «miércoles» → «Miércoles». */
+export function mayusculaInicial(texto: string): string {
+  return texto.charAt(0).toLocaleUpperCase(IDIOMA) + texto.slice(1);
+}
+
+/** «miércoles, 2 de diciembre». */
+export function formatearFechaLarga(fecha: string): string {
+  return fechaCon(fecha, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** «miércoles, 2 dic». */
+export function formatearFechaMedia(fecha: string): string {
+  return fechaCon(fecha, { weekday: 'long', day: 'numeric', month: 'short' });
+}
+
+/** «mié, 2 dic». */
+export function formatearFechaCorta(fecha: string): string {
+  return fechaCon(fecha, { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+/** «30 jun». */
+export function formatearDiaMes(fecha: string): string {
+  return fechaCon(fecha, { day: 'numeric', month: 'short' });
+}
+
+/** «diciembre de 2026». */
+export function formatearMesAnio(fecha: string): string {
+  return fechaCon(fecha, { month: 'long', year: 'numeric' });
+}
+
+/** Día del mes: «2». */
+export function formatearDia(fecha: string): string {
+  return fechaCon(fecha, { day: 'numeric' });
+}
+
+/** Iniciales de los días de la semana, de lunes a domingo: «lun», «mar», «mié»… */
+export function diasDeLaSemana(): string[] {
+  // 2026-11-30 es lunes.
+  return Array.from({ length: 7 }, (_, i) => fechaCon(sumarDias('2026-11-30', i), { weekday: 'short' }));
+}
+
+/** Hora local de un instante: «18:05». */
+export function formatearHora(instante: number): string {
+  return new Intl.DateTimeFormat(IDIOMA, { hour: '2-digit', minute: '2-digit' }).format(new Date(instante));
+}
+
+/**
+ * Cuánto hace de una fecha, en palabras: «hoy», «ayer», «hace 5 días»,
+ * «la semana pasada», «hace 3 semanas», «hace 2 meses».
+ */
+export function formatearHace(fecha: string, hoy: string): string {
+  const dias = diasEntre(fecha, hoy);
+  const rtf = new Intl.RelativeTimeFormat(IDIOMA, { numeric: 'auto' });
+  if (dias < 7) return rtf.format(-dias, 'day');
+  if (dias < 30) return rtf.format(-Math.floor(dias / 7), 'week');
+  if (dias < 365) return rtf.format(-Math.floor(dias / 30), 'month');
+  return rtf.format(-Math.floor(dias / 365), 'year');
 }
 
 /** Número con decimales fijos: 110.8333 con 1 decimal → «110,8». */
