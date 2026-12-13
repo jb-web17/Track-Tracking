@@ -2,7 +2,23 @@ import { es } from '../textos/es';
 import { datosIniciales } from './ajustes';
 import { cargarEjemplo } from './ayuda-pruebas';
 import { aplicarPR } from './pr';
-import { contarPendientes, crearBorrador, progresoSeccion, progresoSesion, prsProvisionales, terminarSesion, tituloParecido, titulosUsados } from './sesion';
+import { instanteLocal } from './fechas';
+import {
+  cambiarDuracion,
+  contarPendientes,
+  crearBorrador,
+  crearBorradorAPosteriori,
+  errorDeMomento,
+  esAPosteriori,
+  horaPorDefecto,
+  moverInicio,
+  progresoSeccion,
+  progresoSesion,
+  prsProvisionales,
+  terminarSesion,
+  tituloParecido,
+  titulosUsados,
+} from './sesion';
 import { seriesDeSesion } from './series';
 import type { Sesion } from './tipos';
 import { validarDatos } from './validacion';
@@ -49,6 +65,63 @@ describe('terminar un entreno', () => {
     const r = terminarSesion(b, b.inicio_ms + 1000);
     if (!r.ok) throw new Error(r.error);
     expect(r.sesion.secciones.map((s) => s.tipo)).toEqual(['gym', 'horiz', 'vert']);
+  });
+});
+
+describe('añadir un entreno a posteriori (4.4.1)', () => {
+  const HOY_21H = new Date(2026, 11, 13, 21, 0).getTime();
+
+  it('hora por defecto: las 18:00; hoy antes de las 18:00, la hora actual redondeada al cuarto anterior', () => {
+    expect(horaPorDefecto('2026-12-02', HOY_21H)).toBe(instanteLocal('2026-12-02', 18, 0));
+    expect(horaPorDefecto('2026-12-13', HOY_21H)).toBe(instanteLocal('2026-12-13', 18, 0));
+    expect(horaPorDefecto('2026-12-13', new Date(2026, 11, 13, 11, 52).getTime())).toBe(instanteLocal('2026-12-13', 11, 45));
+    expect(horaPorDefecto('2026-12-13', new Date(2026, 11, 13, 9, 0).getTime())).toBe(instanteLocal('2026-12-13', 9, 0));
+  });
+
+  it('es un borrador con la fecha y la hora elegidas y creado ahora; uno en directo no es a posteriori', () => {
+    const b = crearBorradorAPosteriori('ses_pasado', '2026-12-02', instanteLocal('2026-12-02', 10, 0), HOY_21H);
+    expect(b).toMatchObject({ estado: 'borrador', fecha: '2026-12-02', inicio_ms: instanteLocal('2026-12-02', 10, 0), creado_en: HOY_21H, duracion_s: null });
+    expect(esAPosteriori(b)).toBe(true);
+    expect(esAPosteriori(crearBorrador('ses_directo', HOY_21H, '2026-12-13'))).toBe(false);
+    expect(validarDatos({ ...datosIniciales(0), sesiones: [b] })).toEqual([]);
+  });
+
+  it('al terminarlo, la duración es la que escribió el usuario, no la de entonces a hoy', () => {
+    const inicio = instanteLocal('2026-12-02', 10, 0);
+    const b = { ...crearBorradorAPosteriori('ses_pasado', '2026-12-02', inicio, HOY_21H), titulo: 'Velocidad' };
+    const con = terminarSesion(cambiarDuracion(b, 75 * 60), HOY_21H);
+    if (!con.ok) throw new Error(con.error);
+    expect(con.sesion).toMatchObject({ estado: 'guardada', duracion_s: 4500, fin_ms: inicio + 4_500_000 });
+    // Sin duración: queda vacía y fin = inicio.
+    const sin = terminarSesion(b, HOY_21H);
+    if (!sin.ok) throw new Error(sin.error);
+    expect(sin.sesion).toMatchObject({ duracion_s: null, fin_ms: inicio });
+    expect(validarDatos({ ...datosIniciales(0), sesiones: [sin.sesion] })).toEqual([]);
+  });
+
+  it('nunca un día futuro ni una hora posterior a ahora', () => {
+    expect(errorDeMomento('2026-12-14', instanteLocal('2026-12-14', 8, 0), HOY_21H)).toBe(es.guardar.diaFuturo);
+    expect(errorDeMomento('2026-12-13', instanteLocal('2026-12-13', 21, 15), HOY_21H)).toBe(es.guardar.horaFutura);
+    expect(errorDeMomento('2026-12-13', instanteLocal('2026-12-13', 20, 45), HOY_21H)).toBeNull();
+    expect(errorDeMomento('2026-12-02', instanteLocal('2026-12-02', 23, 0), HOY_21H)).toBeNull();
+  });
+});
+
+describe('cambiar la hora y la duración de un entreno guardado (4.4.1)', () => {
+  it('mover la fecha o la hora mueve el fin lo mismo: la duración no cambia', () => {
+    const s = cargarEjemplo().sesiones[5]!;
+    const nuevo = instanteLocal('2026-11-29', 9, 30);
+    const m = moverInicio(s, '2026-11-29', nuevo);
+    expect(m.fecha).toBe('2026-11-29');
+    expect(m.inicio_ms).toBe(nuevo);
+    expect(m.fin_ms! - m.inicio_ms).toBe(s.fin_ms! - s.inicio_ms);
+    expect(m.duracion_s).toBe(s.duracion_s);
+  });
+
+  it('cambiar la duración mueve el fin; vacía, fin = inicio', () => {
+    const s = cargarEjemplo().sesiones[5]!;
+    expect(cambiarDuracion(s, 3600)).toMatchObject({ duracion_s: 3600, fin_ms: s.inicio_ms + 3_600_000 });
+    expect(cambiarDuracion(s, null)).toMatchObject({ duracion_s: null, fin_ms: s.inicio_ms });
   });
 });
 

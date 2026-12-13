@@ -1,4 +1,4 @@
-import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, limitesDelMes, lunesDe, primeroDelMes, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
+import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, horaLocal, instanteLocal, limitesDelMes, lunesDe, primeroDelMes, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
 
 describe('fechas', () => {
   it('valida el formato AAAA-MM-DD y que el día exista', () => {
@@ -57,6 +57,17 @@ describe('fechas para el calendario', () => {
     expect(diasEntre('2026-12-08', '2026-12-01')).toBe(-7);
     // El cambio de hora de marzo no descuadra la cuenta.
     expect(diasEntre('2027-03-27', '2027-03-29')).toBe(2);
+  });
+});
+
+describe('fecha y hora locales (entrenos añadidos a posteriori)', () => {
+  it('instante de una fecha y una hora, y vuelta', () => {
+    const t = instanteLocal('2026-12-02', 18, 5);
+    expect(t).toBe(new Date(2026, 11, 2, 18, 5).getTime());
+    expect(fechaLocal(t)).toBe('2026-12-02');
+    expect(horaLocal(t)).toEqual({ horas: 18, minutos: 5 });
+    // Minutos negativos o de más se reparten como en Date: 18:-15 son las 17:45.
+    expect(horaLocal(instanteLocal('2026-12-02', 18, -15))).toEqual({ horas: 17, minutos: 45 });
   });
 });
 

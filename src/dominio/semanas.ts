@@ -1,6 +1,7 @@
 // Semanas de carga y ciclos (4.3) para el Inicio: qué tipo sugerir cuando
 // empieza una semana nueva y a qué ciclo pertenece. Las semanas las define el
 // usuario: la app solo sugiere, nunca decide sola.
+import { lunesDe } from './fechas';
 import type { Ciclo, Fecha, Instante, SemanaCarga } from './tipos';
 
 /** El ciclo que abarca una fecha (`fecha_fin: null` = sigue abierto). Si hay varios, el que empezó más tarde. */
@@ -45,4 +46,19 @@ export function semanaConTipo(
     tipo,
     nota: null,
   };
+}
+
+/**
+ * La semana que hay que crear al guardar un entreno añadido a posteriori o
+ * editado (4.3): la de su fecha con el tipo sugerido, o `null` si ya existe.
+ */
+export function semanaQueFalta(
+  datos: { semanas: readonly SemanaCarga[]; ciclos: readonly Ciclo[]; ajustes: { tipos_semana: readonly string[] } },
+  fecha: Fecha,
+  ahora: Instante,
+  nuevoId: () => string = () => crypto.randomUUID(),
+): SemanaCarga | null {
+  const lunes = lunesDe(fecha);
+  if (datos.semanas.some((s) => s.fecha_inicio === lunes)) return null;
+  return semanaConTipo(datos.semanas, datos.ciclos, lunes, sugerirTipoSemana(datos.ajustes.tipos_semana, datos.semanas, lunes), ahora, nuevoId);
 }

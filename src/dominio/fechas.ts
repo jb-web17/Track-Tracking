@@ -26,6 +26,21 @@ export function fechaLocal(instante: number): Fecha {
   return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`;
 }
 
+/**
+ * El instante de una fecha y una hora en la hora del dispositivo:
+ * («2026-12-02», 18, 0) → las 18:00 del 2 de diciembre en el móvil.
+ */
+export function instanteLocal(fecha: Fecha, horas: number, minutos: number): number {
+  const d = aUTC(fecha);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), horas, minutos).getTime();
+}
+
+/** Hora y minutos de un instante en la hora del dispositivo: las 18:05 → { horas: 18, minutos: 5 }. */
+export function horaLocal(instante: number): { horas: number; minutos: number } {
+  const d = new Date(instante);
+  return { horas: d.getHours(), minutos: d.getMinutes() };
+}
+
 /** Las 0:00 del día siguiente, en hora del dispositivo (para «Ahora no»: hasta mañana). */
 export function inicioDelDiaSiguiente(instante: number): number {
   const d = new Date(instante);

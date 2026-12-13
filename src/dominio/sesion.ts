@@ -2,6 +2,7 @@
 // sesión queda guardada con su hora de fin y su duración.
 import { es } from '../textos/es';
 import { normalizarNombre } from './catalogo';
+import { fechaLocal, horaLocal, instanteLocal } from './fechas';
 import { calcularPR, ordenarSesiones } from './pr';
 import { mapearSeries, seriesDeSesion } from './series';
 import type { Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
@@ -23,6 +24,62 @@ export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion
     rpe: null,
     secciones: [],
   };
+}
+
+/** Hora de inicio que se propone al añadir un entreno a posteriori (4.4.1). */
+export const HORA_POR_DEFECTO = 18;
+
+/**
+ * La hora que se propone al añadir un entreno a un día: las 18:00 o, si el
+ * día es hoy y aún no son las 18:00, la hora actual redondeada al cuarto de
+ * hora anterior (a las 11:52 → 11:45).
+ */
+export function horaPorDefecto(fecha: Fecha, ahora: Instante): Instante {
+  const a_las_18 = instanteLocal(fecha, HORA_POR_DEFECTO, 0);
+  if (fechaLocal(ahora) !== fecha || ahora >= a_las_18) return a_las_18;
+  const { horas, minutos } = horaLocal(ahora);
+  return instanteLocal(fecha, horas, minutos - (minutos % 15));
+}
+
+/**
+ * Si una fecha y una hora de inicio no valen para un entreno: nunca un día
+ * futuro ni una hora posterior a ahora (4.4.1). `null` si valen.
+ */
+export function errorDeMomento(fecha: Fecha, inicio_ms: Instante, ahora: Instante): string | null {
+  if (fecha > fechaLocal(ahora)) return es.guardar.diaFuturo;
+  if (inicio_ms > ahora) return es.guardar.horaFutura;
+  return null;
+}
+
+/**
+ * Un entreno añadido a posteriori (4.4.1): un borrador con la fecha y la hora
+ * elegidas y `creado_en` = ahora. No lleva cronómetro: la duración la escribe el usuario.
+ */
+export function crearBorradorAPosteriori(id: string, fecha: Fecha, inicio_ms: Instante, ahora: Instante): Sesion {
+  return { ...crearBorrador(id, ahora, fecha), inicio_ms };
+}
+
+/** Un borrador es a posteriori si empezó antes de crearse (en uno en directo son iguales). */
+export function esAPosteriori(sesion: Sesion): boolean {
+  return sesion.estado === 'borrador' && sesion.inicio_ms < sesion.creado_en;
+}
+
+/**
+ * Cambia la fecha y la hora de inicio de un entreno guardado: `fin_ms` se
+ * mueve lo mismo, así que la duración no cambia (4.4.1).
+ */
+export function moverInicio(sesion: Sesion, fecha: Fecha, inicio_ms: Instante): Sesion {
+  const fin_ms = sesion.fin_ms === null ? null : sesion.fin_ms + (inicio_ms - sesion.inicio_ms);
+  return { ...sesion, fecha, inicio_ms, fin_ms };
+}
+
+/**
+ * Cambia la duración (en segundos, o `null` si no se sabe). En un entreno
+ * guardado mueve `fin_ms`; en un borrador a posteriori solo la apunta.
+ */
+export function cambiarDuracion(sesion: Sesion, duracion_s: number | null): Sesion {
+  if (sesion.fin_ms === null) return { ...sesion, duracion_s };
+  return { ...sesion, duracion_s, fin_ms: sesion.inicio_ms + (duracion_s ?? 0) * 1000 };
 }
 
 export interface Progreso {
@@ -100,12 +157,11 @@ export function contarPendientes(sesion: Sesion): number {
 export type ResultadoTerminar = { ok: true; sesion: Sesion } | { ok: false; error: string };
 
 /**
- * Cierra un borrador: `pendiente` → `no_realizada`, estado `guardada`, `fin_ms`,
- * `duracion_s` (= fin − inicio) y se quitan las secciones que se quedaron sin ejercicios.
- * Calcular los PR no es cosa de esta función: se hace después, sobre todas las sesiones.
+ * Las reglas de cerrar un entreno, al terminarlo o al guardar una edición
+ * (4.4.1): título obligatorio, `pendiente` → `no_realizada` y fuera las
+ * secciones que se quedaron sin ejercicios.
  */
-export function terminarSesion(sesion: Sesion, ahora: Instante): ResultadoTerminar {
-  if (sesion.estado !== 'borrador') return { ok: false, error: es.guardar.yaGuardada };
+export function cerrarSesion(sesion: Sesion, ahora: Instante): ResultadoTerminar {
   if (sesion.titulo.trim() === '') return { ok: false, error: es.guardar.sinTitulo };
   const sinPendientes = mapearSeries(sesion, (serie) => (serie.estado === 'pendiente' ? { ...serie, estado: 'no_realizada' } : serie));
   return {
@@ -114,10 +170,26 @@ export function terminarSesion(sesion: Sesion, ahora: Instante): ResultadoTermin
       ...sinPendientes,
       secciones: sinPendientes.secciones.filter((s) => s.ejercicios.length > 0),
       titulo: sesion.titulo.trim(),
-      estado: 'guardada',
-      fin_ms: ahora,
-      duracion_s: Math.max(0, Math.round((ahora - sesion.inicio_ms) / 1000)),
       actualizado_en: ahora,
     },
+  };
+}
+
+/**
+ * Cierra un borrador: además de `cerrarSesion`, estado `guardada`, `fin_ms` y
+ * `duracion_s` (= fin − inicio). En uno añadido a posteriori, la duración es la
+ * que escribió el usuario (o `null`) y `fin_ms = inicio_ms + duración` (4.4.1).
+ * Calcular los PR no es cosa de esta función: se hace después, sobre todas las sesiones.
+ */
+export function terminarSesion(sesion: Sesion, ahora: Instante): ResultadoTerminar {
+  if (sesion.estado !== 'borrador') return { ok: false, error: es.guardar.yaGuardada };
+  const c = cerrarSesion(sesion, ahora);
+  if (!c.ok) return c;
+  if (esAPosteriori(sesion)) {
+    return { ok: true, sesion: { ...c.sesion, estado: 'guardada', fin_ms: sesion.inicio_ms + (sesion.duracion_s ?? 0) * 1000 } };
+  }
+  return {
+    ok: true,
+    sesion: { ...c.sesion, estado: 'guardada', fin_ms: ahora, duracion_s: Math.max(0, Math.round((ahora - sesion.inicio_ms) / 1000)) },
   };
 }
