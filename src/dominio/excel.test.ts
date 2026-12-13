@@ -163,6 +163,9 @@ describe('Excel: hoja Referencias', () => {
       Ejercicio: null,
       'Distancia (m)': 60,
       Clavos: 'Sí',
+      'Vallas (nº)': null,
+      'Vallas altura (cm)': null,
+      'Vallas separación (m)': null,
       Apoyos: null,
       'Peso artefacto (kg)': null,
       Gesto: null,
@@ -174,6 +177,20 @@ describe('Excel: hoja Referencias', () => {
       Nota: 'Mejor marca anterior a la app',
     });
     expect(f[1]).toMatchObject({ Temporada: '2026-27', Sección: 'Gimnasio', Ejercicio: 'Sentadilla', Valor: 120, Unidad: 'kg', Método: 'Real', 'Reps test': 1, Origen: 'Test', Clavos: null, 'Distancia (m)': null });
+  });
+
+  it('una marca con vallas lleva sus tres columnas, con las unidades de Series', () => {
+    const datos = datosDelEjemplo();
+    datos.referencias[2]!.clave = '60|1|5|1067|914'; // 60 m vallas: 5 vallas de 1,067 m separadas 9,14 m
+    const vallas = filas(libro(datos).referencias)[0]!;
+    expect(vallas).toMatchObject({ 'Distancia (m)': 60, Clavos: 'Sí', 'Vallas (nº)': 5, 'Vallas altura (cm)': 106.7, 'Vallas separación (m)': 9.14 });
+    const { referencias } = libro(datos);
+    const series = libro(datos).series;
+    for (const titulo of ['Vallas (nº)', 'Vallas altura (cm)', 'Vallas separación (m)']) {
+      const enReferencias = referencias.columnas.find((c) => c.titulo === titulo)!;
+      const enSeries = series.columnas.find((c) => c.titulo === titulo)!;
+      expect(enReferencias.formato).toBe(enSeries.formato);
+    }
   });
 
   it('una marca sin fecha va primero, con fecha y temporada vacías', () => {

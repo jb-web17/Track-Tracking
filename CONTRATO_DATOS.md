@@ -383,9 +383,10 @@ Reglas para que sea cómodo en una hoja de cálculo:
 
 **Hoja `Referencias`** (una fila por `Referencia`: marcas escritas a mano y las creadas desde un test):
 
-`Fecha · Temporada · Sección · Ejercicio · Distancia (m) · Clavos · Apoyos · Peso artefacto (kg) · Gesto · Valor · Unidad · Método · Reps test · Origen · Nota`
+`Fecha · Temporada · Sección · Ejercicio · Distancia (m) · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · Apoyos · Peso artefacto (kg) · Gesto · Valor · Unidad · Método · Reps test · Origen · Nota`
 
 - `Valor` va en la unidad legible de la sección y `Unidad` dice cuál es (`s`, `kg` o `m`), igual que en `Series`. `Fecha` vacía si la marca no tiene fecha. Las columnas de la clave que no aplican a la sección van vacías. `Ejercicio` es el nombre actual del ejercicio (vacío en carrera).
+- Las tres columnas de vallas tienen los mismos nombres y unidades que en `Series` y salen de la clave de carrera (`distancia|clavos|n|altura_mm|separacion_cm`, sección 7). Una marca sin vallas las deja vacías: así un 60 m vallas no se confunde con un 60 m liso.
 
 - `Orden`: posición de la serie dentro de la sesión (1, 2, 3…). `Bloque`: número de bloque en carrera; vacío en el resto.
 - Las columnas que no aplican a una sección van vacías.
@@ -495,6 +496,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-12 | La fusión resuelve los choques de unicidad (semanas, ejercicios, borradores) y gana el `actualizado_en` más reciente; un ejercicio descartado reasigna sus sesiones, referencias y variantes al que queda (11.2). Sección 12 corregida: la referencia no tiene `ejercicio_id`; en gimnasio su `clave` es un `ejercicio_id` que debe existir. Una referencia creada durante una sesión en curso no cambia los pesos planeados de esa sesión: se aplica desde la siguiente (4.6). No cambia la estructura: no sube `version_esquema`. |
 | 1 | 2026-12-12 | Peso planeado en % sin referencia vigente: no se propone peso (5.1). Columna «anterior»: un ejercicio repetido en la sesión se empareja por orden de aparición (9). No cambia la estructura: no sube `version_esquema`. |
 | 1 | 2026-12-12 | Persistencia: se documentan los almacenes auxiliares `meta` y `copias_automaticas` (solo las tres últimas copias) y se precisa el aviso de copia (10). «Reemplazar todo» con un entreno en curso exige aviso y confirmación (11.2). No cambia los datos guardados ni la copia: no sube `version_esquema`. |
+| 1 | 2026-12-13 | Excel, hoja `Referencias`: tres columnas de vallas (nº, altura en cm, separación en m), como en `Series`, para distinguir una marca con vallas de una sin vallas (11.3). No cambia los datos guardados: no sube `version_esquema`. |
 
 ---
 

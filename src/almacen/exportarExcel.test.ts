@@ -43,8 +43,8 @@ describe('el archivo .xlsx', () => {
   });
 
   it('primera fila fija y filtros activados en las tres hojas', () => {
-    // Series: 35 columnas (A…AI) y 107 series + cabecera; Sesiones: 9 × 6; Referencias: 15 × 3.
-    const rangos = { 1: 'A1:AI108', 2: 'A1:I7', 3: 'A1:O4' } as const;
+    // Series: 35 columnas (A…AI) y 107 series + cabecera; Sesiones: 9 × 6; Referencias: 18 × 3.
+    const rangos = { 1: 'A1:AI108', 2: 'A1:I7', 3: 'A1:R4' } as const;
     for (const n of [1, 2, 3] as const) {
       const panel = /<pane\b[^>]*>/.exec(hoja(n))?.[0] ?? '';
       expect(panel, `hoja ${n}`).toMatch(/ySplit="1"/);

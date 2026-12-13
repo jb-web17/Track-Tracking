@@ -238,6 +238,10 @@ const COLUMNAS_REFERENCIAS: DefColumna<FilaReferencia>[] = [
       return indice === undefined ? null : siNo(f.partes[indice] === '1');
     },
   },
+  // Vallas, de la clave de carrera `distancia|clavos|n|altura_mm|separacion_cm`; vacías si no hay vallas.
+  { titulo: c.vallas, formato: FORMATOS.entero, valor: (f) => parteNumerica(f, ['carrera'], 2) },
+  { titulo: c.vallasAltura, formato: FORMATOS.unDecimal, valor: (f) => entre(parteNumerica(f, ['carrera'], 3), 10) },
+  { titulo: c.vallasSeparacion, formato: FORMATOS.dosDecimales, valor: (f) => entre(parteNumerica(f, ['carrera'], 4), 100) },
   { titulo: c.apoyos, formato: FORMATOS.entero, valor: (f) => parteNumerica(f, ['horiz'], 1) },
   { titulo: c.pesoArtefacto, formato: FORMATOS.dosDecimales, valor: (f) => entre(parteNumerica(f, ['lanz'], 1), 1000) },
   {
