@@ -65,7 +65,7 @@ describe('terminar el entreno', () => {
     const primero = { ...conBorrador().borrador, id: 'ses_primera' };
     await guardarBorrador(almacen, primero, AHORA);
     expect((await terminarEntreno(almacen, primero, AHORA + 3600000)).ok).toBe(true);
-    expect(persist).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(persist).toHaveBeenCalledTimes(1)); // se pide sin esperar la respuesta
 
     const segundo = { ...primero, id: 'ses_segunda', fecha: '2026-12-02', inicio_ms: primero.inicio_ms + 86400000 };
     for (const sec of segundo.secciones) for (const ej of sec.ejercicios) for (const s of 'series' in ej ? ej.series : []) s.id += '_2';

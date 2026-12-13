@@ -8,7 +8,7 @@ import { arrancar } from '../almacen/arranque';
 import { crearAutoguardado } from '../almacen/autoguardado';
 import { generarCopia, importarCopia, necesitaAvisoCopia, nombreArchivoCopiaAutomatica } from '../almacen/copias';
 import { exportarExcel } from '../almacen/exportarExcel';
-import { abiertaInstalada, esPrimerEntreno, pedirPersistencia } from '../almacen/persistencia';
+import { abiertaInstalada, pedirPersistencia } from '../almacen/persistencia';
 import { guardarBorrador, terminarEntreno, type ResultadoTerminarEntreno } from '../almacen/entreno';
 import { fechaLocal, inicioDelDiaSiguiente } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
@@ -171,8 +171,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     const r = await terminarEntreno(almacen, actual, Date.now());
     if (r.ok) {
       setDatos(r.datos);
-      ponerBorrador(null);
-      if (esPrimerEntreno(r.datos)) void pedirPersistencia();
+      ponerBorrador(null); // con el primer entreno guardado, terminarEntreno pide la persistencia
     }
     return r;
   };

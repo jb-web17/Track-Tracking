@@ -7,6 +7,7 @@ import { terminarSesion } from '../dominio/sesion';
 import type { Datos, Instante, Referencia, Sesion } from '../dominio/tipos';
 import { validarDatos, type ErrorValidacion } from '../dominio/validacion';
 import type { Almacen } from './bd';
+import { pedirPersistencia } from './persistencia';
 
 /**
  * Guarda el entreno en curso tal cual está (lo usa el autoguardado).
@@ -26,20 +27,6 @@ export type ResultadoEscritura =
 function sesionesCambiadas(antes: readonly Sesion[], despues: readonly Sesion[]): Sesion[] {
   const previas = new Map(antes.map((s) => [s.id, s]));
   return despues.filter((s) => previas.get(s.id) !== s);
-}
-
-/**
- * Pide al navegador que no borre los datos locales (sección 10).
- * Devuelve `false` si el navegador no lo permite o no sabe hacerlo.
- */
-export async function pedirPersistencia(): Promise<boolean> {
-  const storage = globalThis.navigator?.storage;
-  if (!storage?.persist) return false;
-  try {
-    return (await storage.persisted?.()) || (await storage.persist());
-  } catch {
-    return false;
-  }
 }
 
 export type ResultadoTerminarEntreno =
@@ -68,7 +55,7 @@ export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora:
 
   const primeraGuardada = !datos.sesiones.some((s) => s.estado === 'guardada');
   await almacen.aplicarCambios({ guardar: { sesiones: sesionesCambiadas(datos.sesiones, recalculado.sesiones) } }, ahora);
-  if (primeraGuardada) await pedirPersistencia();
+  if (primeraGuardada) void pedirPersistencia(globalThis.navigator ?? {}); // sin esperar: el entreno ya está guardado
 
   const sesion = recalculado.sesiones.find((s) => s.id === borrador.id)!;
   const prsDeLaSesion = seriesDeSesion(sesion).filter((c) => c.serie.pr).map((c) => c.serie.id);

@@ -1,5 +1,4 @@
-import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
-import { abiertaInstalada, esPrimerEntreno, pedirPersistencia, type NavegadorPersistencia } from './persistencia';
+import { abiertaInstalada, pedirPersistencia, type NavegadorPersistencia } from './persistencia';
 
 /** Un navegador falso que apunta cuántas veces se pidió el permiso. */
 function navegador(yaPersistente: boolean, concede: boolean) {
@@ -44,13 +43,5 @@ describe('almacenamiento persistente (sección 10)', () => {
     expect(abiertaInstalada(ventana(true))).toBe(true);
     expect(abiertaInstalada(ventana(false))).toBe(false);
     expect(abiertaInstalada(ventana(false, true))).toBe(true); // Safari en iPhone
-  });
-
-  it('el primer entreno guardado, y no los siguientes', () => {
-    const datos = datosDelEjemplo();
-    expect(esPrimerEntreno(datos)).toBe(false); // el ejemplo tiene 6
-    expect(esPrimerEntreno({ ...datos, sesiones: datos.sesiones.slice(0, 1) })).toBe(true);
-    const conBorrador = { ...datos, sesiones: [datos.sesiones[0]!, { ...datos.sesiones[1]!, estado: 'borrador' as const }] };
-    expect(esPrimerEntreno(conBorrador)).toBe(true); // el entreno en curso no cuenta
   });
 });

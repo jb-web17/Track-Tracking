@@ -1,8 +1,6 @@
 // Pedir al navegador que no borre los datos de la app por falta de espacio
 // (sección 10): al instalarla, al abrirla ya instalada sin el permiso y al
-// guardar el primer entreno. Si no lo concede, la app sigue igual.
-import type { Datos } from '../dominio/tipos';
-
+// guardar el primer entreno (eso lo hace terminarEntreno). Si no lo concede, la app sigue igual.
 /** Lo que se usa de `navigator`: así las pruebas pueden pasar uno falso. */
 export interface NavegadorPersistencia {
   storage?: {
@@ -35,9 +33,4 @@ export function abiertaInstalada(ventana: VentanaInstalada = window): boolean {
 export interface VentanaInstalada {
   matchMedia: (consulta: string) => { matches: boolean };
   navigator: object;
-}
-
-/** `true` si el entreno que se acaba de guardar es el primero del dispositivo. */
-export function esPrimerEntreno(datos: Datos): boolean {
-  return datos.sesiones.filter((s) => s.estado === 'guardada').length === 1;
 }
