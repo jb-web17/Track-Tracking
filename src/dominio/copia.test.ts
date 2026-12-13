@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { cargarEjemplo, textoEjemplo } from './ayuda-pruebas';
 import { crearCopia, importarFusionando, importarReemplazando, leerCopia, nombreArchivoCopia } from './copia';
 import { migrarCopia } from './migraciones';
@@ -36,8 +37,8 @@ describe('leer una copia (11.2, puntos 1 y 2)', () => {
   });
 
   it('rechaza lo que no es una copia de la app', () => {
-    expect(leerCopia('esto no es JSON')).toMatchObject({ ok: false, errores: [{ mensaje: 'El archivo no es un JSON válido.' }] });
-    expect(leerCopia('{"formato":"otra-app"}')).toMatchObject({ ok: false, errores: [{ mensaje: 'Este archivo no es una copia de seguridad de la app.' }] });
+    expect(leerCopia('esto no es JSON')).toMatchObject({ ok: false, errores: [{ mensaje: es.importar.noEsJson }] });
+    expect(leerCopia('{"formato":"otra-app"}')).toMatchObject({ ok: false, errores: [{ mensaje: es.importar.noEsCopia }] });
   });
 
   it('rechaza con un mensaje claro una copia de una versión más nueva', () => {
@@ -45,7 +46,7 @@ describe('leer una copia (11.2, puntos 1 y 2)', () => {
     copia.version_esquema = 2;
     const r = leerCopia(JSON.stringify(copia));
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errores[0]!.mensaje).toMatch(/más nueva.*Actualiza la app/);
+    if (!r.ok) expect(r.errores[0]!.mensaje).toBe(es.importar.versionMasNueva(2, 1));
   });
 
   it('todo o nada: con un error no devuelve datos', () => {
@@ -225,7 +226,7 @@ describe('migraciones (sección 13)', () => {
   });
 
   it('avisa si falta una migración o si la copia es más nueva', () => {
-    expect(migrarCopia(v1(), 3, { 1: (c) => c })).toEqual({ ok: false, error: 'Falta la migración de la versión 2 a la 3.' });
+    expect(migrarCopia(v1(), 3, { 1: (c) => c })).toEqual({ ok: false, error: es.importar.faltaMigracion(2) });
     const nueva = { ...v1(), version_esquema: 5 };
     const r = migrarCopia(nueva, 1);
     expect(r.ok).toBe(false);

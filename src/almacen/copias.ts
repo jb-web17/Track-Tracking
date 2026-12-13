@@ -1,5 +1,6 @@
 // Copia de seguridad desde y hacia el dispositivo (sección 11) y aviso de
 // copia (sección 10). La descarga y la elección de archivo son de la pantalla.
+import { es } from '../textos/es';
 import { datosIniciales } from '../dominio/ajustes';
 import { crearCopia, importarFusionando, importarReemplazando, leerCopia, nombreArchivoCopia, type ResultadoImportacion } from '../dominio/copia';
 import type { Fecha, Instante, Sesion } from '../dominio/tipos';
@@ -14,7 +15,7 @@ export const DIAS_AVISO_COPIA = 14;
  */
 export async function exportarCopia(almacen: Almacen, ahora: Instante, hoy: Fecha): Promise<{ nombre: string; texto: string }> {
   const datos = await almacen.cargarDatos();
-  if (!datos) throw new Error('No hay datos en este dispositivo.');
+  if (!datos) throw new Error(es.guardar.sinDatos);
   const texto = JSON.stringify(crearCopia(datos, ahora), null, 1);
   await almacen.marcarCopiaHecha(ahora);
   return { nombre: nombreArchivoCopia(hoy), texto };

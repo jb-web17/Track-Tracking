@@ -1,5 +1,6 @@
 // Escrituras que no son un simple «guardar»: el borrador del entreno, terminar
 // el entreno y las referencias, que obligan a recalcular los PR (sección 7).
+import { es } from '../textos/es';
 import { recalcularPR } from '../dominio/pr';
 import { seriesDeSesion } from '../dominio/series';
 import { terminarSesion } from '../dominio/sesion';
@@ -52,10 +53,10 @@ export type ResultadoTerminarEntreno =
  */
 export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora: Instante): Promise<ResultadoTerminarEntreno> {
   const datos = await almacen.cargarDatos();
-  if (!datos) return { ok: false, error: 'No hay datos en este dispositivo.' };
+  if (!datos) return { ok: false, error: es.guardar.sinDatos };
   // Un segundo toque en «Terminar» no vuelve a guardarla con otra hora de fin.
   if (datos.sesiones.some((s) => s.id === borrador.id && s.estado !== 'borrador')) {
-    return { ok: false, error: 'Esta sesión ya estaba guardada.' };
+    return { ok: false, error: es.guardar.yaGuardada };
   }
   const t = terminarSesion(borrador, ahora);
   if (!t.ok) return t;
@@ -63,7 +64,7 @@ export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora:
   const conLaNueva = { ...datos, sesiones: [...datos.sesiones.filter((s) => s.id !== borrador.id), t.sesion] };
   const recalculado = recalcularPR(conLaNueva);
   const errores = validarDatos(recalculado);
-  if (errores.length > 0) return { ok: false, error: 'La sesión tiene datos no válidos.', errores };
+  if (errores.length > 0) return { ok: false, error: es.guardar.sesionNoValida, errores };
 
   const primeraGuardada = !datos.sesiones.some((s) => s.estado === 'guardada');
   await almacen.aplicarCambios({ guardar: { sesiones: sesionesCambiadas(datos.sesiones, recalculado.sesiones) } }, ahora);
@@ -82,10 +83,10 @@ async function cambiarReferencias(
   cambios: { guardar?: Referencia[]; borrar?: string[] },
 ): Promise<ResultadoEscritura> {
   const datos = await almacen.cargarDatos();
-  if (!datos) return { ok: false, error: 'No hay datos en este dispositivo.' };
+  if (!datos) return { ok: false, error: es.guardar.sinDatos };
   const recalculado = recalcularPR({ ...datos, referencias: cambiar(datos.referencias) });
   const errores = validarDatos(recalculado);
-  if (errores.length > 0) return { ok: false, error: 'La marca tiene datos no válidos.', errores };
+  if (errores.length > 0) return { ok: false, error: es.guardar.marcaNoValida, errores };
   await almacen.aplicarCambios(
     {
       guardar: { referencias: cambios.guardar ?? [], sesiones: sesionesCambiadas(datos.sesiones, recalculado.sesiones) },

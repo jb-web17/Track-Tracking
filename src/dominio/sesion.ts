@@ -1,5 +1,6 @@
 // Terminar un entreno (4.4 y 6): lo pendiente pasa a no realizado y la
 // sesión queda guardada con su hora de fin y su duración.
+import { es } from '../textos/es';
 import { mapearSeries, seriesDeSesion } from './series';
 import type { Instante, Sesion } from './tipos';
 
@@ -16,8 +17,8 @@ export type ResultadoTerminar = { ok: true; sesion: Sesion } | { ok: false; erro
  * Calcular los PR no es cosa de esta función: se hace después, sobre todas las sesiones.
  */
 export function terminarSesion(sesion: Sesion, ahora: Instante): ResultadoTerminar {
-  if (sesion.estado !== 'borrador') return { ok: false, error: 'Esta sesión ya estaba guardada.' };
-  if (sesion.titulo.trim() === '') return { ok: false, error: 'Pon un título a la sesión antes de guardarla.' };
+  if (sesion.estado !== 'borrador') return { ok: false, error: es.guardar.yaGuardada };
+  if (sesion.titulo.trim() === '') return { ok: false, error: es.guardar.sinTitulo };
   const sinPendientes = mapearSeries(sesion, (serie) => (serie.estado === 'pendiente' ? { ...serie, estado: 'no_realizada' } : serie));
   return {
     ok: true,

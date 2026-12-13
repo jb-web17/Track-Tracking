@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { cargarEjemplo, datosDelEjemplo, textoEjemplo } from '../dominio/ayuda-pruebas';
 import { leerCopia } from '../dominio/copia';
 import { arrancar } from './arranque';
@@ -95,7 +96,7 @@ describe('reemplazar todo con un entreno en curso (11.2)', () => {
   it('un archivo con errores da sus errores antes de pedir confirmación', async () => {
     const { almacen } = await conEntrenoEnCurso();
     const r = await importarCopia(almacen, '{"formato":"otra-app"}', 'reemplazar', AHORA);
-    expect(r).toEqual({ ok: false, errores: [{ ruta: 'archivo', mensaje: 'Este archivo no es una copia de seguridad de la app.' }] });
+    expect(r).toEqual({ ok: false, errores: [{ ruta: 'archivo', mensaje: es.importar.noEsCopia }] });
   });
 });
 

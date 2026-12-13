@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { datosIniciales } from './ajustes';
 import { cargarEjemplo } from './ayuda-pruebas';
 import { contarPendientes, terminarSesion } from './sesion';
@@ -37,7 +38,7 @@ describe('terminar un entreno', () => {
 
   it('no deja guardar sin título ni guardar dos veces', () => {
     const sinTitulo = { ...borradorDel1Dic(), titulo: '   ' };
-    expect(terminarSesion(sinTitulo, 0)).toEqual({ ok: false, error: 'Pon un título a la sesión antes de guardarla.' });
+    expect(terminarSesion(sinTitulo, 0)).toEqual({ ok: false, error: es.guardar.sinTitulo });
     expect(terminarSesion(cargarEjemplo().sesiones[0]!, 0).ok).toBe(false);
   });
 

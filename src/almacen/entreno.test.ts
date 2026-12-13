@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
 import { aplicarPR } from '../dominio/pr';
 import type { Datos, Referencia, Sesion } from '../dominio/tipos';
@@ -43,7 +44,7 @@ describe('terminar el entreno', () => {
     const { datos, borrador } = conBorrador();
     await almacen.reemplazarDatos(datos, AHORA);
     expect((await terminarEntreno(almacen, borrador, AHORA)).ok).toBe(true);
-    expect(await terminarEntreno(almacen, borrador, AHORA + 60000)).toEqual({ ok: false, error: 'Esta sesión ya estaba guardada.' });
+    expect(await terminarEntreno(almacen, borrador, AHORA + 60000)).toEqual({ ok: false, error: es.guardar.yaGuardada });
     expect((await almacen.cargarDatos())!.sesiones.find((s) => s.id === borrador.id)!.fin_ms).toBe(AHORA);
   });
 

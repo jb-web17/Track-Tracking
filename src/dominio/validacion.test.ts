@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { cargarEjemplo } from './ayuda-pruebas';
 import type { SerieGym, SerieHoriz } from './tipos';
 import { validarCopia, type ErrorValidacion } from './validacion';
@@ -85,15 +86,15 @@ describe('errores que la validación detecta', () => {
     copia.semanas[1]!.fecha_inicio = '2026-11-23';
     copia.semanas[0]!.fecha_inicio = '2026-11-24';
     const errores = validarCopia(copia);
-    expect(errores.find((e) => e.ruta === 'semanas[0].fecha_inicio')?.mensaje).toMatch(/no es lunes/);
+    expect(errores.find((e) => e.ruta === 'semanas[0].fecha_inicio')?.mensaje).toBe(es.validacion.noEsLunes('2026-11-24'));
     copia.semanas[0]!.fecha_inicio = '2026-11-23';
-    expect(validarCopia(copia).find((e) => e.ruta === 'semanas[1].fecha_inicio')?.mensaje).toMatch(/ya existe/);
+    expect(validarCopia(copia).find((e) => e.ruta === 'semanas[1].fecha_inicio')?.mensaje).toBe(es.validacion.semanaRepetida('2026-11-23', 0));
   });
 
   it('referencia de gimnasio con un ejercicio que no existe (sección 12)', () => {
     const copia = cargarEjemplo();
     copia.referencias[0]!.clave = 'usr:no-existe';
-    expect(validarCopia(copia).find((e) => e.ruta === 'referencias[0].clave')?.mensaje).toMatch(/no existe/);
+    expect(validarCopia(copia).find((e) => e.ruta === 'referencias[0].clave')?.mensaje).toBe(es.validacion.ejercicioNoExiste('usr:no-existe'));
   });
 
   it('una referencia de gimnasio puede apuntar a un predefinido que no viene en el archivo', () => {

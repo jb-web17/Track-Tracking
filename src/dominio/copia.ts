@@ -1,5 +1,6 @@
 // Copia de seguridad: exportar, leer, reemplazar y fusionar (sección 11).
 // Todo es puro: recibe datos y devuelve datos. Guardar en IndexedDB es cosa del almacén.
+import { es } from '../textos/es';
 import { completarPredefinidos, normalizarNombre } from './catalogo';
 import { migrarCopia, MIGRACIONES, type CopiaSinTipo, type Migracion } from './migraciones';
 import { recalcularPR } from './pr';
@@ -43,10 +44,10 @@ export function leerCopia(texto: string, migraciones: Readonly<Record<number, Mi
   try {
     bruto = JSON.parse(texto);
   } catch {
-    return fallo('El archivo no es un JSON válido.');
+    return fallo(es.importar.noEsJson);
   }
   if (typeof bruto !== 'object' || bruto === null || Array.isArray(bruto) || (bruto as CopiaSinTipo).formato !== FORMATO_COPIA) {
-    return fallo('Este archivo no es una copia de seguridad de la app.');
+    return fallo(es.importar.noEsCopia);
   }
   const migrada = migrarCopia(bruto as CopiaSinTipo, VERSION_ESQUEMA, migraciones);
   if (!migrada.ok) return fallo(migrada.error, 'version_esquema');

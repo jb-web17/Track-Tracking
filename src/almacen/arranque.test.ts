@@ -1,3 +1,4 @@
+import { es } from '../textos/es';
 import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
 import type { Sesion } from '../dominio/tipos';
 import { arrancar } from './arranque';
@@ -41,7 +42,7 @@ describe('abrir la app', () => {
     await almacen.reemplazarDatos(datos, AHORA);
     const r = await arrancar(almacen, AHORA);
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/más nueva/);
+    if (!r.ok) expect(r.error).toBe(es.importar.datosMasNuevos(2));
     expect((await almacen.cargarDatos())!.ajustes.version_esquema).toBe(2);
   });
 });
@@ -65,7 +66,7 @@ describe('migrar al abrir (sección 13)', () => {
 
     const [copia, ...otras] = await almacen.copiasAutomaticas();
     expect(otras).toEqual([]);
-    expect(copia!.motivo).toBe('antes de migrar del esquema 1 al 2');
+    expect(copia!.motivo).toBe(es.importar.motivoCopiaMigracion(1, 2));
     const contenido = JSON.parse(copia!.texto);
     expect(contenido.version_esquema).toBe(1);
     expect(contenido.sesiones).toEqual(ordenadoPorId(datosDelEjemplo()).sesiones);
@@ -75,7 +76,7 @@ describe('migrar al abrir (sección 13)', () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
     const r = await arrancar(almacen, AHORA, { version: 3, migraciones }); // falta la de 2 a 3
-    expect(r).toEqual({ ok: false, error: 'Falta la migración de la versión 2 a la 3.' });
+    expect(r).toEqual({ ok: false, error: es.importar.faltaMigracion(2) });
     expect(await almacen.cargarDatos()).toEqual(ordenadoPorId(datosDelEjemplo()));
   });
 });

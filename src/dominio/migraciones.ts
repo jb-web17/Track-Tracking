@@ -1,5 +1,6 @@
 // Migraciones entre versiones del esquema (sección 13). Cada una es una
 // función pura que recibe la copia de la versión N y devuelve la de la N+1.
+import { es } from '../textos/es';
 import { VERSION_ESQUEMA } from './tipos';
 
 export type CopiaSinTipo = Record<string, unknown>;
@@ -21,15 +22,15 @@ export function migrarCopia(
   migraciones: Readonly<Record<number, Migracion>> = MIGRACIONES,
 ): ResultadoMigracion {
   const desde = copia.version_esquema;
-  if (!Number.isInteger(desde) || (desde as number) < 1) return { ok: false, error: 'La copia no dice de qué versión es (version_esquema).' };
+  if (!Number.isInteger(desde) || (desde as number) < 1) return { ok: false, error: es.importar.sinVersion };
   let version = desde as number;
   if (version > hasta) {
-    return { ok: false, error: `La copia es de una versión más nueva de la app (esquema ${version}; esta app usa el ${hasta}). Actualiza la app para importarla.` };
+    return { ok: false, error: es.importar.versionMasNueva(version, hasta) };
   }
   let actual = structuredClone(copia);
   while (version < hasta) {
     const migrar = migraciones[version];
-    if (!migrar) return { ok: false, error: `Falta la migración de la versión ${version} a la ${version + 1}.` };
+    if (!migrar) return { ok: false, error: es.importar.faltaMigracion(version) };
     actual = migrar(actual);
     version++;
     actual.version_esquema = version;

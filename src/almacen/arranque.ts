@@ -1,5 +1,6 @@
 // Al abrir la app: crear los datos iniciales, migrar si hace falta (con copia
 // automática antes, sección 13) y ofrecer continuar el entreno (sección 10).
+import { es } from '../textos/es';
 import { datosIniciales } from '../dominio/ajustes';
 import { completarPredefinidos } from '../dominio/catalogo';
 import { crearCopia } from '../dominio/copia';
@@ -39,7 +40,7 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
   const v = datos.ajustes.version_esquema;
   let migradaDesde: number | null = null;
   if (v > version) {
-    return { ok: false, error: `Los datos de este dispositivo son de una versión más nueva de la app (esquema ${v}). Actualiza la app.` };
+    return { ok: false, error: es.importar.datosMasNuevos(v) };
   }
   if (v < version) {
     // Antes de migrar, una copia automática de lo que había (sección 13).
@@ -47,14 +48,14 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
     await almacen.guardarCopiaAutomatica({
       id: crypto.randomUUID(),
       creado_en: ahora,
-      motivo: `antes de migrar del esquema ${v} al ${version}`,
+      motivo: es.importar.motivoCopiaMigracion(v, version),
       texto: JSON.stringify(copia),
     });
     const migrada = migrarCopia(copia as unknown as Record<string, unknown>, version, opciones.migraciones ?? MIGRACIONES);
     if (!migrada.ok) return { ok: false, error: migrada.error };
     const errores = validarCopia(migrada.copia);
     if (errores.length > 0) {
-      return { ok: false, error: `La migración dejó datos no válidos: ${errores[0]!.ruta}: ${errores[0]!.mensaje}` };
+      return { ok: false, error: es.importar.migracionNoValida(errores[0]!.ruta, errores[0]!.mensaje) };
     }
     const { formato: _f, version_esquema: _v, exportado_en: _e, ...resto } = migrada.copia;
     datos = resto as unknown as Datos;

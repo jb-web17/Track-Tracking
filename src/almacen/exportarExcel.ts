@@ -1,6 +1,7 @@
 // Exportación a Excel (11.3), segunda mitad: escribir el .xlsx a partir de las
 // hojas que prepara `dominio/excel.ts`. La librería (write-excel-file) se carga
 // solo al exportar: Vite la deja en un archivo aparte y no pesa al abrir la app.
+import { es } from '../textos/es';
 import { hojasExcel, nombreArchivoExcel, type Celda, type HojaExcel } from '../dominio/excel';
 import type { Fecha } from '../dominio/tipos';
 import type { Almacen } from './bd';
@@ -38,7 +39,7 @@ export async function escribirXlsx(hojas: readonly HojaExcel[]): Promise<ArrayBu
 /** El archivo `entreno-AAAA-MM-DD.xlsx` con todos los datos del dispositivo, listo para descargar. */
 export async function exportarExcel(almacen: Almacen, hoy: Fecha): Promise<{ nombre: string; archivo: Blob }> {
   const datos = await almacen.cargarDatos();
-  if (!datos) throw new Error('No hay datos en este dispositivo.');
+  if (!datos) throw new Error(es.guardar.sinDatos);
   const bytes = await escribirXlsx(hojasExcel(datos));
   return { nombre: nombreArchivoExcel(hoy), archivo: new Blob([bytes], { type: TIPO_XLSX }) };
 }
