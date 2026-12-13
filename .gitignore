@@ -6,3 +6,6 @@ coverage/
 # Material de referencia pesado: se queda en la carpeta, pero fuera del repositorio
 *.mp4
 *.pdf
+
+# Se genera con `npm run excel:ejemplo`
+pruebas/*.xlsx

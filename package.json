@@ -8,11 +8,13 @@
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
     "test:vigilar": "vitest",
-    "tipos": "tsc --noEmit"
+    "tipos": "tsc --noEmit",
+    "excel:ejemplo": "vitest run --config vitest.ejemplo.config.ts"
   },
   "dependencies": {
     "idb": "^8.0.4",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "write-excel-file": "^4.1.13"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
