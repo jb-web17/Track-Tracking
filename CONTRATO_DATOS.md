@@ -106,7 +106,7 @@ Campos según el tipo:
 - **SemanaCarga:** `ciclo_id` o `null`, `fecha_inicio` (siempre un lunes), `tipo` (uno de `ajustes.tipos_semana`), `nota`.
 - Las semanas **las define el usuario a mano**. No hay cálculo automático del tipo.
 - **La semana de una sesión no se guarda: se deduce de su `fecha`.** Se toma el lunes de esa fecha y se busca la `SemanaCarga` con ese `fecha_inicio`, que **debe ser única**. Si cambias la fecha de una sesión, cambia de semana sola.
-- Si esa semana aún no existe, la sesión es válida pero no entra en el Resumen hasta que se cree (la pantalla de Inicio ya pregunta al empezar la semana).
+- Si esa semana aún no existe, la sesión es válida pero no entra en el Resumen hasta que se cree (la pantalla de Inicio ya pregunta al empezar la semana). Excepción: al guardar un entreno **añadido a posteriori** o **editado** (4.4.1) cuya semana no existe, la app la crea en la misma transacción con el **tipo sugerido** (el siguiente al de la semana anterior, como en Inicio). El usuario lo cambia desde la etiqueta del calendario.
 
 ### 4.4 Sesion
 
@@ -116,13 +116,32 @@ Campos según el tipo:
 | `titulo` | texto | Obligatorio al guardar. Es la **clave de comparación** entre semanas («Pierna + saltos»). |
 | `estado` | `"borrador"` o `"guardada"` | Solo puede haber **un borrador**. |
 | `inicio_ms`, `fin_ms` | enteros | `fin_ms` es `null` mientras es borrador. |
-| `duracion_s` | entero o `null` | Se calcula y se guarda al terminar (`fin − inicio`). |
+| `duracion_s` | entero o `null` | Se calcula y se guarda al terminar (`fin − inicio`). En un entreno añadido a posteriori la escribe el usuario y puede quedar en `null` (4.4.1). |
 | `es_dia_test` | booleano | Etiqueta de la sesión. Mientras está activa, las series nuevas nacen con `es_test = true` y el usuario puede desmarcar cada una. **Para PR y Marcas solo cuenta el `es_test` de cada serie.** |
 | `comentario` | texto | Libre. |
 | `rpe` | entero 1–10 o `null` | RPE de la sesión, opcional. |
 | `secciones` | lista ordenada | El orden de la lista es el orden en que las añadió el usuario. Cada elemento: `{ tipo, ejercicios: [EjercicioEnSesion] }`. Una sección solo existe si tiene algún ejercicio. |
 
 El temporizador de descanso es **de la sesión**, no de cada pantalla. Es estado de ejecución: no se guarda (solo se guarda el `descanso_s` de cada ejercicio).
+
+### 4.4.1 Editar, añadir a posteriori y borrar entrenos
+
+**Editar un entreno guardado.** En Inicio se toca un día y luego uno de sus entrenos guardados. Se abre en la pantalla Sesión en **modo edición**, sobre una **copia de trabajo** en memoria:
+
+- La copia **no se autoguarda** y la sesión sigue `guardada` mientras tanto: no es un borrador ni cuenta como «entreno en curso». Puede haber a la vez un entreno en curso y una edición.
+- Se puede cambiar lo mismo que en un entreno en curso (título, ejercicios, series, día de test, comentario, RPE) y además la **fecha, la hora de inicio y la duración**. Nunca a un día futuro ni a una hora posterior a ahora.
+- Cambiar la fecha o la hora mueve `inicio_ms` y `fin_ms` juntos (la duración no cambia). Cambiar la duración mueve `fin_ms`.
+- **«Guardar cambios»** aplica las reglas de terminar: título obligatorio, lo `pendiente` pasa a `no_realizada` (con el mismo aviso) y las secciones vacías desaparecen. Sube `actualizado_en`. La sesión, los `pr` recalculados, las referencias que cambien (4.6) y la semana nueva, si hace falta (4.3), se escriben en **una sola transacción** (sección 7, regla 5).
+- **«Descartar cambios»** tira la copia y deja la sesión como estaba. Salir con cambios sin guardar (flecha atrás, otra pestaña) pide confirmación.
+- Si la app se cierra durante la edición, los cambios se pierden; la versión guardada queda intacta.
+
+**Añadir un entreno a posteriori.** En la lista de un día (hoy o anterior; nunca futuro) hay un botón «Añadir entreno este día». Pide una **hora de inicio aproximada**, que se puede cambiar: por defecto las 18:00 o, si el día es hoy y aún no son las 18:00, la hora actual redondeada al cuarto de hora anterior. Crea un **borrador** con esa `fecha` y ese `inicio_ms` (y `creado_en` = ahora):
+
+- Es el entreno en curso: se autoguarda y **solo puede haber uno** (4.4). Si ya hay otro en curso, la app pide terminarlo o descartarlo antes de empezar este.
+- Un borrador con `inicio_ms` anterior a su `creado_en` es **a posteriori** (en uno en directo son iguales). No lleva cronómetro de duración; al terminarlo, el usuario escribe la duración si la sabe. `fin_ms = inicio_ms + duracion_s`; si la deja vacía, `duracion_s` es `null` y `fin_ms = inicio_ms`.
+- Referencias vigentes, columna «anterior» y PR se calculan con su fecha y su hora, como en cualquier sesión: un entreno del 2 de diciembre usa el RM que había el 2 de diciembre.
+
+**Borrar un entreno guardado.** En modo edición hay un enlace rojo «Borrar entreno». Pide confirmación diciendo cuál y que no se puede deshacer (por ejemplo: «Se borrará «Velocidad» del miércoles, 2 dic. No se puede deshacer.»). Se borra la sesión, las referencias que venían de sus series se quedan como marcas a mano (4.6) y se recalculan los PR, todo en una transacción. Como en 11.2, una fusión posterior con una copia antigua lo hace reaparecer.
 
 ### 4.5 EjercicioEnSesion
 
@@ -150,7 +169,16 @@ Una `Referencia` es un valor con el que la app **compara** (para el PR) o **calc
 
 El PR de gimnasio **sale del test** (sección 7). Al guardar una serie de gimnasio `hecha` con `es_test = true`, la app propone crear una `Referencia` con ella (si hizo más de 1 repetición, el usuario elige `real` o `epley`). Si no la crea, esa serie no cuenta para el PR. En carrera es igual: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado.
 
-**Referencia vigente.** Todo cálculo que use una referencia (peso planeado, intensidad media, objetivo de carrera) usa la **vigente en la fecha de la sesión**: la más reciente (por `fecha` y, a igual fecha, por `creado_en`) entre las que tienen `fecha` anterior a la de la sesión o son del mismo día y se crearon antes de que empezara la sesión (`creado_en < inicio_ms`). Una referencia con `fecha: null` cuenta como anterior a todo. Ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor referencia anterior, sea cual sea su fecha.
+**Referencia vigente.** Todo cálculo que use una referencia (peso planeado, intensidad media, objetivo de carrera) usa la **vigente en la fecha de la sesión**: la más reciente (por `fecha` y, a igual fecha, por su momento) entre las que tienen `fecha` anterior a la de la sesión o son del mismo día y su **momento** es anterior al inicio de la sesión (ver abajo). Una referencia con `fecha: null` cuenta como anterior a todo. Ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor referencia anterior, sea cual sea su fecha.
+
+**Momento de una referencia el mismo día.** Si viene de una serie, su momento es el `inicio_ms` de la sesión de esa serie: es anterior a las sesiones de ese día que empezaron después. Si se escribió a mano, su momento es su `creado_en`. Motivo: en un entreno añadido a posteriori, `creado_en` es de hoy aunque el test fuera hace días; con `creado_en`, un test del 2 de diciembre a las 10:00 no contaría para otro entreno de ese día a las 18:00.
+
+**Referencias que vienen de una serie (`serie_id`).** Siguen a su serie:
+
+- Si se edita la serie y sigue siendo un test válido (`es_test`, `hecha`, con valor), la referencia se recalcula con su mismo `metodo` (gimnasio: `real` = kg, `epley` = Epley de kg y reps redondeado a 0,25; carrera: el tiempo) y toma la clave de la serie: si cambias la distancia o el calzado, cambia su clave.
+- Su `fecha` es siempre la de su sesión: si mueves la sesión de día, la referencia se mueve con ella.
+- Si la serie deja de existir (se borra la serie, su ejercicio o la sesión) o deja de ser un test válido, la referencia **pierde el enlace** (`serie_id: null`) y se queda como **marca a mano**, con su valor, fecha, origen y método. La app lo dice al guardar (por ejemplo: «Tu marca de sentadilla de 125 kg ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.»). Así un cambio nunca se lleva una marca sin avisar.
+- Lo que depende de ella en sesiones posteriores (pesos planeados, intensidad media, objetivos, PR) cambia con ella: es lo que se busca al corregir un error. La app lo avisa antes de guardar (sección 7, regla 5).
 
 **Una referencia nueva no cambia la sesión en curso.** Si durante un entreno creas una referencia (por ejemplo, un test de sentadilla al empezar que sube el RM de 120 a 125 kg), los pesos planeados de ese mismo entreno siguen calculándose con 120. La referencia nueva se aplica desde la sesión siguiente, aunque sea del mismo día.
 
@@ -279,7 +307,7 @@ Reglas del PR:
 2. Una serie es PR si **mejora estrictamente** la mejor marca anterior de su clave (en sesiones guardadas anteriores o en las `Referencia` de esa clave, incluidas las escritas a mano). La **primera** marca de una clave **no** es PR: no hay con qué compararla. «Anterior» se ordena por `fecha` y, dentro del mismo día, por `inicio_ms`.
 3. Si varias series de la sesión mejoran el PR, solo se marca la mejor.
 4. Test, entreno y competición **comparten el mismo PR**; solo cambia la etiqueta de origen. `origen` se deduce: `es_test → "test"`, si no `"entreno"`, y `"competicion"` para las que vengan de una competición.
-5. Si se edita o borra una sesión, **se recalculan los `pr`** de las sesiones posteriores que compartan clave.
+5. Al terminar, editar, añadir a posteriori o borrar una sesión, o al cambiar una referencia, **se recalculan los `pr` de todas las sesiones** (todas las claves: es barato y no se escapa ninguna) y se escriben junto con el cambio en **una sola transacción**: o se guarda todo o nada. Si el cambio altera algo fuera de la sesión editada (los PR de otros entrenos o una marca que viene de sus series), la app lo enseña antes de guardar y pide confirmación (por ejemplo: «Al guardar: el 60 m del 9 dic pasa a ser PR (7,45 s). Tu marca de sentadilla baja de 125 a 120 kg; 2 entrenos posteriores calcularán sus pesos con 120.»). Si no altera nada fuera, guarda sin preguntar.
 6. Vallas: en entrenos, las series con vallas **no se marcan como PR** (el PR de vallas se mide solo en competición). Sí se comparan en el Resumen, con su clave completa.
 7. Gimnasio: una serie de test es PR si la `Referencia` que crea supera el mayor `valor` de las referencias anteriores de ese ejercicio. Las referencias `manual` cuentan como marca anterior, pero nunca se marcan como PR (sección 4.6).
 
@@ -321,7 +349,7 @@ En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **se
 - **Almacenes auxiliares** (no son entidades: no van en la copia de seguridad ni en el Excel, y no tienen `version_esquema` propio):
   - `meta`: tres instantes para el aviso de copia: `ultima_copia_ms` (cuándo salió de la app la última copia; `null` si nunca), `cambios_sin_copia_desde_ms` (primer cambio de datos posterior a esa copia; `null` si no hay datos nuevos) y `aviso_copia_pospuesto_hasta_ms` (hasta cuándo está oculto el aviso tras pulsar «Ahora no»; `null` si no lo está). Crear los datos iniciales y migrar no cuentan como cambio.
   - `copias_automaticas`: copias que la app guarda sola antes de una operación arriesgada: **antes de migrar** (sección 13) y **antes de importar**, tanto al «Reemplazar todo» como al «Fusionar» (11.2). Cada una lleva `id`, `creado_en`, `motivo` (por ejemplo «antes de migrar del esquema 1 al 2» o «antes de reemplazar todo con una copia importada») y `texto`, la copia de 11.1 entera. **Se guardan solo las cinco últimas**: al guardar la sexta se borra la más antigua. Son cinco y no tres para que importar dos o tres veces seguidas no expulse la de antes de migrar. En la pantalla «Tus datos» se ven todas, cada una con un botón para descargarla.
-- **Autoguardado obligatorio:** cada cambio en una sesión en curso se escribe en IndexedDB (máximo 1 s de retraso). Si el navegador se cierra o Android mata la pestaña, al abrir la app se ofrece **continuar el entreno**.
+- **Autoguardado obligatorio:** cada cambio en una sesión en curso se escribe en IndexedDB (máximo 1 s de retraso). Si el navegador se cierra o Android mata la pestaña, al abrir la app se ofrece **continuar el entreno**. Un entreno añadido a posteriori también es un borrador y se autoguarda. La **edición** de un entreno guardado no: es una copia en memoria que solo se escribe con «Guardar cambios» (4.4.1).
 - Al instalar y al guardar el primer entreno se pide `navigator.storage.persist()` (que el navegador no borre los datos por falta de espacio). «Al instalar» es cuando el navegador avisa de que se ha instalado la app y cada vez que se abre ya instalada (a pantalla completa) sin tener aún el permiso. Si el navegador no lo concede, la app sigue igual: el aviso de copia es la red de seguridad.
 - **Aviso de copia de seguridad:** el navegador puede borrar datos locales. La app recuerda exportar si hay datos nuevos sin copiar y han pasado más de 14 días desde la última copia (si nunca se hizo, desde el primer cambio). El aviso tiene «Guardar copia» y «Ahora no»: «Ahora no» lo oculta **hasta mañana** (hasta las 0:00 del día siguiente, hora del dispositivo), no solo hasta volver a abrir la app.
 - **Cuándo cuenta la copia como hecha:** cuando el archivo sale de la app. Si se guarda con el menú de compartir del móvil (Drive, correo…), cuenta al terminar de compartir; **si se cancela el menú, no cuenta**. Si el dispositivo no tiene menú de compartir, el archivo se descarga y cuenta al empezar la descarga (la app no puede saber si terminó). Exportar a Excel y descargar una copia automática no cuentan: no son una copia del estado actual que sirva para recuperarlo.
@@ -453,7 +481,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 
 | Capa | Qué entra |
 |---|---|
-| **v1** | Inicio (calendario de semanas, objetivo, iniciar entreno). Sesión (hub, descanso común, guardar, autoguardado). Gimnasio, Carrera (con vallas), Saltos horizontales, Saltos verticales, Lanzamientos. Lista de ejercicios y crear ejercicio (como en el boceto). Resumen semanal. **Pantalla mínima de marcas** (lista por sección y alta a mano de marcas previas; no está en el boceto). Copia de seguridad e importar (JSON). Exportar a Excel (.xlsx). |
+| **v1** | Inicio (calendario de semanas, objetivo, iniciar entreno). Editar, añadir a posteriori y borrar entrenos (4.4.1). Sesión (hub, descanso común, guardar, autoguardado). Gimnasio, Carrera (con vallas), Saltos horizontales, Saltos verticales, Lanzamientos. Lista de ejercicios y crear ejercicio (como en el boceto). Resumen semanal. **Pantalla mínima de marcas** (lista por sección y alta a mano de marcas previas; no está en el boceto). Copia de seguridad e importar (JSON). Exportar a Excel (.xlsx). |
 | **v1.1** | Historial y detalle de sesión (de ahí cuelgan las filas del Resumen). Pestaña Marcas (tests por disciplina). Repetir una sesión anterior. Evolución por ejercicio. |
 | **v1.2 / v2** | Gráficos por temporada con filtro por ciclo. Competición (viento, etiquetas de origen). Vallas avanzadas. Comparar la misma carga entre ciclos y periodos. Saltos horizontales y verticales en una sola pantalla (solo interfaz). Ritmo por km. Aviso de «posible nuevo PR» en gimnasio. Buscador y filtros en la lista de ejercicios. Pierna de batida. Sincronización en la nube. |
 
@@ -495,13 +523,13 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 6. **RPE por serie en carrera:** opcional (sección 5.2).
 7. **Columna «anterior»:** de la semana de carga anterior (sección 9).
 8. **Mejor serie de gimnasio** en el Resumen: por 1RM estimado, mostrando `kg × reps` (sección 9).
+9. **Editar una sesión guardada** (incluida la fecha) y **añadir entrenos a posteriori:** entran en la v1, decidido por el usuario el 2026-12-13 (4.4.1).
+10. **Borrar una sesión:** en la v1, con confirmación, recalculando PR (4.4.1).
 
 **Pendientes de diseño:** la pantalla mínima de marcas no existe en el boceto: Claude Code propone un formulario sencillo (lista por sección y alta a mano) y lo enseña al usuario antes de darlo por bueno. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
 
-**Aplazadas por el usuario (se deciden después de la v1):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más**: no construyas editar ni borrar sesiones, ni la publicación. Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
+**Aplazadas por el usuario (se deciden después de la v1):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más** (más lo cerrado arriba): no construyas la publicación. Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
 
-9. **Editar una sesión guardada.** Idea: permitir editar todo, incluida la fecha, y recalcular los PR. Sirve también para apuntar un entreno que no se registró en directo.
-10. **Borrar una sesión.** Idea: permitido con confirmación, recalculando PR. Ver también la fusión en 11.2.
 11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
 12. **Crear ejercicio.** El boceto ya lo trae dentro de la lista: se construye como está dibujado.
 13. **Filas del Resumen.** En el boceto llevan a un detalle que llega en v1.1. Idea: ocultar las flechas hasta entonces.
@@ -526,6 +554,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-13 | Excel, hoja `Referencias`: tres columnas de vallas (nº, altura en cm, separación en m), como en `Series`, para distinguir una marca con vallas de una sin vallas (11.3). No cambia los datos guardados: no sube `version_esquema`. |
 | 1 | 2026-12-13 | Excel en una hoja por tema: `Sesiones`, `Gimnasio`, `Carrera`, `Saltos horizontales`, `Saltos verticales`, `Lanzamientos` y `Marcas` (antes `Referencias`), cada una solo con sus columnas. Temporada, ciclo y semana solo en `Sesiones`; `Fecha` y `Sesión (título)` en cada fila de series, con sombreado alterno por sesión; sin `Origen` en las series; `Orden` cuenta dentro de la sección y no de la sesión entera; `Estado` sale de `Gimnasio` y `Carrera`, donde siempre era «Hecha» (11.3). No cambia los datos guardados: no sube `version_esquema`. |
 | 1 | 2026-12-13 | Copia de seguridad: cuenta como hecha cuando el archivo sale de la app (cancelar el menú de compartir no cuenta). Aviso de 14 días con «Ahora no» hasta el día siguiente (`meta.aviso_copia_pospuesto_hasta_ms`). Copia automática también antes de importar (reemplazar y fusionar); se guardan las cinco últimas. «Reemplazar todo» pide confirmación siempre. `navigator.storage.persist()` también al abrir la app instalada (10 y 11.2). Solo cambian almacenes auxiliares, no los datos: no sube `version_esquema`. |
+| 1 | 2026-12-13 | Editar, añadir a posteriori y borrar entrenos entran en la v1 (4.4.1; decisiones 9 y 10 cerradas). Las referencias que vienen de una serie la siguen (valor, clave y fecha) y, si la serie desaparece, quedan como marcas a mano. El momento de una referencia del mismo día es el `inicio_ms` de su sesión, no su `creado_en` (4.6). Los PR se recalculan enteros en la misma transacción y la app avisa si cambian fuera de la sesión (7.5). Semana creada sola con el tipo sugerido al guardar un entreno añadido o editado (4.3). No cambia ningún campo: no sube `version_esquema`. |
 
 ---
 
