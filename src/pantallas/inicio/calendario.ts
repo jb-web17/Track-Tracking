@@ -1,7 +1,9 @@
 // El calendario del Inicio, sin interfaz: una fila por semana del mes (de lunes
-// a domingo) con su semana de carga, si está definida.
+// a domingo) con su semana de carga, si está definida, y los entrenos de cada día.
+// Una semana de carga no es un tipo de sesión: puede tener 7 entrenos o más,
+// incluso dos el mismo día.
 import { limitesDelMes, lunesDe, sumarDias } from '../../dominio/fechas';
-import type { Fecha, SemanaCarga } from '../../dominio/tipos';
+import type { Fecha, SemanaCarga, Sesion } from '../../dominio/tipos';
 
 export interface DiaCalendario {
   fecha: Fecha;
@@ -48,4 +50,32 @@ const SIN_TIPO = { fondo: '#F1EFE8', texto: '#6B6F6C' } as const;
 export function colorTipoSemana(tipos: readonly string[], tipo: string | null): { fondo: string; texto: string } {
   const i = tipo === null ? -1 : tipos.indexOf(tipo);
   return i < 0 ? SIN_TIPO : COLORES_TIPO[i % COLORES_TIPO.length]!;
+}
+
+// ---------- Entrenos de cada día ----------
+
+/** Entrenos de un día, por hora de inicio: los guardados y el que está en curso, si es de ese día. */
+export function sesionesDelDia(sesiones: readonly Sesion[], fecha: Fecha): Sesion[] {
+  return sesiones.filter((s) => s.fecha === fecha).sort((a, b) => a.inicio_ms - b.inicio_ms);
+}
+
+/** Cuántos entrenos guardados hay cada día (el que está en curso no cuenta). */
+export function guardadasPorDia(sesiones: readonly Sesion[]): Map<Fecha, number> {
+  const cuenta = new Map<Fecha, number>();
+  for (const s of sesiones) if (s.estado === 'guardada') cuenta.set(s.fecha, (cuenta.get(s.fecha) ?? 0) + 1);
+  return cuenta;
+}
+
+/** Cuántos puntos caben debajo del número del día. */
+export const MAX_PUNTOS = 3;
+
+/** Un punto por entreno guardado, como mucho `MAX_PUNTOS`; si hay más, un «+» detrás. */
+export function puntosDelDia(entrenos: number): { puntos: number; mas: boolean } {
+  return { puntos: Math.min(entrenos, MAX_PUNTOS), mas: entrenos > MAX_PUNTOS };
+}
+
+/** Entrenos guardados en la semana que empieza el lunes `lunes` (de lunes a domingo). */
+export function entrenosDeLaSemana(sesiones: readonly Sesion[], lunes: Fecha): number {
+  const domingo = sumarDias(lunes, 6);
+  return sesiones.filter((s) => s.estado === 'guardada' && s.fecha >= lunes && s.fecha <= domingo).length;
 }

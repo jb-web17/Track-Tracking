@@ -437,15 +437,41 @@ button:disabled {
 
 .calendario-dia {
   flex: 1;
+  min-width: 0;
   height: 40px;
   background: none;
   border: 2px solid transparent;
   border-radius: 10px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   padding: 0;
   margin: 0 1px;
+}
+
+/* Un punto por entreno guardado ese día; la fila ocupa su alto aunque esté vacía. */
+.calendario-puntos {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 5px;
+}
+
+.calendario-punto {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--acento);
+}
+
+/* El «+» va centrado con los puntos (la fila mide 5 px; el signo sobresale por igual arriba y abajo). */
+.calendario-mas {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--acento);
 }
 
 .calendario-dia[aria-pressed='true'] {
@@ -489,10 +515,90 @@ button:disabled {
   margin-right: 4px;
 }
 
-.calendario-seleccion {
+/* El tipo de semana, como etiqueta pequeña del calendario: se toca para cambiarlo. */
+.chip-boton {
+  border: none;
+  font-family: inherit;
+}
+
+/* ---------- Día elegido: sus entrenos y «Añadir otro entreno» ---------- */
+
+.dia-elegido {
   padding-top: 10px;
   border-top: 1px solid #f0efe9;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dia-elegido-fecha {
   font-size: 13px;
+  font-weight: 600;
+}
+
+.dia-elegido-vacio {
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.dia-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dia-entreno {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--gris-chip);
+  border: none;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--texto);
+  text-align: left;
+}
+
+.dia-entreno.en-curso {
+  background: var(--verde-claro);
+  cursor: pointer;
+}
+
+.dia-entreno-titulo {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dia-entreno-hora {
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-en-curso {
+  background: var(--acento);
+  color: #fff;
+  padding: 3px 8px;
+}
+
+.dia-anadir {
+  padding: 11px;
+  font-size: 13.5px;
+  color: var(--texto);
+}
+
+.dia-anadir:disabled {
+  color: var(--apagado);
+  border-color: var(--borde);
 }
 
 .objetivo-marca {

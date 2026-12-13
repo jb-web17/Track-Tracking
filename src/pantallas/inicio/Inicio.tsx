@@ -1,6 +1,8 @@
-// Pantalla de inicio (boceto/Inicio.dc.html): semana actual, iniciar o
+// Pantalla de inicio (boceto/Inicio.dc.html): entrenos de hoy, iniciar o
 // continuar el entreno, calendario de semanas de carga y objetivo.
-import { useState } from 'preact/hooks';
+// La semana de carga no es un tipo de sesión: tiene muchos entrenos (incluso dos
+// el mismo día), así que va como etiqueta del calendario y no en el titular.
+import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { lunesDe } from '../../dominio/fechas';
 import {
@@ -19,8 +21,8 @@ import { progresoObjetivo } from '../../dominio/objetivo';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { cicloDeFecha, sugerirTipoSemana } from '../../dominio/semanas';
 import type { Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
-import { COLOR_SECCION, EtiquetaTipo, Hoja } from '../comunes';
-import { colorTipoSemana, filasDelMes } from './calendario';
+import { COLOR_SECCION, Hoja } from '../comunes';
+import { colorTipoSemana, entrenosDeLaSemana, filasDelMes, guardadasPorDia, puntosDelDia, sesionesDelDia } from './calendario';
 
 export type OpcionInicio = 'gym' | 'carrera' | 'saltos' | 'lanz' | 'libre';
 
@@ -52,8 +54,18 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
   const sugerida = sugerirTipoSemana(tipos, datos.semanas, lunesHoy);
   const ciclo = semanaHoy?.ciclo_id ? (datos.ciclos.find((c) => c.id === semanaHoy.ciclo_id) ?? null) : cicloDeFecha(datos.ciclos, hoy);
   const filas = filasDelMes(hoy, datos.semanas);
-  const semanaElegida = semanaDeFecha(datos.semanas, elegido);
   const cerrar = () => setHoja(null);
+  const abrirInicio = () => setHoja({ tipo: 'inicio' });
+
+  // Los entrenos guardados y el que está en curso (el de `datos` puede ser una copia antigua).
+  const sesiones = useMemo(
+    () => [...datos.sesiones.filter((s) => s.estado === 'guardada'), ...(borrador ? [borrador] : [])],
+    [datos.sesiones, borrador],
+  );
+  const porDia = useMemo(() => guardadasPorDia(sesiones), [sesiones]);
+  const delDia = sesionesDelDia(sesiones, elegido);
+  const tipoHoy = semanaHoy?.tipo ?? es.inicio.sinSemana;
+  const colorHoy = colorTipoSemana(tipos, semanaHoy?.tipo ?? null);
 
   return (
     <div class="pantalla">
@@ -61,9 +73,8 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
         <div class="inicio-cabecera">
           <div>
             <div class="inicio-fecha">{mayusculaInicial(formatearFechaLarga(hoy))}</div>
-            <div class="inicio-titulo">{es.inicio.hoyToca}</div>
+            <div class="inicio-titulo">{es.inicio.titularHoy(porDia.get(hoy) ?? 0, borrador !== null)}</div>
           </div>
-          {semanaHoy && <EtiquetaTipo tipos={tipos} tipo={semanaHoy.tipo} />}
         </div>
 
         {!semanaHoy && (
@@ -81,7 +92,7 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
           </div>
         )}
 
-        <button class="boton-iniciar" onClick={borrador ? alContinuar : () => setHoja({ tipo: 'inicio' })}>
+        <button class="boton-iniciar" onClick={borrador ? alContinuar : abrirInicio}>
           <span class="boton-iniciar-textos">
             <span class="boton-iniciar-titulo">{borrador ? es.inicio.continuar : es.inicio.iniciar}</span>
             <span class="boton-iniciar-sub">
@@ -97,6 +108,18 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
           <div class="tarjeta-cabecera">
             <span class="tarjeta-titulo">{mayusculaInicial(formatearMesAnio(hoy))}</span>
             {ciclo && <span class="tarjeta-nota">{ciclo.nombre}</span>}
+          </div>
+
+          <div class="tarjeta-cabecera">
+            <button
+              class="chip chip-boton"
+              style={{ background: colorHoy.fondo, color: colorHoy.texto }}
+              aria-label={es.inicio.cambiarSemana(tipoHoy)}
+              onClick={() => setHoja({ tipo: 'semana', lunes: lunesHoy })}
+            >
+              {es.inicio.etiquetaSemana(tipoHoy)}
+            </button>
+            <span class="tarjeta-nota">{es.inicio.estaSemana(entrenosDeLaSemana(sesiones, lunesHoy))}</span>
           </div>
 
           <div class="calendario-fila">
@@ -122,18 +145,29 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
                   >
                     {nombre}
                   </button>
-                  {fila.dias.map((dia) => (
-                    <button
-                      key={dia.fecha}
-                      class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
-                      aria-pressed={dia.fecha === elegido}
-                      aria-label={formatearFechaLarga(dia.fecha)}
-                      disabled={!dia.delMes}
-                      onClick={() => setElegido(dia.fecha)}
-                    >
-                      <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
-                    </button>
-                  ))}
+                  {fila.dias.map((dia) => {
+                    const entrenos = porDia.get(dia.fecha) ?? 0;
+                    const { puntos, mas } = puntosDelDia(entrenos);
+                    return (
+                      <button
+                        key={dia.fecha}
+                        class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
+                        aria-pressed={dia.fecha === elegido}
+                        aria-label={es.inicio.diaAria(formatearFechaLarga(dia.fecha), entrenos)}
+                        disabled={!dia.delMes}
+                        onClick={() => setElegido(dia.fecha)}
+                      >
+                        <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
+                        {/* Un punto por entreno guardado; siempre ocupa su sitio para que los números no bailen. */}
+                        <span class="calendario-puntos" aria-hidden="true">
+                          {Array.from({ length: puntos }, (_, i) => (
+                            <span key={i} class="calendario-punto" />
+                          ))}
+                          {mas && <span class="calendario-mas">{es.inicio.masPuntos}</span>}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               );
             })}
@@ -148,9 +182,14 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
             ))}
           </div>
 
-          <div class="calendario-seleccion">
-            {es.inicio.dia(mayusculaInicial(formatearFechaCorta(elegido)), semanaElegida?.tipo ?? es.inicio.sinSemana)}
-          </div>
+          <DiaElegido
+            fecha={elegido}
+            esHoy={elegido === hoy}
+            sesiones={delDia}
+            hayEnCurso={borrador !== null}
+            alContinuar={alContinuar}
+            alAnadir={abrirInicio}
+          />
         </div>
 
         {datos.ajustes.objetivo && <TarjetaObjetivo objetivo={datos.ajustes.objetivo} datos={datos} />}
@@ -191,6 +230,63 @@ export function Inicio({ datos, borrador, hoy, alIniciar, alContinuar, alElegirT
           }}
           alCerrar={cerrar}
         />
+      )}
+    </div>
+  );
+}
+
+interface PropsDiaElegido {
+  fecha: Fecha;
+  esHoy: boolean;
+  /** Los entrenos de ese día, por hora: guardados y el que está en curso. */
+  sesiones: Sesion[];
+  hayEnCurso: boolean;
+  alContinuar: () => void;
+  alAnadir: () => void;
+}
+
+/**
+ * Debajo del calendario: los entrenos del día elegido (título y hora) y, si es hoy,
+ * «Añadir otro entreno». Solo puede haber un entreno en curso (contrato, 4.4):
+ * mientras lo haya, el botón se desactiva y el entreno en curso se continúa tocándolo.
+ */
+function DiaElegido({ fecha, esHoy, sesiones, hayEnCurso, alContinuar, alAnadir }: PropsDiaElegido) {
+  return (
+    <div class="dia-elegido">
+      <div class="dia-elegido-fecha">{mayusculaInicial(formatearFechaCorta(fecha))}</div>
+      {sesiones.length === 0 ? (
+        <div class="dia-elegido-vacio">{es.inicio.sinEntrenosDia}</div>
+      ) : (
+        <ul class="dia-lista">
+          {sesiones.map((s) => {
+            const titulo = s.titulo.trim() || es.inicio.sinTitulo;
+            const hora = formatearHora(s.inicio_ms);
+            return (
+              <li key={s.id}>
+                {s.estado === 'borrador' ? (
+                  <button class="dia-entreno en-curso" aria-label={es.inicio.continuarAria(titulo)} onClick={alContinuar}>
+                    <span class="dia-entreno-titulo">{titulo}</span>
+                    <span class="chip chip-en-curso">{es.inicio.enCurso}</span>
+                    <span class="dia-entreno-hora">{hora}</span>
+                  </button>
+                ) : (
+                  <div class="dia-entreno">
+                    <span class="dia-entreno-titulo">{titulo}</span>
+                    <span class="dia-entreno-hora">{hora}</span>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {esHoy && (
+        <>
+          <button class="boton boton-borde dia-anadir" disabled={hayEnCurso} onClick={alAnadir}>
+            {sesiones.length > 0 ? es.inicio.anadirOtro : es.inicio.anadirEntreno}
+          </button>
+          {hayEnCurso && <div class="dia-elegido-vacio">{es.inicio.anadirBloqueado}</div>}
+        </>
       )}
     </div>
   );

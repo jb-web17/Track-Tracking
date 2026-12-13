@@ -37,4 +37,17 @@ describe('mensajes con parámetros', () => {
     expect(es.inicio.continuarSub('18:05', '')).toBe('Empezado a las 18:05');
     expect(es.inicio.continuarSub('18:05', 'Velocidad')).toBe('Velocidad · empezado a las 18:05');
   });
+
+  it('inicio: titular neutro, contador de la semana y días con varios entrenos', () => {
+    expect(es.inicio.titularHoy(0, false)).toBe('Aún no has entrenado hoy');
+    expect(es.inicio.titularHoy(0, true)).toBe('Hoy: entreno en curso');
+    expect(es.inicio.titularHoy(1, true)).toBe('Hoy: 1 entreno hecho');
+    expect(es.inicio.titularHoy(2, false)).toBe('Hoy: 2 entrenos hechos');
+    expect(es.inicio.estaSemana(0)).toBe('Esta semana: 0 entrenos');
+    expect(es.inicio.estaSemana(1)).toBe('Esta semana: 1 entreno');
+    expect(es.inicio.estaSemana(7)).toBe('Esta semana: 7 entrenos');
+    expect(es.inicio.etiquetaSemana('Carga 1')).toBe('Semana · Carga 1');
+    expect(es.inicio.diaAria('lunes, 30 de noviembre', 0)).toBe('lunes, 30 de noviembre');
+    expect(es.inicio.diaAria('lunes, 30 de noviembre', 2)).toBe('lunes, 30 de noviembre · 2 entrenos');
+  });
 });
