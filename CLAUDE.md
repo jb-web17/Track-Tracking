@@ -7,6 +7,7 @@ App web instalable (PWA) para registrar entrenamientos de atletismo en el móvil
 1. `CONTRATO_DATOS.md`: modelo de datos, unidades, estados, claves de PR, exportar/importar, capas. **Manda sobre todo lo demás.**
 2. `boceto/`: las 9 pantallas diseñadas (`.dc.html`, 390 × 844). Es la referencia de **cómo se ve y se comporta** cada pantalla. Sus nombres de campo son cortos y distintos entre pantallas: tradúcelos con la tabla de la sección 15 del contrato. Sus datos de ejemplo no son coherentes entre sí: no los uses como pruebas. Son unas 5.600 líneas: **no lo leas entero**, abre solo la pantalla que vayas a construir.
 3. `pruebas/ejemplo_v1.json`: copia de seguridad de ejemplo con datos realistas. Úsala para probar el Resumen, el PR y la importación.
+4. `ESTADO.md`: dónde está el proyecto (qué está hecho, qué falta, decisiones, dudas y cómo probarlo). **Actualízalo al terminar cada bloque, en el mismo commit.**
 
 ## Reglas de datos (resumen; el detalle está en el contrato)
 
