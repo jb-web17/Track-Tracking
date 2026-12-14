@@ -37,6 +37,20 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     ]);
   });
 
+  it('una marca de carrera cambia los objetivos de los entrenos posteriores, no los pesos', () => {
+    // Cada frase habla de una sola marca: una de gimnasio solo cambia pesos y
+    // una de carrera solo cambia objetivos (5.1 y 5.2). Ninguna copia de
+    // `pruebas/` trae una marca de carrera enlazada a una serie, así que se
+    // toma la de 60 m de demo_corta y se cambia solo su valor (7,48 → 7,42 s).
+    const d = datosDeDemo();
+    const sesenta = d.referencias[2]!;
+    const repercusion = { marcas: [{ antes: sesenta, despues: { ...sesenta, valor: 742 }, desenlazada: false, posteriores: 2 }], prs: [], semanaNueva: null };
+    expect(lineasRepercusion(repercusion, d)).toEqual([
+      'Tu marca de 60 m con clavos pasa de 7,48 s a 7,42 s.',
+      '2 entrenos posteriores calcularán sus objetivos con 7,42 s.',
+    ]);
+  });
+
   it('borrar: la marca queda a mano y los PR que cambian en otros entrenos', () => {
     const demo = datosDeDemo();
     const r1 = borrarSesion(demo, demo.sesiones.find((s) => s.fecha === '2026-12-09')!.id, AHORA);

@@ -9,3 +9,6 @@ coverage/
 
 # Se genera con `npm run excel:ejemplo`
 pruebas/*.xlsx
+
+# Archivo del usuario con el boceto y las pruebas originales: no es del proyecto
+boceto-y-pruebas.zip

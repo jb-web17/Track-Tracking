@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 14 de diciembre de 2026 · rama `v1/dominio` · último commit de código `2ccc9a5`.
+**Actualizado:** 14 de diciembre de 2026 · rama `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
@@ -149,9 +149,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Qué se ve:**
 - **Editar:** al tocar un entreno guardado de la lista del día, se abre en modo edición.
   - Trabaja sobre una copia que no se autoguarda, y aparece «● Cambios sin guardar».
-  - Se pueden cambiar la fecha, la hora y la duración.
-  - Antes de escribir, «Guardar cambios» enseña lo que cambia fuera del entreno: marcas, PR de otros entrenos y entrenos posteriores.
-  - Hay «Descartar cambios» y «Borrar entreno».
+  - En el panel se cambian el título y el día de test.
+  - El botón del pie («Guardar cambios») **todavía no guarda**: abre la vista de terminar, como «Terminar entreno» en un entreno en directo. Ahí están la fecha, la hora, la duración, el comentario, el RPE, «Descartar cambios» y «Borrar entreno».
+  - El «Guardar cambios» de esa vista es el que guarda. Antes de escribir, enseña lo que cambia fuera del entreno: marcas, PR de otros entrenos y entrenos posteriores.
   - Si sales con cambios sin guardar, la app pregunta.
 - **Añadir a posteriori:** «+ Añadir entreno este día» (hoy o antes, nunca en el futuro).
   - Pide la hora; por defecto, las 18:00.
@@ -165,25 +165,27 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
-1. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
+1. **Gesto «atrás» de Android** (primer bloque, decidido el 14 dic). Con `history.pushState`/`popstate`: que vuelva a la pantalla anterior y que en modo edición pida confirmación, con pruebas de la lógica. Propuesta enviada el 14 dic; falta el visto bueno antes de construirlo.
+2. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
    - Es la puerta de todas las secciones. Hoy «+ Añadir ejercicio» dice «En construcción», y las cinco opciones de «¿Con qué empiezas?» abren la misma sesión vacía.
    - Crear ejercicio se hace como en el boceto (decisión 12).
-2. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
+3. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
    - El temporizador aún no existe. Según el contrato (4.4), es de la sesión, no de cada pantalla.
    - Va primero porque es la sección que más lógica ya hecha usa: peso planeado por %, test que crea una marca y Epley.
-3. **Pantalla mínima de Marcas:** lista por sección y alta a mano de marcas previas.
+4. **Pantalla mínima de Marcas:** lista por sección y alta a mano de marcas previas.
    - No está en el boceto. **Hay que enseñar una propuesta antes de construirla** (contrato, sección 16).
    - La adelanto respecto a lo que propuse el 13 dic: sin ella no hay forma de escribir tu RM, y los pesos por % de Gimnasio salen «—» hasta que hagas un test.
-4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
-5. **Saltos horizontales** (`Saltos.dc.html`).
-6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
-7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
-8. **Resumen semanal** (`Resumen.dc.html`).
+5. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
+6. **Saltos horizontales** (`Saltos.dc.html`).
+7. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
+8. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
+9. **Resumen semanal** (`Resumen.dc.html`).
    - El cálculo ya está hecho y probado; falta la pantalla.
    - Antes hay que decidir la 13 (las flechas de las filas).
    - El boceto compara carrera solo por distancia y gimnasio solo por kg. Manda el contrato (sección 9).
 
 **Al cerrar la v1:**
+- **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
 - Probar en un móvil real. Hace falta decidir antes la publicación (decisión 15).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
@@ -196,12 +198,11 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 Las que se han ido aprobando y recogiendo ya están en el contrato y no se repiten aquí.
 
 **Aprobadas en la conversación, pero no escritas en el contrato:**
-- **Pila técnica:** Preact, TypeScript, Vite, Vitest, `idb`, `vite-plugin-pwa` y `write-excel-file`. Está en CLAUDE.md, pero el contrato aún lista la decisión 14 como aplazada.
 - **Botón «Tus datos»** arriba a la derecha del Inicio, en vez de una pestaña.
 - **Sin copia automática antes de borrar un entreno.** Borrar entrenos uno a uno expulsaría enseguida la copia de antes de migrar. A cambio, la confirmación dice cuál se borra y que no se puede deshacer.
 
 **Mías, que conviene revisar:**
-1. **«Ahora» del objetivo:** la mejor marca de esa distancia, con o sin clavos, sin vallas y contando las marcas a mano. El contrato solo dice «la mejor marca de esa distancia».
+1. **«Ahora» del objetivo:** la mejor marca de esa distancia, con o sin clavos, sin vallas y contando las marcas a mano. El contrato solo dice «la mejor marca de esa distancia». **La decide el usuario: no la cambies hasta que lo haga** (14 dic).
 2. **Ajustes iniciales:** sin pértigas y con el agarre en «puños», como en el boceto.
 3. **Formato con `Intl`:**
    - El signo menos es «-» (guion), no «−».
@@ -211,8 +212,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 6. **Al volver de editar,** el calendario sigue en el día y el mes donde estabas.
 7. **Al terminar un entreno añadido a posteriori** también se puede cambiar la fecha, no solo la hora y la duración.
 8. **«Tienes un entreno en curso»:** ofrece «Ir al entreno en curso» o «Descartarlo y añadir este», y avisa de que descartar no se puede deshacer.
-9. **Frase «N entrenos posteriores calcularán sus pesos con…»:** solo cuenta los entrenos de gimnasio y carrera cuyo valor vigente cambia, porque son los únicos que calculan con referencias.
-10. **Actualizar la app instalada:** una versión nueva espera a que se cierren todas las ventanas de la app, para no recargar nunca en mitad de un entreno. No hay botón «Actualizar».
+9. **Frase de entrenos posteriores:** hay una por cada marca que cambia. Con una de gimnasio dice «1 entreno posterior calculará sus pesos con 125 kg.»; con una de carrera, «2 entrenos posteriores calcularán sus objetivos con 7,42 s.». Solo cuenta los entrenos de gimnasio y carrera cuyo valor vigente cambia, porque son los únicos que calculan con referencias.
+10. **Actualizar la app instalada:** una versión nueva espera a que se cierren todas las ventanas de la app, para no recargar nunca en mitad de un entreno. Todavía no hay aviso; está pendiente para el cierre de la v1 (sección 2).
 11. **Generador `excel:ejemplo`:** crea un `.xlsx` por cada `.json` de `pruebas/`. Antes, cada copia se valida y se migra como en la app.
 12. **Textos que siguen en el código, fuera de `es.ts`:**
     - los nombres del catálogo predefinido, porque son datos editables;
@@ -227,7 +228,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Gesto «atrás» de Android.**
   - La app no usa el historial del navegador, así que el gesto no vuelve a la pantalla anterior: sale de la app.
   - En modo edición eso tiraría los cambios sin preguntar, porque la confirmación solo salta con la flecha ‹ de la app.
-  - Lo deduzco del código; no lo he probado en un móvil. **Conviene arreglarlo antes de usar la app de verdad.**
+  - Lo deduzco del código; no lo he probado en un móvil. Es el primer bloque pendiente (sección 2).
+- **Un botón que se llama igual que otro.** En modo edición, el botón del pie dice «Guardar cambios», pero no guarda: abre la vista con la fecha, la hora y «Borrar entreno». El que guarda es el segundo «Guardar cambios». Lo he propuesto cambiar a «Terminar edición», igual que «Terminar entreno» en directo; falta el visto bueno.
 - **Pantallas sin hacer:** las series no se pueden apuntar ni editar. «+ Añadir ejercicio», las secciones, Marcas y Resumen dicen «En construcción».
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
@@ -266,7 +268,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **11. Títulos casi iguales:** la app ya avisa con la normalización del boceto (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta.
 - **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
-- **14. Pila técnica:** en la práctica está cerrada (aprobada el 12 dic y escrita en CLAUDE.md), pero el contrato aún la lista como aplazada. Conviene corregirlo en el contrato.
+- **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** sin decidir. Sin HTTPS la app no se instala en el móvil. La idea es GitHub Pages, que es gratis.
 - **Pendientes de diseño:**
   - la pantalla mínima de Marcas: hay que proponerla antes de construirla;
@@ -294,7 +296,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  25 passed (25)` y `Tests  267 passed (267)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  25 passed (25)` y `Tests  268 passed (268)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npm.cmd run excel:ejemplo` | Genera `pruebas/ejemplo_v1.xlsx` y `pruebas/demo_corta.xlsx`, que quedan fuera de git. |
@@ -303,22 +305,26 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 14 dic 2026:**
-- 267 pruebas en 25 archivos, y **pasan todas**: dominio 166, almacén 57, pantallas 39 y textos 5.
+- 268 pruebas en 25 archivos, y **pasan todas**: dominio 166, almacén 57, pantallas 40 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
 
 1. **Importar:** «Tus datos» → «Elegir archivo» → `pruebas/demo_corta.json` → «Fusionar». En un dispositivo vacío sale «4 entrenos nuevos, 2 semanas nuevas, 4 marcas nuevas, 1 ciclo nuevo».
-2. **Editar:**
-   - En Inicio, toca el 9 dic → «Fuerza + saltos» → «Guardar cambios».
-   - Cambia la fecha al 1 dic y pulsa «Guardar cambios».
-   - Deben salir dos frases: «Tu marca de sentadilla (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
-3. **Borrar:**
-   - Toca el 30 nov → «Velocidad» → «Guardar cambios» → «Borrar entreno».
-   - Debe salir: «Deja de ser PR: Series y rodajes del 7 dic (18,10 s · 150 m · con clavos).»
+2. **Editar y mover un entreno:**
+   - En Inicio, toca el 9 dic → «Fuerza + saltos». Se abre «Editar entreno».
+   - Pulsa «Guardar cambios» en el pie. **Todavía no guarda:** abre la vista donde están la fecha y la hora (ver sección 4, «Un botón que se llama igual que otro»).
+   - Cambia la fecha al 1 dic y pulsa el «Guardar cambios» de esa vista.
+   - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
+   - Confirma con su botón «Guardar cambios»: sale «Cambios guardados».
+3. **Borrar un entreno:**
+   - Toca el 30 nov → «Velocidad» y pulsa «Guardar cambios» en el pie. Tampoco guarda: abre la misma vista, que es donde está el enlace rojo «Borrar entreno».
+   - Pulsa «Borrar entreno». La hoja roja debe decir: «Deja de ser PR: Series y rodajes del 7 dic (18,10 s · 150 m · con clavos).»
+   - Confirma con «Borrar entreno»: sale «Entreno borrado».
 4. **Añadir a posteriori:**
    - Con ‹, ve a noviembre y toca el 25 → «+ Añadir entreno este día».
-   - Deja la hora de las 18:00, pon un título y una duración, y guárdalo.
+   - Deja la hora de las 18:00 y pulsa «Añadir entreno». Se abre el entreno sin cronómetro.
+   - Pulsa «Terminar entreno», pon un título y una duración, y pulsa «Guardar entreno».
    - Debe salir: «La semana del 23 nov se ha creado como Carga 1…».
 
 **Para Claude:**
@@ -351,13 +357,14 @@ dist/                  app compilada (se genera, fuera de git)
 **Material de referencia y archivos fuera de git:**
 - **`Entreno en vivo - boceto.html`:** el boceto en una sola página. Está en git.
 - **El PDF y los vídeos:** están en la carpeta, pero fuera de git (ver `.gitignore`).
-- **`boceto-y-pruebas.zip`:** no está en git y no es del proyecto. **No lo añadas.**
+- **`boceto-y-pruebas.zip`:** archivo del usuario, no del proyecto. Está en `.gitignore`.
 
 **`pruebas/`**
 - **`ejemplo_v1.json`:** la copia de referencia. Úsala para el PR, el Resumen y la importación.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.
+- **Si un resultado no coincide** con lo que trae una copia, explica por qué antes de cambiar nada.
 
 **`src/dominio/`** (funciones puras; cada archivo tiene su `.test.ts` al lado)
 - **Datos:**
@@ -418,37 +425,6 @@ dist/                  app compilada (se genera, fuera de git)
 
 ---
 
-## 7. Reglas de trabajo (las de CLAUDE.md que más importan)
+## 7. Reglas de trabajo
 
-**Comunicación**
-- **Responde siempre en español** de España, con explicaciones cortas y con ejemplos.
-- Da críticas francas: si algo del diseño parece un error, dilo antes de construirlo.
-
-**Datos y decisiones**
-- **El contrato manda.** No cambies el nombre, el tipo ni el significado de un campo sin actualizar el contrato, subir `version_esquema` y escribir la migración con su prueba.
-- **Si falta una decisión, pregunta; no la inventes.** Las pantallas que no están en el boceto se proponen antes de construirlas.
-- **Datos:**
-  - enteros y unidades base (centésimas, cm, gramos);
-  - un nulo no es un cero;
-  - claves de PR con `ejercicio_id`, nunca con el nombre.
-
-**Pantallas**
-- **Textos en `src/textos/es.ts`:** las pantallas los piden por nombre (`es.secciones.gym`). Nunca escritos dentro del componente.
-- **Números y fechas con `Intl`** (`src/dominio/formato.ts`), no a mano.
-- **Diseño:** móvil primero (390 px), sin emoji y funcionando sin conexión.
-
-**Orden de trabajo**
-- **Por capas:** solo v1 hasta que funcione. No adelantes funciones de v1.1 ni posteriores.
-- **Primero lo que no es pantalla, con pruebas;** luego la pantalla.
-
-**Commits y pruebas**
-- **Un commit por bloque terminado y probado,** con un mensaje en español que diga qué cambió.
-- Al terminar cada bloque:
-  - **actualiza este `ESTADO.md` en el mismo commit**;
-  - di en pocas líneas qué cambió y cómo comprobarlo.
-- **Si un resultado difiere** de los archivos de referencia, explica por qué antes de cambiar nada.
-
-**Dependencias y herramientas**
-- **Dependencia nueva:** di cuál y por qué en una línea antes de instalarla.
-- **No ejecutes `npm audit fix --force`.**
-- **No pares procesos que no hayas arrancado tú,** como el servidor del usuario en el puerto 5173.
+Están en `CLAUDE.md`, que manda sobre este archivo. Las acordadas después en la conversación están en la sección donde se aplican: `npm audit` en la 4, el servidor del puerto 5173 en la 5 y los datos de prueba en la 6.
