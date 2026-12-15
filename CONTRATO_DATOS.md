@@ -484,6 +484,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 | **v1** | Inicio (calendario de semanas, objetivo, iniciar entreno). Editar, añadir a posteriori y borrar entrenos (4.4.1). Sesión (hub, descanso común, guardar, autoguardado). Gimnasio, Carrera (con vallas), Saltos horizontales, Saltos verticales, Lanzamientos. Lista de ejercicios y crear ejercicio (como en el boceto). Resumen semanal. **Pantalla mínima de marcas** (lista por sección y alta a mano de marcas previas; no está en el boceto). Copia de seguridad e importar (JSON). Exportar a Excel (.xlsx). |
 | **v1.1** | Historial y detalle de sesión (de ahí cuelgan las filas del Resumen). Pestaña Marcas (tests por disciplina). Repetir una sesión anterior. Evolución por ejercicio. |
 | **v1.2 / v2** | Gráficos por temporada con filtro por ciclo. Competición (viento, etiquetas de origen). Vallas avanzadas. Comparar la misma carga entre ciclos y periodos. Saltos horizontales y verticales en una sola pantalla (solo interfaz). Ritmo por km. Aviso de «posible nuevo PR» en gimnasio. Buscador y filtros en la lista de ejercicios. Pierna de batida. Sincronización en la nube. |
+| **v2 o posterior** (idea a largo plazo) | Posible red social para atletas, entrenadores y opositores, con servidor y cuentas. Es solo una idea: no cambia nada de la v1 ni se construye nada para ella. Lo único que se mantiene es lo que ya facilita sincronizar: el `id` generado en el dispositivo, `actualizado_en` y la fusión por `id` (11.2). |
 
 ---
 
@@ -534,7 +535,10 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 12. **Crear ejercicio.** El boceto ya lo trae dentro de la lista: se construye como está dibujado.
 13. **Filas del Resumen.** En el boceto llevan a un detalle que llega en v1.1. Idea: ocultar las flechas hasta entonces.
 14. **Pila de interfaz: cerrada.** Preact + TypeScript + Vite, aprobada el 2026-12-12; el Excel, con `write-excel-file` (2026-12-13). Detalle en `CLAUDE.md`.
-15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15. Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
+15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15: repositorio público y, de momento, la dirección de GitHub (`https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`). Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
+    - **Objetivo a largo plazo:** publicar en Google Play como Trusted Web Activity (TWA), empaquetada con Bubblewrap.
+    - **Por eso, antes de compartir la app con nadie, hace falta un dominio propio.** Por dos motivos: Google Play comprueba que la app es tuya con `/.well-known/assetlinks.json`, que tiene que estar en la raíz del dominio; y la dirección no debe cambiar nunca, porque cada dirección tiene su propia base de datos y, al cambiarla, los datos de cada usuario se quedan en la vieja.
+    - **Dominio: pendiente.** Mientras solo la use el dueño del proyecto, basta la dirección de GitHub; al pasar al dominio, sus datos se mueven con una copia de seguridad (11.1).
 
 ---
 
@@ -557,6 +561,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-13 | Editar, añadir a posteriori y borrar entrenos entran en la v1 (4.4.1; decisiones 9 y 10 cerradas). Las referencias que vienen de una serie la siguen (valor, clave y fecha) y, si la serie desaparece, quedan como marcas a mano. El momento de una referencia del mismo día es el `inicio_ms` de su sesión, no su `creado_en` (4.6). Los PR se recalculan enteros en la misma transacción y la app avisa si cambian fuera de la sesión (7.5). Semana creada sola con el tipo sugerido al guardar un entreno añadido o editado (4.3). No cambia ningún campo: no sube `version_esquema`. |
 | 1 | 2026-12-14 | Decisión 14 cerrada (pila aprobada) y cabecera de estado al día, con remisión a `ESTADO.md`. No cambia los datos: no sube `version_esquema`. |
 | 1 | 2026-12-15 | Decisión 15 cerrada: publicación en GitHub Pages. No cambia los datos: no sube `version_esquema`. |
+| 1 | 2026-12-15 | Decisión 15: repositorio público y dirección de GitHub de momento; objetivo a largo plazo, Google Play como TWA (Bubblewrap), con dominio propio antes de compartir la app (pendiente). Sección 14: red social con servidor y cuentas, como idea para v2 o posterior, sin efecto en la v1. No cambia los datos: no sube `version_esquema`. |
 
 ---
 

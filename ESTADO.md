@@ -202,7 +202,11 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - Las 291 pruebas pasan también con la hora en UTC, que es la de los servidores de GitHub.
 - **No comprobado:** que funcione sin conexión. El navegador integrado de Claude no admite service workers (falla igual con la app en la raíz), así que eso se mira ya publicado, en Chrome o en el móvil.
 
-**Falta:** crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5.
+**Decidido (15 dic):** repositorio **público** y, de momento, la dirección de GitHub. El objetivo a largo plazo es Google Play (sección 2, «A largo plazo»).
+
+**Falta, en este orden:**
+1. Quitar del historial el correo personal: hace falta tu dirección privada de GitHub (sección 4, «Antes del primer `push`»).
+2. Crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5.
 
 ---
 
@@ -232,6 +236,15 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
 **Con cada sección terminada,** el modo edición podrá cambiar también sus series.
+
+**A largo plazo (no se construye nada todavía):**
+- **Google Play como Trusted Web Activity,** empaquetada con Bubblewrap (decisión 15 del contrato).
+  - **Antes de compartir la app con nadie, hace falta un dominio propio.** Google Play comprueba que la app es tuya con `/.well-known/assetlinks.json`, que debe estar en la raíz del dominio. Además, la dirección no debe cambiar nunca: cada dirección tiene su propia base de datos.
+  - **Dominio: pendiente.** Hasta entonces, la dirección de GitHub. Al pasar al dominio, tus datos se mueven con «Guardar copia» y «Elegir archivo».
+  - **Tiene coste:** el dominio se paga cada año y la cuenta de desarrollador de Google Play tiene una cuota. `CLAUDE.md` dice «sin coste»; habrá que cambiarlo cuando llegue el momento.
+- **Posible red social** para atletas, entrenadores y opositores, con servidor y cuentas (contrato, sección 14, «v2 o posterior»).
+  - No cambia nada de la v1. Solo se mantiene lo que ya facilita sincronizar: el `id` de cada registro, `actualizado_en` y la fusión por `id`.
+  - Choca con «sin servidor, sin cuentas» de `CLAUDE.md` y traería obligaciones de protección de datos: habría que decidirlo entonces.
 
 ---
 
@@ -290,10 +303,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - la rama `v1/dominio` no tiene repositorio remoto;
   - `main` sigue en el primer commit.
   - Los pasos para subirlo están en la sección 5.
-- **Antes de subir a un repositorio público** (GitHub Pages es gratis solo con repositorios públicos):
-  - los 38 commits llevan tu correo personal como autor, y se verá;
-  - `CLAUDE.md` dice qué estudias y dónde;
-  - también se verán el contrato, el boceto y los datos de ejemplo. Tus entrenos no: viven en el navegador de cada dispositivo.
+- **Antes del primer `push`** (el repositorio será público):
+  - **Hecho:** `CLAUDE.md` ya no dice qué estudias ni dónde.
+  - **Pendiente:** reescribir el historial para que ningún commit lleve tu Gmail ni esa frase de `CLAUDE.md`. Hace falta tu dirección privada de GitHub, que está en github.com → «Settings» → «Emails» y tiene la forma `NÚMERO+USUARIO@users.noreply.github.com`.
+  - **Al reescribir, cambian todos los hashes** de los commits, y hay que actualizar los de la sección 1.
+  - **Revisión del 15 dic** de todos los archivos rastreados, de los mensajes de commit y de cada versión antigua de cada archivo, incluidos los 9 bloques comprimidos de `Entreno en vivo - boceto.html`:
+    - el Gmail solo está como autor de los commits;
+    - la frase de los estudios, en `CLAUDE.md` y en su historial;
+    - el nombre «Javier» firma los commits;
+    - los datos de ejemplo de `pruebas/` no llevan nombre (`nombre_atleta: null`);
+    - no hay rutas del ordenador, teléfonos ni otros correos.
+  - Se verán el contrato, el boceto y los datos de ejemplo. Tus entrenos no: viven en el navegador de cada dispositivo.
 
 ### Casos raros (resueltos, pero conviene recordarlos)
 
@@ -321,7 +341,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
-- **15. Publicación:** cerrada el 15 dic: GitHub Pages. Preparada (apartado 1.10); falta subirla.
+- **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Preparada (apartado 1.10); falta subirla. Dominio propio pendiente, antes de compartir la app (sección 2).
 - **Pendientes de diseño:**
   - la pantalla mínima de Marcas: hay que proponerla antes de construirla;
   - el boceto del Resumen, que compara de otra manera que el contrato.
