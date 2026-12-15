@@ -189,6 +189,21 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - `src/pantallas/sesion/logica.test.ts` (4 nuevas): la regla del título con los títulos de `ejemplo_v1.json`.
 - **Probado en el navegador del ordenador** (15 dic): los casos de la lista de la sección 5. **Falta probarlo en un móvil.**
 
+### 1.10 Publicación en GitHub Pages (preparada, sin subir)
+
+- El commit que añade este apartado: «Publicación en GitHub Pages: flujo que comprueba, prueba y publica al subir a main (decisión 15)»
+
+**Qué hay:**
+- `.github/workflows/publicar.yml`: cada vez que se sube algo a la rama `main`, GitHub instala las dependencias, comprueba los tipos, pasa las pruebas y, si todo va bien, compila y publica. Si una prueba falla, no publica.
+- La app queda en `https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`. Se compila para esa subcarpeta con `--base`; el código no cambia.
+
+**Comprobado en el ordenador (15 dic):**
+- Compilada para una subcarpeta (`/entreno-atletismo/`), todas las rutas la llevan: iconos, manifiesto y service worker. La app abre y funciona servida así.
+- Las 291 pruebas pasan también con la hora en UTC, que es la de los servidores de GitHub.
+- **No comprobado:** que funcione sin conexión. El navegador integrado de Claude no admite service workers (falla igual con la app en la raíz), así que eso se mira ya publicado, en Chrome o en el móvil.
+
+**Falta:** crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -213,7 +228,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Al cerrar la v1:**
 - **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
-- Probar en un móvil real. Con el cable USB ya se puede (sección 5); para instalarla sin cable, hace falta decidir la publicación (decisión 15).
+- Probar en un móvil real. Con el cable USB ya se puede, y sin cable cuando esté publicada en GitHub Pages (sección 5).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
 **Con cada sección terminada,** el modo edición podrá cambiar también sus series.
@@ -274,6 +289,11 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **El código solo está en este ordenador:**
   - la rama `v1/dominio` no tiene repositorio remoto;
   - `main` sigue en el primer commit.
+  - Los pasos para subirlo están en la sección 5.
+- **Antes de subir a un repositorio público** (GitHub Pages es gratis solo con repositorios públicos):
+  - los 38 commits llevan tu correo personal como autor, y se verá;
+  - `CLAUDE.md` dice qué estudias y dónde;
+  - también se verán el contrato, el boceto y los datos de ejemplo. Tus entrenos no: viven en el navegador de cada dispositivo.
 
 ### Casos raros (resueltos, pero conviene recordarlos)
 
@@ -301,7 +321,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
-- **15. Publicación:** sin decidir. Sin HTTPS la app no se instala en el móvil. La idea es GitHub Pages, que es gratis.
+- **15. Publicación:** cerrada el 15 dic: GitHub Pages. Preparada (apartado 1.10); falta subirla.
 - **Pendientes de diseño:**
   - la pantalla mínima de Marcas: hay que proponerla antes de construirla;
   - el boceto del Resumen, que compara de otra manera que el contrato.
@@ -403,6 +423,37 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Tras recargar** en una pantalla interior (en Chrome), arranca en Inicio y un gesto sale.
 - **En la app instalada:** los mismos puntos.
 
+**Publicar en GitHub Pages (lo haces tú, una vez).** Antes, lee en la sección 4 «Antes de subir a un repositorio público».
+
+1. En github.com: «New repository». Ponle un nombre, por ejemplo `entreno-atletismo`, márcalo **Public** y no añadas README, `.gitignore` ni licencia: el repositorio tiene que nacer vacío.
+2. En PowerShell, en la carpeta del proyecto (cambia `USUARIO` por tu nombre de GitHub):
+   ```powershell
+   git remote add origin https://github.com/USUARIO/entreno-atletismo.git
+   ```
+   ```powershell
+   git branch -f main v1/dominio
+   ```
+   ```powershell
+   git push -u origin main v1/dominio
+   ```
+   - La primera línea le dice a git dónde está GitHub.
+   - La segunda pone `main` donde está tu rama. `main` sigue en el primer commit, así que solo avanza: no se pierde nada.
+   - La tercera sube las dos ramas. La primera vez se abre el navegador para que entres en GitHub.
+3. En GitHub: «Settings» → «Pages» → en «Source», elige **«GitHub Actions»**.
+4. En GitHub: «Actions» → «Publicar en GitHub Pages» → «Run workflow». Tarda un par de minutos. Si sale en verde, la app está en `https://USUARIO.github.io/entreno-atletismo/`. La primera subida ya lo intentó antes del paso 3 y saldrá en rojo: es normal.
+5. En el móvil: abre esa dirección en Chrome y elige «Instalar app» en el menú ⋮.
+
+**Tus datos no viajan solos.** Cada dirección tiene su propia base de datos: lo que apuntes en `localhost:5173` no aparece en la versión publicada, ni al revés. Para pasarlos, «Tus datos» → «Guardar copia» en uno, y «Elegir archivo» en el otro.
+
+**Para publicar cambios después:**
+```powershell
+git branch -f main v1/dominio
+```
+```powershell
+git push origin main v1/dominio
+```
+La app instalada se actualiza cuando cierras todas sus ventanas (decisión 10 de la sección 3).
+
 **Para Claude:**
 - El usuario suele tener su propio servidor en el puerto 5173: no lo pares.
 - Para probar, arranca otro en un puerto libre, por ejemplo con `npx.cmd vite --port 5180 --strictPort`, y para solo el tuyo.
@@ -479,6 +530,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `exportarExcel.ts`: escribe el `.xlsx`; la librería se carga solo al exportar.
 - **Navegador:** `persistencia.ts`, `navigator.storage.persist()`.
 - **Pruebas:** `leer-zip.ts` abre el `.xlsx` generado; `ayuda-pruebas.ts`.
+
+**`.github/workflows/publicar.yml`:** comprueba, prueba y publica en GitHub Pages al subir a `main`.
 
 **`src/pantallas/`**
 - **General:**

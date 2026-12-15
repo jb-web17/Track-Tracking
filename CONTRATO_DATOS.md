@@ -528,13 +528,13 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 
 **Pendientes de diseño:** la pantalla mínima de marcas no existe en el boceto: Claude Code propone un formulario sencillo (lista por sección y alta a mano) y lo enseña al usuario antes de darlo por bueno. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
 
-**Aplazadas por el usuario (se deciden después de la v1; la 14 ya está cerrada):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más** (más lo cerrado arriba): no construyas la publicación. Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
+**Aplazadas por el usuario (se deciden después de la v1; la 14 y la 15 ya están cerradas):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más** (más lo cerrado arriba). Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
 
 11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
 12. **Crear ejercicio.** El boceto ya lo trae dentro de la lista: se construye como está dibujado.
 13. **Filas del Resumen.** En el boceto llevan a un detalle que llega en v1.1. Idea: ocultar las flechas hasta entonces.
 14. **Pila de interfaz: cerrada.** Preact + TypeScript + Vite, aprobada el 2026-12-12; el Excel, con `write-excel-file` (2026-12-13). Detalle en `CLAUDE.md`.
-15. **Publicación.** Una PWA necesita HTTPS para instalarse en el móvil. Idea gratuita: GitHub Pages. Se decide al terminar v1.
+15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15. Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
 
 ---
 
@@ -556,6 +556,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-13 | Copia de seguridad: cuenta como hecha cuando el archivo sale de la app (cancelar el menú de compartir no cuenta). Aviso de 14 días con «Ahora no» hasta el día siguiente (`meta.aviso_copia_pospuesto_hasta_ms`). Copia automática también antes de importar (reemplazar y fusionar); se guardan las cinco últimas. «Reemplazar todo» pide confirmación siempre. `navigator.storage.persist()` también al abrir la app instalada (10 y 11.2). Solo cambian almacenes auxiliares, no los datos: no sube `version_esquema`. |
 | 1 | 2026-12-13 | Editar, añadir a posteriori y borrar entrenos entran en la v1 (4.4.1; decisiones 9 y 10 cerradas). Las referencias que vienen de una serie la siguen (valor, clave y fecha) y, si la serie desaparece, quedan como marcas a mano. El momento de una referencia del mismo día es el `inicio_ms` de su sesión, no su `creado_en` (4.6). Los PR se recalculan enteros en la misma transacción y la app avisa si cambian fuera de la sesión (7.5). Semana creada sola con el tipo sugerido al guardar un entreno añadido o editado (4.3). No cambia ningún campo: no sube `version_esquema`. |
 | 1 | 2026-12-14 | Decisión 14 cerrada (pila aprobada) y cabecera de estado al día, con remisión a `ESTADO.md`. No cambia los datos: no sube `version_esquema`. |
+| 1 | 2026-12-15 | Decisión 15 cerrada: publicación en GitHub Pages. No cambia los datos: no sube `version_esquema`. |
 
 ---
 

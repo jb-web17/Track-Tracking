@@ -1,0 +1,56 @@
+# Publica la app en GitHub Pages cada vez que se sube algo a la rama main.
+# Antes comprueba los tipos y pasa las pruebas: si algo falla, no publica.
+# La app queda en https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Para publicar a mano desde la pestaña «Actions» de GitHub.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Si llegan dos subidas seguidas, se publica solo la última.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos
+        run: npm run tipos
+
+      - name: Pruebas
+        run: npm test
+
+      # La app vive en una subcarpeta con el nombre del repositorio.
+      - name: Compilar
+        run: npx vite build --base "/${{ github.event.repository.name }}/"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - id: despliegue
+        uses: actions/deploy-pages@v4
