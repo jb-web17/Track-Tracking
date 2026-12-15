@@ -143,7 +143,8 @@ export const es = {
       nuevo: 'Título nuevo',
       ejemplo: 'Ej.: Velocidad + vallas',
       usar: 'Usar',
-      yaExiste: (titulo: string) => `Ya existe «${titulo}»: se usará ese para no separar tus marcas.`,
+      /** Solo avisa: el título no cambia hasta pulsar «Usar». */
+      yaExiste: (titulo: string) => `Se parece a «${titulo}», que ya usaste. «Usar» lo cambia por ese, para no separar tus marcas.`,
     },
     hojaDescartar: {
       titulo: '¿Descartar este entreno?',
@@ -195,6 +196,9 @@ export const es = {
     entrenoPasado: 'Entreno añadido',
     sinGuardar: 'Cambios sin guardar',
     sinDuracion: '—',
+    /** El botón del pie del panel y la cabecera de la vista final, en modo edición: aún no guarda. */
+    terminarEdicion: 'Terminar edición',
+    /** Solo el botón que guarda de verdad, al final de «Terminar edición». */
     guardarCambios: 'Guardar cambios',
     guardando: 'Guardando…',
     descartarCambios: 'Descartar cambios',
@@ -207,9 +211,9 @@ export const es = {
     duracionNoValida: 'Escribe la duración en minutos, por ejemplo 75.',
     horaNoValida: 'Elige la fecha y la hora.',
     hojaSalir: {
-      titulo: '¿Descartar los cambios?',
+      titulo: '¿Salir sin guardar?',
       sub: 'Lo que has cambiado en este entreno se perderá. Lo guardado queda como estaba.',
-      descartar: 'Descartar cambios',
+      salir: 'Salir sin guardar',
       seguir: 'Seguir editando',
     },
     hojaBorrar: {
@@ -220,7 +224,7 @@ export const es = {
     hojaConfirmar: {
       titulo: 'Esto cambia otros datos',
       sub: 'Al guardar:',
-      guardar: 'Guardar cambios',
+      guardar: 'Sí, guardar',
       volver: 'Volver a editar',
     },
     prGana: (ejercicio: string, fecha: string, detalle: string) => `Pasa a ser PR: ${ejercicio} del ${fecha} (${detalle}).`,

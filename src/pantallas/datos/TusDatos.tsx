@@ -8,7 +8,8 @@ import type { CopiaAutomatica, Meta } from '../../almacen/bd';
 import type { ResultadoImportarCopia } from '../../almacen/copias';
 import type { Datos, Sesion } from '../../dominio/tipos';
 import type { ErrorValidacion } from '../../dominio/validacion';
-import { Hoja } from '../comunes';
+import type { Capa } from '../atras';
+import { Hoja, useAtras } from '../comunes';
 import type { Entrega } from './entregar';
 import {
   avisoReemplazar,
@@ -33,7 +34,6 @@ interface Props {
   copias: readonly CopiaAutomatica[];
   /** Si el navegador tiene menú de compartir: entonces se ofrece también «descargar». */
   puedeCompartir: boolean;
-  alVolver: () => void;
   alGuardarCopia: (soloDescargar: boolean) => Promise<Entrega | 'error'>;
   alExportarExcel: () => Promise<Entrega | 'error'>;
   alImportar: (texto: string, modo: ModoImportar) => Promise<ResultadoImportarCopia>;
@@ -41,11 +41,20 @@ interface Props {
 }
 
 export function TusDatos(props: Props) {
-  const { datos, borrador, meta, copias, puedeCompartir, alVolver } = props;
+  const { datos, borrador, meta, copias, puedeCompartir } = props;
   const [ocupado, setOcupado] = useState<null | 'copia' | 'excel'>(null);
   const [mensaje, setMensaje] = useState<Mensaje | null>(null);
   const [mensajeExcel, setMensajeExcel] = useState<Mensaje | null>(null);
   const [imp, setImp] = useState<Importacion>({ fase: 'nada' });
+  const atras = useAtras();
+  // La hoja roja de «Reemplazar todo» tiene su entrada: «atrás» la cierra sin importar.
+  const capaHoja = useRef<Capa | null>(null);
+  const abrirHoja = () => {
+    setImp((i) => (i.fase === 'lista' ? { ...i, confirmar: true } : i));
+    capaHoja.current = { hoja: true, alQuitar: () => setImp((i) => (i.fase === 'lista' ? { ...i, confirmar: false } : i)) };
+    atras.abrir(capaHoja.current);
+  };
+  const cerrarHoja = () => atras.cerrar(capaHoja.current);
   const archivo = useRef<HTMLInputElement>(null);
 
   const guardarCopia = async (soloDescargar: boolean) => {
@@ -74,6 +83,7 @@ export function TusDatos(props: Props) {
   };
 
   const importar = async (texto: string, modo: ModoImportar) => {
+    cerrarHoja(); // si venía de la hoja roja, se quita su entrada
     setImp({ fase: 'importando' });
     setImp(await importarArchivo(props.alImportar, texto, modo));
   };
@@ -83,7 +93,7 @@ export function TusDatos(props: Props) {
   return (
     <div class="pantalla">
       <div class="sesion-cabecera">
-        <button class="boton-volver" aria-label={es.datos.volver} onClick={alVolver}>
+        <button class="boton-volver" aria-label={es.datos.volver} onClick={() => atras.atras()}>
           ‹
         </button>
         <div class="sesion-cabecera-textos">
@@ -134,7 +144,7 @@ export function TusDatos(props: Props) {
                 <span>{es.datos.importar.fusionar}</span>
                 <span class="datos-opcion-sub">{es.datos.importar.fusionarSub}</span>
               </button>
-              <button class="boton boton-borde datos-opcion datos-opcion-peligro" onClick={() => setImp({ ...imp, confirmar: true })}>
+              <button class="boton boton-borde datos-opcion datos-opcion-peligro" onClick={abrirHoja}>
                 <span>{es.datos.importar.reemplazar}</span>
                 <span class="datos-opcion-sub">{es.datos.importar.reemplazarSub}</span>
               </button>
@@ -189,7 +199,7 @@ export function TusDatos(props: Props) {
       </div>
 
       {imp.fase === 'lista' && imp.confirmar && (
-        <Hoja titulo={es.datos.importar.hoja.titulo} peligro sinCruz alCerrar={() => setImp({ ...imp, confirmar: false })}>
+        <Hoja titulo={es.datos.importar.hoja.titulo} peligro sinCruz alCerrar={cerrarHoja}>
           {avisoReemplazar(datos, imp.copia, borrador).map((l) => (
             <p key={l} class="hoja-texto">
               {l}
@@ -198,7 +208,7 @@ export function TusDatos(props: Props) {
           <button class="boton boton-peligro" onClick={() => void importar(imp.texto, 'reemplazar')}>
             {es.datos.importar.hoja.confirmar}
           </button>
-          <button class="boton boton-borde" onClick={() => setImp({ ...imp, confirmar: false })}>
+          <button class="boton boton-borde" onClick={cerrarHoja}>
             {es.datos.importar.hoja.cancelar}
           </button>
         </Hoja>

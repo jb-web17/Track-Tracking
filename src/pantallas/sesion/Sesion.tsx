@@ -7,7 +7,10 @@
 // - el modo edición de un entreno guardado (`edicion`): los cambios van a una
 //   copia de trabajo que no se autoguarda; «Guardar cambios», «Descartar
 //   cambios» y «Borrar entreno».
-import { useMemo, useState } from 'preact/hooks';
+// La vista «Terminar» y cada hoja tienen su entrada en el historial: «atrás»
+// las cierra (atras.ts). En modo edición con cambios sin guardar, «atrás» desde
+// el panel pregunta «¿Salir sin guardar?».
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { ResultadoTerminarEntreno } from '../../almacen/entreno';
 import { normalizarNombre } from '../../dominio/catalogo';
@@ -25,13 +28,13 @@ import {
   progresoSeccion,
   progresoSesion,
   prsProvisionales,
-  tituloParecido,
   titulosUsados,
 } from '../../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../dominio/tipos';
-import { COLOR_SECCION, Hoja } from '../comunes';
+import type { Capa } from '../atras';
+import { COLOR_SECCION, Hoja, useAtras, useHojas } from '../comunes';
 import { leerHora, leerMinutos, lineaSemanaNueva, lineasRepercusion, valorHora, valorMinutos } from './edicion';
-import { describirPR, estadoDeProgreso, resumenEjercicios } from './logica';
+import { describirPR, escribirTitulo, estadoDeProgreso, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
 
 export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
 
@@ -43,8 +46,12 @@ export interface AccionesEdicion {
   preparar: (accion: 'guardar' | 'borrar') => ResultadoEdicion;
   guardar: () => Promise<ResultadoEdicion>;
   borrar: () => Promise<ResultadoEdicion>;
-  /** Tira la copia de trabajo y vuelve al inicio. */
-  salir: () => void;
+  /**
+   * «Atrás» quiso salir con cambios sin guardar y el navegador ya retrocedió:
+   * se enseña «¿Salir sin guardar?» sin entrada en el historial.
+   */
+  preguntaSalir: boolean;
+  alCerrarPregunta: () => void;
 }
 
 interface Props {
@@ -59,7 +66,6 @@ interface Props {
   alCambiar: (cambio: (s: TipoSesion) => TipoSesion) => void;
   alTerminar?: () => Promise<ResultadoTerminarEntreno>;
   alDescartar?: () => Promise<void>;
-  alVolverInicio: () => void;
   alAbrirSeccion: (tipo: SeccionId) => void;
   alAnadirEjercicio: () => void;
 }
@@ -69,7 +75,8 @@ type Fin =
   | { modo: 'descartado' }
   | { modo: 'borrado'; titulo: string; fecha: Fecha };
 
-type HojaSesion = null | { tipo: 'titulo' | 'descartar' | 'salir' } | { tipo: 'borrar' | 'confirmar'; lineas: string[] };
+/** `salir`: «¿Salir sin guardar?» abierta con el enlace «Descartar cambios» (con entrada). La que abre «atrás» la decide App. */
+type HojaSesion = { tipo: 'titulo' | 'descartar' | 'salir' } | { tipo: 'borrar' | 'confirmar'; lineas: string[] };
 
 /** Minutos que enseña la cifra «Duración»: en directo, el reloj; si no, la duración escrita (o `null`, «—»). */
 function minutosDe(sesion: TipoSesion, ahora: number, conReloj: boolean): number | null {
@@ -80,27 +87,56 @@ function minutosDe(sesion: TipoSesion, ahora: number, conReloj: boolean): number
 export function Sesion(props: Props) {
   const { sesion, datos, hoy, ahora, edicion } = props;
   const [vista, setVista] = useState<'panel' | 'terminar'>('panel');
-  const [hoja, setHoja] = useState<HojaSesion>(null);
+  const hojas = useHojas<HojaSesion>();
+  const { hoja } = hojas;
   const [fin, setFin] = useState<Fin | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const atras = useAtras();
+  const capaVista = useRef<Capa>({ alQuitar: () => setVista('panel') });
 
-  if (fin) return <PantallaFin fin={fin} datos={datos} alVolverInicio={props.alVolverInicio} />;
+  const cambiada = edicion && sesion ? hayCambios(edicion.original, sesion) : false;
+  /** «¿Salir sin guardar?» abierta por «atrás»: el historial ya está en la entrada de debajo. */
+  const preguntaSinEntrada = edicion?.preguntaSalir ?? false;
+
+  /** La pantalla final ocupa la entrada de arriba; «atrás» o «Volver al inicio» llevan a Inicio de una vez. */
+  const acabar = (f: Fin) => {
+    hojas.cambiar(null);
+    setFin(f);
+    atras.finalizar({ alQuitar: () => setFin(null) });
+  };
+
+  if (fin) return <PantallaFin fin={fin} datos={datos} alVolverInicio={() => atras.volverAlInicio()} />;
   if (!sesion) return null;
 
   const enDirecto = !edicion && !esAPosteriori(sesion);
   const minutos = minutosDe(sesion, ahora, enDirecto);
-  const cambiada = edicion ? hayCambios(edicion.original, sesion) : false;
-  const cerrarHoja = () => setHoja(null);
-  const cambiarTitulo = (titulo: string) => {
+  const cerrarHoja = hojas.cerrar;
+  const abrirTitulo = () => hojas.abrir({ tipo: 'titulo' });
+  /** Elegir un título de la lista o pulsar «Usar»: se pone y se cierra la hoja. */
+  const elegirTitulo = (titulo: string) => {
     props.alCambiar((s) => ({ ...s, titulo }));
-    setHoja(null);
+    hojas.cerrar();
   };
-  /** Salir de la pantalla: en modo edición, con cambios sin guardar, se pregunta antes. */
-  const volver = () => {
-    if (!edicion) props.alVolverInicio();
-    else if (cambiada) setHoja({ tipo: 'salir' });
-    else edicion.salir();
+  /** Lo escrito en «Título nuevo» pasa al entreno tal cual, sin esperar a «Usar». */
+  const escribirTituloNuevo = (texto: string) => props.alCambiar((s) => ({ ...s, titulo: texto }));
+  /** «Salir sin guardar». */
+  const salirSinGuardar = () => {
+    if (preguntaSinEntrada) atras.soltar(); // no apila nada
+    else atras.volverAlInicio({ sinPreguntar: true });
+  };
+  /** «Seguir editando» (también Esc y el velo). Si «atrás» ya quitó la entrada, este toque la vuelve a apilar. */
+  const seguirEditando = () => {
+    if (preguntaSinEntrada) {
+      atras.reponer();
+      edicion?.alCerrarPregunta();
+    } else hojas.cerrar();
+  };
+  /** «Descartar este entreno» o, en modo edición, «Descartar cambios». */
+  const pedirDescartar = () => {
+    if (!edicion) hojas.abrir({ tipo: 'descartar' });
+    else if (cambiada) hojas.abrir({ tipo: 'salir' });
+    else atras.volverAlInicio();
   };
 
   const terminar = async () => {
@@ -110,44 +146,56 @@ export function Sesion(props: Props) {
     const r = await props.alTerminar();
     setOcupado(false);
     if (!r.ok) return setError(r.error);
-    setFin({ modo: 'guardado', sesion: r.sesion, prs: r.prsDeLaSesion, lineas: soloTextos([lineaSemanaNueva(r.semanaNueva)]) });
+    acabar({ modo: 'guardado', sesion: r.sesion, prs: r.prsDeLaSesion, lineas: soloTextos([lineaSemanaNueva(r.semanaNueva)]) });
   };
 
   /** «Guardar cambios»: si cambia algo fuera del entreno, se enseña y se pide confirmación (sección 7, regla 5). */
   const guardarEdicion = async (confirmado: boolean) => {
     if (!edicion) return;
-    if (!cambiada) return edicion.salir();
+    if (!cambiada) return atras.volverAlInicio();
     setError(null);
     if (!confirmado) {
       const previa = edicion.preparar('guardar');
       if (!previa.ok) return setError(previa.error);
-      if (hayCambiosFuera(previa.repercusion)) return setHoja({ tipo: 'confirmar', lineas: lineasRepercusion(previa.repercusion, datos) });
+      if (hayCambiosFuera(previa.repercusion)) return hojas.abrir({ tipo: 'confirmar', lineas: lineasRepercusion(previa.repercusion, datos) });
     }
-    setHoja(null);
+    // La hoja «Sí, guardar» sigue a la vista mientras se escribe; si falla, se cierra y se ve el error.
     setOcupado(true);
     const r = await edicion.guardar();
     setOcupado(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) {
+      hojas.cerrar();
+      return setError(r.error);
+    }
     const prs = r.sesion ? seriesDeSesion(r.sesion).filter((c) => c.serie.pr).map((c) => c.serie.id) : [];
-    setFin({ modo: 'editado', sesion: r.sesion ?? sesion, prs, lineas: soloTextos([lineaSemanaNueva(r.repercusion.semanaNueva)]) });
+    acabar({ modo: 'editado', sesion: r.sesion ?? sesion, prs, lineas: soloTextos([lineaSemanaNueva(r.repercusion.semanaNueva)]) });
   };
 
   const pedirBorrar = () => {
     if (!edicion) return;
     const previa = edicion.preparar('borrar');
-    setHoja({ tipo: 'borrar', lineas: previa.ok ? lineasRepercusion(previa.repercusion, datos) : [] });
+    hojas.abrir({ tipo: 'borrar', lineas: previa.ok ? lineasRepercusion(previa.repercusion, datos) : [] });
   };
 
   const borrar = async () => {
     if (!edicion) return;
     const { titulo, fecha } = edicion.original;
-    setHoja(null);
     setError(null);
     setOcupado(true);
     const r = await edicion.borrar();
     setOcupado(false);
-    if (!r.ok) return setError(r.error);
-    setFin({ modo: 'borrado', titulo, fecha });
+    if (!r.ok) {
+      hojas.cerrar();
+      return setError(r.error);
+    }
+    acabar({ modo: 'borrado', titulo, fecha });
+  };
+
+  const descartar = async () => {
+    setOcupado(true);
+    await props.alDescartar?.();
+    setOcupado(false);
+    acabar({ modo: 'descartado' });
   };
 
   return (
@@ -159,9 +207,12 @@ export function Sesion(props: Props) {
           minutos={minutos}
           enDirecto={enDirecto}
           cambiada={cambiada}
-          alVolver={volver}
-          alElegirTitulo={() => setHoja({ tipo: 'titulo' })}
-          alIrATerminar={() => setVista('terminar')}
+          alVolver={() => atras.atras()}
+          alElegirTitulo={abrirTitulo}
+          alIrATerminar={() => {
+            setVista('terminar');
+            atras.abrir(capaVista.current);
+          }}
         />
       ) : (
         <Terminar
@@ -171,40 +222,35 @@ export function Sesion(props: Props) {
           enDirecto={enDirecto}
           ocupado={ocupado}
           error={error}
-          alSeguir={() => setVista('panel')}
-          alElegirTitulo={() => setHoja({ tipo: 'titulo' })}
-          alPedirDescartar={() => (edicion ? volver() : setHoja({ tipo: 'descartar' }))}
+          alSeguir={() => atras.atras()}
+          alElegirTitulo={abrirTitulo}
+          alPedirDescartar={pedirDescartar}
           alPedirBorrar={pedirBorrar}
           alGuardar={() => void (edicion ? guardarEdicion(false) : terminar())}
         />
       )}
 
-      {hoja?.tipo === 'titulo' && <HojaTitulo actual={sesion.titulo} sesiones={datos.sesiones} hoy={hoy} alElegir={cambiarTitulo} alCerrar={cerrarHoja} />}
+      {hoja?.tipo === 'titulo' && (
+        <HojaTitulo actual={sesion.titulo} sesiones={datos.sesiones} hoy={hoy} alElegir={elegirTitulo} alEscribir={escribirTituloNuevo} alCerrar={cerrarHoja} />
+      )}
 
       {hoja?.tipo === 'descartar' && (
         <Hoja titulo={es.sesion.hojaDescartar.titulo} sub={es.sesion.hojaDescartar.aviso(progresoSesion(sesion).hechas)} alCerrar={cerrarHoja} sinCruz>
-          <button
-            class="boton boton-peligro"
-            onClick={async () => {
-              setHoja(null);
-              await props.alDescartar?.();
-              setFin({ modo: 'descartado' });
-            }}
-          >
+          <button class="boton boton-peligro" disabled={ocupado} onClick={() => void descartar()}>
             {es.sesion.hojaDescartar.boton}
           </button>
-          <button class="boton boton-borde" onClick={cerrarHoja}>
+          <button class="boton boton-borde" disabled={ocupado} onClick={cerrarHoja}>
             {es.navegacion.cancelar}
           </button>
         </Hoja>
       )}
 
-      {hoja?.tipo === 'salir' && edicion && (
-        <Hoja titulo={es.edicion.hojaSalir.titulo} sub={es.edicion.hojaSalir.sub} alCerrar={cerrarHoja} sinCruz>
-          <button class="boton boton-peligro" onClick={edicion.salir}>
-            {es.edicion.hojaSalir.descartar}
+      {(hoja?.tipo === 'salir' || preguntaSinEntrada) && edicion && (
+        <Hoja titulo={es.edicion.hojaSalir.titulo} sub={es.edicion.hojaSalir.sub} alCerrar={seguirEditando} sinCruz>
+          <button class="boton boton-peligro" onClick={salirSinGuardar}>
+            {es.edicion.hojaSalir.salir}
           </button>
-          <button class="boton boton-borde" onClick={cerrarHoja}>
+          <button class="boton boton-borde" onClick={seguirEditando}>
             {es.edicion.hojaSalir.seguir}
           </button>
         </Hoja>
@@ -223,10 +269,10 @@ export function Sesion(props: Props) {
               {l}
             </p>
           ))}
-          <button class="boton boton-peligro" onClick={() => void borrar()}>
+          <button class="boton boton-peligro" disabled={ocupado} onClick={() => void borrar()}>
             {es.edicion.hojaBorrar.boton}
           </button>
-          <button class="boton boton-borde" onClick={cerrarHoja}>
+          <button class="boton boton-borde" disabled={ocupado} onClick={cerrarHoja}>
             {es.navegacion.cancelar}
           </button>
         </Hoja>
@@ -239,10 +285,10 @@ export function Sesion(props: Props) {
               {l}
             </p>
           ))}
-          <button class="boton boton-acento" onClick={() => void guardarEdicion(true)}>
+          <button class="boton boton-acento" disabled={ocupado} onClick={() => void guardarEdicion(true)}>
             {es.edicion.hojaConfirmar.guardar}
           </button>
-          <button class="boton boton-borde" onClick={cerrarHoja}>
+          <button class="boton boton-borde" disabled={ocupado} onClick={cerrarHoja}>
             {es.edicion.hojaConfirmar.volver}
           </button>
         </Hoja>
@@ -373,7 +419,7 @@ function Panel(p: PropsPanel) {
           {es.sesion.anadirEjercicio}
         </button>
         <button class="boton boton-acento" onClick={p.alIrATerminar}>
-          {edicion ? es.edicion.guardarCambios : es.sesion.terminar}
+          {edicion ? es.edicion.terminarEdicion : es.sesion.terminar}
         </button>
       </div>
     </div>
@@ -445,7 +491,7 @@ function Terminar(p: PropsTerminar) {
           ‹
         </button>
         <div class="sesion-cabecera-textos">
-          <div class="sesion-titulo">{edicion ? es.edicion.guardarCambios : es.sesion.terminar}</div>
+          <div class="sesion-titulo">{edicion ? es.edicion.terminarEdicion : es.sesion.terminar}</div>
           <div class="sesion-sub">{es.sesion.cabeceraTerminar(partesCabecera)}</div>
         </div>
       </div>
@@ -583,24 +629,35 @@ interface PropsHojaTitulo {
   actual: string;
   sesiones: readonly TipoSesion[];
   hoy: Fecha;
+  /** Un título de la lista o «Usar»: se pone y se cierra la hoja. */
   alElegir: (titulo: string) => void;
+  /** Cada letra escrita en «Título nuevo»: el título pasa a ser ese texto, tal cual. */
+  alEscribir: (texto: string) => void;
   alCerrar: () => void;
 }
 
-/** Títulos ya usados (para comparar sesiones) o uno nuevo. Uno casi igual a otro usado se cambia por ese (decisión 11). */
-function HojaTitulo({ actual, sesiones, hoy, alElegir, alCerrar }: PropsHojaTitulo) {
-  const [nuevo, setNuevo] = useState('');
+/**
+ * Títulos ya usados (para comparar sesiones) o uno nuevo. Lo escrito se queda
+ * aunque la hoja se cierre con «atrás», la ✕ o el velo. Uno casi igual a otro
+ * usado solo avisa: se cambia por ese al pulsar «Usar» (decisión 11).
+ */
+function HojaTitulo({ actual, sesiones, hoy, alElegir, alEscribir, alCerrar }: PropsHojaTitulo) {
   const titulos = useMemo(() => titulosUsados(sesiones), [sesiones]);
-  const parecido = tituloParecido(titulos, nuevo);
+  const [nuevo, setNuevo] = useState(() => textoInicialTitulo(titulos, actual));
+  const parecido = escribirTitulo(titulos, nuevo).aviso;
   const valido = normalizarNombre(nuevo).length >= 2;
   const usar = () => {
-    if (valido) alElegir(parecido ?? nuevo.trim());
+    if (valido) alElegir(usarTitulo(titulos, nuevo));
+  };
+  const escribir = (texto: string) => {
+    setNuevo(texto);
+    alEscribir(escribirTitulo(titulos, texto).titulo);
   };
 
   return (
     <Hoja titulo={es.sesion.hojaTitulo.titulo} sub={titulos.length > 0 ? es.sesion.hojaTitulo.ayuda : undefined} alCerrar={alCerrar}>
       {titulos.map((t) => (
-        <button key={t.titulo} class="opcion" aria-pressed={normalizarNombre(t.titulo) === normalizarNombre(actual)} onClick={() => alElegir(t.titulo)}>
+        <button key={t.titulo} class="opcion" aria-pressed={t.titulo === actual} onClick={() => alElegir(t.titulo)}>
           <span style={{ fontWeight: 600 }}>{t.titulo}</span>
           <span class="opcion-nota">{formatearHace(t.fecha, hoy)}</span>
         </button>
@@ -619,7 +676,7 @@ function HojaTitulo({ actual, sesiones, hoy, alElegir, alCerrar }: PropsHojaTitu
             value={nuevo}
             placeholder={es.sesion.hojaTitulo.ejemplo}
             aria-label={es.sesion.hojaTitulo.nuevo}
-            onInput={(e) => setNuevo((e.target as HTMLInputElement).value)}
+            onInput={(e) => escribir((e.target as HTMLInputElement).value)}
           />
           <button class="boton-usar" type="submit" disabled={!valido}>
             {es.sesion.hojaTitulo.usar}

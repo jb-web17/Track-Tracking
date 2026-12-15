@@ -26,7 +26,7 @@ import { semanaDeFecha } from '../../dominio/resumen';
 import { cicloDeFecha, sugerirTipoSemana } from '../../dominio/semanas';
 import { errorDeMomento, horaPorDefecto, progresoSesion } from '../../dominio/sesion';
 import type { Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
-import { COLOR_SECCION, Hoja } from '../comunes';
+import { COLOR_SECCION, Hoja, useHojas } from '../comunes';
 import { leerHora, valorHora } from '../sesion/edicion';
 import { colorTipoSemana, entrenosDeLaSemana, filasDelMes, guardadasPorDia, puntosDelDia, sesionesDelDia } from './calendario';
 
@@ -67,11 +67,13 @@ interface Props {
   alAbrirDatos: () => void;
 }
 
-type HojaAbierta = null | { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha } | { tipo: 'hora' | 'enCurso'; fecha: Fecha };
+type HojaAbierta = { tipo: 'inicio' } | { tipo: 'semana'; lunes: Fecha } | { tipo: 'hora' | 'enCurso'; fecha: Fecha };
 
 export function Inicio(props: Props) {
   const { datos, borrador, hoy, elegido, mes, alIniciar, alContinuar, alElegirTipoSemana } = props;
-  const [hoja, setHoja] = useState<HojaAbierta>(null);
+  // Cada hoja tiene su entrada en el historial: «atrás» la cierra. Una opción que lleva a otra pantalla ocupa esa entrada.
+  const hojas = useHojas<HojaAbierta>();
+  const { hoja } = hojas;
   /** Lo que pasó al tocar «Guardar copia» en el aviso: si se canceló o falló, se dice ahí mismo. */
   const [copia, setCopia] = useState<{ ocupado: boolean; mensaje: Mensaje | null }>({ ocupado: false, mensaje: null });
   const guardarCopia = async () => {
@@ -85,8 +87,8 @@ export function Inicio(props: Props) {
   const esMesDeHoy = mes === primeroDelMes(hoy);
   const ciclo = esMesDeHoy ? cicloDeHoy(datos, hoy) : cicloDelMes(datos, mes);
   const filas = filasDelMes(mes, datos.semanas);
-  const cerrar = () => setHoja(null);
-  const abrirInicio = () => setHoja({ tipo: 'inicio' });
+  const cerrar = hojas.cerrar;
+  const abrirInicio = () => hojas.abrir({ tipo: 'inicio' });
 
   // Los entrenos guardados y el que está en curso (el de `datos` puede ser una copia antigua).
   const sesiones = useMemo(
@@ -146,7 +148,7 @@ export function Inicio(props: Props) {
               <button class="boton-ambar" onClick={() => void alElegirTipoSemana(lunesHoy, sugerida)}>
                 {es.inicio.empezarSemana(sugerida)}
               </button>
-              <button class="boton-ambar-borde" onClick={() => setHoja({ tipo: 'semana', lunes: lunesHoy })}>
+              <button class="boton-ambar-borde" onClick={() => hojas.abrir({ tipo: 'semana', lunes: lunesHoy })}>
                 {es.inicio.elegirOtra}
               </button>
             </div>
@@ -172,7 +174,7 @@ export function Inicio(props: Props) {
               class="chip chip-boton"
               style={{ background: colorHoy.fondo, color: colorHoy.texto }}
               aria-label={es.inicio.cambiarSemana(tipoHoy)}
-              onClick={() => setHoja({ tipo: 'semana', lunes: lunesHoy })}
+              onClick={() => hojas.abrir({ tipo: 'semana', lunes: lunesHoy })}
             >
               {es.inicio.etiquetaSemana(tipoHoy)}
             </button>
@@ -198,7 +200,7 @@ export function Inicio(props: Props) {
                     class="calendario-semana"
                     style={{ background: color.fondo, color: color.texto }}
                     aria-label={es.inicio.cambiarSemana(nombre)}
-                    onClick={() => setHoja({ tipo: 'semana', lunes: fila.lunes })}
+                    onClick={() => hojas.abrir({ tipo: 'semana', lunes: fila.lunes })}
                   >
                     {nombre}
                   </button>
@@ -244,7 +246,7 @@ export function Inicio(props: Props) {
             sesiones={delDia}
             alContinuar={alContinuar}
             alEditar={props.alEditar}
-            alAnadir={() => setHoja({ tipo: borrador ? 'enCurso' : 'hora', fecha: elegido })}
+            alAnadir={() => hojas.abrir({ tipo: borrador ? 'enCurso' : 'hora', fecha: elegido })}
           />
         </div>
 
@@ -258,7 +260,7 @@ export function Inicio(props: Props) {
               key={opcion}
               class="opcion"
               onClick={() => {
-                cerrar();
+                hojas.cambiar(null);
                 alIniciar(opcion);
               }}
             >
@@ -280,7 +282,7 @@ export function Inicio(props: Props) {
           fecha={hoja.fecha}
           ahora={props.ahora}
           alAnadir={(inicio) => {
-            cerrar();
+            hojas.cambiar(null);
             props.alAnadirPasado(hoja.fecha, inicio);
           }}
           alCerrar={cerrar}
@@ -299,7 +301,7 @@ export function Inicio(props: Props) {
           <button
             class="boton boton-acento"
             onClick={() => {
-              cerrar();
+              hojas.cambiar(null);
               alContinuar();
             }}
           >
@@ -310,7 +312,7 @@ export function Inicio(props: Props) {
             onClick={async () => {
               const fecha = hoja.fecha;
               await props.alDescartarEnCurso();
-              setHoja({ tipo: 'hora', fecha });
+              hojas.cambiar({ tipo: 'hora', fecha }); // en la misma entrada: «atrás» vuelve al día
             }}
           >
             {es.edicion.hojaEnCurso.descartar}

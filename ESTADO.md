@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-**Actualizado:** 14 de diciembre de 2026 · rama `v1/dominio`.
+**Actualizado:** 15 de diciembre de 2026 · rama `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos» y editar, añadir o borrar entrenos), pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen.
 
 ---
 
@@ -150,9 +150,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - **Editar:** al tocar un entreno guardado de la lista del día, se abre en modo edición.
   - Trabaja sobre una copia que no se autoguarda, y aparece «● Cambios sin guardar».
   - En el panel se cambian el título y el día de test.
-  - El botón del pie («Guardar cambios») **todavía no guarda**: abre la vista de terminar, como «Terminar entreno» en un entreno en directo. Ahí están la fecha, la hora, la duración, el comentario, el RPE, «Descartar cambios» y «Borrar entreno».
-  - El «Guardar cambios» de esa vista es el que guarda. Antes de escribir, enseña lo que cambia fuera del entreno: marcas, PR de otros entrenos y entrenos posteriores.
-  - Si sales con cambios sin guardar, la app pregunta.
+  - El botón del pie, «Terminar edición», **no guarda**: abre la vista «Terminar edición», como «Terminar entreno» en un entreno en directo. Ahí están la fecha, la hora, la duración, el comentario, el RPE, «Descartar cambios» y «Borrar entreno».
+  - El único «Guardar cambios» es el botón final de esa vista, y es el que guarda. Antes de escribir, enseña lo que cambia fuera del entreno (marcas, PR de otros entrenos y entrenos posteriores) en la hoja «Esto cambia otros datos», que se confirma con «Sí, guardar».
+  - Si sales con cambios sin guardar, la app pregunta «¿Salir sin guardar?» (apartado 1.9).
 - **Añadir a posteriori:** «+ Añadir entreno este día» (hoy o antes, nunca en el futuro).
   - Pide la hora; por defecto, las 18:00.
   - No lleva cronómetro; la duración se escribe al terminar.
@@ -161,32 +161,59 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Límite:** las series todavía no se editan en pantalla, porque faltan las pantallas de sección. El dominio ya sabe hacerlo: el caso de corregir un test de sentadilla de 125 a 120 kg tiene pruebas automáticas.
 
+### 1.9 Gesto «atrás» y hoja del título
+
+- El commit que añade este apartado: «Pantallas: gesto «atrás» con el historial del navegador, «Terminar edición», «Sí, guardar» y título que se queda como se escribió»
+
+**Cómo funciona:**
+- **Una entrada por pantalla y por hoja.** Cada pantalla interior (Sesión, edición, «Tus datos», la vista «Terminar», las pantallas «En construcción») y cada hoja abierta añaden una entrada al historial del navegador (`pushState`). Inicio es la entrada de base.
+- **Un solo camino.** El gesto de Android, el botón «atrás» del navegador, la flecha ‹ y los cierres de hoja (✕, velo, Esc, «Cancelar») retroceden en el historial. La pantalla cambia al llegar el `popstate`.
+- **Hojas que llevan a otra pantalla** («¿Con qué empiezas?», «Ir al entreno en curso», «Añadir entreno») ceden su entrada a esa pantalla. Así, «atrás» desde la sesión vuelve a Inicio, no a la hoja.
+- **Pestañas:** de Inicio a Marcas o Resumen se añade una entrada; entre Marcas y Resumen se sustituye. La pestaña Inicio es «atrás».
+- **Pantalla final** (guardado, descartado o borrado): «atrás» y «Volver al inicio» llevan a Inicio de una vez, sin pasar por el entreno que ya no existe.
+- **Edición con cambios sin guardar:**
+  - «atrás» desde el panel enseña «¿Salir sin guardar?». No vuelve a apilar la entrada: el historial ya está en Inicio.
+  - «Seguir editando» la apila de nuevo. Es un toque, así que Chrome no se la salta.
+  - «Salir sin guardar» vuelve a Inicio sin apilar nada.
+  - **Un segundo «atrás» con la pregunta abierta sale de la app.** Los cambios sin guardar se pierden; lo guardado queda como estaba, y un entreno en curso sigue autoguardado.
+- **Recargar** en una pantalla interior arranca en Inicio (o con «Continuar entreno») y retrocede hasta la primera entrada: no rehace la pila vieja.
+- **Hoja del título:** lo que escribes pasa al entreno al momento. Cierres la hoja como la cierres, el título queda tal como lo escribiste. Si se parece a uno ya usado, la app solo avisa; se cambia por ese únicamente al pulsar «Usar».
+
+**Textos:** el pie y la cabecera de la vista final, en modo edición, dicen «Terminar edición»; la hoja «Esto cambia otros datos» confirma con «Sí, guardar»; la de salir, «¿Salir sin guardar?» con «Salir sin guardar» y «Seguir editando».
+
+**Pruebas:**
+- `src/pantallas/atras.test.ts` (19): un historial de navegador falso, que retrocede y avisa con `popstate` cuando se le pide. Cubre:
+  - pantallas, hojas, la flecha ‹, salir desde Inicio y el doble toque;
+  - la edición: preguntar sin apilar, «Seguir editando», «Salir sin guardar» y el segundo «atrás» con la pregunta abierta;
+  - recargar, hojas que llevan a pantallas, la pantalla final, las pestañas y «adelante».
+- `src/pantallas/sesion/logica.test.ts` (4 nuevas): la regla del título con los títulos de `ejemplo_v1.json`.
+- **Probado en el navegador del ordenador** (15 dic): los casos de la lista de la sección 5. **Falta probarlo en un móvil.**
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
-1. **Gesto «atrás» de Android** (primer bloque, decidido el 14 dic). Con `history.pushState`/`popstate`: que vuelva a la pantalla anterior y que en modo edición pida confirmación, con pruebas de la lógica. Propuesta enviada el 14 dic; falta el visto bueno antes de construirlo.
-2. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
+1. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
    - Es la puerta de todas las secciones. Hoy «+ Añadir ejercicio» dice «En construcción», y las cinco opciones de «¿Con qué empiezas?» abren la misma sesión vacía.
    - Crear ejercicio se hace como en el boceto (decisión 12).
-3. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
+2. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
    - El temporizador aún no existe. Según el contrato (4.4), es de la sesión, no de cada pantalla.
    - Va primero porque es la sección que más lógica ya hecha usa: peso planeado por %, test que crea una marca y Epley.
-4. **Pantalla mínima de Marcas:** lista por sección y alta a mano de marcas previas.
+3. **Pantalla mínima de Marcas:** lista por sección y alta a mano de marcas previas.
    - No está en el boceto. **Hay que enseñar una propuesta antes de construirla** (contrato, sección 16).
    - La adelanto respecto a lo que propuse el 13 dic: sin ella no hay forma de escribir tu RM, y los pesos por % de Gimnasio salen «—» hasta que hagas un test.
-5. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
-6. **Saltos horizontales** (`Saltos.dc.html`).
-7. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
-8. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
-9. **Resumen semanal** (`Resumen.dc.html`).
+4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
+5. **Saltos horizontales** (`Saltos.dc.html`).
+6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
+7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
+8. **Resumen semanal** (`Resumen.dc.html`).
    - El cálculo ya está hecho y probado; falta la pantalla.
    - Antes hay que decidir la 13 (las flechas de las filas).
    - El boceto compara carrera solo por distancia y gimnasio solo por kg. Manda el contrato (sección 9).
 
 **Al cerrar la v1:**
 - **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
-- Probar en un móvil real. Hace falta decidir antes la publicación (decisión 15).
+- Probar en un móvil real. Con el cable USB ya se puede (sección 5); para instalarla sin cable, hace falta decidir la publicación (decisión 15).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
 **Con cada sección terminada,** el modo edición podrá cambiar también sus series.
@@ -217,7 +244,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 11. **Generador `excel:ejemplo`:** crea un `.xlsx` por cada `.json` de `pruebas/`. Antes, cada copia se valida y se migra como en la app.
 12. **Textos que siguen en el código, fuera de `es.ts`:**
     - los nombres del catálogo predefinido, porque son datos editables;
-    - dos avisos internos que solo saltan si el código tiene un error.
+    - tres avisos internos que solo saltan si el código tiene un error.
+13. **Gesto «atrás»** (lo aprobado está en el apartado 1.9; esto es lo que añadí yo):
+    - **Doble toque:** mientras la app espera a que el navegador retroceda, otro toque en ‹ o en «Cancelar» no retrocede otra vez. Una hoja solo se cierra si sigue siendo la de arriba.
+    - **Esc o tocar el velo** con «¿Salir sin guardar?» abierta cuentan como «Seguir editando».
+    - **El enlace «Descartar cambios»** de la vista final abre la misma pregunta, pero como hoja normal, con su entrada: «Seguir editando» la cierra, y «Salir sin guardar» vuelve a Inicio de una vez.
+    - **Al borrar o al confirmar con «Sí, guardar»,** la hoja se queda a la vista, con los botones apagados, hasta que termina de escribir. Si falla, se cierra y el error sale en la vista final.
+    - **«Adelante»** del navegador del ordenador se ignora: la app vuelve a donde estaba.
+    - **Hoja del título:** al abrirla, el campo «Título nuevo» enseña el título si no es uno de la lista, y la lista marca un título solo si es exactamente ese.
 
 ---
 
@@ -225,11 +259,9 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Fallos y límites conocidos
 
-- **Gesto «atrás» de Android.**
-  - La app no usa el historial del navegador, así que el gesto no vuelve a la pantalla anterior: sale de la app.
-  - En modo edición eso tiraría los cambios sin preguntar, porque la confirmación solo salta con la flecha ‹ de la app.
-  - Lo deduzco del código; no lo he probado en un móvil. Es el primer bloque pendiente (sección 2).
-- **Un botón que se llama igual que otro.** En modo edición, el botón del pie dice «Guardar cambios», pero no guarda: abre la vista con la fecha, la hora y «Borrar entreno». El que guarda es el segundo «Guardar cambios». Lo he propuesto cambiar a «Terminar edición», igual que «Terminar entreno» en directo; falta el visto bueno.
+- **Segundo «atrás» con «¿Salir sin guardar?» abierta:** sale de la app y se pierden los cambios sin guardar. Es lo acordado: no se apila nada sin un toque, para que Chrome no se salte la entrada. Si molesta, la alternativa es apilar una entrada de guarda con el primer cambio (que también es un toque).
+- **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, pero **no lo he comprobado en un móvil**.
+- **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Pantallas sin hacer:** las series no se pueden apuntar ni editar. «+ Añadir ejercicio», las secciones, Marcas y Resumen dicen «En construcción».
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
@@ -265,7 +297,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Decisiones aplazadas (contrato, sección 16)
 
-- **11. Títulos casi iguales:** la app ya avisa con la normalización del boceto (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta.
+- **11. Títulos casi iguales:** la app avisa con la normalización del boceto (minúsculas, sin acentos ni signos) y solo cambia el título si pulsas «Usar» (15 dic). Falta decidir cuánto parecido basta.
 - **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
@@ -276,7 +308,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Sin comprobar
 
-- **En un móvil real:** la instalación, el menú de compartir (en el ordenador solo lo he simulado), `navigator.storage.persist()` y el gesto atrás.
+- **En un móvil real:** la instalación, el menú de compartir (en el ordenador solo lo he simulado), `navigator.storage.persist()` y el gesto «atrás». La lista de qué mirar está en la sección 5.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
 - **Actualización de la app instalada** a una versión nueva.
 - **Cambios de hora y zonas horarias:** hay una prueba de que el cambio de hora de marzo no descuadra la cuenta de días. No hay ninguna de horas de inicio en el propio día del cambio ni con otra zona horaria.
@@ -296,7 +328,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  25 passed (25)` y `Tests  268 passed (268)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  26 passed (26)` y `Tests  291 passed (291)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npm.cmd run excel:ejemplo` | Genera `pruebas/ejemplo_v1.xlsx` y `pruebas/demo_corta.xlsx`, que quedan fuera de git. |
@@ -304,8 +336,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 14 dic 2026:**
-- 268 pruebas en 25 archivos, y **pasan todas**: dominio 166, almacén 57, pantallas 40 y textos 5.
+**Estado a 15 dic 2026:**
+- 291 pruebas en 26 archivos, y **pasan todas**: dominio 166, almacén 57, pantallas 63 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -313,12 +345,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 1. **Importar:** «Tus datos» → «Elegir archivo» → `pruebas/demo_corta.json` → «Fusionar». En un dispositivo vacío sale «4 entrenos nuevos, 2 semanas nuevas, 4 marcas nuevas, 1 ciclo nuevo».
 2. **Editar y mover un entreno:**
    - En Inicio, toca el 9 dic → «Fuerza + saltos». Se abre «Editar entreno».
-   - Pulsa «Guardar cambios» en el pie. **Todavía no guarda:** abre la vista donde están la fecha y la hora (ver sección 4, «Un botón que se llama igual que otro»).
-   - Cambia la fecha al 1 dic y pulsa el «Guardar cambios» de esa vista.
+   - Pulsa «Terminar edición» en el pie. No guarda: abre la vista donde están la fecha y la hora.
+   - Cambia la fecha al 1 dic y pulsa «Guardar cambios», abajo.
    - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
-   - Confirma con su botón «Guardar cambios»: sale «Cambios guardados».
+   - Confirma con «Sí, guardar»: sale «Cambios guardados».
 3. **Borrar un entreno:**
-   - Toca el 30 nov → «Velocidad» y pulsa «Guardar cambios» en el pie. Tampoco guarda: abre la misma vista, que es donde está el enlace rojo «Borrar entreno».
+   - Toca el 30 nov → «Velocidad» y pulsa «Terminar edición». En esa vista está el enlace rojo «Borrar entreno».
    - Pulsa «Borrar entreno». La hoja roja debe decir: «Deja de ser PR: Series y rodajes del 7 dic (18,10 s · 150 m · con clavos).»
    - Confirma con «Borrar entreno»: sale «Entreno borrado».
 4. **Añadir a posteriori:**
@@ -326,6 +358,50 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
    - Deja la hora de las 18:00 y pulsa «Añadir entreno». Se abre el entreno sin cronómetro.
    - Pulsa «Terminar entreno», pon un título y una duración, y pulsa «Guardar entreno».
    - Debe salir: «La semana del 23 nov se ha creado como Carga 1…».
+
+**Comprobaciones del «atrás» en el ordenador (unos 10 minutos).** El botón «atrás» del navegador hace de gesto. Para probar que se sale de la app, la pestaña tiene que venir de otra página: abre antes cualquier otra (por ejemplo http://localhost:5173/pruebas/demo_corta.json) y luego http://localhost:5173. Usa los datos de `demo_corta.json`.
+
+1. **Pestañas:** Marcas → Resumen → «atrás»: vuelves a Inicio, no a Marcas.
+2. **Hoja:** toca «Iniciar entreno» → «atrás»: se cierra la hoja y sigues en Inicio.
+3. **Hoja que lleva a otra pantalla:** «Iniciar entreno» → «Gimnasio» → «atrás»: vuelves a Inicio (con «Continuar entreno»), no a la hoja.
+4. **Título:** abre «Fuerza + saltos» del 9 dic, toca el título y escribe «velocidad».
+   - Sale el aviso «Se parece a «Velocidad»…», pero el título ya dice «velocidad».
+   - Cierra con «atrás», con el velo o con la ✕: el título sigue siendo «velocidad».
+   - Vuelve a abrir la hoja: el campo enseña «velocidad». Solo «Usar» lo cambia a «Velocidad».
+5. **Salir sin guardar:** con ese cambio, «atrás» desde el panel → «¿Salir sin guardar?».
+   - «Seguir editando»: sigues en la edición con el cambio. Otro «atrás» vuelve a preguntar.
+   - **«Atrás» otra vez con la pregunta abierta:** sales de la app, a la página anterior. Vuelve con «adelante»: arranca en Inicio y «Fuerza + saltos» sigue igual.
+   - Repite y pulsa «Salir sin guardar»: vuelves a Inicio, sin el cambio.
+6. **Enlace «Descartar cambios»:** cambia algo, «Terminar edición» → «Descartar cambios» → «Seguir editando»: solo se cierra la hoja. Repite con «Salir sin guardar»: vas a Inicio.
+7. **Pantalla final:** cambia el comentario y pulsa «Guardar cambios» → «Cambios guardados» → «atrás»: vas a Inicio de una vez.
+8. **Doble toque:** en «Terminar entreno», abre «Descartar este entreno» y toca dos veces seguidas «Cancelar»: se cierra la hoja y sigues en «Terminar entreno».
+9. **Recargar dentro:** en la vista «Terminar edición», recarga (F5): arranca en Inicio. Un solo «atrás» sale de la app.
+10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
+
+**En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
+
+*Preparar el móvil (una vez):*
+1. Ajustes → Información del teléfono → toca 7 veces «Número de compilación». Se activan las «Opciones para desarrolladores».
+2. Ajustes → Sistema → Opciones para desarrolladores → activa «Depuración por USB». Los nombres del menú cambian algo según la marca.
+
+*Cada vez:*
+1. En el ordenador, arranca el servidor: `npm.cmd run dev` (puerto 5173).
+2. Conecta el móvil con el cable. En el móvil sale «¿Permitir depuración por USB?» → «Permitir».
+3. En el Chrome del ordenador, abre `chrome://inspect/#devices` y marca «Discover USB devices». Debe salir el móvil. Si no sale, instala el controlador USB de la marca del móvil.
+4. Pulsa «Port forwarding…», añade el puerto `5173` con destino `localhost:5173`, marca «Enable port forwarding» y pulsa «Done».
+5. En el Chrome del móvil, abre `http://localhost:5173`. El móvil tiene su propia base de datos, vacía.
+6. Para tener datos: abre `http://localhost:5173/pruebas/demo_corta.json` en el móvil, descárgalo (menú ⋮ → icono de descarga) e impórtalo en «Tus datos» → «Elegir archivo» → «Fusionar».
+7. Si algo falla, en `chrome://inspect` pulsa «inspect» bajo la pestaña del móvil: ves su consola en el ordenador.
+
+*Para la app instalada:* `npm.cmd run build` y `npm.cmd run preview` (puerto 4173), añade también el reenvío `4173` → `localhost:4173`, abre `http://localhost:4173` en el móvil y elige «Instalar app» en el menú ⋮. Tiene otra base de datos distinta de la del 5173.
+
+*Qué mirar en el móvil* (además de repetir con el gesto los puntos 1–8 de arriba):
+- **El gesto «atrás»** hace lo mismo que la flecha ‹ en cada pantalla y cierra las hojas sin salir de la pantalla.
+- **Chrome no se salta entradas:** «Seguir editando» y luego el gesto deben volver a preguntar. Si el gesto sale de la edición sin preguntar, Chrome se ha saltado la entrada.
+- **Con el teclado abierto** (escribiendo el título), el primer gesto cierra el teclado, el segundo cierra la hoja, y el título queda como lo escribiste.
+- **Desde Inicio,** el gesto sale de la app: en Chrome, a la página anterior; en la app instalada, al escritorio del móvil.
+- **Tras recargar** en una pantalla interior (en Chrome), arranca en Inicio y un gesto sale.
+- **En la app instalada:** los mismos puntos.
 
 **Para Claude:**
 - El usuario suele tener su propio servidor en el puerto 5173: no lo pares.
@@ -406,13 +482,14 @@ dist/                  app compilada (se genera, fuera de git)
 
 **`src/pantallas/`**
 - **General:**
-  - `App.tsx`: qué pantalla se ve, los datos en memoria y la copia de trabajo de una edición;
-  - `comunes.tsx`: barra de navegación, reloj y pantalla «En construcción»;
+  - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición y el arranque del «atrás»;
+  - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
+  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, la barra de navegación, el reloj y la pantalla «En construcción»;
   - `estilos.css`.
 - **`inicio/`:** `Inicio.tsx` y `calendario.ts` (las filas del calendario, sin interfaz).
 - **`sesion/`:**
   - `Sesion.tsx`: entreno en directo, a posteriori y modo edición;
-  - `logica.ts`: tarjetas de sección y descripción de un PR;
+  - `logica.ts`: tarjetas de sección, descripción de un PR y la regla de la hoja del título;
   - `edicion.ts`: frases de lo que cambia al guardar o borrar.
 - **`datos/`:**
   - `TusDatos.tsx`;

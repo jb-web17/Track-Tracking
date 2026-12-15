@@ -1,7 +1,7 @@
 import { cargarEjemplo } from '../../dominio/ayuda-pruebas';
 import { seriesDeSesion } from '../../dominio/series';
-import { progresoSeccion } from '../../dominio/sesion';
-import { describirPR, estadoDeProgreso, resumenEjercicios } from './logica';
+import { progresoSeccion, titulosUsados } from '../../dominio/sesion';
+import { describirPR, escribirTitulo, estadoDeProgreso, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
 
 // Intl separa número y unidad con un espacio especial: aquí se compara como espacio normal.
 const plano = (t: string) => t.replace(/\s/g, ' ');
@@ -57,5 +57,30 @@ describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
     const s = cargarEjemplo().sesiones[5]!;
     const sentadilla = seriesDeSesion(s).find((c) => c.seccion === 'gym')!;
     expect(plano(describirPR(sentadilla).detalle)).toMatch(/^\d+(,\d+)? kg × \d+$/);
+  });
+});
+
+describe('hoja del título: lo escrito se queda; un título casi igual solo avisa', () => {
+  // Títulos de los entrenos guardados de ejemplo_v1.json.
+  const titulos = titulosUsados(cargarEjemplo().sesiones);
+
+  it('al escribir uno casi igual a «Pierna + saltos», el título queda tal cual y solo hay aviso', () => {
+    expect(titulos.map((t) => t.titulo)).toContain('Pierna + saltos');
+    expect(escribirTitulo(titulos, 'pierna +  saltos ')).toEqual({ titulo: 'pierna +  saltos ', aviso: 'Pierna + saltos' });
+  });
+
+  it('solo «Usar» lo cambia por el ya usado', () => {
+    expect(usarTitulo(titulos, 'pierna +  saltos ')).toBe('Pierna + saltos');
+  });
+
+  it('uno nuevo: ni aviso ni cambio, y «Usar» solo quita los espacios de los lados', () => {
+    expect(escribirTitulo(titulos, ' Vallas ')).toEqual({ titulo: ' Vallas ', aviso: null });
+    expect(usarTitulo(titulos, ' Vallas ')).toBe('Vallas');
+  });
+
+  it('al volver a abrir la hoja, el campo enseña lo escrito; si se eligió uno de la lista, sale vacío', () => {
+    expect(textoInicialTitulo(titulos, 'pierna +  saltos ')).toBe('pierna +  saltos ');
+    expect(textoInicialTitulo(titulos, 'Pierna + saltos')).toBe('');
+    expect(textoInicialTitulo(titulos, '')).toBe('');
   });
 });

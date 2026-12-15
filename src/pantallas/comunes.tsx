@@ -1,9 +1,46 @@
-// Piezas que comparten varias pantallas: la hoja que sube desde abajo, la barra
-// de navegación, el reloj y la pantalla provisional.
-import type { ComponentChildren } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+// Piezas que comparten varias pantallas: el «atrás», la hoja que sube desde
+// abajo, la barra de navegación, el reloj y la pantalla provisional.
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { es } from '../textos/es';
 import type { SeccionId } from '../dominio/tipos';
+import type { Atras, Capa } from './atras';
+
+/** El «atrás» de la app (atras.ts). Lo crea App. */
+export const AtrasContexto = createContext<Atras | null>(null);
+
+export function useAtras(): Atras {
+  const atras = useContext(AtrasContexto);
+  if (!atras) throw new Error('useAtras necesita AtrasContexto');
+  return atras;
+}
+
+export interface Hojas<T> {
+  hoja: T | null;
+  /** Abre la hoja con su entrada en el historial. */
+  abrir: (hoja: T) => void;
+  /** ✕, velo, «Cancelar»: como el gesto «atrás». Si la hoja ya no está arriba, no hace nada. */
+  cerrar: () => void;
+  /** Cambia lo que se ve sin tocar el historial: otra hoja en la misma entrada, o ninguna porque otra capa ocupa su entrada. */
+  cambiar: (hoja: T | null) => void;
+}
+
+/** La hoja abierta de una pantalla. Cada `abrir` apila una entrada; «atrás» la cierra. */
+export function useHojas<T>(): Hojas<T> {
+  const atras = useAtras();
+  const [hoja, setHoja] = useState<T | null>(null);
+  const capa = useRef<Capa | null>(null);
+  return {
+    hoja,
+    abrir: (h) => {
+      setHoja(h);
+      capa.current = { hoja: true, alQuitar: () => setHoja(null) };
+      atras.abrir(capa.current);
+    },
+    cerrar: () => atras.cerrar(capa.current),
+    cambiar: setHoja,
+  };
+}
 
 /** Colores de cada sección, como en el boceto de la pantalla Sesión. */
 export const COLOR_SECCION: Record<SeccionId, string> = {
@@ -35,7 +72,7 @@ interface PropsHoja {
   children: ComponentChildren;
 }
 
-/** Panel que sube desde abajo, sobre un velo oscuro. Tocar el velo lo cierra. */
+/** Panel que sube desde abajo, sobre un velo oscuro. Tocar el velo, la ✕ o Esc llaman a `alCerrar`. */
 export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, children }: PropsHoja) {
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {

@@ -1,9 +1,10 @@
 // Lo que la pantalla Sesión calcula para enseñar, sin interfaz: el estado de
-// cada tarjeta de sección y cómo se describe un PR. Se prueba aparte.
+// cada tarjeta de sección, cómo se describe un PR y la regla de la hoja del
+// título. Se prueba aparte.
 import { es, IDIOMA } from '../../textos/es';
 import { formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
 import type { SerieEnContexto } from '../../dominio/series';
-import type { Progreso } from '../../dominio/sesion';
+import { tituloParecido, type Progreso, type TituloUsado } from '../../dominio/sesion';
 import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert } from '../../dominio/tipos';
 
 export type EstadoTarjeta = 'pendiente' | 'en_curso' | 'hecha';
@@ -54,4 +55,26 @@ export function describirPR(ctx: SerieEnContexto): { ejercicio: string; detalle:
     }
   }
   return { ejercicio: ctx.ejercicio.nombre, detalle: es.sesion.detalle.partes(partes) };
+}
+
+// ---------- Hoja del título ----------
+//
+// Lo que se escribe en «Título nuevo» pasa al entreno al momento, tal cual: si
+// la hoja se cierra por cualquier camino (atrás, ✕, velo), el título queda como
+// se escribió. Si se parece a uno ya usado, solo se avisa; se cambia por ese
+// únicamente al pulsar «Usar» (decisión 11).
+
+/** El campo «Título nuevo» al abrir la hoja: vacío si el título es uno de los ya usados (se ve marcado arriba); si no, el título tal cual. */
+export function textoInicialTitulo(titulos: readonly TituloUsado[], actual: string): string {
+  return titulos.some((t) => t.titulo === actual) ? '' : actual;
+}
+
+/** Al escribir: el título del entreno pasa a ser lo escrito, sin tocar; `aviso` es el usado casi igual, si lo hay. */
+export function escribirTitulo(titulos: readonly TituloUsado[], texto: string): { titulo: string; aviso: string | null } {
+  return { titulo: texto, aviso: tituloParecido(titulos, texto) };
+}
+
+/** Al pulsar «Usar»: el usado casi igual, si lo hay; si no, lo escrito sin espacios a los lados. */
+export function usarTitulo(titulos: readonly TituloUsado[], texto: string): string {
+  return tituloParecido(titulos, texto) ?? texto.trim();
 }
