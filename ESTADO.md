@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 15 de diciembre de 2026 · rama `v1/dominio`.
+**Actualizado:** 16 de diciembre de 2026 · rama `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
@@ -14,23 +14,23 @@ Cada bloque lleva sus commits (hash y nombre) y lo que se puede ver o probar.
 
 ### 1.1 Punto de partida y contrato
 
-- `6a4713c` Documentos de partida: CLAUDE.md, contrato de datos y boceto
-- `387afee` Añade el boceto de 9 pantallas, la copia de ejemplo v1 y .gitignore (vídeos y PDF fuera del repositorio)
-- `608bc16` Contrato: choques al fusionar, clave de referencia de gimnasio y referencia nueva sin efecto en la sesión en curso
-- `bbe45d3` Contrato: peso planeado en % sin RM no propone peso (5.1); ejercicio repetido se compara por orden de aparición (9)
-- `86b69f4` Contrato: almacenes auxiliares meta y copias_automaticas (solo las tres últimas) y aviso de copia precisado (10); Reemplazar todo con entreno en curso exige aviso y confirmación (11.2)
-- `7cac94c` Contrato: editar, añadir a posteriori y borrar entrenos (4.4.1, 4.3, 4.6, 7.5, 10, 14, 16)
+- `3115730` Documentos de partida: CLAUDE.md, contrato de datos y boceto
+- `437c599` Añade el boceto de 9 pantallas, la copia de ejemplo v1 y .gitignore (vídeos y PDF fuera del repositorio)
+- `281eaaa` Contrato: choques al fusionar, clave de referencia de gimnasio y referencia nueva sin efecto en la sesión en curso
+- `05f7ed1` Contrato: peso planeado en % sin RM no propone peso (5.1); ejercicio repetido se compara por orden de aparición (9)
+- `6a5e3ee` Contrato: almacenes auxiliares meta y copias_automaticas (solo las tres últimas) y aviso de copia precisado (10); Reemplazar todo con entreno en curso exige aviso y confirmación (11.2)
+- `5179e7e` Contrato: editar, añadir a posteriori y borrar entrenos (4.4.1, 4.3, 4.6, 7.5, 10, 14, 16)
 
 **Qué se ve:** nada en la app. Cada cambio del contrato tiene su fila en la sección 17. `version_esquema` sigue en `1`, porque ningún cambio ha tocado la estructura de los datos.
 
 ### 1.2 Dominio (funciones puras, sin pantalla)
 
-- `111948a` Proyecto Vite + Preact + TypeScript; dominio: tipos, catálogo predefinido, formatos de pantalla y fechas, con pruebas
-- `f92a7cf` Dominio: validación de copias y datos (sección 12) con pruebas sobre ejemplo_v1.json
-- `1feef21` Dominio: claves de comparación, referencia vigente (sin efecto en la sesión en curso), Epley, peso planeado, objetivo de carrera y cálculo de PR, con pruebas
-- `36bcfb5` Dominio: comparación semanal del Resumen y columna «anterior», con pruebas (60 m −6 cs; sentadilla 105,0 → 110,8)
-- `aee9734` Dominio: copia de seguridad (exportar, leer, reemplazar, fusionar con resolución de choques) y migraciones, con pruebas
-- `13a6268` Dominio para Inicio y Sesión: semanas de carga, objetivo, entreno en curso y textos; con pruebas
+- `80e7abb` Proyecto Vite + Preact + TypeScript; dominio: tipos, catálogo predefinido, formatos de pantalla y fechas, con pruebas
+- `85fdbb5` Dominio: validación de copias y datos (sección 12) con pruebas sobre ejemplo_v1.json
+- `0c85082` Dominio: claves de comparación, referencia vigente (sin efecto en la sesión en curso), Epley, peso planeado, objetivo de carrera y cálculo de PR, con pruebas
+- `524e748` Dominio: comparación semanal del Resumen y columna «anterior», con pruebas (60 m −6 cs; sentadilla 105,0 → 110,8)
+- `b6460ef` Dominio: copia de seguridad (exportar, leer, reemplazar, fusionar con resolución de choques) y migraciones, con pruebas
+- `b9472d0` Dominio para Inicio y Sesión: semanas de carga, objetivo, entreno en curso y textos; con pruebas
 
 **Qué se prueba:** con `npm.cmd test`. Los resultados cuadran con los archivos de referencia:
 - **`ejemplo_v1.json`:** al recalcular salen los mismos 4 PR que trae guardados. El Resumen de la semana 2 frente a la 1 da 60 m −6 cs (742 frente a 748) y sentadilla 105,0 → 110,8.
@@ -43,10 +43,10 @@ El Resumen semanal ya está calculado y probado aquí, aunque todavía no tiene 
 
 ### 1.3 Almacén (IndexedDB)
 
-- `1aa9d37` Almacén IndexedDB: arranque con migración y copia automática, terminar entreno con recálculo de PR, autoguardado (máx. 1 s), referencias, copias de seguridad y aviso de 14 días, con pruebas
-- `ffd0b1a` guardarBorrador no pisa una sesión ya guardada (comprobación y escritura en la misma transacción); un segundo «Terminar» no vuelve a guardarla; con pruebas
-- `06c128c` Almacén: solo se guardan las tres últimas copias automáticas; Reemplazar todo con entreno en curso no escribe nada sin confirmación; con pruebas. *El límite subió de 3 a 5 en `9de94fa`.*
-- `a777698` Persistencia: una sola función para pedirla, sin repetir la petición al guardar el primer entreno
+- `90c1a38` Almacén IndexedDB: arranque con migración y copia automática, terminar entreno con recálculo de PR, autoguardado (máx. 1 s), referencias, copias de seguridad y aviso de 14 días, con pruebas
+- `7432149` guardarBorrador no pisa una sesión ya guardada (comprobación y escritura en la misma transacción); un segundo «Terminar» no vuelve a guardarla; con pruebas
+- `1277a39` Almacén: solo se guardan las tres últimas copias automáticas; Reemplazar todo con entreno en curso no escribe nada sin confirmación; con pruebas. *El límite subió de 3 a 5 en `8cb72e3`.*
+- `45a632e` Persistencia: una sola función para pedirla, sin repetir la petición al guardar el primer entreno
 
 **Qué hace:**
 - **Al abrir la app por primera vez:** crea los ajustes y los 21 ejercicios predefinidos.
@@ -57,18 +57,18 @@ El Resumen semanal ya está calculado y probado aquí, aunque todavía no tiene 
 
 ### 1.4 Textos y formatos
 
-- `04e1510` Regla de textos en CLAUDE.md (textos en es.ts, números y fechas con Intl); formato.ts saca la coma decimal, los miles y las unidades de Intl
-- `e8a4fc7` Textos: mensajes de validación, importación, migración y guardado pasan a es.ts como funciones con parámetros; las pruebas comparan con es.ts
+- `ed82f83` Regla de textos en CLAUDE.md (textos en es.ts, números y fechas con Intl); formato.ts saca la coma decimal, los miles y las unidades de Intl
+- `f4cd2e5` Textos: mensajes de validación, importación, migración y guardado pasan a es.ts como funciones con parámetros; las pruebas comparan con es.ts
 
 **Qué se ve:** todo texto visible sale de `src/textos/es.ts`. La coma decimal y los miles salen de `Intl`.
 
 ### 1.5 Excel
 
-- `875f538` Excel: conversión pura de los datos a las hojas Series, Sesiones y Referencias (11.3), con textos en es.ts y pruebas sobre ejemplo_v1.json
-- `214d998` Excel: escritura del .xlsx con write-excel-file (carga solo al exportar), cabecera fija y filtros, y comando npm run excel:ejemplo; con pruebas que abren el archivo generado
-- `3e77e33` Excel: columnas de vallas en la hoja Referencias, con los nombres y unidades de Series (contrato 11.3); con pruebas
-- `a4b763f` Excel en una hoja por tema: Sesiones, una por sección y Marcas (antes Referencias); con pruebas
-- `6a26842` Pruebas: copia corta demo_corta.json (4 sesiones, 2 semanas) para revisar el Excel
+- `71994a2` Excel: conversión pura de los datos a las hojas Series, Sesiones y Referencias (11.3), con textos en es.ts y pruebas sobre ejemplo_v1.json
+- `b4a9b34` Excel: escritura del .xlsx con write-excel-file (carga solo al exportar), cabecera fija y filtros, y comando npm run excel:ejemplo; con pruebas que abren el archivo generado
+- `34e5ec0` Excel: columnas de vallas en la hoja Referencias, con los nombres y unidades de Series (contrato 11.3); con pruebas
+- `42e2eb7` Excel en una hoja por tema: Sesiones, una por sección y Marcas (antes Referencias); con pruebas
+- `58139cc` Pruebas: copia corta demo_corta.json (4 sesiones, 2 semanas) para revisar el Excel
 
 **Cómo verlo:** en la app, «Tus datos» → «Exportar a Excel». Desde la terminal, `npm.cmd run excel:ejemplo` genera `pruebas/ejemplo_v1.xlsx` y `pruebas/demo_corta.xlsx`.
 
@@ -82,12 +82,12 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.6 App instalable, Inicio y Sesión
 
-- `8ca9c85` App instalable y sin conexión (vite-plugin-pwa, index.html, iconos); pantallas Inicio y Sesión con autoguardado
-- `3e90273` CLAUDE.md: comandos para probar la versión compilada y regenerar los iconos
-- `2b50fe6` Inicio: la semana deja de parecer un tipo de sesión; entrenos por día en el calendario; con pruebas
-- `a2e382f` Inicio: el botón principal sube arriba y sustituye al titular; Sesión sin etiqueta de semana
-- `f2997b5` Inicio: flechas para cambiar de mes y días de los meses vecinos elegibles
-- `cd68ca3` Aviso de copia en Inicio: dice si la copia se canceló o falló
+- `5a77404` App instalable y sin conexión (vite-plugin-pwa, index.html, iconos); pantallas Inicio y Sesión con autoguardado
+- `050e199` CLAUDE.md: comandos para probar la versión compilada y regenerar los iconos
+- `4c42bb4` Inicio: la semana deja de parecer un tipo de sesión; entrenos por día en el calendario; con pruebas
+- `3292f7e` Inicio: el botón principal sube arriba y sustituye al titular; Sesión sin etiqueta de semana
+- `af18621` Inicio: flechas para cambiar de mes y días de los meses vecinos elegibles
+- `18d6e5e` Aviso de copia en Inicio: dice si la copia se canceló o falló
 
 **Inicio, de arriba abajo:**
 - **Cabecera:** la fecha y el botón «Tus datos».
@@ -124,8 +124,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.7 «Tus datos» (copias de seguridad)
 
-- `9de94fa` «Tus datos»: copia de seguridad, importar, Excel y copias automáticas; con pruebas
-- `7b467ae` «Tus datos»: si leer o importar el archivo falla, lo dice y deja elegir otro
+- `8cb72e3` «Tus datos»: copia de seguridad, importar, Excel y copias automáticas; con pruebas
+- `f661d69` «Tus datos»: si leer o importar el archivo falla, lo dice y deja elegir otro
 
 **Qué se ve:**
 - **Guardar copia (.json):** usa el menú de compartir del móvil o, si no lo hay, la descarga. Si cancelas el menú, no cuenta como copia hecha.
@@ -141,10 +141,10 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.8 Editar, añadir a posteriori y borrar entrenos (contrato 4.4.1)
 
-- `083350f` Referencias: el momento de una marca que viene de una serie es el inicio de su sesión (4.6)
-- `451bc4f` Dominio: editar, añadir a posteriori y borrar entrenos (4.4.1), con pruebas
-- `1590c98` Almacén: guardar una edición, borrar un entreno y terminar uno añadido a posteriori
-- `2ccc9a5` Pantallas: editar, añadir a posteriori y borrar entrenos (4.4.1)
+- `24295bd` Referencias: el momento de una marca que viene de una serie es el inicio de su sesión (4.6)
+- `8e8ed13` Dominio: editar, añadir a posteriori y borrar entrenos (4.4.1), con pruebas
+- `42b250c` Almacén: guardar una edición, borrar un entreno y terminar uno añadido a posteriori
+- `9c88c5d` Pantallas: editar, añadir a posteriori y borrar entrenos (4.4.1)
 
 **Qué se ve:**
 - **Editar:** al tocar un entreno guardado de la lista del día, se abre en modo edición.
@@ -204,9 +204,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Decidido (15 dic):** repositorio **público** y, de momento, la dirección de GitHub. El objetivo a largo plazo es Google Play (sección 2, «A largo plazo»).
 
-**Falta, en este orden:**
-1. Quitar del historial el correo personal: hace falta tu dirección privada de GitHub (sección 4, «Antes del primer `push`»).
-2. Crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5.
+**Falta:** crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5. El historial ya está limpio de datos personales (sección 4, «Antes del primer `push`»).
 
 ---
 
@@ -305,8 +303,13 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - Los pasos para subirlo están en la sección 5.
 - **Antes del primer `push`** (el repositorio será público):
   - **Hecho:** `CLAUDE.md` ya no dice qué estudias ni dónde.
-  - **Pendiente:** reescribir el historial para que ningún commit lleve tu Gmail ni esa frase de `CLAUDE.md`. Hace falta tu dirección privada de GitHub, que está en github.com → «Settings» → «Emails» y tiene la forma `NÚMERO+USUARIO@users.noreply.github.com`.
-  - **Al reescribir, cambian todos los hashes** de los commits, y hay que actualizar los de la sección 1.
+  - **Hecho (16 dic): historial reescrito** con `git filter-repo`.
+    - Los 40 commits de `main` y `v1/dominio` llevan como autor `Javier <369421687+jb-web17@users.noreply.github.com>`, la dirección anónima de GitHub, que queda configurada solo en este repositorio.
+    - La frase de los estudios ya no está en ninguna versión de `CLAUDE.md`.
+    - Comprobado: `git log` no muestra el correo personal, y ninguna versión de ningún archivo lo contiene.
+    - Todos los hashes cambiaron; los de la sección 1 ya son los nuevos.
+  - **Copia del historial viejo:** `Desktop\CLAUDE\copia-antes-de-reescribir.bundle`, fuera del proyecto y de git. Sirve para volver atrás si algo falla. Contiene el correo personal: **bórrala cuando compruebes que todo está bien**, y nunca la subas.
+  - **Si vuelves a hacer commits desde otro programa u ordenador,** configura allí la misma dirección anónima. En GitHub → «Settings» → «Emails», activa «Block command line pushes that expose my email»: GitHub rechazará cualquier subida con el correo personal.
   - **Revisión del 15 dic** de todos los archivos rastreados, de los mensajes de commit y de cada versión antigua de cada archivo, incluidos los 9 bloques comprimidos de `Entreno en vivo - boceto.html`:
     - el Gmail solo está como autor de los commits;
     - la frase de los estudios, en `CLAUDE.md` y en su historial;
