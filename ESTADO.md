@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen.
 
 ---
 
@@ -189,22 +189,25 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - `src/pantallas/sesion/logica.test.ts` (4 nuevas): la regla del título con los títulos de `ejemplo_v1.json`.
 - **Probado en el navegador del ordenador** (15 dic): los casos de la lista de la sección 5. **Falta probarlo en un móvil.**
 
-### 1.10 Publicación en GitHub Pages (preparada, sin subir)
+### 1.10 Publicación en GitHub Pages (publicada)
 
 - El commit que añade este apartado: «Publicación en GitHub Pages: flujo que comprueba, prueba y publica al subir a main (decisión 15)»
 
 **Qué hay:**
 - `.github/workflows/publicar.yml`: cada vez que se sube algo a la rama `main`, GitHub instala las dependencias, comprueba los tipos, pasa las pruebas y, si todo va bien, compila y publica. Si una prueba falla, no publica.
-- La app queda en `https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`. Se compila para esa subcarpeta con `--base`; el código no cambia.
+- La app está en **https://jb-web17.github.io/Track-Tracking/**. Se compila para esa subcarpeta con `--base`; el código no cambia.
 
 **Comprobado en el ordenador (15 dic):**
 - Compilada para una subcarpeta (`/entreno-atletismo/`), todas las rutas la llevan: iconos, manifiesto y service worker. La app abre y funciona servida así.
 - Las 291 pruebas pasan también con la hora en UTC, que es la de los servidores de GitHub.
-- **No comprobado:** que funcione sin conexión. El navegador integrado de Claude no admite service workers (falla igual con la app en la raíz), así que eso se mira ya publicado, en Chrome o en el móvil.
+- **No comprobado por Claude:** que funcione sin conexión. El navegador integrado de Claude no admite service workers (falla igual con la app en la raíz), así que eso se mira en la dirección publicada, en Chrome o en el móvil.
 
 **Decidido (15 dic):** repositorio **público** y, de momento, la dirección de GitHub. El objetivo a largo plazo es Google Play (sección 2, «A largo plazo»).
 
-**Falta:** crear el repositorio y subirlo. Lo haces tú; los pasos están en la sección 5. El historial ya está limpio de datos personales (sección 4, «Antes del primer `push`»).
+**Publicada (16 dic), lo hizo el usuario:**
+- Repositorio público `jb-web17/Track-Tracking` (https://github.com/jb-web17/Track-Tracking), con las ramas `main` y `v1/dominio`.
+- GitHub Pages, con «Source: GitHub Actions», en verde.
+- **`main` es lo que ve el móvil:** cada subida a `main` publica. El trabajo diario va a `v1/dominio` (sección 5, «Publicar cambios»).
 
 ---
 
@@ -230,7 +233,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Al cerrar la v1:**
 - **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
-- Probar en un móvil real. Con el cable USB ya se puede, y sin cable cuando esté publicada en GitHub Pages (sección 5).
+- Probar en un móvil real: sin cable en https://jb-web17.github.io/Track-Tracking/, o con el cable USB contra el servidor del ordenador (sección 5).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
 **Con cada sección terminada,** el modo edición podrá cambiar también sus series.
@@ -297,18 +300,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - 4 moderados que llegan con `write-excel-file` a través de `archiver-node`. Esa parte solo se usa en Node, no en el móvil.
   - 3 en las herramientas de compilación.
   - **No ejecutes `npm audit fix --force`:** bajaría la librería a una versión antigua.
-- **El código solo está en este ordenador:**
-  - la rama `v1/dominio` no tiene repositorio remoto;
-  - `main` sigue en el primer commit.
-  - Los pasos para subirlo están en la sección 5.
-- **Antes del primer `push`** (el repositorio será público):
+- **Datos personales, revisados antes del primer `push`** (el repositorio es público):
   - **Hecho:** `CLAUDE.md` ya no dice qué estudias ni dónde.
   - **Hecho (16 dic): historial reescrito** con `git filter-repo`.
     - Los 40 commits de `main` y `v1/dominio` llevan como autor `Javier <369421687+jb-web17@users.noreply.github.com>`, la dirección anónima de GitHub, que queda configurada solo en este repositorio.
     - La frase de los estudios ya no está en ninguna versión de `CLAUDE.md`.
     - Comprobado: `git log` no muestra el correo personal, y ninguna versión de ningún archivo lo contiene.
     - Todos los hashes cambiaron; los de la sección 1 ya son los nuevos.
-  - **Copia del historial viejo:** `Desktop\CLAUDE\copia-antes-de-reescribir.bundle`, fuera del proyecto y de git. Sirve para volver atrás si algo falla. Contiene el correo personal: **bórrala cuando compruebes que todo está bien**, y nunca la subas.
+  - **Copia del historial viejo:** `Desktop\CLAUDE\copia-antes-de-reescribir.bundle`, fuera del proyecto y de git. Sirve para volver atrás si algo falla. Contiene el correo personal: **bórrala si no lo has hecho ya**, y nunca la subas.
   - **Si vuelves a hacer commits desde otro programa u ordenador,** configura allí la misma dirección anónima. En GitHub → «Settings» → «Emails», activa «Block command line pushes that expose my email»: GitHub rechazará cualquier subida con el correo personal.
   - **Revisión del 15 dic** de todos los archivos rastreados, de los mensajes de commit y de cada versión antigua de cada archivo, incluidos los 9 bloques comprimidos de `Entreno en vivo - boceto.html`:
     - el Gmail solo está como autor de los commits;
@@ -344,7 +343,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
-- **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Preparada (apartado 1.10); falta subirla. Dominio propio pendiente, antes de compartir la app (sección 2).
+- **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
 - **Pendientes de diseño:**
   - la pantalla mínima de Marcas: hay que proponerla antes de construirla;
   - el boceto del Resumen, que compara de otra manera que el contrato.
@@ -446,38 +445,26 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Tras recargar** en una pantalla interior (en Chrome), arranca en Inicio y un gesto sale.
 - **En la app instalada:** los mismos puntos.
 
-**Publicar en GitHub Pages (lo haces tú, una vez).** Antes, lee en la sección 4 «Antes de subir a un repositorio público».
-
-1. En github.com: «New repository». Ponle un nombre, por ejemplo `entreno-atletismo`, márcalo **Public** y no añadas README, `.gitignore` ni licencia: el repositorio tiene que nacer vacío.
-2. En PowerShell, en la carpeta del proyecto (cambia `USUARIO` por tu nombre de GitHub):
-   ```powershell
-   git remote add origin https://github.com/USUARIO/entreno-atletismo.git
-   ```
-   ```powershell
-   git branch -f main v1/dominio
-   ```
-   ```powershell
-   git push -u origin main v1/dominio
-   ```
-   - La primera línea le dice a git dónde está GitHub.
-   - La segunda pone `main` donde está tu rama. `main` sigue en el primer commit, así que solo avanza: no se pierde nada.
-   - La tercera sube las dos ramas. La primera vez se abre el navegador para que entres en GitHub.
-3. En GitHub: «Settings» → «Pages» → en «Source», elige **«GitHub Actions»**.
-4. En GitHub: «Actions» → «Publicar en GitHub Pages» → «Run workflow». Tarda un par de minutos. Si sale en verde, la app está en `https://USUARIO.github.io/entreno-atletismo/`. La primera subida ya lo intentó antes del paso 3 y saldrá en rojo: es normal.
-5. En el móvil: abre esa dirección en Chrome y elige «Instalar app» en el menú ⋮.
+**Publicación (hecha el 16 dic).** El repositorio es `https://github.com/jb-web17/Track-Tracking` (remoto `origin`) y la app, https://jb-web17.github.io/Track-Tracking/. En el móvil: abre esa dirección en Chrome y elige «Instalar app» en el menú ⋮.
 
 **Tus datos no viajan solos.** Cada dirección tiene su propia base de datos: lo que apuntes en `localhost:5173` no aparece en la versión publicada, ni al revés. Para pasarlos, «Tus datos» → «Guardar copia» en uno, y «Elegir archivo» en el otro.
 
-**Para publicar cambios después:**
+**Las dos ramas:**
+- **`v1/dominio`** es donde se trabaja. Al terminar cada bloque se sube con `git push origin v1/dominio`; eso no publica nada.
+- **`main`** es lo que ve el móvil: cada subida a `main` publica la app. Solo se mueve cuando el usuario lo pide.
+
+**Publicar (solo cuando el usuario lo pida):**
 ```powershell
 git branch -f main v1/dominio
 ```
 ```powershell
-git push origin main v1/dominio
+git push origin main
 ```
-La app instalada se actualiza cuando cierras todas sus ventanas (decisión 10 de la sección 3).
+Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene que salir en verde. La app instalada se actualiza cuando cierras todas sus ventanas (decisión 10 de la sección 3).
 
 **Para Claude:**
+- **Al terminar cada bloque:** commit, ESTADO.md actualizado en el mismo commit y `git push origin v1/dominio`.
+- **No muevas `main` ni la subas sin preguntar** (16 dic): `main` es lo que ve el móvil.
 - El usuario suele tener su propio servidor en el puerto 5173: no lo pares.
 - Para probar, arranca otro en un puerto libre, por ejemplo con `npx.cmd vite --port 5180 --strictPort`, y para solo el tuyo.
 - `.claude/launch.json` define dos arranques para el navegador de la app: `app-dev` (5173) y `app-compilada` (4173).
