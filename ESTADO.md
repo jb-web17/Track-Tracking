@@ -213,6 +213,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
+**Siguiente bloque (puntos 1 y 2): propuesta escrita en `PROPUESTA.md` (16 dic), sin construir.** Espera tus respuestas a sus 9 preguntas (sección 6) y tu visto bueno a los 12 cambios respecto al boceto (sección 5). Se construirá en dos partes, cada una con su commit: primero la lista y crear ejercicio; después Gimnasio, el descanso y guardar los tests al terminar.
+
 1. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
    - Es la puerta de todas las secciones. Hoy «+ Añadir ejercicio» dice «En construcción», y las cinco opciones de «¿Con qué empiezas?» abren la misma sesión vacía.
    - Crear ejercicio se hace como en el boceto (decisión 12).
@@ -477,6 +479,7 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
+PROPUESTA.md           propuesta del bloque siguiente, pendiente de respuesta; se borra al construirlo
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
