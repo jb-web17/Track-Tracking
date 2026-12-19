@@ -606,7 +606,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 9. **Editar una sesión guardada** (incluida la fecha) y **añadir entrenos a posteriori:** entran en la v1, decidido por el usuario el 2026-12-13 (4.4.1).
 10. **Borrar una sesión:** en la v1, con confirmación, recalculando PR (4.4.1).
 
-**Pendientes de diseño:** la pantalla mínima de marcas no existe en el boceto: está propuesta en `PROPUESTA_MARCAS.md`, con las respuestas del usuario del 2026-12-19, y falta su visto bueno final. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
+**Pendientes de diseño:** la pantalla mínima de marcas no está en el boceto: se construyó el 2026-12-19 a partir de una propuesta aprobada por el usuario. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
 
 **Aplazadas por el usuario (se deciden después de la v1; la 12, la 14 y la 15 ya están cerradas):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más** (más lo cerrado arriba). Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
 
