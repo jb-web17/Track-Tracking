@@ -1,6 +1,6 @@
 # Propuesta · Carrera
 
-**Estado:** actualizada con tus respuestas del 19 dic 2026. No hay nada construido: faltan tus respuestas a las 4 preguntas del apartado 6. Cuando esté hecha, este archivo se borra.
+**Estado:** aprobada el 19 dic 2026, con un sí a las 4 preguntas del apartado 6. Va después de Marcas. Cuando esté hecha, este archivo se borra.
 
 **Fuentes:**
 - `boceto/Carrera.dc.html`;
@@ -115,7 +115,7 @@ Objetivo del bloque 1
 
 Se abre tocando la distancia:
 - distancia;
-- objetivo, con «Quitar objetivo». Con vallas no sale (pregunta 2);
+- objetivo, con «Quitar objetivo». Con vallas, en su propia línea del bloque;
 - recuperación tras la serie;
 - calzado, y vallas (nº, altura y separación);
 - «Aplicar a las siguientes pendientes», para el calzado y para las vallas;
@@ -238,7 +238,7 @@ Al construir se corrige también una línea de `CLAUDE.md`, que aún dice que lo
 1. **El objetivo no sale de ningún test ni de los ajustes** (5.2). Fuera la tarjeta «Objetivos por distancia».
 2. **Colores en los dos sentidos** (5.2). El boceto da por bueno todo lo que sea más rápido.
 3. **Recuperaciones en segundos** (2 y 5.2). El boceto usa minutos enteros: no se podría poner 1:30.
-4. **Una serie con vallas no tiene objetivo** (5.2). El boceto deja poner uno (pregunta 2).
+4. **Una serie con vallas puede llevar objetivo,** como en el boceto, en su propia línea del bloque (5.2).
 5. **El resumen separa clavos y zapatillas** (7 y 8). El boceto los mezcla en una media.
 6. **RPE en cada serie** (5.2). El boceto no lo tiene.
 7. **«Terminar entreno»** usa las hojas de Sesión (título, pendientes, tests y PR). Fuera «Terminar carrera», su hoja de pendientes y «Ver resumen».
@@ -257,11 +257,11 @@ Al construir se corrige también una línea de `CLAUDE.md`, que aún dice que lo
 
 ---
 
-## 6. Preguntas para ti
+## 6. Preguntas para ti (respondidas: sí a las 4)
 
 1. **¿Quito del todo «Objetivos por distancia» de los ajustes?** **Recomiendo** que sí, y ya está así en el contrato. Un objetivo por defecto por distancia no encaja: el de un 150 m suave no es el de uno a tope. En su lugar, «Último» ofrece el que pusiste la última vez en esa distancia **con esa misma intensidad**, sin nada que mantener. Además de los tres de fábrica, se iría cualquier otro valor; en tu móvil no puede haber ninguno, porque ninguna pantalla deja escribirlos.
 
-2. **¿Dejo poner objetivo a las series con vallas?** El contrato lo prohíbe porque la fórmula usaba tu marca sin vallas. Sin fórmula, ese motivo desaparece: el tiempo lo pones tú. **Recomiendo** permitirlo, como línea aparte en el bloque («60 m vallas»). Hasta que me digas, el contrato sigue diciendo que no.
+2. **¿Dejo poner objetivo a las series con vallas?** El contrato lo prohíbe porque la fórmula usaba tu marca sin vallas. Sin fórmula, ese motivo desaparece: el tiempo lo pones tú. **Recomiendo** permitirlo, como línea aparte en el bloque («60 m vallas»).
 
 3. **¿Un test lleva color?** En un test vas a tope, y con tu regla ir más de un 5 % más rápido es rojo. Ejemplo: objetivo 7,90 s en 60 m, haces 7,42 s: sería **rojo y PR a la vez**. **Recomiendo** que una serie marcada como test no lleve color: su resultado es el PR. En las series normales se queda tu regla, aunque alguna salga roja y PR.
 

@@ -139,6 +139,18 @@ describe('de la v1 a la v2', () => {
     expect(aV2(copia)).toEqual(copia); // y ya no cambia más
   });
 
+  it('los ajustes pierden los objetivos por distancia, también los del borrador del esquema 2', () => {
+    const v1 = ejemploV1();
+    expect(v1.ajustes).toHaveProperty('objetivos_distancia_cs');
+    const copia = aV2(v1);
+    const { objetivos_distancia_cs, ...resto } = v1.ajustes as Obj;
+    expect(copia.ajustes).toEqual({ ...resto, version_esquema: 2 });
+    const borrador = { ...copia, ajustes: { ...(copia.ajustes as Obj), objetivos_distancia_cs } };
+    expect([esBorradorDeV2(borrador), esBorradorDeV2(copia)]).toEqual([true, false]);
+    expect(aV2(borrador)).toEqual(copia);
+    expect(datosIniciales(CREADO).ajustes).not.toHaveProperty('objetivos_distancia_cs');
+  });
+
   it('respeta lo que el usuario había cambiado: descansos y nombre', () => {
     const v1 = conCatalogoV1();
     ejercicio(v1, 'pre:dominadas').descanso_s = 150;

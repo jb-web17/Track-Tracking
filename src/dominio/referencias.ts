@@ -1,7 +1,6 @@
-// Referencias: cuál está vigente para una sesión (4.6), Epley, peso planeado
-// (5.1) y objetivo de carrera (5.2).
+// Referencias: cuál está vigente para una sesión (4.6), Epley y peso planeado (5.1).
 import { seriesDeSesion } from './series';
-import type { Ajustes, Fecha, Instante, Referencia, SeccionId, SerieCarrera, SerieGym, Sesion } from './tipos';
+import type { Fecha, Instante, Referencia, SeccionId, SerieGym, Sesion } from './tipos';
 
 /** Lo que hace falta de una sesión para saber qué referencias son anteriores a ella. */
 export interface MomentoSesion {
@@ -19,9 +18,15 @@ export function iniciosPorSerie(sesiones: readonly Sesion[]): Map<string, Instan
 }
 
 /**
- * El momento de una referencia, para compararla con las sesiones de su mismo día
- * (4.6): si viene de una serie, el inicio de la sesión de esa serie; si se
- * escribió a mano (o su serie ya no está), su `creado_en`.
+ * Escrita a mano por el usuario. Una marca de test que pierde su serie («suelta»)
+ * no lo es: conserva su método, y así no cuenta en el entreno del que salió (4.6).
+ */
+export const esAMano = (ref: Pick<Referencia, 'metodo'>): boolean => ref.metodo === 'manual';
+
+/**
+ * El momento de una referencia que no está escrita a mano, para compararla con
+ * las sesiones de su mismo día (4.6): el inicio de la sesión de su serie o, si
+ * la ha perdido, su `creado_en`.
  * Ejemplo: un test del 2-dic a las 10:00 añadido hoy tiene `creado_en` de hoy,
  * pero su momento es el 2-dic a las 10:00.
  */
@@ -30,37 +35,49 @@ export function momentoReferencia(ref: Referencia, inicios: InicioPorSerie): Ins
 }
 
 /**
- * Una referencia es anterior a una sesión si su fecha es anterior o, siendo del
- * mismo día, su momento es anterior al inicio de la sesión. Sin fecha, es
- * anterior a todo (4.6). Así, un test no afecta a su propio entreno, sí a los
- * que empezaron después ese día.
+ * Si una referencia cuenta para una sesión (4.6): las de fecha anterior, las que
+ * no tienen fecha y, de su mismo día, las escritas a mano (a cualquier hora) y
+ * las de los tests de entrenos que empezaron antes. Así, un test no afecta a su
+ * propio entreno, y un RM escrito a mitad del entreno sí.
  */
 export function esReferenciaAnterior(ref: Referencia, sesion: MomentoSesion, inicios: InicioPorSerie): boolean {
   if (ref.fecha === null) return true;
   if (ref.fecha !== sesion.fecha) return ref.fecha < sesion.fecha;
-  return momentoReferencia(ref, inicios) < sesion.inicio_ms;
+  return esAMano(ref) || momentoReferencia(ref, inicios) < sesion.inicio_ms;
 }
 
 /** Positivo si `a` es mejor marca que `b`: menos tiempo en carrera; en lo demás, más. */
 const mejorMarca = (a: Referencia, b: Referencia) => (a.seccion === 'carrera' ? b.valor - a.valor : a.valor - b.valor);
 
-/**
- * Orden cronológico de las referencias: sin fecha primero; luego por fecha y por
- * su momento. Dos tests del mismo ejercicio en un mismo entreno tienen el mismo
- * momento: cuenta como última la mejor (4.6), aunque se guardara antes.
- */
-export function compararReferencias(a: Referencia, b: Referencia, inicios: InicioPorSerie): number {
-  if (a.fecha !== b.fecha) {
-    if (a.fecha === null) return -1;
-    if (b.fecha === null) return 1;
-    return a.fecha < b.fecha ? -1 : 1;
-  }
-  return momentoReferencia(a, inicios) - momentoReferencia(b, inicios) || mejorMarca(a, b) || a.creado_en - b.creado_en;
+/** La última de una lista según `comparar`, o `null` si está vacía. */
+function ultima(refs: readonly Referencia[], comparar: (a: Referencia, b: Referencia) => number): Referencia | null {
+  return refs.reduce<Referencia | null>((u, r) => (u === null || comparar(r, u) > 0 ? r : u), null);
 }
 
 /**
- * La referencia vigente para una sesión: la más reciente de las anteriores con
- * esa clave (4.6). `inicios` sale de `iniciosPorSerie` con todas las sesiones.
+ * La más reciente de varias referencias de una misma clave (4.6): la de fecha
+ * posterior (sin fecha, la primera de todas). De la misma fecha:
+ * - entre las de test, la de momento posterior; dos del mismo entreno tienen el
+ *   mismo momento, y cuenta la mejor;
+ * - entre las escritas a mano, la última que se escribió;
+ * - si queda una de cada, la que se escribió después.
+ */
+export function masReciente(refs: readonly Referencia[], inicios: InicioPorSerie): Referencia | null {
+  const fecha = refs.reduce((f, r) => ((r.fecha ?? '') > f ? (r.fecha ?? '') : f), '');
+  const delDia = refs.filter((r) => (r.fecha ?? '') === fecha);
+  const porEscrito = (a: Referencia, b: Referencia) => a.creado_en - b.creado_en;
+  const aMano = ultima(delDia.filter(esAMano), porEscrito);
+  const deTest = ultima(
+    delDia.filter((r) => !esAMano(r)),
+    (a, b) => momentoReferencia(a, inicios) - momentoReferencia(b, inicios) || mejorMarca(a, b) || porEscrito(a, b),
+  );
+  if (!aMano || !deTest) return aMano ?? deTest;
+  return aMano.creado_en > deTest.creado_en ? aMano : deTest;
+}
+
+/**
+ * La referencia vigente para una sesión: la más reciente de las que cuentan para
+ * ella con esa clave (4.6). `inicios` sale de `iniciosPorSerie` con todas las sesiones.
  */
 export function referenciaVigente(
   referencias: readonly Referencia[],
@@ -69,12 +86,10 @@ export function referenciaVigente(
   sesion: MomentoSesion,
   inicios: InicioPorSerie,
 ): Referencia | null {
-  let vigente: Referencia | null = null;
-  for (const ref of referencias) {
-    if (ref.seccion !== seccion || ref.clave !== clave || !esReferenciaAnterior(ref, sesion, inicios)) continue;
-    if (vigente === null || compararReferencias(ref, vigente, inicios) > 0) vigente = ref;
-  }
-  return vigente;
+  return masReciente(
+    referencias.filter((r) => r.seccion === seccion && r.clave === clave && esReferenciaAnterior(r, sesion, inicios)),
+    inicios,
+  );
 }
 
 /** 1RM estimado con Epley: `kg × (1 + reps / 30)`. Con 1 repetición, los kg (4.6). Sin redondear. */
@@ -103,24 +118,4 @@ export function pesoPlaneado(serie: Pick<SerieGym, 'modo_plan' | 'valor_plan'>, 
   if (serie.modo_plan === 'kg') return serie.valor_plan;
   if (rmVigente === null) return null;
   return redondearA((rmVigente * serie.valor_plan) / 100, 2.5);
-}
-
-/**
- * Objetivo de una serie de carrera en centésimas (5.2), sin guardar.
- * Manual si el usuario lo fijó; si no, `test / (intensidad / 100)`, con el test
- * de la referencia vigente de esa distancia y calzado o, si no hay, el de ajustes.
- * Las series con vallas no tienen objetivo.
- */
-export function objetivoCarrera(
-  serie: Pick<SerieCarrera, 'objetivo_cs' | 'distancia_m' | 'vallas'>,
-  intensidadPct: number,
-  referenciaVigenteCarrera: Referencia | null,
-  ajustes: Pick<Ajustes, 'objetivos_distancia_cs'>,
-): number | null {
-  if (serie.vallas !== null) return null;
-  if (serie.objetivo_cs !== null) return serie.objetivo_cs;
-  if (serie.distancia_m === null) return null;
-  const test = referenciaVigenteCarrera?.valor ?? ajustes.objetivos_distancia_cs[String(serie.distancia_m)] ?? null;
-  if (test === null) return null;
-  return Math.round((test * 100) / intensidadPct);
 }

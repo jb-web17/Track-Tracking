@@ -237,7 +237,7 @@ describe('editar, añadir a posteriori y borrar entrenos (4.4.1)', () => {
     expect(ordenadoPorId((await almacen.cargarDatos())!)).toEqual(ordenadoPorId(d));
   });
 
-  it('borrar quita la sesión y deja su marca como marca a mano, en una escritura', async () => {
+  it('borrar quita la sesión y deja suelta su marca, en una escritura', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const d = datosDeDemo();
     await almacen.reemplazarDatos(d, AHORA);

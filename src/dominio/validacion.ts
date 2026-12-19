@@ -160,14 +160,6 @@ function validarAjustes(r: Revisor, a: Obj) {
       r.campo(o, ro, 'fecha_limite', esFechaValida, esp.fecha);
     }
   }
-  if (!esObjeto(a.objetivos_distancia_cs)) r.error(`${ruta}.objetivos_distancia_cs`, msj.debeSerObjeto);
-  else {
-    for (const [dist, cs] of Object.entries(a.objetivos_distancia_cs)) {
-      if (!/^[1-9]\d*$/.test(dist) || !esEnteroPositivo(cs)) {
-        r.error(`${ruta}.objetivos_distancia_cs.${dist}`, msj.objetivoDistancia);
-      }
-    }
-  }
   r.campo(a, ruta, 'tipos_semana', (v) => Array.isArray(v) && v.length > 0 && v.every(esTextoNoVacio), esp.listaTextosNoVacia);
   r.campo(a, ruta, 'pertigas', (v) => Array.isArray(v) && v.every(esTextoNoVacio), esp.listaTextos);
   r.enumerado(a, ruta, 'unidad_agarre', ['puños', 'cm']);

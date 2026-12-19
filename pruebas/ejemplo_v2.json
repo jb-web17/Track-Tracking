@@ -13,12 +13,6 @@
    "meta_cs": 1110,
    "fecha_limite": "2027-06-30"
   },
-  "objetivos_distancia_cs": {
-   "60": 750,
-   "150": 2000,
-   "200": 2700,
-   "300": 4100
-  },
   "tipos_semana": [
    "Carga 1",
    "Carga 2",

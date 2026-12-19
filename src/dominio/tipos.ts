@@ -47,8 +47,6 @@ export interface Ajustes extends Registro {
   version_esquema: number;
   nombre_atleta: string | null;
   objetivo: Objetivo | null;
-  /** Tiempo objetivo por defecto por distancia: `{ "60": 750 }`. */
-  objetivos_distancia_cs: Record<string, number>;
   tipos_semana: string[];
   pertigas: string[];
   unidad_agarre: 'puños' | 'cm';

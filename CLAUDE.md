@@ -16,7 +16,7 @@ App web instalable (PWA) para registrar entrenamientos de atletismo en el móvil
 - Estado de serie: `pendiente`, `hecha`, `no_realizada` (más `nulo` en saltos y lanzamientos; `salvado`/`fallo`/`pasado` en verticales).
 - Claves de PR con `ejercicio_id`, nunca con el nombre. Una marca solo se compara con las de su misma clave.
 - Los ejercicios predefinidos tienen `id` fijo (anexo A del contrato). No inventes otros.
-- Los cálculos con referencias (pesos por %, objetivos) usan la referencia vigente en la fecha de la sesión, para que el pasado no cambie solo.
+- Los pesos por % usan la referencia vigente en la fecha de la sesión, para que el pasado no cambie solo. El objetivo de carrera no se calcula: lo pone el usuario en cada serie.
 - **No cambies el nombre, el tipo ni el significado de un campo sin** actualizar el contrato, subir `version_esquema` y escribir la migración con su prueba.
 - Autoguardado del entreno en curso en cada cambio. Si falta una decisión (contrato, sección 16), pregunta; no la inventes.
 

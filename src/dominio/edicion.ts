@@ -6,28 +6,34 @@
 import { es } from '../textos/es';
 import { recalcularPR } from './pr';
 import { marcasDeTests, type EleccionesTest } from './marcasDeTest';
-import { compararReferencias, iniciosPorSerie, referenciaVigente, valorDesdeTest } from './referencias';
-import { claveCarrera, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
+import { iniciosPorSerie, masReciente, referenciaVigente, valorDesdeTest } from './referencias';
+import { marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import { cerrarSesion, errorDeMomento, esAPosteriori, terminarSesion } from './sesion';
 import { semanaQueFalta } from './semanas';
-import type { Datos, EjercicioGym, Instante, Referencia, SeccionId, SemanaCarga, SerieCarrera, SerieGym, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, SerieGym, Sesion } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
+
+/** Entrenos guardados cuyos pesos por % pasan a salir de otro RM. `rm: null`: se quedan sin él. */
+export interface EntrenosAfectados {
+  rm: number | null;
+  entrenos: number;
+}
 
 /** Una referencia que viene de una serie del entreno y cambia al guardar. */
 export interface CambioMarca {
   antes: Referencia;
   despues: Referencia;
-  /** Su serie ya no existe o ya no es un test: queda como marca a mano. */
+  /** Su serie ya no existe o ya no es un test: queda suelta, sin entreno (4.6). */
   desenlazada: boolean;
-  /** Entrenos guardados (sin contar el editado) cuya referencia vigente cambia de valor: pesos u objetivos distintos. */
-  posteriores: number;
+  /** Los demás entrenos guardados que calcularán con otro RM. */
+  afectados: EntrenosAfectados[];
 }
 
 /** La marca que crea un test al guardar (4.6). */
 export interface MarcaNueva {
   marca: Referencia;
-  /** Entrenos guardados que calcularán con ella: pasa si el test es de un día ya pasado. */
-  posteriores: number;
+  /** Los demás entrenos guardados que calcularán con otro RM: pasa si el test es de un día ya pasado. */
+  afectados: EntrenosAfectados[];
 }
 
 /** Una serie de otro entreno que gana o pierde el PR. */
@@ -49,7 +55,7 @@ export interface Repercusion {
 
 /** Si hay que pedir confirmación: cambian PR o pesos de otros entrenos, o marcas que vienen de sus series. */
 export function hayCambiosFuera(r: Repercusion): boolean {
-  return r.marcas.length > 0 || r.prs.length > 0 || r.nuevas.some((n) => n.posteriores > 0);
+  return r.marcas.length > 0 || r.prs.length > 0 || r.nuevas.some((n) => n.afectados.length > 0);
 }
 
 /** Lo que hay que escribir, todo en una transacción. */
@@ -99,7 +105,7 @@ export function aplicarEdicion(datos: Datos, editada: Sesion, ahora: Instante, e
   return aplicar(datos, original, c.sesion, ahora, { conSemana: true, elecciones, nuevoId });
 }
 
-/** «Borrar entreno» (4.4.1): sus referencias quedan como marcas a mano y se recalculan los PR. */
+/** «Borrar entreno» (4.4.1): sus referencias quedan sueltas y se recalculan los PR. */
 export function borrarSesion(datos: Datos, id: string, ahora: Instante): ResultadoEdicion {
   const original = datos.sesiones.find((s) => s.id === id && s.estado === 'guardada');
   if (!original) return { ok: false, error: es.guardar.noExiste };
@@ -129,12 +135,12 @@ function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: In
 
   const previas = new Map(datos.sesiones.map((s) => [s.id, s]));
   const refsCambiadas = seguidas.filter((r, i) => r !== datos.referencias[i]);
-  const posteriores = (seccion: SeccionId, ...claves: string[]) => posterioresAfectados(datos, despues, seccion, claves, original.id);
+  const afectados = (ref: Referencia, ...claves: string[]) => (ref.seccion === 'gym' ? entrenosAfectados(datos, despues, claves, original.id) : []);
   const marcas = refsCambiadas.map((r) => {
     const antes = datos.referencias.find((x) => x.id === r.id)!;
-    return { antes, despues: r, desenlazada: antes.serie_id !== null && r.serie_id === null, posteriores: posteriores(antes.seccion, antes.clave, r.clave) };
+    return { antes, despues: r, desenlazada: antes.serie_id !== null && r.serie_id === null, afectados: afectados(r, antes.clave, r.clave) };
   });
-  const nuevas = vigentesPorClave(creadas, sesiones).map((marca) => ({ marca, posteriores: posteriores(marca.seccion, marca.clave) }));
+  const nuevas = vigentesPorClave(creadas, sesiones).map((marca) => ({ marca, afectados: afectados(marca, marca.clave) }));
   return {
     ok: true,
     datos: despues,
@@ -150,12 +156,7 @@ function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: In
 /** De las marcas de un mismo entreno, la que queda vigente de cada ejercicio. */
 function vigentesPorClave(creadas: readonly Referencia[], sesiones: readonly Sesion[]): Referencia[] {
   const inicios = iniciosPorSerie(sesiones);
-  const porClave = new Map<string, Referencia>();
-  for (const marca of creadas) {
-    const otra = porClave.get(marca.clave);
-    if (!otra || compararReferencias(marca, otra, inicios) > 0) porClave.set(marca.clave, marca);
-  }
-  return [...porClave.values()];
+  return [...new Set(creadas.map((r) => r.clave))].map((clave) => masReciente(creadas.filter((r) => r.clave === clave), inicios)!);
 }
 
 // ---------- Referencias que siguen a su serie (4.6) ----------
@@ -175,8 +176,8 @@ function datosDeTest(ctx: SerieEnContexto, ref: Referencia): { clave: string; va
 /**
  * Las referencias que venían de series del entreno cambiado siguen a su serie:
  * mismo método, clave y fecha de la sesión. Si la serie ya no está o ya no es
- * un test válido, pierden el enlace y quedan como marca a mano. Las demás no se
- * tocan (mismo objeto).
+ * un test válido, pierden el enlace y quedan sueltas, con su método. Las demás
+ * no se tocan (mismo objeto).
  */
 function seguirSeries(referencias: readonly Referencia[], seriesAfectadas: ReadonlySet<string>, sesiones: readonly Sesion[], ahora: Instante): Referencia[] {
   const donde = new Map<string, { ctx: SerieEnContexto; sesion: Sesion }>();
@@ -194,37 +195,36 @@ function seguirSeries(referencias: readonly Referencia[], seriesAfectadas: Reado
 
 // ---------- Lo que cambia fuera del entreno ----------
 
-/** Si una sesión usa una clave para calcular (pesos por % en gimnasio, objetivos en carrera). */
-function usaClave(sesion: Sesion, seccion: Referencia['seccion'], clave: string): boolean {
-  return seriesDeSesion(sesion).some((c) => {
-    if (c.seccion !== seccion) return false;
-    if (seccion === 'gym') return (c.ejercicio as EjercicioGym).rm_de_id === clave; // puede ser el RM de otro ejercicio (4.5)
-    if (seccion === 'carrera') return claveCarrera(c.serie as SerieCarrera) === clave;
-    return false;
-  });
-}
+/** Si alguna serie de la sesión calcula con el RM de ese ejercicio, que puede no ser el suyo (4.5). */
+const usaRM = (sesion: Sesion, ejercicioId: string): boolean =>
+  seriesDeSesion(sesion).some((c) => c.seccion === 'gym' && (c.ejercicio as EjercicioGym).rm_de_id === ejercicioId);
 
 /**
- * Cuántos entrenos guardados, sin contar el editado, calcularán con otra
- * referencia vigente (otro valor) de alguna de esas claves. Solo gimnasio y
- * carrera usan la referencia vigente para calcular (5.1 y 5.2).
+ * Los entrenos guardados que calcularán con otro RM vigente de alguno de esos
+ * ejercicios, contados por el RM nuevo. `idEditada` es el que se está cambiando,
+ * que no cuenta. Solo gimnasio calcula con las marcas (4.6).
  */
-function posterioresAfectados(antes: Datos, despues: Datos, seccion: SeccionId, claves: readonly string[], idEditada: string): number {
-  if (seccion !== 'gym' && seccion !== 'carrera') return 0;
+export function entrenosAfectados(
+  antes: Pick<Datos, 'sesiones' | 'referencias'>,
+  despues: Pick<Datos, 'sesiones' | 'referencias'>,
+  ejercicioIds: readonly string[],
+  idEditada: string | null = null,
+): EntrenosAfectados[] {
   const iniciosAntes = iniciosPorSerie(antes.sesiones);
   const iniciosDespues = iniciosPorSerie(despues.sesiones);
-  let n = 0;
+  const porRM = new Map<number | null, number>();
   for (const sesion of despues.sesiones) {
     if (sesion.estado !== 'guardada' || sesion.id === idEditada) continue;
-    const cambia = claves.some((clave) => {
-      if (!usaClave(sesion, seccion, clave)) return false;
-      const v1 = referenciaVigente(antes.referencias, seccion, clave, sesion, iniciosAntes)?.valor ?? null;
-      const v2 = referenciaVigente(despues.referencias, seccion, clave, sesion, iniciosDespues)?.valor ?? null;
-      return v1 !== v2;
-    });
-    if (cambia) n++;
+    const nuevos = new Set<number | null>();
+    for (const id of ejercicioIds) {
+      if (!usaRM(sesion, id)) continue;
+      const rmAntes = referenciaVigente(antes.referencias, 'gym', id, sesion, iniciosAntes)?.valor ?? null;
+      const rm = referenciaVigente(despues.referencias, 'gym', id, sesion, iniciosDespues)?.valor ?? null;
+      if (rm !== rmAntes) nuevos.add(rm);
+    }
+    for (const rm of nuevos) porRM.set(rm, (porRM.get(rm) ?? 0) + 1);
   }
-  return n;
+  return [...porRM].map(([rm, entrenos]) => ({ rm, entrenos }));
 }
 
 /** Las series de otros entrenos guardados que ganan o pierden el PR. */

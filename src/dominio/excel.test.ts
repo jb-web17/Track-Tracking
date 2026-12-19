@@ -2,7 +2,8 @@ import contrato from '../../CONTRATO_DATOS.md?raw';
 import { datosDelEjemplo } from './ayuda-pruebas';
 import { anchoColumna, hojasExcel, nombreArchivoExcel, sombreadoPorSesion, type Celda, type HojaExcel } from './excel';
 import { serieHojaDeCalculo } from './fechas';
-import type { Datos } from './tipos';
+import { seriesDeSesion } from './series';
+import type { Datos, SerieCarrera } from './tipos';
 
 /** Las cabeceras que manda el contrato (11.3), leídas del propio CONTRATO_DATOS.md. */
 function cabecerasDelContrato(hoja: string): string[] {
@@ -167,6 +168,15 @@ describe('Excel: hojas de series', () => {
     expect(lanz.columnas.map((c) => c.titulo)).toEqual(cabecerasDelContrato('Lanzamientos'));
     expect(lanz.filas).toEqual([]);
     expect(lanz.sombreadas).toEqual([]);
+  });
+
+  it('carrera: el objetivo, en segundos y solo si la serie lo tiene', () => {
+    const copia = datosDelEjemplo();
+    const serie = copia.sesiones.flatMap((s) => seriesDeSesion(s)).find((x) => x.seccion === 'carrera')!.serie as SerieCarrera;
+    serie.objetivo_cs = 755;
+    const objetivos = filas(libro(copia).carrera).map((f) => f['Objetivo (s)']);
+    expect(objetivos.filter((o) => o === 7.55)).toHaveLength(1);
+    expect(objetivos.filter((o) => o != null && o !== '')).toHaveLength(1);
   });
 
   it('carrera: el 7,42 en 60 m, en segundos y con su ritmo', () => {

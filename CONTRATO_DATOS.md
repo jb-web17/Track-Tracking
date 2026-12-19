@@ -251,11 +251,11 @@ Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada
 | `recuperacion_s` | 0–1200. |
 | `rpe` | Entero 1–10 o `null`. Opcional. (El boceto de Carrera aún no tiene este campo: añádelo a la pantalla como en gimnasio.) |
 | `clavos` | |
-| `vallas` | `null` o `{ n, altura_mm, separacion_cm }`. Una serie con vallas no tiene objetivo. |
+| `vallas` | `null` o `{ n, altura_mm, separacion_cm }`. |
 
-**Objetivo.** Se pone en el bloque, uno por distancia («las de 150 m, a 21,00 s»), y se guarda en el `objetivo_cs` de cada serie: el bloque no tiene campo propio. Se puede cambiar en una sola serie. Como vive en la serie, ponerle hoy otro objetivo a un bloque no cambia los entrenos pasados.
+**Objetivo.** Se pone en el bloque, uno por distancia («las de 150 m, a 21,00 s») y, con vallas, uno por distancia y vallas («las de 60 m vallas, a 9,10 s»), y se guarda en el `objetivo_cs` de cada serie: el bloque no tiene campo propio. Se puede cambiar en una sola serie. Como vive en la serie, ponerle hoy otro objetivo a un bloque no cambia los entrenos pasados.
 
-**Color de una serie hecha.** Solo si tiene objetivo, y en los dos sentidos: ir mucho más rápido también es salirse.
+**Color de una serie hecha.** Solo si tiene objetivo y no es un test, y en los dos sentidos: ir mucho más rápido también es salirse. Un test se corre a tope: no lleva color, y su resultado es el PR.
 
 | Diferencia con el objetivo | Color | Con 21,00 s |
 |---|---|---|
@@ -471,7 +471,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 
 **Hoja `Carrera`** (sin `Ejercicio`: en carrera solo existe «Series y rodajes»; sin `Estado`: en carrera solo sale `hecha`):
 
-`Fecha · Sesión (título) · Bloque · Orden · Test · PR · Distancia (m) · Tiempo (s) · Ritmo (s/km) · Intensidad (%) · Recuperación (s) · Superficie · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · RPE · Nota`
+`Fecha · Sesión (título) · Bloque · Orden · Test · PR · Distancia (m) · Tiempo (s) · Objetivo (s) · Ritmo (s/km) · Intensidad (%) · Recuperación (s) · Superficie · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · RPE · Nota`
 
 **Hoja `Saltos horizontales`**:
 
@@ -623,9 +623,11 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Objetivo a largo plazo:** publicar en Google Play como Trusted Web Activity (TWA), empaquetada con Bubblewrap.
     - **Por eso, antes de compartir la app con nadie, hace falta un dominio propio.** Por dos motivos: Google Play comprueba que la app es tuya con `/.well-known/assetlinks.json`, que tiene que estar en la raíz del dominio; y la dirección no debe cambiar nunca, porque cada dirección tiene su propia base de datos y, al cambiarla, los datos de cada usuario se quedan en la vieja.
     - **Dominio: pendiente.** Mientras solo la use el dueño del proyecto, basta la dirección de GitHub; al pasar al dominio, sus datos se mueven con una copia de seguridad (11.1).
-16. **Carrera: cerrada en lo principal** por el usuario el 2026-12-19 (los detalles, en `PROPUESTA_CARRERA.md`):
+16. **Carrera: cerrada** por el usuario el 2026-12-19 (los detalles, en `PROPUESTA_CARRERA.md`):
     - **Intensidad:** es una sensación y no calcula nada. **Objetivo:** lo pone el usuario, en el bloque o en una serie (5.2).
-    - **Colores:** verde, ámbar y rojo, también si se va más rápido (5.2).
+    - **Vallas:** también pueden llevar objetivo, en su propia línea del bloque. **Sin objetivos de partida en los ajustes:** la pantalla ofrece el último que se puso en esa distancia con esa intensidad.
+    - **Colores:** verde, ámbar y rojo, también si se va más rápido; los tests, sin color (5.2).
+    - **Excel:** columna «Objetivo (s)» en la hoja `Carrera` (11.3).
     - **Tests:** como en gimnasio, los marca el usuario (4.4).
     - **Recuperación:** de 30 en 30 s, de 0:00 a 20:00.
     - **Límites de la pantalla:** 10.000 m y 99:59,99.
@@ -656,6 +658,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | **2** | 2026-12-19 | **Sube `version_esquema` a 2.** Ejercicio de gimnasio sin `patron` ni `zona` y con `rm_de_id` («% sobre el RM de»), que se copia ya resuelto en cada entreno: de él salen el peso planeado y la intensidad media; el PR sigue siendo de cada ejercicio (4.2, 4.5, 5.1, 7 y 8). Familias de un solo nivel (4.2). La fusión reasigna los `rm_de_id`, arregla los vínculos y no junta ejercicios de distinto tipo (11.2). Descansos de partida de 3:00 y 2:00, y «Sentadilla a 90°» (anexo A). Mancuernas: `kg` es el peso de cada una (5.1). Migración 1 → 2 (13). Sin cambio de datos: el usuario marca cada test en gimnasio (4.4) y elige real o estimada al terminar (4.6); competición en dos pasos (4.7); buscador, filtros y familias en la v1 (14); decisión 12 cerrada (16). |
 | 2 | 2026-12-19 | Respuestas del usuario a las propuestas de Marcas y Carrera. **Escrito antes de construir: el código aún no lo cumple** (`ESTADO.md`). Una marca escrita a mano cuenta en todos los entrenos de su día, también en el que está en curso, y la de un test, desde el siguiente; cuál manda si hay varias del mismo día; las que pierden su serie quedan sueltas y no pasan a ser «a mano»; qué se corrige en Marcas (4.6 y 7). La intensidad de carrera es una sensación: fuera la fórmula del objetivo, que pone el usuario, y colores en los dos sentidos (5.2). Diferencia con la mejor marca (8). Fuera `ajustes.objetivos_distancia_cs` (4.1), dentro de la migración 1 → 2, que sigue abierta: no sube `version_esquema`. Decisión 16 (16). |
 | 2 | 2026-12-19 | Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, en el orden de la lista (anexo A). `rol` pasa a `tipo_gym` (`carga` o `transicion`) y, en el catálogo, `rm_de_id` pasa a `rm_propio`: los % salen de la base salvo que se diga lo contrario (4.2). La sesión sigue guardando `rm_de_id` resuelto (4.5). El peso muerto rumano cuelga del peso muerto y descansa 3:00. Dentro de la migración 1 → 2 (13): no sube `version_esquema`. |
+| 2 | 2026-12-19 | Las 4 respuestas que faltaban de Carrera: sin objetivos en los ajustes (ya decía el contrato), objetivo también con vallas, tests sin color (5.2) y columna «Objetivo (s)» en el Excel (11.3). Decisión 16 cerrada (16). Los datos no cambian. |
 
 ---
 

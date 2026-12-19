@@ -26,28 +26,26 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     expect(lineasRepercusion(r.repercusion, d)).toEqual(['Tu marca de sentadilla a 90° pasa de 125 kg a 120 kg.']);
   });
 
-  it('mover ese entreno al 1-dic: la marca se mueve y un entreno posterior calcula con ella', () => {
+  it('mover ese entreno al 1-dic: la marca se mueve y otro entreno calcula con ella', () => {
     const d = datosDeDemo();
     const copia = moverInicio(structuredClone(d.sesiones.find((s) => s.fecha === '2026-12-09')!), '2026-12-01', instanteLocal('2026-12-01', 19, 0));
     const r = aplicarEdicion(d, copia, AHORA);
     if (!r.ok) throw new Error(r.error);
     expect(lineasRepercusion(r.repercusion, d)).toEqual([
       'Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.',
-      '1 entreno posterior calculará sus pesos con 125 kg.',
+      '1 entreno calculará sus pesos con 125 kg.',
     ]);
   });
 
-  it('una marca de carrera cambia los objetivos de los entrenos posteriores, no los pesos', () => {
-    // Cada frase habla de una sola marca: una de gimnasio solo cambia pesos y
-    // una de carrera solo cambia objetivos (5.1 y 5.2). Ninguna copia de
-    // `pruebas/` trae una marca de carrera enlazada a una serie, así que se
-    // toma la de 60 m de demo_corta y se cambia solo su valor (7,48 → 7,42 s).
+  it('cuántos entrenos cambian de RM, y cuántos se quedan sin él', () => {
     const d = datosDeDemo();
-    const sesenta = d.referencias[2]!;
-    const repercusion = { marcas: [{ antes: sesenta, despues: { ...sesenta, valor: 742 }, desenlazada: false, posteriores: 2 }], nuevas: [], prs: [], semanaNueva: null };
+    const sentadilla = d.referencias[0]!;
+    const afectados = [{ rm: 117.5, entrenos: 2 }, { rm: null, entrenos: 1 }];
+    const repercusion = { marcas: [{ antes: sentadilla, despues: { ...sentadilla, valor: 117.5 }, desenlazada: false, afectados }], nuevas: [], prs: [], semanaNueva: null };
     expect(lineasRepercusion(repercusion, d)).toEqual([
-      'Tu marca de 60 m con clavos pasa de 7,48 s a 7,42 s.',
-      '2 entrenos posteriores calcularán sus objetivos con 7,42 s.',
+      'Tu marca de sentadilla a 90° pasa de 120 kg a 117,5 kg.',
+      '2 entrenos calcularán sus pesos con 117,5 kg.',
+      '1 entreno se queda sin RM: sus series en % no tendrán peso planeado.',
     ]);
   });
 
@@ -58,15 +56,15 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     test.es_test = true;
     const r = aplicarEdicion(d, copia, AHORA, { [test.id]: 'epley' });
     if (!r.ok) throw new Error(r.error);
-    expect(lineasRepercusion(r.repercusion, d)).toEqual(['Nueva marca de sentadilla a 90°: 105 kg, del 24 nov.', '1 entreno posterior calculará sus pesos con 105 kg.']);
+    expect(lineasRepercusion(r.repercusion, d)).toEqual(['Nueva marca de sentadilla a 90°: 105 kg, del 24 nov.', '1 entreno calculará sus pesos con 105 kg.']);
   });
 
-  it('borrar: la marca queda a mano y los PR que cambian en otros entrenos', () => {
+  it('borrar: la marca queda suelta y los PR que cambian en otros entrenos', () => {
     const demo = datosDeDemo();
     const r1 = borrarSesion(demo, demo.sesiones.find((s) => s.fecha === '2026-12-09')!.id, AHORA);
     if (!r1.ok) throw new Error(r1.error);
     expect(lineasRepercusion(r1.repercusion, demo)).toEqual([
-      'Tu marca de sentadilla a 90° de 125 kg ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.',
+      'Tu marca de sentadilla a 90° de 125 kg ya no viene de ningún entreno. Sigue en Marcas, donde puedes corregirla o borrarla.',
     ]);
 
     const ej = datosDelEjemplo();

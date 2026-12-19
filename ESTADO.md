@@ -216,7 +216,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 ### 1.11 Esquema 2 de los datos (sin publicar)
 
 - `a9ec7c7` Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas
-- Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, tipo_gym y rm_propio
+- `50a1a7a` Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias
+- Regla del RM escrito a mano y fuera los objetivos de carrera por distancia
 
 **Qué cambia en los datos** (contrato 4.2, 4.5, 11.2, 13 y anexo A):
 - **`rm_propio` («% sobre el RM de»):** los % de una variante salen del RM de su base o, si se elige, del suyo. Cada entreno guarda de qué ejercicio salió (`rm_de_id`), así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
@@ -227,13 +228,20 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Cuándo se migra:** al abrir la app con datos del esquema 1 (antes guarda una copia automática) y al importar una copia del esquema 1.
 
-**El catálogo ya está dentro de la migración 1 → 2.** Falta quitar los tiempos por distancia de los ajustes (sección 4, «El contrato va por delante»). `main` no se toca hasta que el usuario lo diga: el móvil sigue en el esquema 1.
-- **Un navegador que abrió el borrador del esquema 2** (por ejemplo, `localhost:5173`, el 19 dic) se pone al día solo al abrir la app, con copia automática antes. Sus entrenos conservan el RM con el que se calcularon.
+- **Fuera `ajustes.objetivos_distancia_cs`:** el objetivo de una serie de carrera lo pones tú.
+
+**El RM escrito a mano** (contrato 4.6):
+- Cuenta en todos los entrenos de su día, también en el que está en curso. El de un test, desde el entreno siguiente.
+- Si el mismo día hay uno de cada, manda el que se escribió después. Con esto se arregla el fallo del RM de 120 y el test de 125 (el día siguiente calculaba con 120).
+- Una marca que pierde su serie queda «suelta»: no cuenta como escrita a mano.
+
+**La migración 1 → 2 ya está completa.** `main` no se toca hasta que el usuario lo diga: el móvil sigue en el esquema 1.
+- **Un navegador que abrió un borrador del esquema 2** (por ejemplo, `localhost:5173`, el 19 dic) se pone al día solo al abrir la app, con copia automática antes. Sus entrenos conservan el RM con el que se calcularon.
 - **Los `id` del catálogo quedan fijos** desde que se publique.
 
 **Qué se ve en la app:** «Sentadilla a 90°» en los textos de marcas («Tu marca de sentadilla a 90°…»). Los entrenos ya hechos conservan el nombre con el que se hicieron.
 
-**Pruebas:** `migraciones.test.ts` (14), y las de validación, fusión, arranque, Resumen y edición. `catalogo.test.ts` compara los 107 ejercicios, fila a fila, con las tablas del contrato. `pruebas/ejemplo_v2.json` es `ejemplo_v1.json` migrado, y una prueba comprueba que coinciden.
+**Pruebas:** `migraciones.test.ts` (15), y las de validación, fusión, arranque, Resumen y edición. `catalogo.test.ts` compara los 107 ejercicios, fila a fila, con las tablas del contrato. `pruebas/ejemplo_v2.json` es `ejemplo_v1.json` migrado, y una prueba comprueba que coinciden.
 
 **Comprobado en el navegador del ordenador** (19 dic): datos creados con la versión publicada, con un entreno a medias, y abiertos después con esta. Pasan al esquema 2, el entreno sigue y en «Tus datos» queda la copia de antes.
 
@@ -375,7 +383,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 6. **Al volver de editar,** el calendario sigue en el día y el mes donde estabas.
 7. **Al terminar un entreno añadido a posteriori** también se puede cambiar la fecha, no solo la hora y la duración.
 8. **«Tienes un entreno en curso»:** ofrece «Ir al entreno en curso» o «Descartarlo y añadir este», y avisa de que descartar no se puede deshacer.
-9. **Frase de entrenos posteriores:** hay una por cada marca que cambia. Con una de gimnasio dice «1 entreno posterior calculará sus pesos con 125 kg.»; con una de carrera, «2 entrenos posteriores calcularán sus objetivos con 7,42 s.». Solo cuenta los entrenos de gimnasio y carrera cuyo valor vigente cambia, porque son los únicos que calculan con referencias.
+9. **Frase de los entrenos que cambian de RM:** una por cada RM nuevo: «1 entreno calculará sus pesos con 125 kg.» o, si se quedan sin ninguno, «2 entrenos se quedan sin RM: sus series en % no tendrán peso planeado.». Solo cuenta los de gimnasio: en carrera las marcas no calculan nada. Antes decía siempre los kg de la marca que cambiaba, y era falso si la movías a un día posterior.
 10. **Actualizar la app instalada:** una versión nueva espera a que se cierren todas las ventanas de la app, para no recargar nunca en mitad de un entreno. Todavía no hay aviso; está pendiente para el cierre de la v1 (sección 2).
 11. **Generador `excel:ejemplo`:** crea un `.xlsx` por cada `.json` de `pruebas/`. Antes, cada copia se valida y se migra como en la app.
 12. **Textos que siguen en el código, fuera de `es.ts`:**
@@ -464,7 +472,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - Al guardar un entreno añadido o editado, la semana se crea sola.
   - Un entreno en directo sin semana sigue con el aviso ámbar y no entra en el Resumen hasta que se cree.
 - **Entreno en curso y edición a la vez:** se permite.
-- **Una marca no se borra con su serie:** si borras la serie, le quitas el test o borras el entreno, la marca queda como marca a mano y la app lo avisa.
+- **Una marca no se borra con su serie:** si borras la serie, le quitas el test o borras el entreno, la marca queda suelta, sin entreno, y la app lo avisa.
 - **Pesos y marcas:**
   - un peso planeado en % sin RM vigente no propone peso («—»);
   - una marca creada durante un entreno no cambia ese entreno.
@@ -477,15 +485,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### El contrato va por delante del código (19 dic)
 
-El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al construir Marcas, empezando por los datos:
-- **RM escrito a mano (4.6):** contará en todos los entrenos de su día, también en el que está en curso. Hoy cuenta desde la hora a la que se escribió.
-- **Un fallo de hoy que se arregla con eso:** si escribes un RM de 120 a mitad de un entreno y ese día haces un test de 125, el día siguiente calcula con 120. No se nota todavía, porque no hay pantalla para escribir marcas.
-- **Objetivo de carrera (5.2):** fuera la fórmula (`objetivoCarrera`, en `referencias.ts`) y el aviso de que una marca cambia los objetivos. Hoy siguen, sin pantalla que los use.
-- **Ajustes (4.1 y 13):** fuera `objetivos_distancia_cs`, en la migración 1 → 2. Hoy una instalación nueva aún trae los tres tiempos del boceto.
-- **Marca que pierde su serie:** se llamará «suelta»; la app dice aún «queda como marca a mano».
-- **`CLAUDE.md`** dice que los objetivos se calculan con la referencia vigente: se corrige en el mismo bloque.
-
-**Además,** el nombre de una marca en los avisos no distingue vallas, apoyos ni peso. Hoy no se nota: solo los tests de gimnasio crean marcas. Se arregla con Marcas.
+- **Carrera (5.2):** objetivo a mano y colores. Llega con la pantalla de Carrera. La columna «Objetivo (s)» del Excel ya está, vacía hasta entonces.
+- **El nombre de una marca en los avisos** no distingue vallas, apoyos ni peso. Hoy no se nota: solo los tests de gimnasio crean marcas. Se arregla con Marcas.
 
 ### Decisiones aplazadas (contrato, sección 16)
 
@@ -494,7 +495,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
-- **16. Carrera:** cerrada en lo principal el 19 dic (contrato, sección 16). Sí a las 4 preguntas de `PROPUESTA_CARRERA.md`.
+- **16. Carrera:** cerrada el 19 dic (contrato, sección 16).
 - **Pendientes de diseño:**
   - la pantalla mínima de Marcas: propuesta aprobada, sin construir (`PROPUESTA_MARCAS.md`);
   - el boceto del Resumen, que compara de otra manera que el contrato.
@@ -523,7 +524,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  454 passed (454)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  457 passed (457)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -533,7 +534,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 454 pruebas en 36 archivos, y **pasan todas**: dominio 278, almacén 64, pantallas 107 y textos 5.
+- 457 pruebas en 36 archivos, y **pasan todas**: dominio 281, almacén 64, pantallas 107 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -543,7 +544,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
    - En Inicio, toca el 9 dic → «Fuerza + saltos». Se abre «Editar entreno».
    - Pulsa «Terminar edición» en el pie. No guarda: abre la vista donde están la fecha y la hora.
    - Cambia la fecha al 1 dic y pulsa «Guardar cambios», abajo.
-   - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
+   - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.» y «1 entreno calculará sus pesos con 125 kg.»
    - Confirma con «Sí, guardar»: sale «Cambios guardados».
 3. **Borrar un entreno:**
    - Toca el 30 nov → «Velocidad» y pulsa «Terminar edición». En esa vista está el enlace rojo «Borrar entreno».

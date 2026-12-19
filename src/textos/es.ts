@@ -246,10 +246,10 @@ export const es = {
     marcaCambia: (nombre: string, antes: string, despues: string) => `Tu marca de ${nombre} pasa de ${antes} a ${despues}.`,
     marcaNueva: (nombre: string, valor: string, fecha: string) => `Nueva marca de ${nombre}: ${valor}, del ${fecha}.`,
     marcaSeMueve: (nombre: string, valor: string, fecha: string) => `Tu marca de ${nombre} (${valor}) pasa al ${fecha}.`,
-    marcaAMano: (nombre: string, valor: string) =>
-      `Tu marca de ${nombre} de ${valor} ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.`,
-    posteriores: (n: number, pesos: boolean, valor: string) =>
-      `${cuenta(n, 'entreno posterior', 'entrenos posteriores')} ${reglasPlural.select(n) === 'one' ? 'calculará' : 'calcularán'} ${pesos ? 'sus pesos' : 'sus objetivos'} con ${valor}.`,
+    marcaSuelta: (nombre: string, valor: string) =>
+      `Tu marca de ${nombre} de ${valor} ya no viene de ningún entreno. Sigue en Marcas, donde puedes corregirla o borrarla.`,
+    otroRM: (n: number, valor: string) => `${cuenta(n, 'entreno calculará', 'entrenos calcularán')} sus pesos con ${valor}.`,
+    sinRM: (n: number) => `${cuenta(n, 'entreno se queda', 'entrenos se quedan')} sin RM: sus series en % no tendrán peso planeado.`,
     semanaCreada: (fecha: string, tipo: string) => `La semana del ${fecha} se ha creado como ${tipo}. Puedes cambiarla en el calendario.`,
     fin: {
       guardado: 'Cambios guardados',
@@ -600,7 +600,6 @@ export const es = {
     debeSerLista: 'debe ser una lista',
     listaConEjercicios: 'debe ser una lista con algún ejercicio',
     formaVallas: 'debe ser null o { n, altura_mm, separacion_cm }',
-    objetivoDistancia: 'cada distancia en metros debe tener un tiempo entero positivo en centésimas',
     idRepetido: (id: string) => `el id «${id}» está repetido`,
     idSerieRepetido: (id: string) => `el id de serie «${id}» está repetido`,
     idBloqueRepetido: (id: string) => `el id de bloque «${id}» está repetido`,
@@ -797,6 +796,7 @@ export const es = {
       recuperacion: 'Recuperación (s)',
       distancia: 'Distancia (m)',
       tiempo: 'Tiempo (s)',
+      objetivo: 'Objetivo (s)',
       ritmo: 'Ritmo (s/km)',
       intensidad: 'Intensidad (%)',
       vallas: 'Vallas (nº)',

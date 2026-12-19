@@ -10,7 +10,6 @@ export function ajustesPorDefecto(ahora: Instante): Ajustes {
     version_esquema: VERSION_ESQUEMA,
     nombre_atleta: null,
     objetivo: null,
-    objetivos_distancia_cs: { '60': 750, '150': 2000, '200': 2700 },
     tipos_semana: ['Carga 1', 'Carga 2', 'Carga 3', 'Descarga'],
     pertigas: [], // cada atleta añade las suyas
     unidad_agarre: 'puños', // como el boceto de Saltos verticales

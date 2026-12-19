@@ -77,7 +77,7 @@ describe('editar un entreno guardado (4.4.1)', () => {
 
     const m = r.repercusion.marcas[0]!;
     expect([m.antes.fecha, m.despues.fecha, m.despues.valor]).toEqual(['2026-12-09', '2026-12-01', 125]);
-    expect(m.posteriores).toBe(1); // el 2-dic, que tiene sentadilla al 75 %
+    expect(m.afectados).toEqual([{ rm: 125, entrenos: 1 }]); // el 2-dic, que tiene sentadilla al 75 %
     const vigente = (x: Datos) => referenciaVigente(x.referencias, 'gym', 'pre:sentadilla', del2, iniciosPorSerie(x.sesiones))!.valor;
     expect([vigente(d), vigente(r.datos)]).toEqual([120, 125]);
     // Su peso planeado al 75 % pasa de 90 a 95 kg (93,75 redondeado a 2,5).
@@ -85,22 +85,32 @@ describe('editar un entreno guardado (4.4.1)', () => {
     expect(serie(r.sesion!, TEST_125).pr).toBe(true); // 125 sigue superando los 120
   });
 
-  it('un entreno posterior cuenta si sus % salen de esa marca, sea cual sea su ejercicio (rm_de_id)', () => {
-    /** Cuántos entrenos posteriores cambian al mover el test de sentadilla al 1-dic, si el del 2-dic usa esos RM. */
-    const posteriores = (rmSentadilla: string, rmPress: string) => {
+  it('un entreno cuenta si sus % salen de esa marca, sea cual sea su ejercicio (rm_de_id)', () => {
+    /** Cuántos entrenos cambian al mover el test de sentadilla al 1-dic, si el del 2-dic usa esos RM. */
+    const afectados = (rmSentadilla: string, rmPress: string) => {
       const d = datosDeDemo();
       const [sentadilla, press] = d.sesiones.find((s) => s.fecha === '2026-12-02')!.secciones[0]!.ejercicios as EjercicioGym[];
       sentadilla!.rm_de_id = rmSentadilla;
       press!.rm_de_id = rmPress;
       const copia = moverInicio(copiaDe(d, '2026-12-09'), '2026-12-01', instanteLocal('2026-12-01', 19, 0));
-      return bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas[0]!.posteriores;
+      return bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas[0]!.afectados;
     };
-    expect(posteriores('pre:sentadilla', 'pre:press-banca')).toBe(1);
-    expect(posteriores('pre:press-banca', 'pre:press-banca')).toBe(0); // la sentadilla ya no usa su RM
-    expect(posteriores('pre:press-banca', 'pre:sentadilla')).toBe(1); // lo usa el press
+    const uno = [{ rm: 125, entrenos: 1 }];
+    expect(afectados('pre:sentadilla', 'pre:press-banca')).toEqual(uno);
+    expect(afectados('pre:press-banca', 'pre:press-banca')).toEqual([]); // la sentadilla ya no usa su RM
+    expect(afectados('pre:press-banca', 'pre:sentadilla')).toEqual(uno); // lo usa el press
   });
 
-  it('quitar «test» a la serie: la marca pierde el enlace y queda como marca a mano', () => {
+  it('al llevarse la marca más tarde, se avisa del RM que queda: el anterior o ninguno', () => {
+    const d = datosDeDemo();
+    const al1 = bien(aplicarEdicion(d, moverInicio(copiaDe(d, '2026-12-09'), '2026-12-01', instanteLocal('2026-12-01', 19, 0)), AHORA)).datos;
+    const deVuelta = (x: Datos) => bien(aplicarEdicion(x, moverInicio(copiaDe(x, '2026-12-01'), '2026-12-09', instanteLocal('2026-12-09', 19, 0)), AHORA));
+    expect(deVuelta(al1).repercusion.marcas[0]!.afectados).toEqual([{ rm: 120, entrenos: 1 }]);
+    const sinLaDe120 = { ...al1, referencias: al1.referencias.filter((r) => r.valor !== 120) };
+    expect(deVuelta(sinLaDe120).repercusion.marcas[0]!.afectados).toEqual([{ rm: null, entrenos: 1 }]);
+  });
+
+  it('quitar «test» a la serie: la marca queda suelta, con su método, y no cambia los pesos de su entreno', () => {
     const d = datosDeDemo();
     const copia = copiaDe(d, '2026-12-09');
     serie(copia, TEST_125).es_test = false;
@@ -108,9 +118,10 @@ describe('editar un entreno guardado (4.4.1)', () => {
     const m = r.repercusion.marcas[0]!;
     expect(m.desenlazada).toBe(true);
     expect(m.despues).toMatchObject({ serie_id: null, valor: 125, fecha: '2026-12-09', metodo: 'real', origen: m.antes.origen });
+    expect([rmVigentes(d, copia)('pre:sentadilla'), rmVigentes(r.datos, r.sesion!)('pre:sentadilla')]).toEqual([120, 120]);
   });
 
-  it('borrar la serie del test: igual, la marca queda a mano', () => {
+  it('borrar la serie del test: igual, la marca queda suelta', () => {
     const d = datosDeDemo();
     const copia = copiaDe(d, '2026-12-09');
     const gym = copia.secciones.find((s) => s.tipo === 'gym')!;
@@ -234,14 +245,14 @@ describe('los tests crean su marca al guardar (4.6)', () => {
     }
   });
 
-  it('al editar un día ya pasado, avisa de los entrenos posteriores que calcularán con la marca nueva', () => {
+  it('al editar un día ya pasado, avisa de los entrenos que calcularán con la marca nueva', () => {
     const d = datosDelEjemplo();
     const test = 'ser_6b4cb242-4a23-d596-2217-beaddbc496cb'; // 24 nov, 5 × 90
     const copia = copiaDe(d, '2026-11-24');
     serie(copia, test).es_test = true;
     const r = bien(aplicarEdicion(d, copia, AHORA, { [test]: 'epley' })); // 105 kg
     expect(r.repercusion.marcas).toEqual([]);
-    expect(r.repercusion.nuevas.map((n) => [n.marca.valor, n.marca.fecha, n.posteriores])).toEqual([[105, '2026-11-24', 1]]); // el 1 dic
+    expect(r.repercusion.nuevas.map((n) => [n.marca.valor, n.marca.fecha, n.afectados])).toEqual([[105, '2026-11-24', [{ rm: 105, entrenos: 1 }]]]); // el 1 dic
     expect(hayCambiosFuera(r.repercusion)).toBe(true);
     // Sin guardar la marca, no cambia nada fuera.
     expect(hayCambiosFuera(bien(aplicarEdicion(d, copia, AHORA, { [test]: null })).repercusion)).toBe(false);
@@ -271,7 +282,7 @@ describe('borrar un entreno guardado (4.4.1)', () => {
     expect(hayCambiosFuera(r.repercusion)).toBe(true);
   });
 
-  it('demo: borrar el del 9-dic deja la marca de 125 kg como marca a mano', () => {
+  it('demo: borrar el del 9-dic deja suelta la marca de 125 kg', () => {
     const d = datosDeDemo();
     const id = d.sesiones.find((s) => s.fecha === '2026-12-09')!.id;
     const r = bien(borrarSesion(d, id, AHORA));

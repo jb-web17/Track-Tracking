@@ -185,6 +185,7 @@ const COLUMNAS_CARRERA: DefColumna<FilaSerie<SerieCarrera>>[] = [
   pr(),
   { titulo: c.distancia, formato: FORMATOS.entero, valor: (f) => f.serie.distancia_m },
   { titulo: c.tiempo, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.tiempo_cs, 100) },
+  { titulo: c.objetivo, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.objetivo_cs, 100) },
   { titulo: c.ritmo, formato: FORMATOS.unDecimal, valor: (f) => ritmo(f.serie) },
   { titulo: c.intensidad, formato: FORMATOS.entero, valor: (f) => f.s.bloque?.intensidad_pct ?? null },
   { titulo: c.recuperacion, formato: FORMATOS.entero, valor: (f) => f.serie.recuperacion_s },

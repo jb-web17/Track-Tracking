@@ -2,7 +2,7 @@
 // dicen con palabras y leen de los campos, sin interfaz. Se prueba aparte.
 import { es, IDIOMA } from '../../textos/es';
 import { PREDEFINIDOS } from '../../dominio/catalogo';
-import type { CambioPR, Repercusion } from '../../dominio/edicion';
+import type { CambioPR, EntrenosAfectados, Repercusion } from '../../dominio/edicion';
 import { formatearDiaMes, formatearKg, formatearMarca, formatearMetros, formatearTiempo } from '../../dominio/formato';
 import { horaLocal } from '../../dominio/fechas';
 import { ejercicioDeClave } from '../../dominio/series';
@@ -33,6 +33,10 @@ function lineaPR(p: CambioPR): string {
   return p.esPR ? es.edicion.prGana(ejercicio, fecha, detalle) : es.edicion.prPierde(ejercicio, fecha, detalle);
 }
 
+/** Los entrenos que cambian de RM, una frase por cada RM nuevo. */
+const lineasRM = (afectados: readonly EntrenosAfectados[]): string[] =>
+  afectados.map(({ rm, entrenos }) => (rm === null ? es.edicion.sinRM(entrenos) : es.edicion.otroRM(entrenos, formatearKg(rm))));
+
 /**
  * Lo que un cambio altera fuera del entreno, frase a frase, para la hoja que
  * pide confirmación antes de guardar o borrar (sección 7, regla 5).
@@ -42,20 +46,18 @@ export function lineasRepercusion(r: Repercusion, datos: Pick<Datos, 'ejercicios
   for (const m of r.marcas) {
     const nombre = nombreMarca(m.antes, datos);
     if (m.desenlazada) {
-      lineas.push(es.edicion.marcaAMano(nombre, valorMarca(m.antes)));
-      continue;
-    }
-    if (m.antes.valor !== m.despues.valor) {
+      lineas.push(es.edicion.marcaSuelta(nombre, valorMarca(m.antes)));
+    } else if (m.antes.valor !== m.despues.valor) {
       lineas.push(es.edicion.marcaCambia(nombre, valorMarca(m.antes), valorMarca(m.despues)));
     } else if (m.antes.fecha !== m.despues.fecha && m.despues.fecha) {
       lineas.push(es.edicion.marcaSeMueve(nombre, valorMarca(m.despues), formatearDiaMes(m.despues.fecha)));
     }
-    if (m.posteriores > 0) lineas.push(es.edicion.posteriores(m.posteriores, m.antes.seccion === 'gym', valorMarca(m.despues)));
+    lineas.push(...lineasRM(m.afectados));
   }
-  // Las marcas de tests nuevos solo se avisan si cambian entrenos posteriores.
-  for (const { marca, posteriores } of r.nuevas) {
-    if (posteriores === 0) continue;
-    lineas.push(es.edicion.marcaNueva(nombreMarca(marca, datos), valorMarca(marca), formatearDiaMes(marca.fecha!)), es.edicion.posteriores(posteriores, true, valorMarca(marca)));
+  // Las marcas de tests nuevos solo se avisan si cambian otros entrenos.
+  for (const { marca, afectados } of r.nuevas) {
+    if (afectados.length === 0) continue;
+    lineas.push(es.edicion.marcaNueva(nombreMarca(marca, datos), valorMarca(marca), formatearDiaMes(marca.fecha!)), ...lineasRM(afectados));
   }
   for (const p of r.prs) lineas.push(lineaPR(p));
   return lineas;

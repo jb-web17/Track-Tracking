@@ -40,7 +40,8 @@ const TIPO_DE_ROL: Readonly<Record<string, TipoGym>> = { principal: 'carga', com
  * - `rm_de_id` (su propio `ejercicio_id`) en cada ejercicio de gimnasio de las
  *   sesiones, también en el entreno en curso;
  * - familias de un solo nivel: una variante de una variante pasa a colgar de la base;
- * - cambios del anexo A: cuatro descansos y «Sentadilla» → «Sentadilla a 90°».
+ * - cambios del anexo A: cuatro descansos y «Sentadilla» → «Sentadilla a 90°»;
+ * - fuera `ajustes.objetivos_distancia_cs`: el objetivo de carrera lo pone el usuario (5.2).
  *
  * No toca `actualizado_en`: migrar no es un cambio del usuario. Si lo tocara,
  * al fusionar, una copia vieja recién migrada ganaría a los datos de ahora.
@@ -61,12 +62,15 @@ export const migrar_1_a_2: Migracion = (copia) => {
   const nombreNuevo = 'Sentadilla a 90°';
   const libre = !ejercicios.some((e) => e.id !== 'pre:sentadilla' && typeof e.nombre === 'string' && normalizarNombre(e.nombre) === normalizarNombre(nombreNuevo));
 
+  const sinObjetivos = ({ objetivos_distancia_cs: _o, ...ajustes }: CopiaSinTipo) => ajustes;
+
   return {
     ...copia,
+    ...(esObjeto(copia.ajustes) ? { ajustes: sinObjetivos(copia.ajustes) } : {}),
     ejercicios: cambiarCada(copia.ejercicios, (original) => {
       const { patron: _p, zona: _z, rol, rm_de_id, ...e } = original;
       e.base_id = suBase(e);
-      if (e.tipo === 'gym') {
+      if (e.tipo === 'gym' && !('tipo_gym' in e)) {
         e.tipo_gym = TIPO_DE_ROL[String(rol)] ?? rol; // un rol que no existe lo señalará la validación
         if (e.tipo_gym !== 'transicion') e.rm_propio = e.predefinido !== true && typeof e.base_id === 'string' && rm_de_id !== e.base_id;
       }
@@ -89,11 +93,12 @@ export const migrar_1_a_2: Migracion = (copia) => {
 };
 
 /**
- * Datos con el borrador del esquema 2, que nunca se publicó: aún llevan `rol`.
- * Solo los tiene un navegador de desarrollo que abrió la app el 19 dic 2026.
+ * Datos con un borrador del esquema 2, que nunca se publicó: aún llevan `rol` o
+ * los objetivos por distancia. Solo los tiene un navegador de desarrollo que
+ * abrió la app el 19 dic 2026.
  */
-export function esBorradorDeV2(datos: { ejercicios?: unknown }): boolean {
-  return objetosDe(datos.ejercicios).some((e) => 'rol' in e);
+export function esBorradorDeV2(datos: { ejercicios?: unknown; ajustes?: unknown }): boolean {
+  return objetosDe(datos.ejercicios).some((e) => 'rol' in e) || (esObjeto(datos.ajustes) && 'objetivos_distancia_cs' in datos.ajustes);
 }
 
 /**

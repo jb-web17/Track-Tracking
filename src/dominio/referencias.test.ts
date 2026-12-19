@@ -1,6 +1,6 @@
 import { cargarEjemplo } from './ayuda-pruebas';
 import { calcularPR } from './pr';
-import { epley, iniciosPorSerie, momentoReferencia, objetivoCarrera, pesoPlaneado, redondearA, referenciaVigente, valorDesdeTest } from './referencias';
+import { epley, iniciosPorSerie, momentoReferencia, pesoPlaneado, redondearA, referenciaVigente, valorDesdeTest } from './referencias';
 import { mapearSeries } from './series';
 import type { Referencia, SerieGym, Sesion } from './tipos';
 
@@ -124,35 +124,47 @@ describe('momento de una referencia que viene de una serie: el inicio de su sesi
     expect(prs.has(copia.referencias.find((r) => r.id === 'ref_2dic_10h')!.serie_id!)).toBe(true); // 125 > 120
   });
 
-  it('una marca a mano del 2-dic apuntada hoy sigue usando su creado_en: no cuenta para las 18:00', () => {
-    const { copia, tarde, inicios } = escenario();
-    copia.referencias = copia.referencias.filter((r) => r.id !== 'ref_2dic_10h');
-    const aMano: Referencia = { ...testDeSentadilla(structuredClone(tarde), 130, 'ref_a_mano'), serie_id: null, metodo: 'manual' };
-    expect(momentoReferencia(aMano, inicios)).toBe(HOY);
-    expect(referenciaVigente([...copia.referencias, aMano], 'gym', 'pre:sentadilla', tarde, inicios)?.valor).toBe(120);
+  // --- El RM escrito a mano ---
+
+  /** Un RM de sentadilla escrito a mano con esa fecha, en ese instante. */
+  const aMano = (valor: number, fecha: string | null, creado_en: number): Referencia => ({
+    id: `ref_mano_${valor}`, seccion: 'gym', clave: 'pre:sentadilla', valor, metodo: 'manual', reps_test: null,
+    serie_id: null, origen: 'entreno', fecha, nota: null, creado_en, actualizado_en: creado_en,
+  });
+  const DIA_SIGUIENTE = { fecha: '2026-12-03', inicio_ms: new Date(2026, 11, 3, 18, 0).getTime() };
+
+  /** El RM con el que calculan el entreno de las 10:00 (el del test de 125), el de las 18:00 y el del día siguiente. */
+  function rmDelDia(...marcas: Referencia[]): (number | undefined)[] {
+    const { copia, manana, tarde, inicios } = escenario();
+    const refs = [...copia.referencias, ...marcas];
+    return [manana, tarde, DIA_SIGUIENTE].map((s) => referenciaVigente(refs, 'gym', 'pre:sentadilla', s, inicios)?.valor);
+  }
+
+  it('escrito a mitad del entreno y antes del test: cuenta en ese entreno; después manda el test', () => {
+    const rm = aMano(122, '2026-12-02', A_LAS_10 + 20 * 60_000);
+    expect(rmDelDia(rm)).toEqual([122, 125, 125]);
+    const { copia, test125 } = escenario();
+    expect(calcularPR(copia.sesiones, [...copia.referencias, rm]).has(test125.serie_id!)).toBe(true); // 125 > 122
+  });
+
+  it('escrito después del test: manda en todos los entrenos de ese día y en los siguientes', () => {
+    const rm = aMano(130, '2026-12-02', HOY + 60_000);
+    expect(rmDelDia(rm)).toEqual([130, 130, 130]);
+    const { copia, test125 } = escenario();
+    expect(calcularPR(copia.sesiones, [...copia.referencias, rm]).has(test125.serie_id!)).toBe(false); // 125 < 130
+  });
+
+  it('dos a mano del mismo día: la última que se escribió, aunque sea peor', () => {
+    expect(rmDelDia(aMano(130, '2026-12-02', HOY + 60_000), aMano(128, '2026-12-02', HOY + 120_000))).toEqual([128, 128, 128]);
+  });
+
+  it('con fecha de hoy no cuenta en un entreno del 2-dic; sin fecha, cuenta como la más antigua', () => {
+    expect(rmDelDia(aMano(130, '2026-12-13', HOY))).toEqual([120, 125, 125]);
+    expect(rmDelDia(aMano(130, null, HOY))).toEqual([120, 125, 125]);
   });
 
   it('si la serie de la referencia ya no está, cuenta su creado_en', () => {
     const { test125 } = escenario();
     expect(momentoReferencia(test125, new Map())).toBe(HOY);
-  });
-});
-
-describe('objetivo de carrera (5.2)', () => {
-  const copia = cargarEjemplo();
-  const ref60 = copia.referencias[2]!; // 60|1 = 7,48
-
-  it('test / intensidad, con la referencia de esa distancia y calzado', () => {
-    expect(objetivoCarrera({ objetivo_cs: null, distancia_m: 60, vallas: null }, 85, ref60, copia.ajustes)).toBe(880);
-  });
-
-  it('sin referencia, usa el objetivo por defecto de ajustes', () => {
-    expect(objetivoCarrera({ objetivo_cs: null, distancia_m: 150, vallas: null }, 85, null, copia.ajustes)).toBe(2353);
-    expect(objetivoCarrera({ objetivo_cs: null, distancia_m: 400, vallas: null }, 85, null, copia.ajustes)).toBeNull();
-  });
-
-  it('manda el objetivo manual y las vallas no tienen objetivo', () => {
-    expect(objetivoCarrera({ objetivo_cs: 900, distancia_m: 60, vallas: null }, 85, ref60, copia.ajustes)).toBe(900);
-    expect(objetivoCarrera({ objetivo_cs: null, distancia_m: 60, vallas: { n: 5, altura_mm: 914, separacion_cm: 850 } }, 85, ref60, copia.ajustes)).toBeNull();
   });
 });
