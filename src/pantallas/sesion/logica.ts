@@ -2,10 +2,26 @@
 // cada tarjeta de sección, cómo se describe un PR y la regla de la hoja del
 // título. Se prueba aparte.
 import { es, IDIOMA } from '../../textos/es';
-import { formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
+import { formatearFechaMedia, formatearHora, formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo, mayusculaInicial } from '../../dominio/formato';
 import type { SerieEnContexto } from '../../dominio/series';
 import { progresoSeccion, tituloParecido, type TituloUsado } from '../../dominio/sesion';
-import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert } from '../../dominio/tipos';
+import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from '../../dominio/tipos';
+
+// ---------- Cabecera del entreno (también en Gimnasio) ----------
+
+/** Minutos que enseña la cifra «Duración»: en directo, el reloj; si no, la duración escrita (o `null`, «—»). */
+export function minutosDe(sesion: Sesion, ahora: number, conReloj: boolean): number | null {
+  if (conReloj) return Math.max(0, Math.floor((ahora - sesion.inicio_ms) / 60_000));
+  return sesion.duracion_s === null ? null : Math.round(sesion.duracion_s / 60);
+}
+
+/** «Miércoles, 2 dic», y la hora si no es en directo: «Miércoles, 2 dic · 18:00». */
+export function cuando(sesion: Sesion, enDirecto: boolean): string {
+  const fecha = mayusculaInicial(formatearFechaMedia(sesion.fecha));
+  return enDirecto ? fecha : es.sesion.cabeceraTerminar([fecha, formatearHora(sesion.inicio_ms)]);
+}
+
+// ---------- Tarjetas y PR ----------
 
 export type EstadoTarjeta = 'pendiente' | 'en_curso' | 'hecha';
 

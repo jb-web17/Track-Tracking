@@ -1701,6 +1701,725 @@ button:disabled {
   white-space: nowrap;
 }
 
+/* ---------- Gimnasio ---------- */
+
+.gimnasio-lista {
+  padding: 10px 12px 16px;
+  gap: 12px;
+  border-top: 1px solid var(--linea);
+}
+
+.gimnasio-lista > * {
+  flex-shrink: 0;
+}
+
+.ejercicio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.ejercicio-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ejercicio-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rol {
+  flex-shrink: 0;
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+.rol.complementario {
+  color: #0c447c;
+  background: #e6f1fb;
+}
+
+.rol.transicion {
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.ejercicio-quitar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #888780;
+}
+
+.ejercicio-datos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  font-size: 11.5px;
+  color: var(--suave);
+}
+
+.ejercicio-rm,
+.ejercicio-datos button {
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+.ejercicio-datos button {
+  padding: 6px 10px;
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.ejercicio-vacio {
+  padding: 8px 2px;
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+/* Los rótulos y las series comparten anchos: si cambia uno, cambian los dos. */
+.serie-columnas,
+.serie-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.serie-columnas {
+  padding: 2px 11px 0;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--apagado);
+}
+
+.serie-numero {
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.serie-anterior {
+  width: 58px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.serie-kg {
+  width: 70px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.serie-reps {
+  width: 56px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.serie-check {
+  width: 34px;
+  flex-shrink: 0;
+  margin-left: auto;
+  text-align: center;
+}
+
+.serie {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 8px 10px;
+  scroll-margin: 10px;
+}
+
+.serie-fila .serie-numero {
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.serie-fila .serie-anterior {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.casilla {
+  height: 34px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 9px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--suave);
+  background: #fff;
+}
+
+/* Lo del plan va en gris; lo escrito o lo hecho, en negrita. */
+.casilla.escrita {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.casilla.foco {
+  border: 2px solid var(--acento);
+}
+
+.serie-fila .serie-check {
+  height: 34px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  padding: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #b4b2a9;
+  background: #fff;
+}
+
+.serie-no {
+  flex: 1;
+  font-size: 12.5px;
+  color: #888780;
+}
+
+.serie-debajo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 36px;
+  font-size: 11px;
+  color: var(--suave);
+}
+
+.serie-debajo button {
+  flex-shrink: 0;
+  margin-left: auto;
+  border: none;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.serie-test {
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--morado-texto);
+  background: var(--morado-claro);
+}
+
+.serie.siguiente {
+  box-shadow: 0 0 0 2px var(--acento);
+}
+
+.serie.siguiente .serie-numero {
+  color: var(--acento);
+  background: var(--verde-claro);
+}
+
+.serie.no-realizada {
+  background: var(--fondo);
+}
+
+/* Hecha: verde si cumple el plan, ámbar si no y sin color si no hay con qué comparar. Sin rojo (9.6). */
+.serie.hecha .serie-fila .serie-check {
+  border-color: #5f5e5a;
+  color: #fff;
+  background: #5f5e5a;
+}
+
+.serie.cumple .casilla,
+.serie.cumple .serie-debajo > span:first-child {
+  color: var(--acento-oscuro);
+}
+
+.serie.cumple .serie-numero {
+  color: var(--acento-oscuro);
+  background: var(--verde-claro);
+}
+
+.serie.cumple .serie-fila .serie-check {
+  border-color: var(--acento-oscuro);
+  background: var(--acento-oscuro);
+}
+
+.serie.no-cumple {
+  border-color: var(--ambar-borde);
+}
+
+.serie.no-cumple .casilla,
+.serie.no-cumple .serie-debajo > span:first-child {
+  color: #854f0b;
+}
+
+.serie.no-cumple .serie-numero {
+  color: #854f0b;
+  background: var(--ambar-fondo);
+}
+
+.serie.no-cumple .serie-fila .serie-check {
+  border-color: #854f0b;
+  background: #854f0b;
+}
+
+.ejercicio-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid #f0efe9;
+  font-size: 11.5px;
+  text-align: right;
+  color: var(--suave);
+}
+
+.ejercicio-pie button {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--gris-chip);
+}
+
+.tests-hoy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid #cecbf6;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
+.tests-hoy > strong {
+  font-size: 13.5px;
+  color: var(--morado-texto);
+}
+
+.tests-hoy-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #f0efe9;
+  color: var(--suave);
+}
+
+.tests-hoy-fila strong {
+  color: var(--texto);
+}
+
+.tests-hoy-rm {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--morado-texto);
+}
+
+/* Teclado propio */
+
+.teclado {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f4f3ee;
+  border-top: 1px solid var(--borde);
+  padding: 10px 12px calc(18px + env(safe-area-inset-bottom));
+}
+
+/* Una línea debajo de la otra: con un nombre largo no caben juntas. */
+.teclado-contexto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.teclado-contexto strong {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--texto);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* El hueco de la segunda línea se guarda siempre, para que las teclas no salten de sitio. */
+.teclado-contexto span {
+  min-height: 15px;
+}
+
+.teclado-teclas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.teclado-teclas button {
+  height: 46px;
+  border: none;
+  border-radius: 11px;
+  padding: 0;
+  font-size: 19px;
+  font-weight: 600;
+  background: #fff;
+  touch-action: manipulation;
+}
+
+.teclado-teclas button:active {
+  background: var(--borde-campo);
+}
+
+.teclado-teclas button:disabled {
+  color: var(--borde-fuerte);
+}
+
+.teclado-teclas .especial {
+  background: var(--borde);
+}
+
+.teclado-teclas .avanzar {
+  font-size: 20px;
+  color: #fff;
+  background: var(--acento);
+}
+
+.teclado-teclas .avanzar:active {
+  background: var(--acento-oscuro);
+}
+
+.teclado-teclas .avanzar:disabled {
+  color: #888780;
+  background: var(--borde-campo);
+}
+
+/* Hojas: el plan de una serie, «+ Series» y los tests */
+
+.plan-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.plan-fila .contador {
+  color: var(--texto);
+}
+
+.plan-fila .contador-valor {
+  min-width: 72px;
+}
+
+.plan-nota {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--suave);
+}
+
+.plan-serie {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: #f7f6f2;
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+
+.plan-serie-titulo {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.plan-serie .contador button {
+  border: 1px solid var(--borde-campo);
+  background: #fff;
+}
+
+.plan-serie .opciones button:not([aria-pressed='true']) {
+  background: #fff;
+}
+
+.plan-siguientes {
+  align-self: flex-start;
+  border: 1px solid var(--borde-campo);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5f5e5a;
+  background: #fff;
+}
+
+.plan-siguientes[aria-pressed='true'] {
+  border-color: var(--verde-claro);
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+.plan-vista {
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+/* El RPE de una serie, por tramos de color: suave, medio y duro. */
+.rpe-serie button,
+.rpe-serie button[aria-pressed='true'] {
+  border: 2px solid transparent;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+.rpe-serie .medio,
+.rpe-serie .medio[aria-pressed='true'] {
+  color: var(--ambar-texto);
+  background: var(--ambar-fondo);
+}
+
+.rpe-serie .duro,
+.rpe-serie .duro[aria-pressed='true'] {
+  color: #791f1f;
+  background: #fcebeb;
+}
+
+.rpe-serie button[aria-pressed='true'] {
+  border-color: var(--texto);
+}
+
+.rpe-serie button:disabled {
+  opacity: 0.45;
+}
+
+.boton-test {
+  border: 1px solid #cecbf6;
+  border-radius: 12px;
+  padding: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--morado-texto);
+  background: #fff;
+}
+
+.boton-test[aria-pressed='true'] {
+  background: var(--morado-claro);
+}
+
+.boton-test:disabled {
+  border-color: var(--borde);
+  color: var(--suave);
+}
+
+.enlace-acento {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+.serie-enlaces {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -6px;
+}
+
+.serie-enlaces .boton-texto {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.serie-enlaces .boton-texto:disabled {
+  opacity: 0.45;
+}
+
+.serie-enlaces .peligro {
+  color: var(--rojo);
+}
+
+.test {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 0 8px;
+}
+
+.test-nombre {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.test .opciones button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.test .opciones strong {
+  font-size: 14px;
+}
+
+/* ---------- Descanso y pantalla encendida ---------- */
+
+.descanso {
+  flex-shrink: 0;
+  background: #fff;
+  border-top: 1px solid var(--borde);
+}
+
+.descanso-progreso {
+  height: 3px;
+  background: var(--gris-barra);
+}
+
+.descanso-progreso span {
+  display: block;
+  height: 100%;
+  background: var(--texto);
+}
+
+.descanso-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+}
+
+.descanso-fila button {
+  border: none;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--gris-chip);
+}
+
+.descanso-fila button:disabled {
+  color: var(--apagado);
+}
+
+.descanso-fila .descanso-omitir {
+  color: #fff;
+  background: var(--acento);
+}
+
+.descanso-tiempo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  color: var(--suave);
+}
+
+.descanso-tiempo strong {
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: 0.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.descanso.acabado .descanso-progreso span {
+  background: var(--acento-oscuro);
+}
+
+.descanso.acabado .descanso-tiempo,
+.descanso.acabado .descanso-tiempo strong {
+  color: var(--acento-oscuro);
+}
+
+.opcion-pantalla {
+  width: 100%;
+  text-align: left;
+}
+
+.opcion-pantalla-nombre {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--borde-fuerte);
+}
+
+.interruptor::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+[aria-checked='true'] > .interruptor {
+  background: var(--acento);
+}
+
+[aria-checked='true'] > .interruptor::after {
+  left: 21px;
+}
+
 /* ---------- Tus datos ---------- */
 
 .boton-datos {

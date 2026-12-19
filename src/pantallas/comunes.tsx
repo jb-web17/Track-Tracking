@@ -129,6 +129,18 @@ export function Contador({ nombre, valor, alMover }: PropsContador) {
   );
 }
 
+/** Una cifra de la cabecera de un entreno: «Duración» y, debajo, «32 min». */
+export function Cifra({ nombre, valor, color }: { nombre: string; valor: string; color?: string | undefined }) {
+  return (
+    <div class="sesion-cifra">
+      <span class="sesion-cifra-nombre">{nombre}</span>
+      <span class="sesion-cifra-valor" style={color ? { color } : undefined}>
+        {valor}
+      </span>
+    </div>
+  );
+}
+
 export type Pestana = 'inicio' | 'marcas' | 'resumen';
 
 /** Barra inferior. «Historial» llega en v1.1 (contrato, sección 14): por eso no está. */

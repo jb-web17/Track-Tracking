@@ -14,14 +14,19 @@ import { abiertaInstalada, pedirPersistencia } from '../almacen/persistencia';
 import { guardarEjercicioNuevo } from '../almacen/ejercicios';
 import { borrarEntreno, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoEscritura, type ResultadoTerminarEntreno } from '../almacen/entreno';
 import { aplicarEdicion, borrarSesion, hayCambios, type ResultadoEdicion } from '../dominio/edicion';
+import { ejerciciosGym } from '../dominio/gimnasio';
+import type { EleccionesTest } from '../dominio/marcasDeTest';
 import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
-import { anadirEjercicios, crearBorrador, crearBorradorAPosteriori } from '../dominio/sesion';
+import { anadirEjercicios, crearBorrador, crearBorradorAPosteriori, esAPosteriori } from '../dominio/sesion';
+import { arrancarDescanso, type Descanso } from '../dominio/temporizador';
 import type { Datos, Ejercicio, Fecha, SeccionId, Sesion } from '../dominio/tipos';
 import { Atras, type Capa } from './atras';
 import { AtrasContexto, Navegacion, Provisional, useAhora, useAtras, type Pestana } from './comunes';
+import { BarraDescanso, OpcionPantalla, puedeSeguirEncendida, usePantallaEncendida, useVibrarAlAcabar } from './descanso';
 import { Ejercicios } from './ejercicios/Ejercicios';
 import type { Filtro } from './ejercicios/logica';
+import { Gimnasio, type Escritos } from './gimnasio/Gimnasio';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
@@ -93,12 +98,12 @@ type Entreno = 'sesion' | 'editar';
 
 type Ruta =
   | { nombre: Pestana }
-  | { nombre: 'sesion' }
-  /** Modo edición de un entreno guardado (4.4.1). */
-  | { nombre: 'editar' }
+  /** `editar`: modo edición de un entreno guardado (4.4.1). `soloTerminar`: «Terminar entreno», abierto desde Gimnasio. */
+  | { nombre: Entreno; soloTerminar?: boolean }
+  | { nombre: 'gimnasio'; entreno: Entreno }
   | { nombre: 'datos' }
   /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió. */
-  | { nombre: 'ejercicios'; filtro: Filtro; entreno: Entreno; debajo: Capa | null }
+  | { nombre: 'ejercicios'; filtro: Filtro; entreno: Entreno; debajo: Capa | null; desdeGimnasio: boolean }
   /** Una pantalla aún sin construir; al volver se regresa a `volverA`. */
   | { nombre: 'provisional'; titulo: string; volverA: Entreno };
 
@@ -136,6 +141,23 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   edicionRef.current = edicion;
   /** «Atrás» quiso salir de la edición con cambios sin guardar: se enseña «¿Salir sin guardar?» (sin entrada en el historial). */
   const [preguntaSalir, setPreguntaSalir] = useState(false);
+
+  // Del entreno en curso, sin guardarse: el descanso entre series y la pantalla encendida (4.4).
+  const [descanso, setDescanso] = useState<Descanso | null>(null);
+  const [encendida, setEncendida] = useState(false);
+  useVibrarAlAcabar(descanso);
+  usePantallaEncendida(encendida);
+  // De Gimnasio: lo escrito sin confirmar y desde qué ejercicio son recién añadidos (se abre solo su «+ Series»).
+  const [escritos, setEscritos] = useState<Escritos>({});
+  const nuevosDesde = useRef<number | null>(null);
+
+  /** Lo que no se guarda de un entreno se olvida al guardarlo, al descartarlo o al importar. */
+  const olvidarEntreno = () => {
+    setDescanso(null);
+    setEncendida(false);
+    setEscritos({});
+    nuevosDesde.current = null;
+  };
 
   /** Abre una pantalla con su entrada en el historial; «atrás» vuelve a `anterior`. Desde una hoja, ocupa la entrada de la hoja. */
   const abrirPantalla = (r: Ruta, anterior: Ruta = { nombre: 'inicio' }, extra: Partial<Capa> = {}) => {
@@ -251,9 +273,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const accionesEdicion: AccionesEdicion | undefined = edicion
     ? {
         original: edicion.original,
-        preparar: (accion) =>
-          accion === 'guardar' ? aplicarEdicion(datos, edicion.copia, Date.now()) : borrarSesion(datos, edicion.original.id, Date.now()),
-        guardar: () => escribirEdicion(() => guardarEdicion(almacen, edicion.copia, Date.now())),
+        preparar: (accion, elecciones) =>
+          accion === 'guardar' ? aplicarEdicion(datos, edicion.copia, Date.now(), elecciones) : borrarSesion(datos, edicion.original.id, Date.now()),
+        guardar: (elecciones) => escribirEdicion(() => guardarEdicion(almacen, edicion.copia, Date.now(), elecciones)),
         borrar: () => escribirEdicion(() => borrarEntreno(almacen, edicion.original.id, Date.now())),
         preguntaSalir,
         alCerrarPregunta: () => setPreguntaSalir(false),
@@ -275,8 +297,13 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const cambiarEdicion = (cambio: (s: Sesion) => Sesion) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e));
   const cambiarEntreno: Record<Entreno, (cambio: (s: Sesion) => Sesion) => void> = { sesion: cambiarBorrador, editar: cambiarEdicion };
 
-  const abrirLista = (filtro: Filtro, entreno: Entreno) =>
-    abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba }, { nombre: entreno });
+  const abrirLista = (filtro: Filtro, entreno: Entreno, desdeGimnasio = false) =>
+    abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba, desdeGimnasio }, desdeGimnasio ? { nombre: 'gimnasio', entreno } : { nombre: entreno });
+
+  const anadirAlEntreno = (entreno: Entreno, sesion: Sesion, nuevos: Ejercicio[]) => {
+    if (nuevosDesde.current === null && nuevos.some((e) => e.tipo === 'gym')) nuevosDesde.current = ejerciciosGym(sesion).length;
+    cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos));
+  };
 
   /** Guarda un ejercicio nuevo en el catálogo. Se queda aunque luego se descarte el entreno. */
   const crearEjercicio = async (ejercicio: Ejercicio): Promise<ResultadoEscritura> => {
@@ -290,12 +317,13 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     }
   };
 
-  const terminar = async (): Promise<ResultadoTerminarEntreno> => {
+  const terminar = async (elecciones: EleccionesTest): Promise<ResultadoTerminarEntreno> => {
     const actual = borradorRef.current;
     if (!actual) return { ok: false, error: es.guardar.yaGuardada };
     await auto.vaciar();
-    const r = await terminarEntreno(almacen, actual, Date.now());
+    const r = await terminarEntreno(almacen, actual, Date.now(), elecciones);
     if (r.ok) {
+      olvidarEntreno();
       setDatos(r.datos);
       ponerBorrador(null); // con el primer entreno guardado, terminarEntreno pide la persistencia
     }
@@ -308,6 +336,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     // Primero se escribe lo pendiente: así ninguna escritura tardía resucita el borrador.
     await auto.vaciar();
     await almacen.borrarBorrador(actual.id);
+    olvidarEntreno();
     ponerBorrador(null);
     setDatos((d) => ({ ...d, sesiones: d.sesiones.filter((s) => s.id !== actual.id) }));
   };
@@ -362,6 +391,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
       try {
         const abierta = await arrancar(almacen, Date.now());
         if (abierta.ok) {
+          olvidarEntreno();
           setDatos(abierta.datos);
           ponerBorrador(abierta.borrador);
         }
@@ -389,8 +419,14 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setRuta({ nombre: p });
   };
   const volver = () => atras.atras();
-  const abrirProvisional = (titulo: string, volverA: Entreno) =>
-    abrirPantalla({ nombre: 'provisional', titulo, volverA }, { nombre: volverA });
+  /** Tocar la tarjeta de una sección. De momento solo Gimnasio tiene pantalla. */
+  const abrirSeccion = (tipo: SeccionId, entreno: Entreno) =>
+    abrirPantalla(tipo === 'gym' ? { nombre: 'gimnasio', entreno } : { nombre: 'provisional', titulo: es.secciones[tipo], volverA: entreno }, { nombre: entreno });
+
+  // El descanso y la pantalla encendida solo tienen sentido en directo (4.4.1).
+  const enDirecto = borrador !== null && !esAPosteriori(borrador);
+  const barraDescanso = enDirecto && descanso ? <BarraDescanso descanso={descanso} alCambiar={setDescanso} /> : null;
+  const opcionPantalla = enDirecto && puedeSeguirEncendida() ? <OpcionPantalla activa={encendida} alCambiar={setEncendida} /> : null;
 
   let pantalla;
   let pestana: Pestana | null = null;
@@ -452,8 +488,11 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           alCambiar={cambiarBorrador}
           alTerminar={terminar}
           alDescartar={descartar}
-          alAbrirSeccion={(tipo: SeccionId) => abrirProvisional(es.secciones[tipo], 'sesion')}
+          alAbrirSeccion={(tipo: SeccionId) => abrirSeccion(tipo, 'sesion')}
           alAnadirEjercicio={() => abrirLista('todos', 'sesion')}
+          soloTerminar={ruta.soloTerminar}
+          descanso={barraDescanso}
+          opciones={opcionPantalla}
         />
       );
       break;
@@ -468,22 +507,52 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           ahora={ahora}
           guardado="guardado"
           alCambiar={cambiarEdicion}
-          alAbrirSeccion={(tipo: SeccionId) => abrirProvisional(es.secciones[tipo], 'editar')}
+          alAbrirSeccion={(tipo: SeccionId) => abrirSeccion(tipo, 'editar')}
           alAnadirEjercicio={() => abrirLista('todos', 'editar')}
+          soloTerminar={ruta.soloTerminar}
         />
       );
       break;
+    case 'gimnasio': {
+      const { entreno } = ruta;
+      const editando = entreno === 'editar';
+      const sesion = editando ? edicion?.copia : borrador;
+      pantalla = sesion && (
+        <Gimnasio
+          sesion={sesion}
+          editando={editando}
+          datos={datos}
+          ahora={ahora}
+          escritos={escritos}
+          alEscribir={(serieId, escrito) => setEscritos((e) => ({ ...e, [serieId]: escrito }))}
+          nuevosDesde={nuevosDesde.current}
+          alVerNuevos={() => {
+            nuevosDesde.current = null;
+          }}
+          alCambiar={cambiarEntreno[entreno]}
+          alDescansar={(segundos) => {
+            if (!editando && enDirecto) setDescanso(arrancarDescanso(segundos, Date.now()));
+          }}
+          alAnadirEjercicio={() => abrirLista('gym', entreno, true)}
+          alTerminar={() => abrirPantalla({ nombre: entreno, soloTerminar: true }, { nombre: 'gimnasio', entreno })}
+          descanso={editando ? null : barraDescanso}
+          opciones={editando ? null : opcionPantalla}
+        />
+      );
+      break;
+    }
     case 'ejercicios': {
-      const { entreno, filtro, debajo } = ruta;
+      const { entreno, filtro, debajo, desdeGimnasio } = ruta;
       const sesion = entreno === 'editar' ? edicion?.copia : borrador;
       pantalla = sesion && (
         <Ejercicios
           ejercicios={datos.ejercicios}
           sesion={sesion}
           filtroInicial={filtro}
-          alAnadir={(nuevos) => cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos))}
+          alAnadir={(nuevos) => anadirAlEntreno(entreno, sesion, nuevos)}
           alCrear={crearEjercicio}
           alVolverAlEntreno={() => atras.volverA(debajo)}
+          desdeGimnasio={desdeGimnasio}
         />
       );
       break;

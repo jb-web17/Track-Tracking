@@ -24,11 +24,12 @@ interface Props {
   alAnadir: (ejercicios: Ejercicio[]) => void;
   /** Guarda el ejercicio nuevo en el catálogo. */
   alCrear: (ejercicio: Ejercicio) => Promise<ResultadoEscritura>;
-  /** «Volver a la sesión»: quita de una vez la hoja y la lista. */
+  /** «Volver a la sesión» o «Volver a Gimnasio», según desde dónde se abrió: quita de una vez la hoja y la lista. */
   alVolverAlEntreno: () => void;
+  desdeGimnasio: boolean;
 }
 
-export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrear, alVolverAlEntreno }: Props) {
+export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrear, alVolverAlEntreno, desdeGimnasio }: Props) {
   const atras = useAtras();
   const [lista, setLista] = useState<EstadoLista>({ filtro: filtroInicial, busqueda: '', abiertas: new Set(), marcados: [], aviso: null });
   const [form, setForm] = useState<FormularioEjercicio>(FORMULARIO_VACIO);
@@ -135,7 +136,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
             ))}
           </div>
           <button class="boton boton-acento" onClick={alVolverAlEntreno}>
-            {es.ejercicios.anadido.volver}
+            {desdeGimnasio ? es.ejercicios.anadido.volverAGimnasio : es.ejercicios.anadido.volver}
           </button>
           <button class="boton boton-borde" onClick={anadidos.cerrar}>
             {es.ejercicios.anadido.seguir}

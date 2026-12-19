@@ -10,13 +10,15 @@
 // La vista «Terminar» y cada hoja tienen su entrada en el historial: «atrás»
 // las cierra (atras.ts). En modo edición con cambios sin guardar, «atrás» desde
 // el panel pregunta «¿Salir sin guardar?».
+import type { ComponentChildren } from 'preact';
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { ResultadoTerminarEntreno } from '../../almacen/entreno';
 import { normalizarNombre } from '../../dominio/catalogo';
 import { hayCambios, hayCambiosFuera, type ResultadoEdicion } from '../../dominio/edicion';
 import { esFechaValida, horaLocal, instanteLocal } from '../../dominio/fechas';
-import { formatearEntero, formatearFechaMedia, formatearHace, formatearHora, formatearMinutos, mayusculaInicial } from '../../dominio/formato';
+import { formatearEntero, formatearFechaMedia, formatearHace, formatearMinutos } from '../../dominio/formato';
+import { testsSinMarca, type EleccionesTest, type TestSinMarca } from '../../dominio/marcasDeTest';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { seriesDeSesion } from '../../dominio/series';
 import {
@@ -32,9 +34,10 @@ import {
 } from '../../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../dominio/tipos';
 import type { Capa } from '../atras';
-import { COLOR_SECCION, Hoja, useAtras, useHojas } from '../comunes';
+import { Cifra, COLOR_SECCION, Hoja, useAtras, useHojas } from '../comunes';
 import { leerHora, leerMinutos, lineaSemanaNueva, lineasRepercusion, valorHora, valorMinutos } from './edicion';
-import { describirPR, escribirTitulo, estadoDeSeccion, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
+import { HojaTests } from './HojaTests';
+import { cuando, describirPR, escribirTitulo, estadoDeSeccion, minutosDe, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
 
 export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
 
@@ -42,9 +45,9 @@ export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
 export interface AccionesEdicion {
   /** La versión guardada: con ella se sabe si hay cambios sin guardar. */
   original: TipoSesion;
-  /** Lo que haría guardar o borrar, sin escribir nada: para avisar antes (sección 7, regla 5). */
-  preparar: (accion: 'guardar' | 'borrar') => ResultadoEdicion;
-  guardar: () => Promise<ResultadoEdicion>;
+  /** Lo que haría guardar o borrar, sin escribir nada: para avisar antes (sección 7, regla 5). Las elecciones, solo al guardar. */
+  preparar: (accion: 'guardar' | 'borrar', elecciones?: EleccionesTest) => ResultadoEdicion;
+  guardar: (elecciones: EleccionesTest) => Promise<ResultadoEdicion>;
   borrar: () => Promise<ResultadoEdicion>;
   /**
    * «Atrás» quiso salir con cambios sin guardar y el navegador ya retrocedió:
@@ -64,10 +67,16 @@ interface Props {
   ahora: number;
   guardado: EstadoGuardado;
   alCambiar: (cambio: (s: TipoSesion) => TipoSesion) => void;
-  alTerminar?: () => Promise<ResultadoTerminarEntreno>;
+  alTerminar?: (elecciones: EleccionesTest) => Promise<ResultadoTerminarEntreno>;
   alDescartar?: () => Promise<void>;
   alAbrirSeccion: (tipo: SeccionId) => void;
   alAnadirEjercicio: () => void;
+  /** Se abre en «Terminar entreno», porque viene de Gimnasio: «atrás» vuelve allí, no al panel. */
+  soloTerminar?: boolean | undefined;
+  /** La barra de descanso, si está en marcha. */
+  descanso?: ComponentChildren;
+  /** «Mantener la pantalla encendida», si se puede. */
+  opciones?: ComponentChildren;
 }
 
 type Fin =
@@ -76,17 +85,15 @@ type Fin =
   | { modo: 'borrado'; titulo: string; fecha: Fecha };
 
 /** `salir`: «¿Salir sin guardar?» abierta con el enlace «Descartar cambios» (con entrada). La que abre «atrás» la decide App. */
-type HojaSesion = { tipo: 'titulo' | 'descartar' | 'salir' } | { tipo: 'borrar' | 'confirmar'; lineas: string[] };
-
-/** Minutos que enseña la cifra «Duración»: en directo, el reloj; si no, la duración escrita (o `null`, «—»). */
-function minutosDe(sesion: TipoSesion, ahora: number, conReloj: boolean): number | null {
-  if (conReloj) return Math.max(0, Math.floor((ahora - sesion.inicio_ms) / 60_000));
-  return sesion.duracion_s === null ? null : Math.round(sesion.duracion_s / 60);
-}
+type HojaSesion =
+  | { tipo: 'titulo' | 'descartar' | 'salir' }
+  | { tipo: 'borrar'; lineas: string[] }
+  | { tipo: 'tests'; tests: TestSinMarca[] }
+  | { tipo: 'confirmar'; lineas: string[]; elecciones: EleccionesTest };
 
 export function Sesion(props: Props) {
   const { sesion, datos, hoy, ahora, edicion } = props;
-  const [vista, setVista] = useState<'panel' | 'terminar'>('panel');
+  const [vista, setVista] = useState<'panel' | 'terminar'>(props.soloTerminar ? 'terminar' : 'panel');
   const hojas = useHojas<HojaSesion>();
   const { hoja } = hojas;
   const [fin, setFin] = useState<Fin | null>(null);
@@ -139,34 +146,48 @@ export function Sesion(props: Props) {
     else atras.volverAlInicio();
   };
 
-  const terminar = async () => {
+  /** Un error se enseña en «Terminar»: si había una hoja encima, se cierra. */
+  const fallar = (mensaje: string) => {
+    hojas.cerrar();
+    setError(mensaje);
+  };
+
+  /** «Guardar entreno» y «Guardar cambios». Si hay tests sin su marca, primero se elige cuál se guarda (4.6). */
+  const pedirGuardar = () => {
+    if (edicion && !cambiada) return atras.volverAlInicio();
+    const tests = testsSinMarca(sesion, datos.referencias);
+    if (tests.length > 0) hojas.abrir({ tipo: 'tests', tests });
+    else guardar({});
+  };
+  const guardar = (elecciones: EleccionesTest) => void (edicion ? guardarEdicion(elecciones, false) : terminar(elecciones));
+
+  const terminar = async (elecciones: EleccionesTest) => {
     if (!props.alTerminar) return;
     setError(null);
     setOcupado(true);
-    const r = await props.alTerminar();
+    const r = await props.alTerminar(elecciones);
     setOcupado(false);
-    if (!r.ok) return setError(r.error);
+    if (!r.ok) return fallar(r.error);
     acabar({ modo: 'guardado', sesion: r.sesion, prs: r.prsDeLaSesion, lineas: soloTextos([lineaSemanaNueva(r.semanaNueva)]) });
   };
 
   /** «Guardar cambios»: si cambia algo fuera del entreno, se enseña y se pide confirmación (sección 7, regla 5). */
-  const guardarEdicion = async (confirmado: boolean) => {
+  const guardarEdicion = async (elecciones: EleccionesTest, confirmado: boolean) => {
     if (!edicion) return;
-    if (!cambiada) return atras.volverAlInicio();
     setError(null);
     if (!confirmado) {
-      const previa = edicion.preparar('guardar');
-      if (!previa.ok) return setError(previa.error);
-      if (hayCambiosFuera(previa.repercusion)) return hojas.abrir({ tipo: 'confirmar', lineas: lineasRepercusion(previa.repercusion, datos) });
+      const previa = edicion.preparar('guardar', elecciones);
+      if (!previa.ok) return fallar(previa.error);
+      if (hayCambiosFuera(previa.repercusion)) {
+        const confirmar: HojaSesion = { tipo: 'confirmar', lineas: lineasRepercusion(previa.repercusion, datos), elecciones };
+        return hoja ? hojas.cambiar(confirmar) : hojas.abrir(confirmar); // ocupa la entrada de la hoja de los tests
+      }
     }
     // La hoja «Sí, guardar» sigue a la vista mientras se escribe; si falla, se cierra y se ve el error.
     setOcupado(true);
-    const r = await edicion.guardar();
+    const r = await edicion.guardar(elecciones);
     setOcupado(false);
-    if (!r.ok) {
-      hojas.cerrar();
-      return setError(r.error);
-    }
+    if (!r.ok) return fallar(r.error);
     const prs = r.sesion ? seriesDeSesion(r.sesion).filter((c) => c.serie.pr).map((c) => c.serie.id) : [];
     acabar({ modo: 'editado', sesion: r.sesion ?? sesion, prs, lineas: soloTextos([lineaSemanaNueva(r.repercusion.semanaNueva)]) });
   };
@@ -184,10 +205,7 @@ export function Sesion(props: Props) {
     setOcupado(true);
     const r = await edicion.borrar();
     setOcupado(false);
-    if (!r.ok) {
-      hojas.cerrar();
-      return setError(r.error);
-    }
+    if (!r.ok) return fallar(r.error);
     acabar({ modo: 'borrado', titulo, fecha });
   };
 
@@ -226,7 +244,7 @@ export function Sesion(props: Props) {
           alElegirTitulo={abrirTitulo}
           alPedirDescartar={pedirDescartar}
           alPedirBorrar={pedirBorrar}
-          alGuardar={() => void (edicion ? guardarEdicion(false) : terminar())}
+          alGuardar={pedirGuardar}
         />
       )}
 
@@ -278,6 +296,16 @@ export function Sesion(props: Props) {
         </Hoja>
       )}
 
+      {hoja?.tipo === 'tests' && (
+        <HojaTests
+          tests={hoja.tests}
+          boton={ocupado ? es.sesion.guardandoEntreno : edicion ? es.edicion.guardarCambios : es.sesion.guardar}
+          ocupado={ocupado}
+          alGuardar={guardar}
+          alCerrar={cerrarHoja}
+        />
+      )}
+
       {hoja?.tipo === 'confirmar' && (
         <Hoja titulo={es.edicion.hojaConfirmar.titulo} sub={es.edicion.hojaConfirmar.sub} alCerrar={cerrarHoja} sinCruz>
           {hoja.lineas.map((l) => (
@@ -285,7 +313,7 @@ export function Sesion(props: Props) {
               {l}
             </p>
           ))}
-          <button class="boton boton-acento" disabled={ocupado} onClick={() => void guardarEdicion(true)}>
+          <button class="boton boton-acento" disabled={ocupado} onClick={() => void guardarEdicion(hoja.elecciones, true)}>
             {es.edicion.hojaConfirmar.guardar}
           </button>
           <button class="boton boton-borde" disabled={ocupado} onClick={cerrarHoja}>
@@ -298,12 +326,6 @@ export function Sesion(props: Props) {
 }
 
 const soloTextos = (l: (string | null)[]): string[] => l.filter((x): x is string => x !== null);
-
-/** «Miércoles, 2 dic», y la hora si no es en directo: «Miércoles, 2 dic · 18:00». */
-function cuando(sesion: TipoSesion, enDirecto: boolean): string {
-  const fecha = mayusculaInicial(formatearFechaMedia(sesion.fecha));
-  return enDirecto ? fecha : es.sesion.cabeceraTerminar([fecha, formatearHora(sesion.inicio_ms)]);
-}
 
 // ---------- Panel del entreno ----------
 
@@ -412,8 +434,11 @@ function Panel(p: PropsPanel) {
             <span class="vacia-texto">{es.sesion.vaciaSub}</span>
           </div>
         )}
+
+        {p.opciones}
       </div>
 
+      {p.descanso}
       <div class="pie">
         <button class="boton boton-borde" onClick={alAnadirEjercicio}>
           {es.sesion.anadirEjercicio}
@@ -422,17 +447,6 @@ function Panel(p: PropsPanel) {
           {edicion ? es.edicion.terminarEdicion : es.sesion.terminar}
         </button>
       </div>
-    </div>
-  );
-}
-
-function Cifra({ nombre, valor, color }: { nombre: string; valor: string; color?: string | undefined }) {
-  return (
-    <div class="sesion-cifra">
-      <span class="sesion-cifra-nombre">{nombre}</span>
-      <span class="sesion-cifra-valor" style={color ? { color } : undefined}>
-        {valor}
-      </span>
     </div>
   );
 }

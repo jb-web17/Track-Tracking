@@ -52,6 +52,11 @@ export function lineasRepercusion(r: Repercusion, datos: Pick<Datos, 'ejercicios
     }
     if (m.posteriores > 0) lineas.push(es.edicion.posteriores(m.posteriores, m.antes.seccion === 'gym', valorMarca(m.despues)));
   }
+  // Las marcas de tests nuevos solo se avisan si cambian entrenos posteriores.
+  for (const { marca, posteriores } of r.nuevas) {
+    if (posteriores === 0) continue;
+    lineas.push(es.edicion.marcaNueva(nombreMarca(marca, datos), valorMarca(marca), formatearDiaMes(marca.fecha!)), es.edicion.posteriores(posteriores, true, valorMarca(marca)));
+  }
   for (const p of r.prs) lineas.push(lineaPR(p));
   return lineas;
 }

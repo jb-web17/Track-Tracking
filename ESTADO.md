@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan las cinco pantallas de sección, Marcas y Resumen. En `v1/dominio`, sin publicar, los datos ya usan el esquema 2 (apartado 1.11) y están la lista de ejercicios y crear ejercicio (1.12).
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno de gimnasio completo: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12) y Gimnasio (1.13). Faltan las otras cuatro secciones, Marcas y Resumen.
 
 ---
 
@@ -252,37 +252,47 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - «Partir de un ejercicio existente» copia el tipo y los ajustes. La variante cuelga del principal de la familia.
 - Se guarda en tu lista aunque luego descartes el entreno. Los de gimnasio vuelven a la lista ya marcados.
 
-**En el entreno,** un ejercicio recién añadido no tiene series todavía: se ponen en la pantalla de Gimnasio, que es lo siguiente. Mientras, su sección sale «En curso» aunque lo demás esté hecho.
+**En el entreno,** un ejercicio recién añadido no tiene series: se ponen en Gimnasio (apartado 1.13). Mientras no las tenga, su sección sale «En curso» aunque lo demás esté hecho.
 
 **Pruebas:** `ejercicios.test.ts` (dominio y almacén), `pantallas/ejercicios/logica.test.ts`, y casos nuevos en `sesion.test.ts`, `atras.test.ts` (volver de una vez a una pantalla) y `sesion/logica.test.ts`. El ejemplo no trae familias ni ejercicios propios: las pruebas los forman dentro, a partir de los ejercicios del ejemplo.
 
 **Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso.
 
-### 1.13 Gimnasio: la lógica, sin pantalla todavía (a medias)
+### 1.13 Gimnasio, descanso y tests al terminar (sin publicar)
 
-- El commit que añade este apartado: «Lógica de Gimnasio, temporizador y marcas de los tests, con pruebas (sin pantalla)»
+- `ae1c0d1` Lógica de Gimnasio, temporizador y marcas de los tests, con pruebas (sin pantalla)
+- El commit que añade este apartado: «Pantalla Gimnasio con su teclado, descanso común y guardar los tests al terminar»
 
-**En la app no se nota nada todavía:** «Gimnasio» sigue «En construcción». Está hecho y probado:
-- **Series** (`gimnasio.ts`): planear, insertar, confirmar, deshacer, RPE, test, quitar ejercicios, descanso, volumen, % medio y si la serie cumple el plan.
-- **Descanso** (`temporizador.ts`): cuenta con la hora de fin.
-- **Tests** (`marcasDeTest.ts`, `edicion.ts` y `almacen/entreno.ts`): terminar o guardar una edición puede crear las marcas elegidas en la misma transacción. La pantalla aún no las pide, así que no se crea ninguna.
+**Cómo se llega:** en el entreno, toca la tarjeta «Gimnasio». Funciona en directo, a posteriori y al editar un entreno guardado.
 
-**Falta, en este orden:**
-1. Las frases de las marcas nuevas en `lineasRepercusion` (`repercusion.nuevas`), para avisar de los entrenos posteriores que cambian.
-2. La lógica del teclado, con pruebas.
-3. La pantalla Gimnasio, con sus hojas y la barra de descanso (el temporizador vive en `App.tsx`, para que siga al cambiar de pantalla).
-4. La hoja «Guardar tus tests en Marcas» en Sesión.
-5. Vibración y pantalla encendida.
-6. Probarlo en el navegador y borrar `PROPUESTA.md`, que hasta entonces es la guía (apartados 1.3 a 1.5, 4 y 5).
+**La pantalla:**
+- Una tarjeta por ejercicio, con su RM, su descanso y la columna de la semana anterior.
+- **✓ confirma la serie con el plan.** En una serie hecha, la devuelve a pendiente con sus números, para corregirla.
+- **Tocar los kg o las reps** abre un teclado propio. Al confirmar, salta a la serie siguiente.
+- **Tocar el número** abre el menú: plan, RPE, test, insertar, no realizada, eliminar.
+- **Un ejercicio recién añadido** abre solo su hoja «+ Series». Si son varios, uno detrás de otro.
+- Verde si la serie cumple el plan y ámbar si no. Sin color si no hay con qué comparar (un % sin RM).
+
+**El descanso:**
+- Empieza al confirmar una serie, se ve en Gimnasio y en Sesión, y cuenta con la hora de fin.
+- Al acabar, el móvil vibra si la app está en pantalla.
+- «Mantener la pantalla encendida» es una opción de cada entreno, apagada de partida.
+- Solo en directo: no sale a posteriori ni al editar. No se guarda.
+
+**Los tests:** al guardar, si hay tests sin su marca, sale «Guardar tus tests en Marcas»: real, estimada (marcada de partida) o no guardar. Al editar un entreno pasado, avisa de los entrenos posteriores que calcularán con la marca nueva.
+
+**Pruebas:** `gimnasio.test.ts`, `marcasDeTest.test.ts` y `temporizador.test.ts` (dominio); `teclado.test.ts` y `logica.test.ts` (`pantallas/gimnasio/`); y casos nuevos en `edicion.test.ts` (dominio y pantalla) y `almacen/entreno.test.ts`.
+
+**Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba, y el «atrás» con el teclado, las hojas y la pantalla final. Falta en el móvil (sección 4, «Sin comprobar»).
 
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
-**En construcción: Gimnasio (punto 2),** con las respuestas del usuario del 19 dic ya puestas en `PROPUESTA.md`. Cada paso lleva su commit:
+**El encargo del 19 dic.** Cada paso lleva su commit:
 1. Contrato y esquema 2: **hecho** (apartado 1.11).
 2. Lista de ejercicios y crear ejercicio: **hecho** (apartado 1.12).
-3. Gimnasio, temporizador de descanso común y guardar los tests al terminar: **a medias**. Está la lógica; faltan las pantallas (apartado 1.13).
+3. Gimnasio, temporizador de descanso común y guardar los tests al terminar: **hecho** (apartado 1.13).
 4. Cambiar de mes en Inicio deslizando sobre el calendario (petición del 19 dic). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
 
 **Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales.
@@ -291,10 +301,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 1. **Lista de ejercicios y crear ejercicio:** hecho (apartado 1.12). Es la puerta de todas las secciones.
    - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
-2. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
-   - El temporizador aún no existe. Según el contrato (4.4), es de la sesión, no de cada pantalla.
-   - Va primero porque es la sección que más lógica ya hecha usa: peso planeado por %, test que crea una marca y Epley.
-3. **Pantalla mínima de Marcas:** lista por sección y alta a mano de marcas previas.
+2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
+3. **Pantalla mínima de Marcas,** el bloque siguiente: lista por sección y alta a mano de marcas previas.
    - No está en el boceto. **Hay que enseñar una propuesta antes de construirla** (contrato, sección 16).
    - La adelanto respecto a lo que propuse el 13 dic: sin ella no hay forma de escribir tu RM, y los pesos por % de Gimnasio salen «—» hasta que hagas un test.
 4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
@@ -369,6 +377,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Deshacer una serie de test** para corregirla no le quita la marca de test. Si se la quitara, al editar un entreno su marca se quedaría suelta.
     - **Dos tests del mismo ejercicio en un entreno:** la marca vigente es la mejor (añadido al contrato, 4.6).
     - **Un test necesita kg:** con peso corporal (0 kg) no se puede marcar.
+16. **Gimnasio (pantalla),** lo que añadí yo a lo aprobado:
+    - **«Descanso 3:00» con palabras,** en vez del reloj ⏱ del boceto, que en el móvil sale como emoji.
+    - **Las dos líneas del teclado** van una debajo de la otra: con un nombre largo no caben juntas.
+    - **En una serie «No realizada»,** tocar la × la deja otra vez pendiente. En el boceto no hacía nada.
+    - **Con 0 reps,** el ✓ del teclado se apaga.
+    - **Corregir una serie** y volver a confirmarla empieza el descanso otra vez: la app no sabe si la has repetido.
+    - **Lo escrito sin confirmar** se conserva al ir a otra pantalla y volver, pero no al cerrar la app.
+    - **Test con «No guardar»:** la pregunta vuelve a salir si editas ese entreno y cambias algo.
 
 ---
 
@@ -377,10 +393,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 ### Fallos y límites conocidos
 
 - **Segundo «atrás» con «¿Salir sin guardar?» abierta:** sale de la app y se pierden los cambios sin guardar. Es lo acordado: no se apila nada sin un toque, para que Chrome no se salte la entrada. Si molesta, la alternativa es apilar una entrada de guarda con el primer cambio (que también es un toque).
-- **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
+- **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, salvo una: la hoja «+ Series» que se abre sola con un ejercicio recién añadido. Si haces el gesto antes de tocar nada en ella, Chrome puede llevarte a Sesión en vez de dejarte en Gimnasio. No se pierde nada. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** las series no se pueden apuntar ni editar. Las secciones, Marcas y Resumen dicen «En construcción».
+- **Pantallas sin hacer:** Carrera, Saltos, Lanzamientos, Marcas y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
+- **Las marcas de los tests se guardan, pero aún no se ven** en ningún sitio aparte del Excel, ni se pueden corregir. Es el bloque siguiente.
+- **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
 - **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
@@ -442,6 +460,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Sin comprobar
 
+- **Gimnasio en un móvil real:** la vibración, la pantalla encendida, la vuelta tras un minuto bloqueado y el gesto «atrás» con el teclado y las hojas (sección 5, «Gimnasio»).
 - **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
 - **Actualización de la app instalada** a una versión nueva.
@@ -462,7 +481,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  33 passed (33)` y `Tests  424 passed (424)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  35 passed (35)` y `Tests  443 passed (443)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -472,7 +491,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 424 pruebas en 33 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 83 y textos 5.
+- 443 pruebas en 35 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 102 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -520,6 +539,16 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 9. **Recargar dentro:** en la vista «Terminar edición», recarga (F5): arranca en Inicio. Un solo «atrás» sale de la app.
 10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
 11. **Lista de ejercicios:** en «+ Añadir ejercicio» → «+ Crear ejercicio nuevo», escribe un nombre y ve «atrás»: vuelves a la lista. Entra otra vez: el nombre sigue ahí. Al añadir un ejercicio, «Volver a la sesión» va al entreno de una vez, y el siguiente «atrás», a Inicio.
+12. **Gimnasio:** con el teclado o una hoja abiertos, «atrás» los cierra y sigues en Gimnasio. Otro «atrás» va a Sesión. «Terminar entreno» desde Gimnasio y «atrás»: vuelves a Gimnasio.
+
+**Gimnasio, con `demo_corta.json` importada:**
+1. «Iniciar entreno» → «Gimnasio» → marca «Sentadilla a 90°» y «Remo sentado» → «Añadir» → «Volver a la sesión» → toca «Gimnasio».
+2. Se abre sola «Series de Sentadilla a 90°»: 3 × 5 al 80 %. Añádelas y sale la de «Remo sentado», en kg porque no tiene RM.
+3. Pulsa ✓ en la serie 1: verde, «según plan», y empieza el descanso de 3:00. Ve a Sesión y vuelve: sigue contando.
+4. Toca los kg de la serie 2, escribe `97,3`, «→», `4`, ✓. Queda en 97,25 (los kg van de 0,25 en 0,25), en ámbar, con «-1 rep», y el teclado pasa a la serie 3.
+5. Pulsa el ✓ de la serie 2: vuelve a pendiente con sus números. Confírmala otra vez.
+6. Activa «Día de test», toca el número de la serie 1 → «Marcar como test». Termina el entreno: sale «Guardar tus tests en Marcas».
+7. En el móvil: deja acabar un descanso con la app a la vista (vibra) y bloquéalo un minuto durante otro (al volver marca un minuto menos). Activa «Mantener la pantalla encendida» y comprueba que no se apaga.
 
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
@@ -579,7 +608,6 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
-PROPUESTA.md           propuesta del bloque en curso, ya aprobada; se borra al terminarlo
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
@@ -654,15 +682,22 @@ dist/                  app compilada (se genera, fuera de git)
 
 **`src/pantallas/`**
 - **General:**
-  - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición y el arranque del «atrás»;
+  - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición, el descanso en marcha y el arranque del «atrás»;
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
-  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, la barra de navegación, el reloj y la pantalla «En construcción»;
+  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
+  - `descanso.tsx`: la barra de descanso, la vibración y la pantalla encendida, para todas las secciones;
   - `estilos.css`.
 - **`inicio/`:** `Inicio.tsx` y `calendario.ts` (las filas del calendario, sin interfaz).
 - **`sesion/`:**
   - `Sesion.tsx`: entreno en directo, a posteriori y modo edición;
-  - `logica.ts`: tarjetas de sección, descripción de un PR y la regla de la hoja del título;
+  - `HojaTests.tsx`: «Guardar tus tests en Marcas»;
+  - `logica.ts`: la fecha y la duración de la cabecera, tarjetas de sección, descripción de un PR y la regla de la hoja del título;
   - `edicion.ts`: frases de lo que cambia al guardar o borrar.
+- **`gimnasio/`:**
+  - `Gimnasio.tsx`: la pantalla, las tarjetas y cada serie;
+  - `TecladoNumerico.tsx` y `Hojas.tsx`: el teclado, el menú de la serie, «+ Series» y «¿Quitar…?»;
+  - `teclado.ts`: qué hace cada tecla, sin interfaz;
+  - `logica.ts`: lo que dice cada serie y qué guarda ✓, sin interfaz.
 - **`ejercicios/`:**
   - `Ejercicios.tsx`: lo que comparten la lista y «Nuevo ejercicio» (lo marcado, el filtro, el formulario) y la hoja «Añadido al entreno»;
   - `Lista.tsx` y `NuevoEjercicio.tsx`: las dos vistas;

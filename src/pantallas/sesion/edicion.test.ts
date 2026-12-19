@@ -51,6 +51,16 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     ]);
   });
 
+  it('un test marcado en un entreno pasado: la marca nueva y los entrenos que calcularán con ella', () => {
+    const d = datosDelEjemplo();
+    const copia = structuredClone(d.sesiones.find((s) => s.fecha === '2026-11-24')!);
+    const test = seriesDeSesion(copia)[0]!.serie; // sentadilla, 5 × 90 kg
+    test.es_test = true;
+    const r = aplicarEdicion(d, copia, AHORA, { [test.id]: 'epley' });
+    if (!r.ok) throw new Error(r.error);
+    expect(lineasRepercusion(r.repercusion, d)).toEqual(['Nueva marca de sentadilla a 90°: 105 kg, del 24 nov.', '1 entreno posterior calculará sus pesos con 105 kg.']);
+  });
+
   it('borrar: la marca queda a mano y los PR que cambian en otros entrenos', () => {
     const demo = datosDeDemo();
     const r1 = borrarSesion(demo, demo.sesiones.find((s) => s.fecha === '2026-12-09')!.id, AHORA);
