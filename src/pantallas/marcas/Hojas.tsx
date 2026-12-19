@@ -80,7 +80,7 @@ export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, 
       <button class="boton boton-borde" disabled={ocupado} onClick={alCorregir}>
         {t.deTest.corregir}
       </button>
-      <span class="campo-ayuda">{t.deTest.corregirNota}</span>
+      <span class="campo-ayuda">{t.deTest.corregirNota(marca.seccion === 'gym')}</span>
       <button class="enlace-peligro" disabled={ocupado} onClick={alBorrar}>
         {t.borrar}
       </button>

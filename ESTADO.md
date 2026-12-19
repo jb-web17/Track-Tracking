@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno de gimnasio completo: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13) y Marcas (1.14). Faltan las otras cuatro secciones y el Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio y de carrera: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14) y Carrera (1.15). Faltan saltos horizontales, lanzamientos, saltos verticales y el Resumen.
 
 ---
 
@@ -323,13 +323,33 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 px de ancho, también con 450 px de alto: todo lo de arriba. Falta en el móvil.
 
-### 1.15 Carrera (sin publicar, a medias)
+### 1.15 Carrera (sin publicar)
 
-- Este commit: la lógica de Carrera, con pruebas. Falta la pantalla.
+- `f9c96f0` Lógica de Carrera: bloques, objetivos a mano, tiempos y colores, con pruebas
+- Este commit: la pantalla de Carrera, con sus hojas y su teclado de tiempos
 
-**Qué hace la lógica:** crear, repetir y eliminar bloques; poner objetivos por distancia; apuntar tiempos; colores; diferencia con tu mejor marca; resumen al pie y descanso que toca. Un test de carrera ya puede crear su marca al terminar.
+**Cómo se llega:** «Iniciar entreno» → «Carrera» abre «Nuevo bloque» de una vez (al entreno no se añade nada hasta crearlo). También con la tarjeta «Carrera» de Sesión, o añadiendo «Series y rodajes» desde la lista.
 
-**Pruebas:** `carrera.test.ts`, y casos nuevos en `marcasDeTest.test.ts`, `sesion.test.ts` y `formato.test.ts`.
+**Los bloques:**
+- «Nuevo bloque» mezcla distancias («3 × 60 m» y «1 × 150 m»), con calzado, vallas, recuperaciones, intensidad y, si quieres, un objetivo por distancia.
+- «Repetir» copia el bloque al final, sin los tiempos. Eliminar uno con series hechas pregunta antes.
+- La intensidad y la superficie cambian al tocarlas.
+
+**Cada serie:**
+- **Tocar el tiempo** abre el teclado: `742` es 7,42 s. ✓ guarda y empieza el descanso. Corregir un tiempo no lo reinicia.
+- **Tocar la distancia** abre su menú: distancia, objetivo, recuperación, calzado, vallas, RPE, test, insertar, «No realizada» y eliminar.
+- **Colores** según el objetivo: verde hasta un 2 %, ámbar hasta un 5 % y rojo a partir de ahí, también si vas más rápido. Sin objetivo, o si es un test, sin color.
+- En gris, la diferencia con tu mejor marca anterior. Al pie, un resumen por distancia y calzado.
+
+**Objetivos:** los pones tú. «Último: 7,40 s · 19 dic» ofrece el de la última vez en esa distancia con esa intensidad, y lo trae al tocarlo.
+
+**Tests:** al terminar, la app propone guardar la marca. «Corregir en el entreno», desde Marcas, abre Carrera con la serie señalada.
+
+**Lo común con Gimnasio** (cabecera, RPE, final del menú y serie a la vista) está ahora en `pantallas/seccion.tsx`, para las secciones que faltan.
+
+**Pruebas:** `carrera.test.ts` (dominio) y `carrera/logica.test.ts` (pantallas), y casos nuevos en `marcasDeTest.test.ts`, `sesion.test.ts`, `formato.test.ts`, `tiempo.test.ts` y `ejercicios/logica.test.ts`.
+
+**Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba. Falta en el móvil.
 
 ---
 
@@ -345,11 +365,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Catálogo de gimnasio definitivo** (mensaje del usuario del 19 dic, noche): **hecho** (apartados 1.11 y 1.12).
 
-**Dos propuestas aprobadas por el usuario el 19 dic:**
-- Marcas: **hecha** (apartado 1.14).
-- `PROPUESTA_CARRERA.md`: Carrera. Ha dicho que sí a las 4 preguntas. **En marcha:** hecha la lógica, falta la pantalla (apartado 1.15).
-- El contrato ya recoge las respuestas (4.1, 4.4, 4.6, 5.2, 7, 8, 13 y 16): **va por delante del código** (sección 4, «El contrato va por delante»).
-- La propuesta se borra en el commit que termine su bloque.
+**Dos propuestas aprobadas por el usuario el 19 dic:** Marcas (apartado 1.14) y Carrera (1.15), las dos **hechas**. Sus archivos se han borrado: lo decidido está en el contrato.
 
 **Propuesto al usuario, sin respuesta:** rótulos de bloque en la lista de gimnasio («Tren inferior», «Olímpicos»…), sin guardarlos en los datos. Las 49 familias ocupan unas 6 pantallas.
 
@@ -361,8 +377,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
    - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas:** hecha (apartado 1.14). Carrera usará su forma de escribir un tiempo (`pantallas/tiempo.ts`).
-4. **Carrera** (`Carrera.dc.html`), el bloque siguiente: bloques, recuperaciones, vallas y objetivo a mano. Propuesta aprobada: `PROPUESTA_CARRERA.md`.
-5. **Saltos horizontales** (`Saltos.dc.html`).
+4. **Carrera:** hecha (apartado 1.15).
+5. **Saltos horizontales** (`Saltos.dc.html`), el bloque siguiente.
 6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
 8. **Resumen semanal** (`Resumen.dc.html`).
@@ -459,6 +475,11 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **«Escribir el RM de…»,** en el aviso de una variante, cambia el ejercicio y vacía los kg, para no guardar en la base lo que pensabas para la variante.
     - **Una marca nueva** empieza en la sección que tengas filtrada.
     - **Pesos de un lanzamiento:** solo los del ejercicio. Si te falta uno, hoy hay que crear el ejercicio con ese peso.
+19. **Carrera,** lo que añadí yo a lo aprobado:
+    - **Los atajos «Ya usadas»** añaden la distancia al bloque de una vez, con el número de series y el calzado que haya puestos.
+    - **Una distancia escrita y sin añadir** también entra al pulsar «Crear bloque».
+    - **La distancia de una serie** se cambia al salir del campo o al cerrar el menú, no con cada cifra: al escribir 150 pasaría por 1 y por 15, y cada cambio quita el objetivo.
+    - **Un tiempo a medias** se queda en la serie, con «sin confirmar», aunque vayas a otra pantalla. Al cerrar la app se pierde, como en Gimnasio.
 
 ---
 
@@ -520,10 +541,6 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - dos ejercicios con el mismo nombre se juntan en uno. Si son de distinto tipo (uno de gimnasio y uno de saltos, por ejemplo) no se pueden juntar: se quedan los dos, uno pasa a llamarse «Comba (2)» y el informe lo dice (contrato 11.2).
 - **Ejercicio nuevo de la app que se llama como uno tuyo:** al abrir la versión nueva se juntan. Se queda el de la app, con tus entrenos y tus marcas, y antes se guarda una copia automática.
 
-### El contrato va por delante del código (19 dic)
-
-- **Carrera (5.2):** objetivo a mano y colores. Llega con la pantalla de Carrera. La columna «Objetivo (s)» del Excel ya está, vacía hasta entonces.
-
 ### Decisiones aplazadas (contrato, sección 16)
 
 - **11. Títulos casi iguales:** la app avisa con la normalización del boceto (minúsculas, sin acentos ni signos) y solo cambia el título si pulsas «Usar» (15 dic). Falta decidir cuánto parecido basta.
@@ -538,6 +555,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 - **Deslizar el calendario en un móvil real:** en el ordenador solo he simulado el dedo (sección 5).
 - **Gimnasio en un móvil real:** la vibración, la pantalla encendida, la vuelta tras un minuto bloqueado y el gesto «atrás» con el teclado y las hojas (sección 5, «Gimnasio»).
+- **Carrera en un móvil real:** si se apunta bien un tiempo con el dedo cansado y al sol, y el gesto «atrás» con el teclado y las hojas (sección 5, «Carrera»).
 - **Marcas en un móvil real:** el teclado de números en los kg y en el tiempo, y el gesto «atrás» desde «Corregir en el entreno» (sección 5, «Marcas»).
 - **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
@@ -559,7 +577,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  41 passed (41)` y `Tests  558 passed (558)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  42 passed (42)` y `Tests  570 passed (570)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -569,7 +587,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 558 pruebas en 41 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 142 y textos 5.
+- 570 pruebas en 42 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 154 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -617,7 +635,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 9. **Recargar dentro:** en la vista «Terminar edición», recarga (F5): arranca en Inicio. Un solo «atrás» sale de la app.
 10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
 11. **Lista de ejercicios:** en «+ Añadir ejercicio» → «+ Crear ejercicio nuevo», escribe un nombre y ve «atrás»: vuelves a la lista. Entra otra vez: el nombre sigue ahí. Al añadir un ejercicio, «Volver a la sesión» va al entreno de una vez, y el siguiente «atrás», a Inicio.
-12. **Gimnasio:** con el teclado o una hoja abiertos, «atrás» los cierra y sigues en Gimnasio. Otro «atrás» va a Sesión. «Terminar entreno» desde Gimnasio y «atrás»: vuelves a Gimnasio.
+12. **Gimnasio y Carrera:** con el teclado o una hoja abiertos, «atrás» los cierra y sigues en la sección. Otro «atrás» va a Sesión. «Terminar entreno» desde allí y «atrás»: vuelves a la sección.
 
 **Deslizar el calendario, en el móvil** (con el ratón no funciona, a propósito):
 1. En Inicio, desliza hacia la izquierda sobre los días: sale el mes siguiente. Hacia la derecha, el anterior.
@@ -640,6 +658,15 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 3. Toca el 125 «de un entreno» → «Corregir en el entreno»: se abre Gimnasio con la serie señalada en morado. «Atrás» dos veces y estás en Marcas.
 4. Repite, cámbiala a 5 × 100 y guarda: «Tu marca de sentadilla a 90° pasa de 125 kg a 100 kg.». Vuelves a Marcas. Tócala y pásala a «Estimada»: 116,75 kg.
 5. En un entreno nuevo, añade «Hip thrust» y toca «Escribir RM». Al guardar vuelves a Gimnasio con «RM 150 kg».
+
+**Carrera, con `demo_corta.json` importada:**
+1. «Iniciar entreno» → «Carrera»: se abre «Nuevo bloque». Escribe 60, sube las series a 3 y pulsa «Añadir 3 × 60 m». Toca «150 m» en «Ya usadas».
+2. Pon un objetivo de `740` en 60 m y pulsa «Crear bloque · 4 series».
+3. Toca el tiempo de la serie 1, escribe `745` y ✓: verde, «+0,05 s» y «+0,03 s de tu mejor marca», y empieza el descanso de 3:00. Con `770`, la serie 2 sale ámbar; con `790`, la 3 sale roja.
+4. Corrige la serie 3 a `760`: pasa a ámbar y el descanso sigue donde iba.
+5. Toca «60 m» en una serie pendiente: cambia el calzado o pon vallas y aplícalo a las de detrás. «Atrás» cierra el menú y sigues en Carrera.
+6. Activa «Día de test», corrige la serie 1 a `735` y márcala como test en su menú. Al terminar sale «Guardar tus tests en Marcas» y, después, «¡PR! … 7,35 s · 60 m».
+7. En Marcas, toca el 7,35 «de un entreno» → «Corregir en el entreno»: se abre Carrera con la serie señalada en morado.
 
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
@@ -699,7 +726,6 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
-PROPUESTA_CARRERA.md   propuesta de Carrera, sin construir
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
@@ -780,6 +806,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición, el descanso en marcha y el arranque del «atrás»;
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
   - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
+  - `seccion.tsx`: lo que comparten las pantallas de sección: la cabecera, el RPE y el final del menú de una serie, y que la serie que toca quede a la vista;
   - `tiempo.ts`: escribir un tiempo solo con cifras, sin interfaz;
   - `descanso.tsx`: la barra de descanso, la vibración y la pantalla encendida, para todas las secciones;
   - `estilos.css`.
@@ -794,6 +821,11 @@ dist/                  app compilada (se genera, fuera de git)
   - `TecladoNumerico.tsx` y `Hojas.tsx`: el teclado, el menú de la serie, «+ Series» y «¿Quitar…?»;
   - `teclado.ts`: qué hace cada tecla, sin interfaz;
   - `logica.ts`: lo que dice cada serie y qué guarda ✓, sin interfaz.
+- **`carrera/`:**
+  - `Carrera.tsx`: la pantalla, los bloques y cada serie;
+  - `Hojas.tsx` y `campos.tsx`: «Nuevo bloque», «+ Serie», el menú de la serie y los objetivos, y los campos que comparten;
+  - `TecladoTiempo.tsx`: el teclado de tiempos;
+  - `logica.ts`: lo que dice cada serie y los objetivos escritos, sin interfaz.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
   - `Marca.tsx`: «Nueva marca» y «Editar marca»;

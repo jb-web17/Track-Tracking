@@ -2274,7 +2274,8 @@ button:disabled {
   background: #fff;
 }
 
-.plan-serie .opciones button:not([aria-pressed='true']) {
+.plan-serie .opciones button:not([aria-pressed='true']),
+.plan-serie .atajos button:not([aria-pressed='true']) {
   background: #fff;
 }
 
@@ -2629,4 +2630,376 @@ button:disabled {
   flex-shrink: 0;
   color: var(--acento);
   font-weight: 600;
+}
+
+/* ---------- Carrera ---------- */
+
+.chip-superficie {
+  border: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--gris-chip);
+}
+
+.bloque-nombre {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* La intensidad por tramos de color, como el RPE. */
+.chip-intensidad {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+.chip-intensidad.medio {
+  color: var(--ambar-texto);
+  background: var(--ambar-fondo);
+}
+
+.chip-intensidad.duro {
+  color: #791f1f;
+  background: #fcebeb;
+}
+
+.chip-intensidad + .ejercicio-quitar {
+  margin-left: auto;
+}
+
+.bloque-objetivo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.bloque-objetivo strong {
+  color: var(--texto);
+}
+
+.bloque-objetivo button {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+.carrera-serie {
+  flex-direction: row;
+  gap: 8px;
+  padding: 0;
+}
+
+/* Dos zonas para tocar: qué serie es (su menú) y su tiempo (el teclado). */
+.carrera-que,
+.carrera-tiempo {
+  display: flex;
+  background: none;
+  border: none;
+  min-height: 52px;
+  text-align: left;
+}
+
+.carrera-que {
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 8px 10px;
+}
+
+.carrera-icono {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.carrera-textos {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.carrera-distancia {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.etiqueta-vallas,
+.etiqueta-test {
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.etiqueta-vallas {
+  color: #7a3b0c;
+  background: #fbe9d6;
+}
+
+.etiqueta-test {
+  color: #fff;
+  background: var(--morado);
+}
+
+.carrera-nota,
+.carrera-diferencia,
+.carrera-rec {
+  font-size: 11px;
+  color: var(--suave);
+}
+
+.carrera-tiempo {
+  flex-shrink: 0;
+  min-width: 92px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid transparent;
+  border-radius: 11px;
+  padding: 6px 10px;
+}
+
+.carrera-tiempo.foco {
+  border-color: var(--acento);
+}
+
+.carrera-valor {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.carrera-no {
+  font-size: 12.5px;
+  color: #888780;
+}
+
+.carrera-rec {
+  align-self: center;
+}
+
+.carrera-serie.verde .carrera-icono {
+  color: #fff;
+  background: var(--acento-oscuro);
+}
+
+.carrera-serie.verde .carrera-valor,
+.carrera-serie.verde .carrera-diferencia {
+  color: var(--acento-oscuro);
+}
+
+.carrera-serie.ambar {
+  border-color: var(--ambar-borde);
+}
+
+.carrera-serie.ambar .carrera-icono {
+  color: #fff;
+  background: #854f0b;
+}
+
+.carrera-serie.ambar .carrera-valor,
+.carrera-serie.ambar .carrera-diferencia {
+  color: #854f0b;
+}
+
+.carrera-serie.rojo {
+  border-color: #f0c9c9;
+}
+
+.carrera-serie.rojo .carrera-icono {
+  color: #fff;
+  background: var(--rojo);
+}
+
+.carrera-serie.rojo .carrera-valor,
+.carrera-serie.rojo .carrera-diferencia {
+  color: var(--rojo);
+}
+
+.carrera-serie.siguiente .carrera-icono {
+  color: var(--acento);
+  background: var(--verde-claro);
+}
+
+.bloque-recuperacion {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bloque-recuperacion .contador {
+  gap: 2px;
+  color: var(--texto);
+}
+
+.bloque-recuperacion .contador button {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 16px;
+}
+
+.bloque-recuperacion .contador-valor {
+  min-width: 38px;
+  font-size: 13px;
+}
+
+.carrera-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+.carrera-resumen-linea {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid #f0efe9;
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.carrera-resumen-linea strong {
+  font-size: 12.5px;
+  color: var(--texto);
+}
+
+/* El teclado de tiempos: el ✓ ocupa dos filas y el 0, tres columnas. */
+.teclado-tiempo .avanzar {
+  grid-row: span 2;
+  height: auto;
+}
+
+.teclado-tiempo .cero {
+  grid-column: span 3;
+}
+
+/* Campos de las hojas de Carrera */
+
+.atajos,
+.tramos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.atajos button {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--gris-chip);
+}
+
+.atajos button[aria-pressed='true'] {
+  background: var(--acento);
+  color: #fff;
+}
+
+.tramo {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  padding-left: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.tramo button {
+  background: none;
+  border: none;
+  padding: 9px 10px;
+  font-size: 12px;
+  color: #888780;
+}
+
+.campos-fila .campo-series {
+  flex: 0 0 auto;
+}
+
+.campos-fila label.campo .entrada {
+  flex: none;
+  width: 100%;
+}
+
+.objetivos,
+.objetivo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.objetivo-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.objetivo-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.objetivo-fila .casilla {
+  flex-shrink: 0;
+  width: 84px;
+  height: 38px;
+}
+
+.objetivo-ultimo {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--verde-texto);
+  background: var(--verde-claro);
+}
+
+/* Dentro de una hoja, el teclado es una tarjeta más. */
+.hoja .teclado {
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 10px;
 }

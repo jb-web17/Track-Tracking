@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { Ejercicio } from '../../dominio/tipos';
 import { Buscador } from './Buscador';
-import { datosDeEjercicio, FILTROS, gruposDeLista, seAnade, SECCIONES_HECHAS, type Fila, type Filtro } from './logica';
+import { datosDeEjercicio, FILTROS, gruposDeLista, seMarca, SECCIONES_HECHAS, type Fila, type Filtro } from './logica';
 
 export interface EstadoLista {
   filtro: Filtro;
@@ -161,7 +161,7 @@ function FilaEjercicio({ fila, datos, marcado, enSesion, alMarcar, alDesplegar }
   );
   return (
     <div class={`fila${marcado ? ' marcada' : ''}${esVariante ? ' variante' : ''}`} data-ejercicio={e.id}>
-      {seAnade(e) ? (
+      {seMarca(e, enSesion) ? (
         <button class="fila-cuerpo" aria-pressed={marcado} onClick={alMarcar}>
           <span class="fila-circulo" aria-hidden="true">
             {marcado ? '✓' : ''}

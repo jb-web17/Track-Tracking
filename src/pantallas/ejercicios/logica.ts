@@ -9,9 +9,12 @@ export type Filtro = 'todos' | SeccionId;
 export const FILTROS: readonly Filtro[] = ['todos', ...SECCIONES];
 
 /** Las secciones cuyos ejercicios ya se pueden añadir a un entreno. Crece con cada pantalla de sección. */
-export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym']);
+export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera']);
 
 export const seAnade = (e: Ejercicio): boolean => SECCIONES_HECHAS.has(seccionDeTipo(e.tipo));
+
+/** El de carrera entra una sola vez en cada entreno: dentro van todos sus bloques. Los demás se pueden repetir. */
+export const seMarca = (e: Ejercicio, enSesion: boolean): boolean => seAnade(e) && !(e.tipo === 'carrera' && enSesion);
 
 export interface Fila {
   ejercicio: Ejercicio;

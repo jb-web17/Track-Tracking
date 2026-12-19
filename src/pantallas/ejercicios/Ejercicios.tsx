@@ -13,7 +13,7 @@ import type { Ejercicio, Sesion } from '../../dominio/tipos';
 import type { Capa } from '../atras';
 import { Hoja, useAtras, useHojas } from '../comunes';
 import { Lista, type EstadoLista, type Posicion } from './Lista';
-import { seAnade, type Filtro } from './logica';
+import { seAnade, seMarca, type Filtro } from './logica';
 import { NuevoEjercicio } from './NuevoEjercicio';
 
 interface Props {
@@ -65,7 +65,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
       filtro: l.filtro === 'todos' || l.filtro === seccionDeTipo(e.tipo) ? l.filtro : 'todos',
       busqueda: '',
       abiertas: e.base_id === null ? l.abiertas : new Set([...l.abiertas, e.base_id]),
-      marcados: seAnade(e) && !l.marcados.includes(e.id) ? [...l.marcados, e.id] : l.marcados,
+      marcados: seMarca(e, enSesion.has(e.id)) && !l.marcados.includes(e.id) ? [...l.marcados, e.id] : l.marcados,
       aviso,
     }));
     posicion.current.irA = e.id;
@@ -120,7 +120,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
           ocupado={ocupado}
           error={error}
           alVolver={() => atras.atras()}
-          alUsar={(e) => volverCon(e, seAnade(e) ? es.ejercicios.marcado(e.nombre) : es.ejercicios.yaEnLista(e.nombre))}
+          alUsar={(e) => volverCon(e, seMarca(e, enSesion.has(e.id)) ? es.ejercicios.marcado(e.nombre) : es.ejercicios.yaEnLista(e.nombre))}
           alCrear={() => void crear()}
         />
       )}

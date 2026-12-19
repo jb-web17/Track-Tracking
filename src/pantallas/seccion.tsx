@@ -1,0 +1,146 @@
+// Lo que comparten las pantallas de sección (Gimnasio, Carrera…): la cabecera
+// con sus cifras, que la serie que toca quede a la vista, y el final del menú de
+// una serie.
+import type { ComponentChildren, RefObject } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { es } from '../textos/es';
+import { formatearEntero, formatearMinutos } from '../dominio/formato';
+import { semanaDeFecha } from '../dominio/resumen';
+import { esAPosteriori } from '../dominio/sesion';
+import type { Datos, SeccionId, Sesion } from '../dominio/tipos';
+import { Cifra, useAtras } from './comunes';
+import { colorTipoSemana } from './inicio/calendario';
+import { cuando, minutosDe } from './sesion/logica';
+
+interface PropsCabecera {
+  tipo: SeccionId;
+  sesion: Sesion;
+  editando: boolean;
+  datos: Datos;
+  ahora: number;
+  alCambiar: (cambio: (s: Sesion) => Sesion) => void;
+  /** Las que van detrás de la duración, ya formateadas. */
+  cifras: readonly { nombre: string; valor: string }[];
+  /** Botones propios de la sección, delante de «Día de test». */
+  children?: ComponentChildren;
+}
+
+export function CabeceraSeccion({ tipo, sesion, editando, datos, ahora, alCambiar, cifras, children }: PropsCabecera) {
+  const atras = useAtras();
+  const enDirecto = !editando && !esAPosteriori(sesion);
+  const minutos = minutosDe(sesion, ahora, enDirecto);
+  const semana = semanaDeFecha(datos.semanas, sesion.fecha);
+  const color = colorTipoSemana(datos.ajustes.tipos_semana, semana?.tipo ?? null);
+  return (
+    <>
+      <div class="sesion-cabecera">
+        <button class="boton-volver" aria-label={es.sesion.volverSesion} onClick={() => atras.atras()}>
+          ‹
+        </button>
+        <div class="sesion-cabecera-textos">
+          <div class="sesion-titulo">{es.secciones[tipo]}</div>
+          <div class="sesion-sub">
+            <span>{cuando(sesion, enDirecto)} ·</span>
+            {children}
+            <button class="chip-test" aria-pressed={sesion.es_dia_test} aria-label={es.sesion.diaTestAria} onClick={() => alCambiar((s) => ({ ...s, es_dia_test: !s.es_dia_test }))}>
+              {sesion.es_dia_test ? es.sesion.diaTestActivo : es.sesion.diaTest}
+            </button>
+          </div>
+        </div>
+        {semana && (
+          <span class="chip" style={{ background: color.fondo, color: color.texto }}>
+            {semana.tipo}
+          </span>
+        )}
+      </div>
+
+      <div class="sesion-cifras">
+        <Cifra nombre={es.sesion.duracion} valor={minutos === null ? es.edicion.sinDuracion : formatearMinutos(minutos)} color={enDirecto ? 'var(--acento)' : undefined} />
+        {cifras.map((c) => (
+          <Cifra key={c.nombre} {...c} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+interface SerieALaVista {
+  /** La próxima por hacer. */
+  siguiente: string | null;
+  /** La que tiene el teclado. */
+  foco: string | null;
+  /** La que se viene a corregir desde Marcas. */
+  senalada: string | null;
+  /** Ya hay alguna hecha. */
+  aMedias: boolean;
+}
+
+/** Para el `ref` de la lista: la serie que toca (la que lleva `data-serie`) queda siempre a la vista. */
+export function useSerieALaVista({ siguiente, foco, senalada, aMedias }: SerieALaVista): RefObject<HTMLDivElement | null> {
+  const lista = useRef<HTMLDivElement>(null);
+  const llevarA = (serieId: string | null, donde: ScrollLogicalPosition) => {
+    if (serieId) lista.current?.querySelector(`[data-serie="${serieId}"]`)?.scrollIntoView({ block: donde });
+  };
+  const recienAbierta = useRef(true);
+  useEffect(() => {
+    // Al volver con el entreno a medias, en el centro; después, solo si no se ve.
+    if (recienAbierta.current && senalada) llevarA(senalada, 'center');
+    else llevarA(siguiente, recienAbierta.current && aMedias ? 'center' : 'nearest');
+    recienAbierta.current = false;
+  }, [siguiente]);
+  useEffect(() => llevarA(foco, 'nearest'), [foco]);
+  return lista;
+}
+
+/** El RPE de una serie, de 1 a 10. Solo se elige con la serie hecha. */
+export function ElegirRpe({ rpe, hecha, alElegir }: { rpe: number | null; hecha: boolean; alElegir: (rpe: number) => void }) {
+  return (
+    <>
+      <span class="plan-nota">{hecha ? es.gimnasio.hojaSerie.rpe : es.gimnasio.hojaSerie.rpePendiente}</span>
+      <div class="rpe rpe-serie">
+        {es.sesion.rpeNotas.map((_, i) => {
+          const n = i + 1;
+          return (
+            <button key={n} class={n <= 5 ? 'suave' : n <= 7 ? 'medio' : 'duro'} disabled={!hecha} aria-pressed={rpe === n} onClick={() => alElegir(n)}>
+              {formatearEntero(n)}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+interface PropsFinal {
+  estado: string;
+  alInsertar: () => void;
+  alDejar: (estado: 'pendiente' | 'no_realizada') => void;
+  alEliminar: () => void;
+  alCerrar: () => void;
+}
+
+/** El final del menú de una serie: insertar, «No realizada», «Dejar pendiente», eliminar y «Listo». */
+export function FinalMenuSerie({ estado, alInsertar, alDejar, alEliminar, alCerrar }: PropsFinal) {
+  const t = es.gimnasio.hojaSerie;
+  return (
+    <>
+      <button class="enlace-acento" onClick={alInsertar}>
+        {t.insertar}
+      </button>
+      <div class="serie-enlaces">
+        <button class="boton-texto" disabled={estado === 'no_realizada'} onClick={() => alDejar('no_realizada')}>
+          {t.noRealizada}
+        </button>
+        <button class="boton-texto" disabled={estado === 'pendiente'} onClick={() => alDejar('pendiente')}>
+          {t.pendiente}
+        </button>
+        <button class="boton-texto peligro" onClick={alEliminar}>
+          {t.eliminar}
+        </button>
+      </div>
+      <button class="boton boton-acento" onClick={alCerrar}>
+        {t.listo}
+      </button>
+    </>
+  );
+}

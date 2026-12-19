@@ -115,6 +115,8 @@ export const es = {
     estadoSeccion: { pendiente: 'Pendiente', en_curso: 'En curso', hecha: 'Hecha ✓' },
     ejercicios: (n: number) => cuenta(n, 'ejercicio', 'ejercicios'),
     masEjercicios: (n: number) => `+${numero.format(n)}`,
+    /** La flecha de la cabecera de cada sección. */
+    volverSesion: 'Volver a la sesión',
     contador: (hechas: number, total: number, seccion: 'gym' | 'carrera' | 'horiz' | 'vert' | 'lanz') => {
       const unidades = { gym: ['serie', 'series'], carrera: ['serie', 'series'], horiz: ['intento', 'intentos'], vert: ['intento', 'intentos'], lanz: ['lanzamiento', 'lanzamientos'] } as const;
       const [uno, varios] = unidades[seccion];
@@ -316,7 +318,6 @@ export const es = {
 
   /** Pantalla Gimnasio: las series de cada ejercicio. */
   gimnasio: {
-    volver: 'Volver a la sesión',
     volumen: 'Volumen',
     series: 'Series',
     hechas: (hechas: number, total: number) => `${numero.format(hechas)} / ${numero.format(total)}`,
@@ -425,6 +426,109 @@ export const es = {
   },
 
   /** Marcas: tus referencias (4.6). */
+  /** Pantalla Carrera: bloques de series. */
+  carrera: {
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    distancia: 'Distancia',
+    superficieAria: (superficie: string) => `Superficie: ${superficie}. Toca para cambiarla`,
+    bannerTest: 'Apunta el tiempo y, en el menú de la serie (toca la distancia), márcala como test. Al terminar eliges qué marca se guarda.',
+    vacio: 'Sin bloques',
+    vacioSub: 'Crea el primero con «+ Bloque»: distancias, series y recuperaciones.',
+    anadirBloque: '+ Bloque',
+    // La tarjeta del bloque
+    bloque: (n: number) => `Bloque ${numero.format(n)}`,
+    intensidad: (pct: string) => `al ${pct}`,
+    intensidadAria: (pct: string) => `Intensidad: ${pct}. Toca para cambiarla`,
+    eliminarAria: (n: number) => `Eliminar el bloque ${numero.format(n)}`,
+    objetivo: 'Objetivo',
+    objetivoDe: (distancia: string, tiempo: string) => `${distancia} ${tiempo}`,
+    varios: 'varios',
+    nada: '–',
+    cambiar: 'Cambiar',
+    ponerObjetivo: '+ Objetivo',
+    masSerie: '+ Serie',
+    recBloque: 'Rec.',
+    repetir: 'Repetir',
+    repetirAria: (n: number) => `Repetir el bloque ${numero.format(n)}`,
+    // Cada serie
+    clavos: 'clavos',
+    zapatillas: 'zapatillas',
+    vallas: (n: number, altura: string) => `vallas ${numero.format(n)} × ${altura}`,
+    porMetros: (series: number, metros: string) => `${numero.format(series)} × ${metros}`,
+    obj: (tiempo: string) => `obj ${tiempo}`,
+    rec: (tiempo: string) => `↓ rec ${tiempo}`,
+    siguiente: 'siguiente',
+    sinConfirmar: 'sin confirmar',
+    conMarca: (diferencia: string) => `${diferencia} de tu mejor marca`,
+    igualMarca: 'igual que tu mejor marca',
+    menuAria: (n: number, distancia: string) => `Opciones de la serie ${numero.format(n)}: ${distancia}`,
+    tiempoAria: (n: number, tiempo: string) => `Tiempo de la serie ${numero.format(n)}: ${tiempo}`,
+    serieDe: (n: string, total: string) => `Serie ${n} de ${total}`,
+    series: (n: number) => cuenta(n, 'serie', 'series'),
+    // Resumen al pie
+    resumen: 'Resumen',
+    media: (tiempo: string) => `media ${tiempo}`,
+    enObjetivo: (n: number, total: number) => `en objetivo ${numero.format(n)} de ${numero.format(total)}`,
+    // Teclado de tiempos
+    conObjetivo: (tiempo: string) => `Objetivo ${tiempo}`,
+    teclado: {
+      objetivo: (distancia: string) => `Objetivo de ${distancia}`,
+      ayuda: 'Solo las cifras: 742 es 7,42 s',
+      noEsTiempo: 'Los segundos no pueden pasar de 59',
+      cerrar: 'Cerrar el teclado',
+      borrar: 'Borrar',
+      aceptar: 'Aceptar el tiempo',
+    },
+    // Campos que comparten las hojas
+    numSeries: 'Series',
+    distanciaEjemplo: '60',
+    escribeDistancia: 'Escribe la distancia',
+    anadir: (que: string) => `Añadir ${que}`,
+    yaUsadas: 'Ya usadas:',
+    ultimo: (tiempo: string, fecha: string) => `Último: ${tiempo} · ${fecha}`,
+    quitar: 'Quitar',
+    objetivoAria: (distancia: string) => `Objetivo de ${distancia}`,
+    quitarObjetivoAria: (distancia: string) => `Quitar el objetivo de ${distancia}`,
+    vallasN: 'Cuántas vallas',
+    vallasAltura: 'Altura',
+    vallasSeparacion: 'Entre vallas',
+    hojaBloque: {
+      titulo: 'Nuevo bloque',
+      enOrden: 'Series del bloque, en orden',
+      vacio: 'Escribe una distancia y cuántas series. Puedes mezclar varias.',
+      quitarAria: (que: string) => `Quitar ${que}`,
+      entreSeries: 'Recuperación entre series',
+      trasBloque: 'Recuperación tras el bloque',
+      intensidad: 'Intensidad',
+      intensidadNota: 'Es tu sensación de esfuerzo: no calcula ningún tiempo.',
+      crear: (n: number) => `Crear bloque · ${cuenta(n, 'serie', 'series')}`,
+      sinSeries: 'Añade alguna serie',
+    },
+    hojaAnadir: {
+      alFinal: (n: number) => `Añadir al bloque ${numero.format(n)}`,
+      tras: (n: number, serie: number) => `Insertar en el bloque ${numero.format(n)} · tras la serie ${numero.format(serie)}`,
+      hereda: 'El calzado y la recuperación salen de la serie anterior. El objetivo, del bloque.',
+    },
+    hojaSerie: {
+      distanciaNota: 'Al cambiar la distancia o las vallas se quita el objetivo: era de otra prueba.',
+      recuperacion: 'Recuperación después',
+      aplicar: (que: string, n: number) => `${que}, también en ${reglasPlural.select(n) === 'one' ? 'la pendiente de detrás' : `las ${numero.format(n)} pendientes de detrás`}`,
+      testPendiente: 'Apunta el tiempo para poder marcarla como test',
+      testConVallas: 'Con vallas no puede ser un test',
+    },
+    hojaObjetivo: {
+      titulo: (n: number) => `Objetivo del bloque ${numero.format(n)}`,
+      sub: 'Uno por distancia. Lo pones tú: la app no lo calcula.',
+      soloPendientes: 'Solo las pendientes',
+      tambienHechas: (n: number) => (reglasPlural.select(n) === 'one' ? 'También la hecha' : `También las ${numero.format(n)} hechas`),
+      guardar: 'Guardar',
+    },
+    hojaEliminar: {
+      titulo: (n: number) => `¿Eliminar el bloque ${numero.format(n)}?`,
+      boton: 'Eliminar bloque',
+    },
+  },
+
   marcas: {
     todas: 'Todas',
     anadir: '+ Añadir marca',
@@ -515,7 +619,7 @@ export const es = {
       de: (titulo: string, fecha: string, hecho: string) => `De «${titulo}», ${fecha} · ${hecho}`,
       sinTitulo: 'un entreno sin título',
       corregir: 'Corregir en el entreno',
-      corregirNota: 'Los kg, las repeticiones y la fecha se corrigen allí, y la marca los sigue.',
+      corregirNota: (deGimnasio: boolean) => `${deGimnasio ? 'Los kg, las repeticiones' : 'El resultado'} y la fecha se corrigen allí, y la marca los sigue.`,
       guardar: 'Guardar',
     },
     hojaBorrar: {

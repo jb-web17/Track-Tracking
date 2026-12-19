@@ -5,10 +5,10 @@
 // El teclado y cada hoja ocupan la misma y única entrada del historial: «atrás»
 // cierra lo que se vea, y pasar de una cosa a otra no añade entradas (atras.ts).
 import type { ComponentChildren } from 'preact';
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { lunesDe } from '../../dominio/fechas';
-import { formatearCifraKg, formatearDuracion, formatearEntero, formatearKg, formatearMinutos } from '../../dominio/formato';
+import { formatearCifraKg, formatearDuracion, formatearEntero, formatearKg } from '../../dominio/formato';
 import {
   alternarTest,
   buscarSerie,
@@ -32,12 +32,11 @@ import {
   type Plan,
 } from '../../dominio/gimnasio';
 import { pesoPlaneado } from '../../dominio/referencias';
-import { semanaAnteriorConEntrenos, semanaDeFecha, seriesDeLaSemanaAnterior } from '../../dominio/resumen';
-import { esAPosteriori, progresoSeccion } from '../../dominio/sesion';
+import { semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior } from '../../dominio/resumen';
+import { progresoSeccion } from '../../dominio/sesion';
 import type { Datos, EjercicioGym, SerieGym, Sesion } from '../../dominio/tipos';
-import { Cifra, useAtras, useHojas } from '../comunes';
-import { colorTipoSemana } from '../inicio/calendario';
-import { cuando, minutosDe } from '../sesion/logica';
+import { useHojas } from '../comunes';
+import { CabeceraSeccion, useSerieALaVista } from '../seccion';
 import { HojaPlan, HojaQuitar, HojaSerie } from './Hojas';
 import { alConfirmar, NADA_ESCRITO, textoAnterior, textoHecha, textoPie, textoPlan, textoRM, textoTest, visible, type Escrito } from './logica';
 import { escribir, pulsar, valorDe, type Campo, type Tecla } from './teclado';
@@ -85,7 +84,6 @@ type HojaGym =
 
 export function Gimnasio(p: Props) {
   const { sesion, datos, escritos, alCambiar, alEscribir } = p;
-  const atras = useAtras();
   const hojas = useHojas<HojaGym>();
   const { hoja, cerrar } = hojas;
   /** Abre una hoja o el teclado, en la entrada de lo que ya esté abierto. */
@@ -113,29 +111,13 @@ export function Gimnasio(p: Props) {
   };
 
   const lunes = lunesDe(sesion.fecha);
-  const semana = semanaDeFecha(datos.semanas, sesion.fecha);
   const semanaAnterior = useMemo(() => semanaAnteriorConEntrenos(datos, lunes)?.tipo ?? t.columnas.anterior, [datos, lunes]);
-  const colorSemana = colorTipoSemana(datos.ajustes.tipos_semana, semana?.tipo ?? null);
 
-  const enDirecto = !p.editando && !esAPosteriori(sesion);
-  const minutos = minutosDe(sesion, p.ahora, enDirecto);
   const total = progresoSeccion({ tipo: 'gym', ejercicios });
   const siguiente = siguientePendiente(sesion);
 
-  // ---------- Que la serie que toca quede a la vista ----------
-
-  const lista = useRef<HTMLDivElement>(null);
-  const llevarA = (serieId: string | null, donde: ScrollLogicalPosition) =>
-    serieId && lista.current?.querySelector(`[data-serie="${serieId}"]`)?.scrollIntoView({ block: donde });
   const foco = hoja?.tipo === 'teclado' ? hoja : null;
-  const recienAbierta = useRef(true);
-  useEffect(() => {
-    // Al volver a Gimnasio con el entreno a medias, en el centro; después, solo si no se ve.
-    if (recienAbierta.current && p.serieSenalada) llevarA(p.serieSenalada, 'center');
-    else llevarA(siguiente, recienAbierta.current && total.hechas > 0 ? 'center' : 'nearest');
-    recienAbierta.current = false;
-  }, [siguiente]);
-  useEffect(() => llevarA(foco?.serieId ?? null, 'nearest') as void, [foco?.serieId]);
+  const lista = useSerieALaVista({ siguiente, foco: foco?.serieId ?? null, senalada: p.serieSenalada, aMedias: total.hechas > 0 });
 
   // ---------- Hojas ----------
 
@@ -228,31 +210,18 @@ export function Gimnasio(p: Props) {
 
   return (
     <div class="pantalla">
-      <div class="sesion-cabecera">
-        <button class="boton-volver" aria-label={t.volver} onClick={() => atras.atras()}>
-          ‹
-        </button>
-        <div class="sesion-cabecera-textos">
-          <div class="sesion-titulo">{es.secciones.gym}</div>
-          <div class="sesion-sub">
-            <span>{cuando(sesion, enDirecto)} ·</span>
-            <button class="chip-test" aria-pressed={sesion.es_dia_test} aria-label={es.sesion.diaTestAria} onClick={() => alCambiar((s) => ({ ...s, es_dia_test: !s.es_dia_test }))}>
-              {sesion.es_dia_test ? es.sesion.diaTestActivo : es.sesion.diaTest}
-            </button>
-          </div>
-        </div>
-        {semana && (
-          <span class="chip" style={{ background: colorSemana.fondo, color: colorSemana.texto }}>
-            {semana.tipo}
-          </span>
-        )}
-      </div>
-
-      <div class="sesion-cifras">
-        <Cifra nombre={es.sesion.duracion} valor={minutos === null ? es.edicion.sinDuracion : formatearMinutos(minutos)} color={enDirecto ? 'var(--acento)' : undefined} />
-        <Cifra nombre={t.volumen} valor={formatearKg(ejercicios.reduce((v, e) => v + volumenDe(e), 0))} />
-        <Cifra nombre={t.series} valor={t.hechas(total.hechas, total.total)} />
-      </div>
+      <CabeceraSeccion
+        tipo="gym"
+        sesion={sesion}
+        editando={p.editando}
+        datos={datos}
+        ahora={p.ahora}
+        alCambiar={alCambiar}
+        cifras={[
+          { nombre: t.volumen, valor: formatearKg(ejercicios.reduce((v, e) => v + volumenDe(e), 0)) },
+          { nombre: t.series, valor: t.hechas(total.hechas, total.total) },
+        ]}
+      />
 
       <div class="desplazable gimnasio-lista" ref={lista}>
         {sesion.es_dia_test && (

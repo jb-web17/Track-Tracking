@@ -7,6 +7,7 @@ import { cambiarModo, LIMITE_SERIES, moverReps, moverValor, puedeSerTest, type P
 import { pesoPlaneado } from '../../dominio/referencias';
 import type { SerieGym } from '../../dominio/tipos';
 import { Contador, Hoja } from '../comunes';
+import { ElegirRpe, FinalMenuSerie } from '../seccion';
 import { textoAnadir, textoOrigen, textoVistaPrevia } from './logica';
 
 const t = es.gimnasio;
@@ -96,17 +97,7 @@ export function HojaSerie(p: PropsHojaSerie) {
         </button>
       </div>
 
-      <span class="plan-nota">{hecha ? t.hojaSerie.rpe : t.hojaSerie.rpePendiente}</span>
-      <div class="rpe rpe-serie">
-        {es.sesion.rpeNotas.map((_, i) => {
-          const n = i + 1;
-          return (
-            <button key={n} class={n <= 5 ? 'suave' : n <= 7 ? 'medio' : 'duro'} disabled={!hecha} aria-pressed={serie.rpe === n} onClick={() => p.alElegirRpe(n)}>
-              {formatearEntero(n)}
-            </button>
-          );
-        })}
-      </div>
+      <ElegirRpe rpe={serie.rpe} hecha={hecha} alElegir={p.alElegirRpe} />
 
       {!transicion && (p.diaTest || serie.es_test) && (
         <button class="boton-test" aria-pressed={hecha && serie.es_test} disabled={!hecha || (!serie.es_test && !puedeSerTest(serie))} onClick={p.alAlternarTest}>
@@ -114,23 +105,7 @@ export function HojaSerie(p: PropsHojaSerie) {
         </button>
       )}
 
-      <button class="enlace-acento" onClick={p.alInsertar}>
-        {t.hojaSerie.insertar}
-      </button>
-      <div class="serie-enlaces">
-        <button class="boton-texto" disabled={serie.estado === 'no_realizada'} onClick={() => p.alDejar('no_realizada')}>
-          {t.hojaSerie.noRealizada}
-        </button>
-        <button class="boton-texto" disabled={serie.estado === 'pendiente'} onClick={() => p.alDejar('pendiente')}>
-          {t.hojaSerie.pendiente}
-        </button>
-        <button class="boton-texto peligro" onClick={p.alEliminar}>
-          {t.hojaSerie.eliminar}
-        </button>
-      </div>
-      <button class="boton boton-acento" onClick={p.alCerrar}>
-        {t.hojaSerie.listo}
-      </button>
+      <FinalMenuSerie estado={serie.estado} alInsertar={p.alInsertar} alDejar={p.alDejar} alEliminar={p.alEliminar} alCerrar={p.alCerrar} />
     </Hoja>
   );
 }

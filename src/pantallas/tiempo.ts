@@ -1,6 +1,7 @@
 // Escribir un tiempo solo con cifras, como en el boceto de Carrera: entran por la
 // derecha. «742» es 7,42 s y «14823», 1:48,23. El teclado numérico del móvil no
-// tiene «:», y así tampoco hace falta la coma.
+// tiene «:», y así tampoco hace falta la coma. Lo usan Marcas y Carrera, que
+// tiene su propio teclado (carrera/TecladoTiempo.tsx).
 import { separadorDecimal } from '../dominio/formato';
 
 /** Hasta 99:59,99. */
@@ -35,4 +36,20 @@ export function cifrasDeTiempo(cs: number): string {
   const minutos = Math.floor(cs / 6000);
   const segundos = String(cs % 6000);
   return minutos > 0 ? `${minutos}${segundos.padStart(4, '0')}` : segundos;
+}
+
+// ---------- El teclado propio de Carrera ----------
+
+export type TeclaTiempo = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'borrar';
+
+export interface CasillaTiempo {
+  cifras: string;
+  /** Se acaba de entrar en la casilla: la primera cifra sustituye lo que hay. */
+  estreno: boolean;
+}
+
+/** Pulsar una tecla. A partir de seis cifras, la tecla no hace nada. */
+export function pulsarTiempo({ cifras, estreno }: CasillaTiempo, tecla: TeclaTiempo): CasillaTiempo {
+  if (tecla === 'borrar') return { cifras: cifras.slice(0, -1), estreno: false };
+  return { cifras: cifrasDe((estreno ? '' : cifras) + tecla), estreno: false };
 }

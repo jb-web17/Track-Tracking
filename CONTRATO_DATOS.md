@@ -249,7 +249,7 @@ Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada
 | `tiempo_cs` | `null` hasta hacerla. |
 | `objetivo_cs` | Lo pone el usuario, si quiere. `null`: la serie no tiene objetivo. La app no lo calcula nunca. |
 | `recuperacion_s` | 0–1200. |
-| `rpe` | Entero 1–10 o `null`. Opcional. (El boceto de Carrera aún no tiene este campo: añádelo a la pantalla como en gimnasio.) |
+| `rpe` | Entero 1–10 o `null`. Opcional. No sale en el boceto de Carrera; está en el menú de la serie, como en gimnasio. |
 | `clavos` | |
 | `vallas` | `null` o `{ n, altura_mm, separacion_cm }`. |
 
@@ -613,7 +613,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
 12. **Lista, crear ejercicio y Gimnasio: cerrada** por el usuario el 2026-12-19. Como el boceto, y además:
     - **Lista:** buscador y filtros por sección ya en la v1, sin filtros de tren superior o inferior. La de gimnasio va por familias desplegables, y el buscador encuentra las variantes aunque su familia esté cerrada. Los predefinidos van en el orden del anexo A y los propios, detrás y por nombre.
-    - **Añadir:** de momento, solo ejercicios de gimnasio (crear, de cualquier tipo). Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
+    - **Añadir:** de momento, solo ejercicios de gimnasio y «Series y rodajes» (crear, de cualquier tipo). El de carrera entra una sola vez por entreno: dentro van todos sus bloques. Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
     - **Renombrar y archivar ejercicios:** después de la lista. Archivar los propios, antes de cerrar la v1.
@@ -623,7 +623,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Objetivo a largo plazo:** publicar en Google Play como Trusted Web Activity (TWA), empaquetada con Bubblewrap.
     - **Por eso, antes de compartir la app con nadie, hace falta un dominio propio.** Por dos motivos: Google Play comprueba que la app es tuya con `/.well-known/assetlinks.json`, que tiene que estar en la raíz del dominio; y la dirección no debe cambiar nunca, porque cada dirección tiene su propia base de datos y, al cambiarla, los datos de cada usuario se quedan en la vieja.
     - **Dominio: pendiente.** Mientras solo la use el dueño del proyecto, basta la dirección de GitHub; al pasar al dominio, sus datos se mueven con una copia de seguridad (11.1).
-16. **Carrera: cerrada** por el usuario el 2026-12-19 (los detalles, en `PROPUESTA_CARRERA.md`):
+16. **Carrera: cerrada** por el usuario el 2026-12-19, y construida el mismo día:
     - **Intensidad:** es una sensación y no calcula nada. **Objetivo:** lo pone el usuario, en el bloque o en una serie (5.2).
     - **Vallas:** también pueden llevar objetivo, en su propia línea del bloque. **Sin objetivos de partida en los ajustes:** la pantalla ofrece el último que se puso en esa distancia con esa intensidad.
     - **Colores:** verde, ámbar y rojo, también si se va más rápido; los tests, sin color (5.2).
@@ -659,6 +659,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-19 | Respuestas del usuario a las propuestas de Marcas y Carrera. **Escrito antes de construir: el código aún no lo cumple** (`ESTADO.md`). Una marca escrita a mano cuenta en todos los entrenos de su día, también en el que está en curso, y la de un test, desde el siguiente; cuál manda si hay varias del mismo día; las que pierden su serie quedan sueltas y no pasan a ser «a mano»; qué se corrige en Marcas (4.6 y 7). La intensidad de carrera es una sensación: fuera la fórmula del objetivo, que pone el usuario, y colores en los dos sentidos (5.2). Diferencia con la mejor marca (8). Fuera `ajustes.objetivos_distancia_cs` (4.1), dentro de la migración 1 → 2, que sigue abierta: no sube `version_esquema`. Decisión 16 (16). |
 | 2 | 2026-12-19 | Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, en el orden de la lista (anexo A). `rol` pasa a `tipo_gym` (`carga` o `transicion`) y, en el catálogo, `rm_de_id` pasa a `rm_propio`: los % salen de la base salvo que se diga lo contrario (4.2). La sesión sigue guardando `rm_de_id` resuelto (4.5). El peso muerto rumano cuelga del peso muerto y descansa 3:00. Dentro de la migración 1 → 2 (13): no sube `version_esquema`. |
 | 2 | 2026-12-19 | Las 4 respuestas que faltaban de Carrera: sin objetivos en los ajustes (ya decía el contrato), objetivo también con vallas, tests sin color (5.2) y columna «Objetivo (s)» en el Excel (11.3). Decisión 16 cerrada (16). Los datos no cambian. |
+| 2 | 2026-12-19 | Pantalla de Carrera construida: el código ya cumple 5.2 y la decisión 16. «Series y rodajes» entra una sola vez en cada entreno (16). Los datos no cambian. |
 
 ---
 
