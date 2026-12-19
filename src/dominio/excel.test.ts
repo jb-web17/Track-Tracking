@@ -246,7 +246,7 @@ describe('Excel: hoja Marcas', () => {
       Origen: 'Competición',
       Nota: 'Mejor marca anterior a la app',
     });
-    expect(f[1]).toMatchObject({ Sección: 'Gimnasio', Ejercicio: 'Sentadilla', Valor: 120, Unidad: 'kg', Método: 'Real', 'Reps test': 1, Origen: 'Test', Clavos: null, 'Distancia (m)': null });
+    expect(f[1]).toMatchObject({ Sección: 'Gimnasio', Ejercicio: 'Sentadilla a 90°', Valor: 120, Unidad: 'kg', Método: 'Real', 'Reps test': 1, Origen: 'Test', Clavos: null, 'Distancia (m)': null });
   });
 
   it('una marca con vallas lleva sus tres columnas, con las unidades de la hoja Carrera', () => {

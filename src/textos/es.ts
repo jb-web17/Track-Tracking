@@ -316,6 +316,7 @@ export const es = {
       kgONulo: 'un número ≥ 0 y múltiplo de 0,25, o null',
       kgReferencia: 'un número de kg positivo y múltiplo de 0,25',
       baseId: 'null o el id de otro ejercicio del catálogo',
+      rmDeId: 'null (él mismo) o el id de otro ejercicio de gimnasio que no sea de transición',
       cicloId: 'null o el id de un ciclo que existe',
       serieId: 'null o el id de una serie que existe',
     },
@@ -335,6 +336,8 @@ export const es = {
       `«${nombre}» se confunde con el ejercicio ${otro} (mismo nombre sin mayúsculas, acentos ni signos)`,
     noEsPredefinido: (id: string) => `«${id}» no es un predefinido del anexo A`,
     debeSerPredefinido: (id: string) => `«${id}» es un id del anexo A: debe ser predefinido`,
+    baseEsVariante: (id: string) => `«${id}» ya es una variante: las variantes cuelgan del principal de su familia`,
+    transicionConRm: 'un ejercicio de transición no lleva % ni RM (no debe tener este campo)',
     noEsLunes: (fecha: string) => `${fecha} no es lunes`,
     semanaRepetida: (fecha: string, otra: number) => `la semana del ${fecha} ya existe (semanas[${otra}])`,
     guardadaSinTitulo: 'una sesión guardada necesita título',
@@ -434,6 +437,7 @@ export const es = {
       y: ' y ',
       choques: (n: number) =>
         `${cuenta(n, 'dato estaba repetido', 'datos estaban repetidos')} (mismo nombre, misma semana o dos entrenos en curso): se ha quedado el más reciente.`,
+      renombrado: (antes: string, despues: string) => `«${antes}» se llamaba igual que otro ejercicio de otro tipo: ahora se llama «${despues}».`,
       nada: 'La copia no traía nada nuevo.',
     },
     excel: {
@@ -473,6 +477,7 @@ export const es = {
     motivoCopiaMigracion: (desde: number, hasta: number) => `antes de migrar del esquema ${desde} al ${hasta}`,
     motivoCopiaReemplazar: 'antes de reemplazar todo con una copia importada',
     motivoCopiaFusionar: 'antes de fusionar una copia importada',
+    motivoCopiaCatalogo: 'antes de juntar ejercicios tuyos con otros nuevos de la app que se llaman igual',
   },
 
   /** Guardar el entreno, las marcas y exportar. */

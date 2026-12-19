@@ -1,6 +1,6 @@
 import { es } from '../textos/es';
 import { cargarEjemplo } from './ayuda-pruebas';
-import type { SerieGym, SerieHoriz } from './tipos';
+import type { Ejercicio, EjercicioGym, SerieGym, SerieHoriz } from './tipos';
 import { validarCopia, type ErrorValidacion } from './validacion';
 
 // Todas las pruebas parten de pruebas/ejemplo_v1.json. Las de error cambian un
@@ -120,8 +120,62 @@ describe('errores que la validación detecta', () => {
 
   it('dos ejercicios con el mismo nombre normalizado', () => {
     const copia = cargarEjemplo();
-    copia.ejercicios[2]!.nombre = 'SENTADILLA';
+    copia.ejercicios[2]!.nombre = 'SENTADILLA A 90';
     expect(rutas(validarCopia(copia))).toContain('ejercicios[2].nombre');
+  });
+
+  describe('familias y «% sobre el RM de» (4.2, esquema v2)', () => {
+    /** El ejemplo con un ejercicio de gimnasio propio más, copiado de la sentadilla. */
+    function con(cambios: Partial<Ejercicio>) {
+      const copia = cargarEjemplo();
+      copia.ejercicios.push({ ...copia.ejercicios[1]!, id: 'usr:profunda', nombre: 'Sentadilla profunda', predefinido: false, ...cambios });
+      return { copia, ruta: `ejercicios[${copia.ejercicios.length - 1}]` };
+    }
+    const mensaje = (errores: ErrorValidacion[], ruta: string) => errores.find((e) => e.ruta === ruta)?.mensaje;
+
+    it('una variante cuelga de un principal, también si es un predefinido que no viene en el archivo', () => {
+      expect(validarCopia(con({ base_id: 'pre:sentadilla' }).copia)).toEqual([]);
+      expect(validarCopia(con({ base_id: 'pre:peso-muerto' }).copia)).toEqual([]);
+    });
+
+    it('una variante no cuelga de otra variante ni de sí misma', () => {
+      const { copia, ruta } = con({ base_id: 'pre:sentadilla' });
+      copia.ejercicios.push({ ...copia.ejercicios.at(-1)!, id: 'usr:pausa', nombre: 'Sentadilla con pausa', base_id: 'usr:profunda' });
+      expect(validarCopia(copia)).toEqual([{ ruta: 'ejercicios[9].base_id', mensaje: es.validacion.baseEsVariante('usr:profunda') }]);
+      copia.ejercicios[8]!.base_id = 'usr:profunda';
+      expect(rutas(validarCopia(copia))).toContain(`${ruta}.base_id`);
+    });
+
+    it('el RM puede ser el suyo (null) o el de otro ejercicio de gimnasio que se mida', () => {
+      expect(validarCopia(con({ rm_de_id: null }).copia)).toEqual([]);
+      expect(validarCopia(con({ rm_de_id: 'pre:sentadilla' }).copia)).toEqual([]);
+      for (const id of ['usr:profunda', 'pre:saltos-cajon', 'pre:salto-longitud', 'usr:no-existe']) {
+        const { copia, ruta } = con({ rm_de_id: id });
+        expect(mensaje(validarCopia(copia), `${ruta}.rm_de_id`), id).toBe(es.validacion.debeSer(es.validacion.esperado.rmDeId, id));
+      }
+    });
+
+    it('si falta el campo, es un error; en transición, lo es que lo lleve', () => {
+      const { copia, ruta } = con({});
+      delete copia.ejercicios.at(-1)!.rm_de_id;
+      expect(rutas(validarCopia(copia))).toEqual([`${ruta}.rm_de_id`]);
+      copia.ejercicios.at(-1)!.rol = 'transicion';
+      expect(validarCopia(copia)).toEqual([]);
+      copia.ejercicios.at(-1)!.rm_de_id = 'pre:sentadilla';
+      expect(mensaje(validarCopia(copia), `${ruta}.rm_de_id`)).toBe(es.validacion.transicionConRm);
+    });
+
+    it('en la sesión va siempre resuelto, y es de gimnasio', () => {
+      const { copia, pierna } = partes();
+      const ej = pierna.secciones[0]!.ejercicios[0] as EjercicioGym;
+      const ruta = 'sesiones[1].secciones[0].ejercicios[0].rm_de_id';
+      (ej as unknown as Record<string, unknown>).rm_de_id = null;
+      expect(rutas(validarCopia(copia))).toEqual([ruta]);
+      ej.rm_de_id = 'pre:salto-longitud';
+      expect(rutas(validarCopia(copia))).toEqual([ruta]);
+      ej.rm_de_id = 'pre:press-banca';
+      expect(validarCopia(copia)).toEqual([]);
+    });
   });
 
   it('ids repetidos', () => {

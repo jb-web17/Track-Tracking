@@ -8,7 +8,7 @@ import { iniciosPorSerie, referenciaVigente, valorDesdeTest } from './referencia
 import { claveCarrera, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import { cerrarSesion, errorDeMomento } from './sesion';
 import { semanaQueFalta } from './semanas';
-import type { Datos, Instante, Referencia, SemanaCarga, SerieCarrera, SerieGym, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, SerieCarrera, SerieGym, Sesion } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
 
 /** Una referencia que viene de una serie del entreno y cambia al guardar. */
@@ -147,7 +147,7 @@ function seguirSeries(referencias: readonly Referencia[], seriesAfectadas: Reado
 function usaClave(sesion: Sesion, seccion: Referencia['seccion'], clave: string): boolean {
   return seriesDeSesion(sesion).some((c) => {
     if (c.seccion !== seccion) return false;
-    if (seccion === 'gym') return c.ejercicio.ejercicio_id === clave;
+    if (seccion === 'gym') return (c.ejercicio as EjercicioGym).rm_de_id === clave; // puede ser el RM de otro ejercicio (4.5)
     if (seccion === 'carrera') return claveCarrera(c.serie as SerieCarrera) === clave;
     return false;
   });

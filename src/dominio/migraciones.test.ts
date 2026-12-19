@@ -1,0 +1,158 @@
+// Migraciones del esquema (sección 13), sobre pruebas/ejemplo_v1.json. Lo que
+// el archivo no trae (transición, variantes, un entreno en curso) se añade en
+// la propia prueba, cambiando lo imprescindible.
+import { es } from '../textos/es';
+import { datosIniciales } from './ajustes';
+import { ejemploV1 } from './ayuda-pruebas';
+import { crearPredefinido, PREDEFINIDOS } from './catalogo';
+import { leerCopia } from './copia';
+import { migrarCopia, type CopiaSinTipo } from './migraciones';
+import { validarCopia } from './validacion';
+
+type Obj = Record<string, unknown>;
+
+const ejercicios = (copia: CopiaSinTipo) => copia.ejercicios as Obj[];
+const ejercicio = (copia: CopiaSinTipo, id: string) => ejercicios(copia).find((e) => e.id === id)!;
+/** Los ejercicios de una sección en todas las sesiones de la copia. */
+const deSeccion = (copia: CopiaSinTipo, tipo: string) =>
+  (copia.sesiones as Obj[]).flatMap((s) => (s.secciones as Obj[]).filter((sec) => sec.tipo === tipo).flatMap((sec) => sec.ejercicios as Obj[]));
+
+function aV2(copia: CopiaSinTipo): CopiaSinTipo {
+  const r = migrarCopia(copia, 2);
+  if (!r.ok) throw new Error(r.error);
+  return r.copia;
+}
+
+describe('migrar paso a paso', () => {
+  it('una copia que ya está en la versión pedida no cambia', () => {
+    expect(migrarCopia(ejemploV1(), 1)).toEqual({ ok: true, copia: ejemploV1(), desde: 1 });
+  });
+
+  it('aplica las migraciones en orden, sube la versión y no toca la copia original', () => {
+    const original = ejemploV1();
+    const migraciones = {
+      1: (c: CopiaSinTipo) => ({ ...c, paso_1: true }),
+      2: (c: CopiaSinTipo) => ({ ...c, paso_2: c.paso_1 === true }),
+    };
+    const r = migrarCopia(original, 3, migraciones);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.copia).toMatchObject({ version_esquema: 3, paso_1: true, paso_2: true, ajustes: { version_esquema: 3 } });
+    expect(original).toEqual(ejemploV1());
+  });
+
+  it('avisa si falta una migración o si la copia es más nueva', () => {
+    expect(migrarCopia(ejemploV1(), 3, { 1: (c) => c })).toEqual({ ok: false, error: es.importar.faltaMigracion(2) });
+    expect(migrarCopia({ ...ejemploV1(), version_esquema: 5 }, 2)).toEqual({ ok: false, error: es.importar.versionMasNueva(5, 2) });
+  });
+});
+
+describe('de la v1 a la v2', () => {
+  it('ejemplo_v1.json migrado es válido y es igual que pruebas/ejemplo_v2.json', async () => {
+    const copia = aV2(ejemploV1());
+    expect(validarCopia(copia)).toEqual([]);
+    // Si la migración cambia a propósito, el archivo se regenera con: npx vitest run -u src/dominio/migraciones.test.ts
+    await expect(JSON.stringify(copia, null, 1)).toMatchFileSnapshot('../../pruebas/ejemplo_v2.json');
+  });
+
+  /** Los 7 de gimnasio tal como los creaba la app con el esquema v1. */
+  const GYM_V1 = [
+    ['pre:sentadilla', 'Sentadilla', 'principal', 'empuje', 'inferior', 'peso_libre', 180],
+    ['pre:press-banca', 'Press banca', 'principal', 'empuje', 'superior', 'peso_libre', 180],
+    ['pre:peso-muerto', 'Peso muerto', 'principal', 'traccion', 'inferior', 'peso_libre', 180],
+    ['pre:peso-muerto-rumano', 'Peso muerto rumano', 'complementario', 'traccion', 'inferior', 'peso_libre', 120],
+    ['pre:remo-sentado', 'Remo sentado', 'complementario', 'traccion', 'superior', 'maquina', 90],
+    ['pre:dominadas', 'Dominadas', 'complementario', 'traccion', 'superior', 'calistenia', 90],
+    ['pre:saltos-cajon', 'Saltos al cajón', 'transicion', 'empuje', 'inferior', 'calistenia', 60],
+  ] as const;
+  const CREADO = 1796000000000;
+
+  /** El ejemplo con el catálogo entero de la v1 (el archivo solo trae 8 de los 21). */
+  function conCatalogoV1(): CopiaSinTipo {
+    const gym = GYM_V1.map(([id, nombre, rol, patron, zona, modalidad, descanso_s]) => ({
+      id, nombre, tipo: 'gym', descanso_s, rol, patron, zona, modalidad,
+      predefinido: true, archivado: false, base_id: null, creado_en: CREADO, actualizado_en: CREADO,
+    }));
+    const resto = PREDEFINIDOS.filter((p) => p.tipo !== 'gym').map((p) => crearPredefinido(p, CREADO)); // estos no cambian
+    return { ...ejemploV1(), ejercicios: [...gym, ...resto] };
+  }
+
+  it('un catálogo de la v1 sin tocar queda igual que el de una instalación nueva', () => {
+    const porId = (lista: Obj[]) => new Map(lista.map((e) => [e.id, e]));
+    expect(porId(ejercicios(aV2(conCatalogoV1())))).toEqual(porId(datosIniciales(CREADO).ejercicios as unknown as Obj[]));
+  });
+
+  it('quita patrón y zona, y solo pone «% sobre el RM de» en los de gimnasio que se miden', () => {
+    const copia = aV2(conCatalogoV1());
+    for (const e of ejercicios(copia)) {
+      expect('patron' in e || 'zona' in e, String(e.id)).toBe(false);
+      expect('rm_de_id' in e, String(e.id)).toBe(e.tipo === 'gym' && e.rol !== 'transicion');
+    }
+    expect(ejercicio(copia, 'pre:press-banca').rm_de_id).toBeNull();
+  });
+
+  it('respeta lo que el usuario había cambiado: descansos y nombre', () => {
+    const v1 = conCatalogoV1();
+    ejercicio(v1, 'pre:dominadas').descanso_s = 150;
+    ejercicio(v1, 'pre:sentadilla').nombre = 'Sentadilla trasera';
+    const copia = aV2(v1);
+    expect(ejercicio(copia, 'pre:dominadas').descanso_s).toBe(150);
+    expect(ejercicio(copia, 'pre:remo-sentado').descanso_s).toBe(120);
+    expect(ejercicio(copia, 'pre:sentadilla').nombre).toBe('Sentadilla trasera');
+  });
+
+  it('no renombra la sentadilla si el usuario ya tiene otra con ese nombre: habría dos iguales', () => {
+    const v1 = ejemploV1();
+    ejercicios(v1).push({ ...ejercicio(v1, 'pre:sentadilla'), id: 'usr:s90', nombre: 'sentadilla a 90º', predefinido: false });
+    const copia = aV2(v1);
+    expect(ejercicio(copia, 'pre:sentadilla').nombre).toBe('Sentadilla');
+    expect(validarCopia(copia)).toEqual([]);
+  });
+
+  it('una variante de una variante pasa a colgar del principal; si dan vueltas, quedan sueltas', () => {
+    const v1 = ejemploV1();
+    const longitud = ejercicio(v1, 'pre:salto-longitud');
+    const variante = (id: string, base_id: string) => ({ ...longitud, id, nombre: id, base_id, predefinido: false });
+    ejercicios(v1).push(
+      variante('usr:plataforma', 'pre:salto-longitud'),
+      variante('usr:plataforma-alta', 'usr:plataforma'),
+      variante('usr:a', 'usr:b'),
+      variante('usr:b', 'usr:a'),
+    );
+    const copia = aV2(v1);
+    expect(['usr:plataforma', 'usr:plataforma-alta', 'usr:a', 'usr:b'].map((id) => ejercicio(copia, id).base_id)).toEqual([
+      'pre:salto-longitud',
+      'pre:salto-longitud',
+      null,
+      null,
+    ]);
+    expect(validarCopia(copia)).toEqual([]);
+  });
+
+  it('en las sesiones, cada ejercicio de gimnasio usa su propio RM, también en el entreno en curso', () => {
+    const v1 = ejemploV1();
+    Object.assign((v1.sesiones as Obj[])[5]!, { estado: 'borrador', fin_ms: null, duracion_s: null });
+    const copia = aV2(v1);
+    const gym = deSeccion(copia, 'gym');
+    expect(gym.map((ej) => ej.ejercicio_id)).toEqual([
+      'pre:sentadilla', 'pre:peso-muerto-rumano', // 24-nov
+      'pre:press-banca', // 26-nov
+      'pre:sentadilla', 'pre:peso-muerto-rumano', // 1-dic, en curso
+    ]);
+    for (const ej of gym) expect(ej.rm_de_id).toBe(ej.ejercicio_id);
+    for (const tipo of ['carrera', 'horiz', 'vert', 'lanz']) expect(deSeccion(copia, tipo).some((ej) => 'rm_de_id' in ej)).toBe(false);
+    expect(gym[0]!.nombre).toBe('Sentadilla'); // el entreno conserva el nombre con el que se hizo (principio 7)
+  });
+
+  it('no toca actualizado_en: una copia vieja recién migrada no debe ganar a los datos de ahora', () => {
+    const fechas = (copia: CopiaSinTipo) => [...ejercicios(copia), ...(copia.sesiones as Obj[]), ...(copia.referencias as Obj[])].map((r) => r.actualizado_en);
+    expect(fechas(aV2(ejemploV1()))).toEqual(fechas(ejemploV1()));
+  });
+
+  it('una copia v1 estropeada da sus errores, no rompe la migración', () => {
+    const v1 = ejemploV1();
+    Object.assign(v1, { ejercicios: null, sesiones: [null, { secciones: [{ tipo: 'gym', ejercicios: 'nada' }] }] });
+    const r = leerCopia(JSON.stringify(v1));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errores.map((e) => e.ruta)).toEqual(expect.arrayContaining(['ejercicios', 'sesiones[0]', 'sesiones[1].secciones[0].ejercicios']));
+  });
+});

@@ -5,7 +5,7 @@ import { lunesDe } from './fechas';
 import { ordenarSesiones } from './pr';
 import { epley, iniciosPorSerie, referenciaVigente, type InicioPorSerie } from './referencias';
 import { claveHoriz, claveLanz, claveVert, marcaDeSerie, seriesDeSesion, type EjercicioEnSesion } from './series';
-import type { Datos, Fecha, SeccionId, SemanaCarga, Serie, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Fecha, SeccionId, SemanaCarga, Serie, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
 import { SECCIONES } from './tipos';
 
 export type Juicio = 'mejor' | 'peor' | 'igual' | null;
@@ -138,7 +138,8 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
           a.valores.push(s.kg);
           const e1rm = epley(s.kg, s.reps);
           if (!a.mejorSerie || e1rm > a.mejorSerie.e1rm) a.mejorSerie = { kg: s.kg, reps: s.reps, e1rm };
-          const rm = referenciaVigente(datos.referencias, 'gym', idEj, sesion, inicios)?.valor;
+          // Los % salen del RM de `rm_de_id`, que puede ser otro ejercicio (4.5).
+          const rm = referenciaVigente(datos.referencias, 'gym', (ctx.ejercicio as EjercicioGym).rm_de_id, sesion, inicios)?.valor;
           if (rm) a.intensidades.push((s.kg / rm) * 100);
           break;
         }

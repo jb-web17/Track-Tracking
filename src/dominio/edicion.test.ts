@@ -9,7 +9,7 @@ import { instanteLocal } from './fechas';
 import { iniciosPorSerie, pesoPlaneado, referenciaVigente } from './referencias';
 import { seriesDeSesion } from './series';
 import { moverInicio } from './sesion';
-import type { Datos, SerieGym, Sesion } from './tipos';
+import type { Datos, EjercicioGym, SerieGym, Sesion } from './tipos';
 
 const AHORA = new Date(2026, 11, 13, 21, 0).getTime();
 const TEST_125 = 'ser_f38b2ffc-80a4-df5a-51c9-bc701e7ea419';
@@ -82,6 +82,21 @@ describe('editar un entreno guardado (4.4.1)', () => {
     // Su peso planeado al 75 % pasa de 90 a 95 kg (93,75 redondeado a 2,5).
     expect([pesoPlaneado({ modo_plan: 'pct', valor_plan: 75 }, vigente(d)), pesoPlaneado({ modo_plan: 'pct', valor_plan: 75 }, vigente(r.datos))]).toEqual([90, 95]);
     expect(serie(r.sesion!, TEST_125).pr).toBe(true); // 125 sigue superando los 120
+  });
+
+  it('un entreno posterior cuenta si sus % salen de esa marca, sea cual sea su ejercicio (rm_de_id)', () => {
+    /** Cuántos entrenos posteriores cambian al mover el test de sentadilla al 1-dic, si el del 2-dic usa esos RM. */
+    const posteriores = (rmSentadilla: string, rmPress: string) => {
+      const d = datosDeDemo();
+      const [sentadilla, press] = d.sesiones.find((s) => s.fecha === '2026-12-02')!.secciones[0]!.ejercicios as EjercicioGym[];
+      sentadilla!.rm_de_id = rmSentadilla;
+      press!.rm_de_id = rmPress;
+      const copia = moverInicio(copiaDe(d, '2026-12-09'), '2026-12-01', instanteLocal('2026-12-01', 19, 0));
+      return bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas[0]!.posteriores;
+    };
+    expect(posteriores('pre:sentadilla', 'pre:press-banca')).toBe(1);
+    expect(posteriores('pre:press-banca', 'pre:press-banca')).toBe(0); // la sentadilla ya no usa su RM
+    expect(posteriores('pre:press-banca', 'pre:sentadilla')).toBe(1); // lo usa el press
   });
 
   it('quitar «test» a la serie: la marca pierde el enlace y queda como marca a mano', () => {

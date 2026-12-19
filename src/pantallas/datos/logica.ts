@@ -64,7 +64,10 @@ export async function importarArchivo(
   } catch {
     return { fase: 'fallo', texto: es.datos.importar.falloImportar };
   }
-  if (r.ok) return { fase: 'hecho', lineas: modo === 'reemplazar' ? [es.datos.importar.reemplazado] : [es.datos.importar.fusionado, ...lineasInforme(r.informe)] };
+  if (r.ok) {
+    const lineas = modo === 'reemplazar' ? [es.datos.importar.reemplazado, ...lineasRenombrados(r.informe)] : [es.datos.importar.fusionado, ...lineasInforme(r.informe)];
+    return { fase: 'hecho', lineas };
+  }
   if ('errores' in r) return { fase: 'errores', errores: r.errores };
   return { fase: 'nada' }; // no ocurre: App siempre confirma, porque la hoja roja ya avisó
 }
@@ -102,6 +105,11 @@ export function avisoReemplazar(locales: Datos | null, copia: Datos, enCurso: Se
   return lineas;
 }
 
+/** Una línea por cada ejercicio que cambió de nombre, para que no desaparezca de la lista sin explicación. */
+function lineasRenombrados(informe: InformeFusion): string[] {
+  return informe.renombrados.map((r) => es.datos.informe.renombrado(r.antes, r.despues));
+}
+
 const ORDEN_INFORME = ['sesiones', 'semanas', 'referencias', 'ejercicios', 'ciclos', 'competiciones'] as const;
 
 /** El informe de una fusión, una línea por tipo de dato que cambió. */
@@ -114,6 +122,7 @@ export function lineasInforme(informe: InformeFusion): string[] {
     if (partes.length > 0) lineas.push(mayusculaInicial(partes.join(es.datos.informe.y)));
   }
   if (informe.choques.length > 0) lineas.push(mayusculaInicial(es.datos.informe.choques(informe.choques.length)));
+  lineas.push(...lineasRenombrados(informe));
   return lineas.length > 0 ? lineas : [es.datos.informe.nada];
 }
 

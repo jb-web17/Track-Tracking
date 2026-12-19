@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-**Actualizado:** 16 de diciembre de 2026 · rama `v1/dominio`.
+**Actualizado:** 19 de diciembre de 2026 · rama `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen. En `v1/dominio`, sin publicar, los datos ya usan el esquema 2 (apartado 1.11).
 
 ---
 
@@ -21,7 +21,7 @@ Cada bloque lleva sus commits (hash y nombre) y lo que se puede ver o probar.
 - `6a5e3ee` Contrato: almacenes auxiliares meta y copias_automaticas (solo las tres últimas) y aviso de copia precisado (10); Reemplazar todo con entreno en curso exige aviso y confirmación (11.2)
 - `5179e7e` Contrato: editar, añadir a posteriori y borrar entrenos (4.4.1, 4.3, 4.6, 7.5, 10, 14, 16)
 
-**Qué se ve:** nada en la app. Cada cambio del contrato tiene su fila en la sección 17. `version_esquema` sigue en `1`, porque ningún cambio ha tocado la estructura de los datos.
+**Qué se ve:** nada en la app. Cada cambio del contrato tiene su fila en la sección 17. Ninguno de estos tocó la estructura de los datos; el primero que lo hace es el del 19 dic, que sube `version_esquema` a `2` (apartado 1.11).
 
 ### 1.2 Dominio (funciones puras, sin pantalla)
 
@@ -95,7 +95,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - **Aviso ámbar de semana nueva:** sugiere el tipo de la semana y la crea.
 - **Aviso de copia de 14 días:**
   - «Guardar copia» o «Ahora no»; «Ahora no» lo oculta hasta mañana.
-  - Si la copia se cancela o falla, lo dice.
+  - Si la copia falla, lo dice. También si se cancela, donde haya menú de compartir (en el móvil no sale: apartado 1.7).
 - **Calendario:**
   - flechas ‹ › para cambiar de mes;
   - los días de los meses vecinos también se pueden elegir;
@@ -128,7 +128,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - `f661d69` «Tus datos»: si leer o importar el archivo falla, lo dice y deja elegir otro
 
 **Qué se ve:**
-- **Guardar copia (.json):** usa el menú de compartir del móvil o, si no lo hay, la descarga. Si cancelas el menú, no cuenta como copia hecha.
+- **Guardar copia (.json)** y **Exportar a Excel** descargan el archivo, también en el móvil.
+  - Chrome no deja compartir archivos `.json` ni `.xlsx`, así que `entregar.ts` no abre el menú de compartir y descarga, como debe. Se queda así (19 dic).
+  - La copia cuenta como hecha al empezar la descarga. Si algún navegador sí abre el menú y lo cancelas, no cuenta.
 - **Importar:**
   - Valida el archivo antes de tocar nada. Si tiene errores, enseña los cinco primeros.
   - Si es válido, lo resume y ofrece «Fusionar» o «Reemplazar todo».
@@ -136,8 +138,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - **Copias automáticas:**
   - Se guardan antes de importar, tanto al fusionar como al reemplazar.
   - Se quedan las 5 últimas y cada una se puede descargar.
-- **Exportar a Excel:** está en la misma pantalla.
 - **Si falla la lectura o la importación:** sale un mensaje en rojo y el botón «Elegir otro archivo».
+
+**Probado en el móvil por el usuario** (19 dic, versión publicada): exportar a Excel y guardar copia. Funciona.
 
 ### 1.8 Editar, añadir a posteriori y borrar entrenos (contrato 4.4.1)
 
@@ -163,7 +166,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.9 Gesto «atrás» y hoja del título
 
-- El commit que añade este apartado: «Pantallas: gesto «atrás» con el historial del navegador, «Terminar edición», «Sí, guardar» y título que se queda como se escribió»
+- `2891daa` Pantallas: gesto «atrás» con el historial del navegador, «Terminar edición», «Sí, guardar» y título que se queda como se escribió
 
 **Cómo funciona:**
 - **Una entrada por pantalla y por hoja.** Cada pantalla interior (Sesión, edición, «Tus datos», la vista «Terminar», las pantallas «En construcción») y cada hoja abierta añaden una entrada al historial del navegador (`pushState`). Inicio es la entrada de base.
@@ -187,11 +190,12 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
   - la edición: preguntar sin apilar, «Seguir editando», «Salir sin guardar» y el segundo «atrás» con la pregunta abierta;
   - recargar, hojas que llevan a pantallas, la pantalla final, las pestañas y «adelante».
 - `src/pantallas/sesion/logica.test.ts` (4 nuevas): la regla del título con los títulos de `ejemplo_v1.json`.
-- **Probado en el navegador del ordenador** (15 dic): los casos de la lista de la sección 5. **Falta probarlo en un móvil.**
+- **Probado en el navegador del ordenador** (15 dic): los casos de la lista de la sección 5.
+- **Probado en el móvil por el usuario** (19 dic, versión publicada): editar un entreno y «Salir sin guardar» con el gesto «atrás». Funciona.
 
 ### 1.10 Publicación en GitHub Pages (publicada)
 
-- El commit que añade este apartado: «Publicación en GitHub Pages: flujo que comprueba, prueba y publica al subir a main (decisión 15)»
+- `a52633c` Publicación en GitHub Pages: flujo que comprueba, prueba y publica al subir a main (decisión 15)
 
 **Qué hay:**
 - `.github/workflows/publicar.yml`: cada vez que se sube algo a la rama `main`, GitHub instala las dependencias, comprueba los tipos, pasa las pruebas y, si todo va bien, compila y publica. Si una prueba falla, no publica.
@@ -207,17 +211,47 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Publicada (16 dic), lo hizo el usuario:**
 - Repositorio público `jb-web17/Track-Tracking` (https://github.com/jb-web17/Track-Tracking), con las ramas `main` y `v1/dominio`.
 - GitHub Pages, con «Source: GitHub Actions», en verde.
-- **`main` es lo que ve el móvil:** cada subida a `main` publica. El trabajo diario va a `v1/dominio` (sección 5, «Publicar cambios»).
+- **`main` es lo que ve el móvil:** cada subida a `main` publica. El trabajo diario va a `v1/dominio` (sección 5, «Publicar»).
+
+### 1.11 Esquema 2 de los datos (sin publicar)
+
+- El commit que añade este apartado: «Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas»
+
+**Qué cambia en los datos** (contrato 4.2, 4.5, 11.2, 13 y anexo A):
+- **`rm_de_id` («% sobre el RM de»):** un ejercicio puede sacar sus % del RM de otro. Se copia en cada entreno, así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
+- **Familias de un solo nivel:** una variante cuelga del principal, nunca de otra variante.
+- **Fuera `patron` y `zona`.**
+- **Descansos de partida:** principal 3:00; complementario y transición 2:00. «Sentadilla» pasa a llamarse «Sentadilla a 90°».
+
+**Cuándo se migra:** al abrir la app con datos del esquema 1 (antes guarda una copia automática) y al importar una copia del esquema 1.
+
+**La migración 1 → 2 no está cerrada.** Falta el catálogo nuevo de gimnasio (sección 2), y sus cambios en los ejercicios que ya existen irán dentro de ella.
+- Por eso `main` no se toca: el móvil sigue en el esquema 1.
+- Un navegador que abra antes esta versión (por ejemplo, `localhost:5173`) ya queda en el esquema 2 y **no volverá a migrar** cuando se cierre. Si tienes ahí datos que te importen, al cerrarla descarga la copia automática «antes de migrar del esquema 1 al 2» («Tus datos») e impórtala con «Reemplazar todo».
+
+**Qué se ve en la app:** «Sentadilla a 90°» en los textos de marcas («Tu marca de sentadilla a 90°…»). Los entrenos ya hechos conservan el nombre con el que se hicieron.
+
+**Pruebas:** `migraciones.test.ts` (12), y las de validación, fusión, arranque, Resumen y edición que usan `rm_de_id`. `pruebas/ejemplo_v2.json` es `ejemplo_v1.json` migrado, y una prueba comprueba que coinciden.
+
+**Comprobado en el navegador del ordenador** (19 dic): datos creados con la versión publicada, con un entreno a medias, y abiertos después con esta. Pasan al esquema 2, el entreno sigue y en «Tus datos» queda la copia de antes.
 
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
-**Siguiente bloque (puntos 1 y 2): propuesta escrita en `PROPUESTA.md` (16 dic), sin construir.** Espera tus respuestas a sus 9 preguntas (sección 6) y tu visto bueno a los 12 cambios respecto al boceto (sección 5). Se construirá en dos partes, cada una con su commit: primero la lista y crear ejercicio; después Gimnasio, el descanso y guardar los tests al terminar.
+**En construcción: los puntos 1 y 2,** con las respuestas del usuario del 19 dic ya puestas en `PROPUESTA.md`. Cada paso lleva su commit:
+1. Contrato y esquema 2: **hecho** (apartado 1.11).
+2. Lista de ejercicios y crear ejercicio.
+3. Gimnasio, temporizador de descanso común y guardar los tests al terminar.
+4. Cambiar de mes en Inicio deslizando sobre el calendario (petición del 19 dic). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
+
+**Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales.
+
+**Los bloques de la v1:**
 
 1. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
    - Es la puerta de todas las secciones. Hoy «+ Añadir ejercicio» dice «En construcción», y las cinco opciones de «¿Con qué empiezas?» abren la misma sesión vacía.
-   - Crear ejercicio se hace como en el boceto (decisión 12).
+   - Decisión 12 del contrato, cerrada el 19 dic.
 2. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
    - El temporizador aún no existe. Según el contrato (4.4), es de la sesión, no de cada pantalla.
    - Va primero porque es la sección que más lógica ya hecha usa: peso planeado por %, test que crea una marca y Epley.
@@ -233,9 +267,10 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
    - Antes hay que decidir la 13 (las flechas de las filas).
    - El boceto compara carrera solo por distancia y gimnasio solo por kg. Manda el contrato (sección 9).
 
-**Al cerrar la v1:**
+**Antes de cerrar la v1:**
+- **Archivar ejercicios propios** (19 dic). Hoy un ejercicio creado por error se queda en la lista. Renombrar también queda para después.
 - **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
-- Probar en un móvil real: sin cable en https://jb-web17.github.io/Track-Tracking/, o con el cable USB contra el servidor del ordenador (sección 5).
+- Terminar de probar en un móvil real (sección 4, «Sin comprobar»): sin cable en https://jb-web17.github.io/Track-Tracking/, o con el cable USB contra el servidor del ordenador (sección 5).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
 **Con cada sección terminada,** el modo edición podrá cambiar también sus series.
@@ -291,8 +326,9 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 ### Fallos y límites conocidos
 
 - **Segundo «atrás» con «¿Salir sin guardar?» abierta:** sale de la app y se pierden los cambios sin guardar. Es lo acordado: no se apila nada sin un toque, para que Chrome no se salte la entrada. Si molesta, la alternativa es apilar una entrada de guarda con el primer cambio (que también es un toque).
-- **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, pero **no lo he comprobado en un móvil**.
+- **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
+- **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
 - **Pantallas sin hacer:** las series no se pueden apuntar ni editar. «+ Añadir ejercicio», las secciones, Marcas y Resumen dicen «En construcción».
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
@@ -337,12 +373,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Ejercicio repetido en una sesión:** se compara por orden de aparición.
 - **Fusión:**
   - gana el `actualizado_en` más reciente; con empate, el que ya estaba en el dispositivo;
-  - con dos borradores, se queda el más reciente.
+  - con dos borradores, se queda el más reciente;
+  - dos ejercicios con el mismo nombre se juntan en uno. Si son de distinto tipo (uno de gimnasio y uno de saltos, por ejemplo) no se pueden juntar: se quedan los dos, uno pasa a llamarse «Comba (2)» y el informe lo dice (contrato 11.2).
+- **Ejercicio nuevo de la app que se llama como uno tuyo:** al abrir la versión nueva se juntan. Se queda el de la app, con tus entrenos y tus marcas, y antes se guarda una copia automática.
 
 ### Decisiones aplazadas (contrato, sección 16)
 
 - **11. Títulos casi iguales:** la app avisa con la normalización del boceto (minúsculas, sin acentos ni signos) y solo cambia el título si pulsas «Usar» (15 dic). Falta decidir cuánto parecido basta.
-- **12. Crear ejercicio:** se construye como en el boceto, junto con la lista de ejercicios.
+- **12. Lista, crear ejercicio y Gimnasio:** cerrada el 19 dic (contrato, sección 16).
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
@@ -352,7 +390,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Sin comprobar
 
-- **En un móvil real:** la instalación, el menú de compartir (en el ordenador solo lo he simulado), `navigator.storage.persist()` y el gesto «atrás». La lista de qué mirar está en la sección 5.
+- **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
 - **Actualización de la app instalada** a una versión nueva.
 - **Cambios de hora y zonas horarias:** hay una prueba de que el cambio de hora de marzo no descuadra la cuenta de días. No hay ninguna de horas de inicio en el propio día del cambio ni con otra zona horaria.
@@ -372,16 +410,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  26 passed (26)` y `Tests  291 passed (291)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  27 passed (27)` y `Tests  316 passed (316)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
-| `npm.cmd run excel:ejemplo` | Genera `pruebas/ejemplo_v1.xlsx` y `pruebas/demo_corta.xlsx`, que quedan fuera de git. |
+| `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
+| `npm.cmd run excel:ejemplo` | Genera un `.xlsx` por cada copia de `pruebas/`, que quedan fuera de git. |
 | `npm.cmd run build` | Termina con `PWA v2.0.0 … precache 15 entries … files generated` y deja la app en `dist/`. |
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 15 dic 2026:**
-- 291 pruebas en 26 archivos, y **pasan todas**: dominio 166, almacén 57, pantallas 63 y textos 5.
+**Estado a 19 dic 2026:**
+- 316 pruebas en 27 archivos, y **pasan todas**: dominio 190, almacén 58, pantallas 63 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -391,7 +430,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
    - En Inicio, toca el 9 dic → «Fuerza + saltos». Se abre «Editar entreno».
    - Pulsa «Terminar edición» en el pie. No guarda: abre la vista donde están la fecha y la hora.
    - Cambia la fecha al 1 dic y pulsa «Guardar cambios», abajo.
-   - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
+   - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.» y «1 entreno posterior calculará sus pesos con 125 kg.»
    - Confirma con «Sí, guardar»: sale «Cambios guardados».
 3. **Borrar un entreno:**
    - Toca el 30 nov → «Velocidad» y pulsa «Terminar edición». En esa vista está el enlace rojo «Borrar entreno».
@@ -479,7 +518,7 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
-PROPUESTA.md           propuesta del bloque siguiente, pendiente de respuesta; se borra al construirlo
+PROPUESTA.md           propuesta del bloque en curso, ya aprobada; se borra al terminarlo
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
@@ -500,7 +539,8 @@ dist/                  app compilada (se genera, fuera de git)
 - **`boceto-y-pruebas.zip`:** archivo del usuario, no del proyecto. Está en `.gitignore`.
 
 **`pruebas/`**
-- **`ejemplo_v1.json`:** la copia de referencia. Úsala para el PR, el Resumen y la importación.
+- **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
+- **`ejemplo_v2.json`:** la misma, ya en el esquema 2. La genera la migración; no se edita a mano.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.
@@ -509,7 +549,7 @@ dist/                  app compilada (se genera, fuera de git)
 **`src/dominio/`** (funciones puras; cada archivo tiene su `.test.ts` al lado)
 - **Datos:**
   - `tipos.ts`: los tipos del contrato;
-  - `catalogo.ts`: el anexo A, los 21 ejercicios predefinidos;
+  - `catalogo.ts`: el anexo A (los 21 ejercicios predefinidos), las familias y de qué ejercicio sale el RM;
   - `ajustes.ts`: los ajustes iniciales;
   - `validacion.ts`: las reglas de la sección 12.
 - **Marcas y cálculos:**
@@ -523,13 +563,13 @@ dist/                  app compilada (se genera, fuera de git)
   - `edicion.ts`: editar y borrar, y lo que cambia fuera del entreno;
   - `semanas.ts`: tipo sugerido y semana que falta.
 - **Copias:**
-  - `copia.ts`: exportar, leer, reemplazar y fusionar;
-  - `migraciones.ts`: subir el esquema de los datos;
+  - `copia.ts`: exportar, leer, reemplazar, fusionar y completar el catálogo sin nombres repetidos;
+  - `migraciones.ts`: subir el esquema de los datos (`migrar_1_a_2`);
   - `excel.ts`: convierte los datos en las filas de cada hoja.
 - **Formatos:**
   - `fechas.ts`: fechas locales, lunes de la semana, meses;
   - `formato.ts`: números y unidades con `Intl`.
-- **Pruebas:** `ayuda-pruebas.ts` carga `ejemplo_v1.json` y `demo_corta.json`.
+- **Pruebas:** `ayuda-pruebas.ts` carga `ejemplo_v1.json` y `demo_corta.json`, ya migrados.
 
 **`src/almacen/`**
 - **Base de datos:**

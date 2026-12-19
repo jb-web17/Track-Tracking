@@ -1,6 +1,7 @@
 import { es } from '../textos/es';
-import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
-import type { Sesion } from '../dominio/tipos';
+import { datosDelEjemplo, ejemploV1 } from '../dominio/ayuda-pruebas';
+import { VERSION_ESQUEMA, type Datos, type EjercicioGym } from '../dominio/tipos';
+import { validarDatos } from '../dominio/validacion';
 import { arrancar } from './arranque';
 import { abrirAlmacenDePrueba, ordenadoPorId } from './ayuda-pruebas';
 
@@ -38,45 +39,75 @@ describe('abrir la app', () => {
   it('no toca datos de una versión más nueva de la app', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const datos = datosDelEjemplo();
-    datos.ajustes.version_esquema = 2;
+    datos.ajustes.version_esquema = VERSION_ESQUEMA + 1;
     await almacen.reemplazarDatos(datos, AHORA);
     const r = await arrancar(almacen, AHORA);
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toBe(es.importar.datosMasNuevos(2));
-    expect((await almacen.cargarDatos())!.ajustes.version_esquema).toBe(2);
+    expect(r).toEqual({ ok: false, error: es.importar.datosMasNuevos(VERSION_ESQUEMA + 1) });
+    expect((await almacen.cargarDatos())!.ajustes.version_esquema).toBe(VERSION_ESQUEMA + 1);
+  });
+
+  it('un predefinido nuevo que se llama como uno tuyo: se queda con tus entrenos y tus marcas, y antes se guarda una copia', async () => {
+    // Como si «Press banca» llegara en un catálogo nuevo y el usuario ya la tuviera creada.
+    const almacen = await abrirAlmacenDePrueba();
+    const datos = datosDelEjemplo();
+    Object.assign(datos.ejercicios.find((e) => e.id === 'pre:press-banca')!, { id: 'usr:press', nombre: 'press banca', predefinido: false });
+    Object.assign(datos.sesiones[2]!.secciones[0]!.ejercicios[0] as EjercicioGym, { ejercicio_id: 'usr:press', rm_de_id: 'usr:press' });
+    datos.referencias.find((x) => x.clave === 'pre:press-banca')!.clave = 'usr:press';
+    await almacen.reemplazarDatos(datos, AHORA);
+
+    const r = await arrancar(almacen, AHORA);
+    if (!r.ok) throw new Error(r.error);
+    const guardados = (await almacen.cargarDatos())!;
+    expect(guardados).toEqual(ordenadoPorId(r.datos));
+    expect(guardados.ejercicios).toHaveLength(21);
+    expect(validarDatos(guardados)).toEqual([]);
+    const del26nov = guardados.sesiones.find((s) => s.fecha === '2026-11-26')!;
+    expect(del26nov.secciones[0]!.ejercicios[0]).toMatchObject({ ejercicio_id: 'pre:press-banca', rm_de_id: 'pre:press-banca' });
+    expect(guardados.referencias.map((x) => x.clave)).toContain('pre:press-banca');
+    expect((await almacen.copiasAutomaticas()).map((c) => c.motivo)).toEqual([es.importar.motivoCopiaCatalogo]);
   });
 });
 
 describe('migrar al abrir (sección 13)', () => {
-  /** Una migración de prueba de la v1 a la v2: añade un campo a cada sesión. */
-  const migraciones = {
-    1: (c: Record<string, unknown>) => ({ ...c, sesiones: (c.sesiones as Sesion[]).map((s) => ({ ...s, campo_v2: 'nuevo' })) }),
-  };
+  /** Los datos de un dispositivo con la v1 de la app y un entreno a medias. */
+  function datosV1(): Datos {
+    const { formato: _f, version_esquema: _v, exportado_en: _e, ...datos } = ejemploV1() as unknown as Datos & Record<'formato' | 'version_esquema' | 'exportado_en', unknown>;
+    Object.assign(datos.sesiones[5]!, { estado: 'borrador', fin_ms: null, duracion_s: null });
+    return datos;
+  }
 
-  it('guarda antes una copia automática de lo anterior y después migra', async () => {
+  it('guarda antes una copia automática de lo anterior y después migra, también el entreno en curso', async () => {
     const almacen = await abrirAlmacenDePrueba();
-    await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
-    const r = await arrancar(almacen, AHORA, { version: 2, migraciones });
+    await almacen.reemplazarDatos(datosV1(), AHORA);
+    const r = await arrancar(almacen, AHORA);
     if (!r.ok) throw new Error(r.error);
     expect(r.migradaDesde).toBe(1);
 
     const guardados = (await almacen.cargarDatos())!;
-    expect(guardados.ajustes.version_esquema).toBe(2);
-    expect(guardados.sesiones.every((s) => (s as unknown as Record<string, unknown>).campo_v2 === 'nuevo')).toBe(true);
+    expect(guardados.ajustes.version_esquema).toBe(VERSION_ESQUEMA);
+    expect(guardados).toEqual(ordenadoPorId(r.datos));
+    expect(validarDatos(guardados)).toEqual([]);
+    expect(r.borrador!.secciones[0]!.ejercicios[0]).toMatchObject({ ejercicio_id: 'pre:sentadilla', rm_de_id: 'pre:sentadilla' });
 
     const [copia, ...otras] = await almacen.copiasAutomaticas();
     expect(otras).toEqual([]);
-    expect(copia!.motivo).toBe(es.importar.motivoCopiaMigracion(1, 2));
+    expect(copia!.motivo).toBe(es.importar.motivoCopiaMigracion(1, VERSION_ESQUEMA));
     const contenido = JSON.parse(copia!.texto);
     expect(contenido.version_esquema).toBe(1);
-    expect(contenido.sesiones).toEqual(ordenadoPorId(datosDelEjemplo()).sesiones);
+    expect(contenido).toMatchObject({ ...ordenadoPorId(datosV1()) });
+
+    // Abrirla otra vez no vuelve a migrar ni a guardar copia.
+    const otra = await arrancar(almacen, AHORA + 1000);
+    expect(otra.ok && otra.migradaDesde).toBeNull();
+    expect(await almacen.copiasAutomaticas()).toHaveLength(1);
   });
 
   it('si la migración falla, los datos se quedan como estaban', async () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
-    const r = await arrancar(almacen, AHORA, { version: 3, migraciones }); // falta la de 2 a 3
-    expect(r).toEqual({ ok: false, error: es.importar.faltaMigracion(2) });
+    const desde = VERSION_ESQUEMA;
+    const r = await arrancar(almacen, AHORA, { version: desde + 2, migraciones: { [desde]: (c) => c } }); // falta la segunda
+    expect(r).toEqual({ ok: false, error: es.importar.faltaMigracion(desde + 1) });
     expect(await almacen.cargarDatos()).toEqual(ordenadoPorId(datosDelEjemplo()));
   });
 });

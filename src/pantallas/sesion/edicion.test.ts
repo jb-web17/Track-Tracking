@@ -13,7 +13,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
   it('nombre y valor de una marca', () => {
     const d = datosDeDemo();
     const [sentadilla, , sesenta] = d.referencias;
-    expect([nombreMarca(sentadilla!, d), valorMarca(sentadilla!)]).toEqual(['sentadilla', '120 kg']);
+    expect([nombreMarca(sentadilla!, d), valorMarca(sentadilla!)]).toEqual(['sentadilla a 90°', '120 kg']);
     expect([nombreMarca(sesenta!, d), valorMarca(sesenta!)]).toEqual(['60 m con clavos', '7,48 s']);
   });
 
@@ -23,7 +23,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     (seriesDeSesion(copia).find((c) => c.serie.id === TEST_125)!.serie as SerieGym).kg = 120;
     const r = aplicarEdicion(d, copia, AHORA);
     if (!r.ok) throw new Error(r.error);
-    expect(lineasRepercusion(r.repercusion, d)).toEqual(['Tu marca de sentadilla pasa de 125 kg a 120 kg.']);
+    expect(lineasRepercusion(r.repercusion, d)).toEqual(['Tu marca de sentadilla a 90° pasa de 125 kg a 120 kg.']);
   });
 
   it('mover ese entreno al 1-dic: la marca se mueve y un entreno posterior calcula con ella', () => {
@@ -32,7 +32,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const r = aplicarEdicion(d, copia, AHORA);
     if (!r.ok) throw new Error(r.error);
     expect(lineasRepercusion(r.repercusion, d)).toEqual([
-      'Tu marca de sentadilla (125 kg) pasa al 1 dic.',
+      'Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.',
       '1 entreno posterior calculará sus pesos con 125 kg.',
     ]);
   });
@@ -56,7 +56,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const r1 = borrarSesion(demo, demo.sesiones.find((s) => s.fecha === '2026-12-09')!.id, AHORA);
     if (!r1.ok) throw new Error(r1.error);
     expect(lineasRepercusion(r1.repercusion, demo)).toEqual([
-      'Tu marca de sentadilla de 125 kg ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.',
+      'Tu marca de sentadilla a 90° de 125 kg ya no viene de ningún entreno: queda como marca a mano. Puedes borrarla en Marcas.',
     ]);
 
     const ej = datosDelEjemplo();

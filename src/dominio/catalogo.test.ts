@@ -1,4 +1,4 @@
-import { completarPredefinidos, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
+import { completarPredefinidos, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, principalDe, rmDe, seccionDeTipo } from './catalogo';
 import { cargarEjemplo } from './ayuda-pruebas';
 
 describe('catálogo predefinido (anexo A)', () => {
@@ -25,6 +25,20 @@ describe('catálogo predefinido (anexo A)', () => {
     expect(completo.find((e) => e.id === 'pre:sentadilla')!.archivado).toBe(true);
     const martillo = completo.find((e) => e.id === 'pre:martillo')!;
     expect(martillo).toMatchObject({ predefinido: true, archivado: false, base_id: null, creado_en: 1800000000000 });
+  });
+});
+
+describe('familias y RM (4.2)', () => {
+  it('el RM de un ejercicio: el de rm_de_id o, si es null, el suyo', () => {
+    expect(rmDe({ id: 'usr:profunda', rm_de_id: 'pre:sentadilla' })).toBe('pre:sentadilla');
+    expect(rmDe({ id: 'pre:sentadilla', rm_de_id: null })).toBe('pre:sentadilla');
+    expect(rmDe({ id: 'pre:saltos-cajon' })).toBe('pre:saltos-cajon'); // en transición no hay campo
+  });
+
+  it('el principal de una familia, aunque haya varios niveles; null si dan vueltas', () => {
+    const bases: Record<string, string> = { b: 'a', c: 'b', x: 'y', y: 'x' };
+    const baseDe = (id: string) => bases[id] ?? null;
+    expect([principalDe('a', baseDe), principalDe('b', baseDe), principalDe('c', baseDe), principalDe('x', baseDe)]).toEqual(['a', 'a', 'a', null]);
   });
 });
 

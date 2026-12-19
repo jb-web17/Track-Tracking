@@ -2,7 +2,7 @@
 // Unidades base (sección 2): tiempos en centésimas (_cs), marcas en cm (_cm),
 // pesos de artefacto en gramos (_g), recuperaciones y descansos en segundos (_s).
 
-export const VERSION_ESQUEMA = 1;
+export const VERSION_ESQUEMA = 2;
 export const FORMATO_COPIA = 'entreno-atletismo';
 
 /** Fecha local sin zona horaria, `AAAA-MM-DD`. */
@@ -58,8 +58,6 @@ export interface Ajustes extends Registro {
 // ---------- Ejercicio (4.2) ----------
 
 export type Rol = 'principal' | 'complementario' | 'transicion';
-export type Patron = 'empuje' | 'traccion';
-export type Zona = 'superior' | 'inferior';
 export type Modalidad = 'peso_libre' | 'maquina' | 'calistenia';
 export type Gesto = 'completo' | 'parado';
 
@@ -69,12 +67,13 @@ export interface Ejercicio extends Registro {
   descanso_s: number;
   predefinido: boolean;
   archivado: boolean;
+  /** Si es una variante, el principal de su familia (un solo nivel: el principal tiene `null`). */
   base_id: string | null;
   // gym
   rol?: Rol;
-  patron?: Patron;
-  zona?: Zona;
   modalidad?: Modalidad;
+  /** «% sobre el RM de»: `null` = él mismo; si no, otro ejercicio de gimnasio. Los de transición no lo llevan. */
+  rm_de_id?: string | null;
   // saltos
   apoyos_defecto?: number;
   // verticales
@@ -125,6 +124,7 @@ export interface SerieGym extends SerieBase {
   modo_plan: 'pct' | 'kg';
   valor_plan: number;
   reps: number | null;
+  /** Con mancuernas, el peso de cada una, no el del par (5.1). */
   kg: number | null;
   rpe: number | null;
 }
@@ -181,6 +181,11 @@ interface EjercicioEnSesionBase {
 }
 
 export interface EjercicioGym extends EjercicioEnSesionBase {
+  /**
+   * El ejercicio cuyo RM da los % de este entreno. Se copia del catálogo ya
+   * resuelto (nunca `null`), para que cambiarlo después no altere el pasado.
+   */
+  rm_de_id: string;
   series: SerieGym[];
 }
 

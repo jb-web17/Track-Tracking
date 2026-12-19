@@ -1,7 +1,7 @@
 import { cargarEjemplo } from './ayuda-pruebas';
 import { formatearDecimal } from './formato';
 import { resumenSemanal, semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior, type FilaResumen, type ResumenSemanal } from './resumen';
-import type { SerieGym, SerieHoriz, SerieLanz, SerieVert } from './tipos';
+import type { EjercicioGym, SerieGym, SerieHoriz, SerieLanz, SerieVert } from './tipos';
 
 function fila(r: ResumenSemanal, clave: string): FilaResumen {
   const f = r.secciones.flatMap((s) => s.filas).find((x) => x.clave === clave);
@@ -78,6 +78,15 @@ describe('Resumen: semana 2 (Carga 2) frente a semana 1 (Carga 1)', () => {
     const pmr = fila(r, 'pre:peso-muerto-rumano');
     expect(pmr.mejor.juicio).toBe('igual'); // 80 × 8 las dos semanas
     expect(pmr.media.valor).toBeNull(); // sin referencia: «—»
+  });
+
+  it('gimnasio: la intensidad usa el RM que apunta cada entreno, aunque sea de otro ejercicio (rm_de_id)', () => {
+    const copia = cargarEjemplo();
+    const rumano = copia.sesiones[5]!.secciones[0]!.ejercicios[1] as EjercicioGym; // 1-dic, 3 × 8 × 80 kg
+    rumano.rm_de_id = 'pre:sentadilla'; // RM 120 kg
+    const pmr = fila(resumenSemanal(copia, '2026-11-30')!, 'pre:peso-muerto-rumano');
+    expect(pmr.media.valor).toBeCloseTo(66.67, 2); // 80 / 120
+    expect(pmr.media.anterior).toBeNull(); // el del 24-nov sigue con el suyo, que no tiene RM
   });
 
   it('volumen, distancia e intentos van como contexto, sin juicio', () => {

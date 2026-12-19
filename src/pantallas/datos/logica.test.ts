@@ -62,13 +62,15 @@ describe('pantalla «Tus datos»', () => {
       nuevos: { ...cero, sesiones: 1 },
       actualizados: { ...cero, sesiones: 2, semanas: 1 },
       choques: [{ entidad: 'semanas', ganador: 'sem_b', descartado: 'sem_a' }],
+      renombrados: [{ id: 'usr:comba', antes: 'Comba', despues: 'Comba (2)' }],
     };
     expect(lineasInforme(informe)).toEqual([
       '1 entreno nuevo y 2 entrenos actualizados',
       '1 semana actualizada',
       '1 dato estaba repetido (mismo nombre, misma semana o dos entrenos en curso): se ha quedado el más reciente.',
+      '«Comba» se llamaba igual que otro ejercicio de otro tipo: ahora se llama «Comba (2)».',
     ]);
-    expect(lineasInforme({ nuevos: cero, actualizados: cero, choques: [] })).toEqual(['La copia no traía nada nuevo.']);
+    expect(lineasInforme({ nuevos: cero, actualizados: cero, choques: [], renombrados: [] })).toEqual(['La copia no traía nada nuevo.']);
   });
 
   it('qué pasó al guardar la copia: guardada, cancelada o error (también en el aviso de Inicio)', () => {
@@ -105,11 +107,14 @@ describe('«Tus datos»: si leer o importar falla, se dice y no se queda esperan
   });
 
   it('si sale bien, el informe; si la copia trae errores, los errores', async () => {
-    const informe = { nuevos: { ejercicios: 0, ciclos: 1, semanas: 0, sesiones: 2, referencias: 0, competiciones: 0 }, actualizados: { ejercicios: 0, ciclos: 0, semanas: 0, sesiones: 0, referencias: 0, competiciones: 0 }, choques: [] } satisfies InformeFusion;
+    const informe = { nuevos: { ejercicios: 0, ciclos: 1, semanas: 0, sesiones: 2, referencias: 0, competiciones: 0 }, actualizados: { ejercicios: 0, ciclos: 0, semanas: 0, sesiones: 0, referencias: 0, competiciones: 0 }, choques: [], renombrados: [] } satisfies InformeFusion;
     const bien = await importarArchivo(async () => ({ ok: true, datos: datosIniciales(AHORA), informe }), '', 'fusionar');
     expect(bien).toEqual({ fase: 'hecho', lineas: [es.datos.importar.fusionado, '2 entrenos nuevos', '1 ciclo nuevo'] });
     const reemplazo = await importarArchivo(async () => ({ ok: true, datos: datosIniciales(AHORA), informe }), '', 'reemplazar');
     expect(reemplazo).toEqual({ fase: 'hecho', lineas: [es.datos.importar.reemplazado] });
+    const renombrados = [{ id: 'usr:comba', antes: 'Comba', despues: 'Comba (2)' }];
+    const conRenombrado = await importarArchivo(async () => ({ ok: true, datos: datosIniciales(AHORA), informe: { ...informe, renombrados } }), '', 'reemplazar');
+    expect(conRenombrado).toEqual({ fase: 'hecho', lineas: [es.datos.importar.reemplazado, es.datos.informe.renombrado('Comba', 'Comba (2)')] });
     const mal = await importarArchivo(async () => ({ ok: false, errores: [{ ruta: 'x', mensaje: 'mal' }] }), '', 'fusionar');
     expect(mal).toEqual({ fase: 'errores', errores: [{ ruta: 'x', mensaje: 'mal' }] });
   });

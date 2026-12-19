@@ -2,9 +2,9 @@
 // automática antes, sección 13) y ofrecer continuar el entreno (sección 10).
 import { es } from '../textos/es';
 import { datosIniciales } from '../dominio/ajustes';
-import { completarPredefinidos } from '../dominio/catalogo';
-import { crearCopia } from '../dominio/copia';
+import { completarCatalogo, crearCopia } from '../dominio/copia';
 import { migrarCopia, MIGRACIONES, type Migracion } from '../dominio/migraciones';
+import { recalcularPR } from '../dominio/pr';
 import { VERSION_ESQUEMA, type Datos, type Instante, type Sesion } from '../dominio/tipos';
 import { validarCopia } from '../dominio/validacion';
 import type { Almacen } from './bd';
@@ -37,6 +37,13 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
     return { ok: true, datos: iniciales, borrador: null, migradaDesde: null, nueva: true };
   }
 
+  /** Lo que había antes de una operación arriesgada, por si hay que volver atrás (sección 10). */
+  const guardarCopiaAutomatica = async (actuales: Datos, motivo: string) => {
+    const copia = crearCopia(actuales, ahora);
+    await almacen.guardarCopiaAutomatica({ id: crypto.randomUUID(), creado_en: ahora, motivo, texto: JSON.stringify(copia) });
+    return copia;
+  };
+
   const v = datos.ajustes.version_esquema;
   let migradaDesde: number | null = null;
   if (v > version) {
@@ -44,13 +51,7 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
   }
   if (v < version) {
     // Antes de migrar, una copia automática de lo que había (sección 13).
-    const copia = crearCopia(datos, ahora);
-    await almacen.guardarCopiaAutomatica({
-      id: crypto.randomUUID(),
-      creado_en: ahora,
-      motivo: es.importar.motivoCopiaMigracion(v, version),
-      texto: JSON.stringify(copia),
-    });
+    const copia = await guardarCopiaAutomatica(datos, es.importar.motivoCopiaMigracion(v, version));
     const migrada = migrarCopia(copia as unknown as Record<string, unknown>, version, opciones.migraciones ?? MIGRACIONES);
     if (!migrada.ok) return { ok: false, error: migrada.error };
     const errores = validarCopia(migrada.copia);
@@ -63,11 +64,18 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
     migradaDesde = v;
   }
 
-  // Si falta algún predefinido (por ejemplo, tras importar una copia antigua), se vuelve a crear.
-  const completos = completarPredefinidos(datos.ejercicios, ahora);
-  if (completos.length > datos.ejercicios.length) {
-    await almacen.guardar('ejercicios', completos.slice(datos.ejercicios.length), ahora, false);
-    datos = { ...datos, ejercicios: completos };
+  // Si falta algún predefinido (la app trae ejercicios nuevos, por ejemplo), se crea.
+  const catalogo = completarCatalogo(datos, ahora);
+  const antes = new Set(datos.ejercicios);
+  const cambiados = catalogo.datos.ejercicios.filter((e) => !antes.has(e)); // los que no cambian son el mismo objeto
+  if (catalogo.choques.length > 0 || catalogo.renombrados.length > 0) {
+    // El usuario ya tenía uno con ese nombre: se juntan (11.2) y cambian sus entrenos y sus marcas.
+    await guardarCopiaAutomatica(datos, es.importar.motivoCopiaCatalogo);
+    datos = recalcularPR(catalogo.datos);
+    await almacen.reemplazarDatos(datos, ahora, false);
+  } else if (cambiados.length > 0) {
+    await almacen.guardar('ejercicios', cambiados, ahora, false);
+    datos = catalogo.datos;
   }
 
   const borrador = datos.sesiones.find((s) => s.estado === 'borrador') ?? null;

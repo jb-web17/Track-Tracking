@@ -44,17 +44,24 @@ export function normalizarNombre(texto: string): string {
     .trim();
 }
 
-type DatosPredefinido = Omit<Ejercicio, 'creado_en' | 'actualizado_en' | 'predefinido' | 'archivado' | 'base_id'>;
+/** Lo fijo de cada predefinido. Sin `base_id`, es el principal de su familia (4.2). */
+type DatosPredefinido = Omit<Ejercicio, 'creado_en' | 'actualizado_en' | 'predefinido' | 'archivado' | 'base_id'> & { base_id?: string };
 
 const gym = (
   id: string,
   nombre: string,
   rol: Ejercicio['rol'],
-  patron: Ejercicio['patron'],
-  zona: Ejercicio['zona'],
   modalidad: Ejercicio['modalidad'],
   descanso_s: number,
-): DatosPredefinido => ({ id, nombre, tipo: 'gym', descanso_s, rol, patron, zona, modalidad });
+): DatosPredefinido => ({
+  id,
+  nombre,
+  tipo: 'gym',
+  descanso_s,
+  rol,
+  modalidad,
+  ...(rol === 'transicion' ? {} : { rm_de_id: null }), // en transición no hay pesos ni %
+});
 
 const lanz = (
   id: string,
@@ -69,13 +76,13 @@ const lanz = (
 /** Anexo A. Estos `id` son fijos: no se cambian ni se inventan otros. */
 export const PREDEFINIDOS: readonly DatosPredefinido[] = [
   { id: 'pre:series-rodajes', nombre: 'Series y rodajes', tipo: 'carrera', descanso_s: 120 },
-  gym('pre:sentadilla', 'Sentadilla', 'principal', 'empuje', 'inferior', 'peso_libre', 180),
-  gym('pre:press-banca', 'Press banca', 'principal', 'empuje', 'superior', 'peso_libre', 180),
-  gym('pre:peso-muerto', 'Peso muerto', 'principal', 'traccion', 'inferior', 'peso_libre', 180),
-  gym('pre:peso-muerto-rumano', 'Peso muerto rumano', 'complementario', 'traccion', 'inferior', 'peso_libre', 120),
-  gym('pre:remo-sentado', 'Remo sentado', 'complementario', 'traccion', 'superior', 'maquina', 90),
-  gym('pre:dominadas', 'Dominadas', 'complementario', 'traccion', 'superior', 'calistenia', 90),
-  gym('pre:saltos-cajon', 'Saltos al cajón', 'transicion', 'empuje', 'inferior', 'calistenia', 60),
+  gym('pre:sentadilla', 'Sentadilla a 90°', 'principal', 'peso_libre', 180),
+  gym('pre:press-banca', 'Press banca', 'principal', 'peso_libre', 180),
+  gym('pre:peso-muerto', 'Peso muerto', 'principal', 'peso_libre', 180),
+  gym('pre:peso-muerto-rumano', 'Peso muerto rumano', 'complementario', 'peso_libre', 120),
+  gym('pre:remo-sentado', 'Remo sentado', 'complementario', 'maquina', 120),
+  gym('pre:dominadas', 'Dominadas', 'complementario', 'calistenia', 120),
+  gym('pre:saltos-cajon', 'Saltos al cajón', 'transicion', 'calistenia', 120),
   { id: 'pre:salto-longitud', nombre: 'Salto de longitud', tipo: 'salto_carrera', descanso_s: 180, apoyos_defecto: 12 },
   { id: 'pre:triple-salto', nombre: 'Triple salto', tipo: 'salto_carrera', descanso_s: 180, apoyos_defecto: 12 },
   { id: 'pre:pies-juntos', nombre: 'Pies juntos', tipo: 'salto_sin_carrera', descanso_s: 120, apoyos_defecto: 0 },
@@ -95,9 +102,30 @@ export const IDS_PREDEFINIDOS: ReadonlySet<string> = new Set(PREDEFINIDOS.map((p
 
 /** Crea el registro completo de un predefinido, con sus marcas de tiempo. */
 export function crearPredefinido(datos: DatosPredefinido, ahora: Instante): Ejercicio {
-  const e: Ejercicio = { ...datos, predefinido: true, archivado: false, base_id: null, creado_en: ahora, actualizado_en: ahora };
+  const e: Ejercicio = { ...datos, predefinido: true, archivado: false, base_id: datos.base_id ?? null, creado_en: ahora, actualizado_en: ahora };
   if (datos.pesos_g) e.pesos_g = [...datos.pesos_g];
   return e;
+}
+
+/** El ejercicio cuyo RM da los % de este (4.2): el de `rm_de_id` o, si es `null`, él mismo. */
+export function rmDe(e: Pick<Ejercicio, 'id' | 'rm_de_id'>): string {
+  return e.rm_de_id ?? e.id;
+}
+
+/**
+ * El principal de la familia a la que lleva `baseId`: sigue los `base_id` hasta
+ * un ejercicio que no cuelga de ninguno. `null` si dan vueltas (A cuelga de B y B, de A).
+ */
+export function principalDe(baseId: string, baseDe: (id: string) => string | null): string | null {
+  const vistos = new Set<string>();
+  let id = baseId;
+  while (!vistos.has(id)) {
+    vistos.add(id);
+    const base = baseDe(id);
+    if (base === null) return id;
+    id = base;
+  }
+  return null;
 }
 
 /**
