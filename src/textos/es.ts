@@ -7,6 +7,7 @@ export const IDIOMA = 'es-ES';
 
 const numero = new Intl.NumberFormat(IDIOMA);
 const reglasPlural = new Intl.PluralRules(IDIOMA);
+const lista = new Intl.ListFormat(IDIOMA, { type: 'conjunction' });
 /** «1 serie», «3 series»: el número con Intl y la palabra en singular o plural. */
 const cuenta = (n: number, uno: string, varios: string) => `${numero.format(n)} ${reglasPlural.select(n) === 'one' ? uno : varios}`;
 
@@ -179,6 +180,7 @@ export const es = {
       subDescartado: 'No se ha guardado nada.',
       pr: '¡PR!',
       volverInicio: 'Volver al inicio',
+      volverMarcas: 'Volver a Marcas',
     },
     /** Detalles de una marca, para la lista de PR: «6,52 m · 12 apoyos · con clavos». */
     detalle: {
@@ -344,6 +346,8 @@ export const es = {
     rm: (kg: string) => `RM ${kg}`,
     rmDe: (nombre: string, kg: string) => `RM de ${nombre} · ${kg}`,
     sinRM: 'sin RM',
+    escribirRM: 'Escribir RM',
+    escribirRMAria: (nombre: string) => `Escribir el RM de ${nombre}`,
     sinRMDe: (nombre: string) => `sin RM de ${nombre}`,
     descanso: (tiempo: string) => `Descanso ${tiempo}`,
     descansoAria: (tiempo: string) => `Descanso entre series: ${tiempo}. Toca para cambiarlo en este entreno`,
@@ -414,6 +418,106 @@ export const es = {
       titulo: (nombre: string) => `¿Quitar ${nombre}?`,
       sub: (n: number) => (reglasPlural.select(n) === 'one' ? 'Se borra de este entreno, con la serie que ya has hecho.' : `Se borra de este entreno, con las ${numero.format(n)} series que ya has hecho.`),
       boton: 'Quitar ejercicio',
+    },
+  },
+
+  /** Marcas: tus referencias (4.6). */
+  marcas: {
+    anadir: '+ Añadir marca',
+    vacia: 'Aún no hay marcas',
+    vaciaSub: 'Escribe tu RM para calcular los pesos, o tu mejor tiempo para saber cuándo haces un PR.',
+    vaciaSeccion: (seccion: string) => `Aún no hay marcas de ${seccion}.`,
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    conVallas: (distancia: string) => `${distancia} vallas`,
+    vallas: (n: number, altura: string, separacion: string) => `${numero.format(n)} × ${altura}, a ${separacion}`,
+    sinFecha: 'sin fecha',
+    estimada: 'estimada',
+    deUnEntreno: 'de un entreno',
+    mejor: 'Mejor',
+    enEntreno: (valor: string, fecha: string) => `Mejor en un entreno: ${valor} · ${fecha}`,
+    /** `mas`: cuántos quedan sin decir. */
+    daLosPct: (nombres: readonly string[], mas: number) =>
+      `Da los % de: ${mas > 0 ? `${nombres.join(', ')} y ${numero.format(mas)} más` : lista.format(nombres)}.`,
+    editarAria: (titulo: string, valor: string) => `${titulo}: ${valor}. Toca para corregirla`,
+
+    nueva: 'Nueva marca',
+    editar: 'Editar marca',
+    volver: 'Volver',
+    seccion: 'Sección',
+    ejercicio: 'Ejercicio',
+    elegirEjercicio: 'Elegir ejercicio',
+    elegirEjercicioSub: { gym: 'Los de transición no salen: no se miden.', resto: 'La marca solo se compara con las de ese mismo ejercicio.' },
+    /** Los % de una variante que salen de otro ejercicio. */
+    rmDeOtro: (nombre: string, base: string) => `Los % de ${nombre} salen del RM de ${base}. Esta marca cuenta para sus PR, pero no cambia sus pesos.`,
+    escribirRMDe: (nombre: string) => `Escribir el RM de ${nombre}`,
+    distancia: 'Distancia (m)',
+    calzado: 'Calzado',
+    calzados: { clavos: 'Con clavos', zapatillas: 'Zapatillas' },
+    llevaVallas: 'Vallas',
+    vallasOpciones: { no: 'Sin vallas', si: 'Con vallas' },
+    vallasN: 'Cuántas',
+    vallasAltura: 'Altura (cm)',
+    vallasSeparacion: 'Entre vallas (m)',
+    apoyos: 'Apoyos de carrera',
+    saltos: 'Nº de saltos',
+    peso: 'Peso del artefacto',
+    gesto: 'Gesto',
+    valor: { gym: 'RM (kg)', carrera: 'Tiempo', horiz: 'Distancia (m)', vert: 'Altura (m)', lanz: 'Distancia (m)' },
+    ejemplo: { gym: '120', carrera: '7,42', horiz: '6,52', vert: '1,85', lanz: '13,40' },
+    tiempoAyuda: 'Escribe solo las cifras: 742 es 7,42 s y 14823 es 1:48,23.',
+    fecha: 'Fecha',
+    noLaRecuerdo: 'No la recuerdo',
+    noLaRecuerdoNota: 'Cuenta como anterior a todos tus entrenos.',
+    origen: 'Origen',
+    nota: 'Nota',
+    notaEjemplo: 'Ej.: cronómetro a mano, viento a favor…',
+    guardar: 'Guardar marca',
+    guardando: 'Guardando…',
+    borrar: 'Borrar marca',
+    falta: {
+      ejercicio: 'Elige el ejercicio.',
+      distancia: 'Escribe la distancia, hasta 10.000 m.',
+      vallas: 'Escribe cuántas vallas, su altura y la separación.',
+      valor: 'Escribe la marca.',
+      fecha: 'Elige una fecha que no sea futura.',
+    },
+    errorGuardar: 'No se ha podido guardar la marca. Vuelve a intentarlo.',
+    epley: {
+      boton: '¿No sabes tu RM?',
+      titulo: 'Estimar tu RM',
+      sub: 'Con una serie reciente, hecha casi al límite. Cuantas menos repeticiones, más se acerca.',
+      reps: 'Repeticiones',
+      kg: 'Peso (kg)',
+      usar: (kg: string) => `Usar ${kg}`,
+      usarVacio: 'Escribe las repeticiones y los kg',
+    },
+    avisos: {
+      enCurso: (pendientes: number, hechas: number, kg: string | null) => {
+        const una = (n: number) => reglasPlural.select(n) === 'one';
+        const frases: string[] = [];
+        if (pendientes > 0) {
+          const cuantas = cuenta(pendientes, 'serie pendiente', 'series pendientes');
+          if (kg === null) frases.push(`${cuantas} ${una(pendientes) ? 'cambia' : 'cambian'} de peso.`);
+          else frases.push(`${cuantas} ${una(pendientes) ? 'pasa' : 'pasan'} a ${kg}.`);
+        }
+        if (hechas > 0) frases.push(una(hechas) ? 'La hecha conserva sus kg y se compara con el peso nuevo.' : `Las ${numero.format(hechas)} hechas conservan sus kg y se comparan con el peso nuevo.`);
+        return `En el entreno en curso: ${frases.join(' ')}`;
+      },
+      noCuenta: (fecha: string) => `No cuenta en el entreno en curso, que es del ${fecha}.`,
+      sigueOtro: (kg: string, fecha: string | null) => `Tu RM seguirá siendo ${kg}${fecha ? `, del ${fecha}` : ''}: es más reciente.`,
+    },
+    /** Una marca que viene de una serie del entreno. */
+    deTest: {
+      de: (titulo: string, fecha: string, hecho: string) => `De «${titulo}», ${fecha} · ${hecho}`,
+      sinTitulo: 'un entreno sin título',
+      corregir: 'Corregir en el entreno',
+      corregirNota: 'Los kg, las repeticiones y la fecha se corrigen allí, y la marca los sigue.',
+      guardar: 'Guardar',
+    },
+    hojaBorrar: {
+      titulo: '¿Borrar esta marca?',
+      sub: (nombre: string, valor: string) => `${nombre}: ${valor}. No se puede deshacer.`,
+      deTest: 'La serie del entreno no se borra.',
     },
   },
 

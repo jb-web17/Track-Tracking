@@ -4,10 +4,10 @@
 import { es } from '../textos/es';
 import { aplicarEdicion, aplicarTerminar, borrarSesion, type ResultadoEdicion } from '../dominio/edicion';
 import type { EleccionesTest } from '../dominio/marcasDeTest';
-import { recalcularPR } from '../dominio/pr';
+import { aplicarMarca, type CambioDeMarca, type ResultadoMarca } from '../dominio/marcas';
 import { seriesDeSesion } from '../dominio/series';
-import type { Datos, Instante, Referencia, SemanaCarga, Sesion } from '../dominio/tipos';
-import { validarDatos, type ErrorValidacion } from '../dominio/validacion';
+import type { Datos, Instante, SemanaCarga, Sesion } from '../dominio/tipos';
+import type { ErrorValidacion } from '../dominio/validacion';
 import type { Almacen } from './bd';
 import { pedirPersistencia } from './persistencia';
 
@@ -24,12 +24,6 @@ export async function guardarBorrador(almacen: Almacen, sesion: Sesion, ahora: I
 export type ResultadoEscritura =
   | { ok: true; datos: Datos }
   | { ok: false; error: string; errores?: ErrorValidacion[] };
-
-/** Las sesiones que `recalculado` cambia respecto a `antes` (aplicarPR conserva las que no cambian). */
-function sesionesCambiadas(antes: readonly Sesion[], despues: readonly Sesion[]): Sesion[] {
-  const previas = new Map(antes.map((s) => [s.id, s]));
-  return despues.filter((s) => previas.get(s.id) !== s);
-}
 
 export type ResultadoTerminarEntreno =
   | { ok: true; datos: Datos; sesion: Sesion; prsDeLaSesion: string[]; semanaNueva: SemanaCarga | null }
@@ -80,37 +74,16 @@ export async function borrarEntreno(almacen: Almacen, id: string, ahora: Instant
   return r;
 }
 
-/** Escribe un cambio en las referencias y los `pr` que ese cambio altere, todo junto. */
-async function cambiarReferencias(
-  almacen: Almacen,
-  ahora: Instante,
-  cambiar: (refs: Referencia[]) => Referencia[],
-  cambios: { guardar?: Referencia[]; borrar?: string[] },
-): Promise<ResultadoEscritura> {
+/**
+ * Guarda una marca, nueva o cambiada, o la borra (4.6). Se recalculan los PR,
+ * porque cambia qué cuenta como «mejor anterior», y todo va en una transacción.
+ */
+export async function cambiarMarca(almacen: Almacen, cambio: CambioDeMarca, ahora: Instante): Promise<ResultadoMarca> {
   const datos = await almacen.cargarDatos();
   if (!datos) return { ok: false, error: es.guardar.sinDatos };
-  const recalculado = recalcularPR({ ...datos, referencias: cambiar(datos.referencias) });
-  const errores = validarDatos(recalculado);
-  if (errores.length > 0) return { ok: false, error: es.guardar.marcaNoValida, errores };
-  await almacen.aplicarCambios(
-    {
-      guardar: { referencias: cambios.guardar ?? [], sesiones: sesionesCambiadas(datos.sesiones, recalculado.sesiones) },
-      borrar: { referencias: cambios.borrar ?? [] },
-    },
-    ahora,
-  );
-  return { ok: true, datos: recalculado };
-}
-
-/**
- * Crea o edita una referencia (un test o una marca previa escrita a mano) y
- * recalcula los PR: una marca previa cambia qué cuenta como «mejor anterior».
- */
-export function guardarReferencia(almacen: Almacen, referencia: Referencia, ahora: Instante): Promise<ResultadoEscritura> {
-  const r = { ...referencia, actualizado_en: ahora };
-  return cambiarReferencias(almacen, ahora, (refs) => [...refs.filter((x) => x.id !== r.id), r], { guardar: [r] });
-}
-
-export function borrarReferencia(almacen: Almacen, id: string, ahora: Instante): Promise<ResultadoEscritura> {
-  return cambiarReferencias(almacen, ahora, (refs) => refs.filter((x) => x.id !== id), { borrar: [id] });
+  const r = aplicarMarca(datos, cambio, ahora);
+  if (!r.ok) return r;
+  const guardada = 'guardar' in cambio ? r.datos.referencias.filter((x) => x.id === cambio.guardar.id) : [];
+  await almacen.aplicarCambios({ guardar: { referencias: guardada, sesiones: r.sesiones }, borrar: { referencias: 'borrar' in cambio ? [cambio.borrar] : [] } }, ahora);
+  return r;
 }

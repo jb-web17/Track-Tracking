@@ -217,7 +217,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 - `a9ec7c7` Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas
 - `50a1a7a` Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias
-- Regla del RM escrito a mano y fuera los objetivos de carrera por distancia
+- `4ee20bf` Regla del RM escrito a mano y fuera los objetivos por distancia
 
 **Qué cambia en los datos** (contrato 4.2, 4.5, 11.2, 13 y anexo A):
 - **`rm_propio` («% sobre el RM de»):** los % de una variante salen del RM de su base o, si se elige, del suyo. Cada entreno guarda de qué ejercicio salió (`rm_de_id`), así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
@@ -295,6 +295,17 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Pruebas:** `gimnasio.test.ts`, `marcasDeTest.test.ts` y `temporizador.test.ts` (dominio); `teclado.test.ts` y `logica.test.ts` (`pantallas/gimnasio/`); y casos nuevos en `edicion.test.ts` (dominio y pantalla) y `almacen/entreno.test.ts`.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba, y el «atrás» con el teclado, las hojas y la pantalla final. Falta en el móvil (sección 4, «Sin comprobar»).
+
+### 1.14 Marcas (sin publicar)
+
+- Lógica de Marcas: tarjetas, formulario, lo que cambia fuera y cómo se escribe un tiempo, con pruebas (sin pantalla)
+
+**Qué hace ya la lógica,** todavía sin pantalla:
+- Agrupa las marcas por clave y sabe cuál es el RM vigente, cuál la mejor y cuál la mejor hecha en un entreno.
+- Guarda o borra una marca, recalcula los PR y dice antes qué entrenos cambian.
+- **El nombre de una marca ya lo dice todo:** «60 m vallas (5 × 91,4 cm, a 8,50 m) con clavos», «salto de longitud (12 apoyos · con clavos)».
+
+**Pruebas:** `marcas.test.ts` (dominio); `tiempo.test.ts`, `marcas/formulario.test.ts` y `marcas/logica.test.ts` (`pantallas/`).
 
 ---
 
@@ -486,7 +497,6 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 ### El contrato va por delante del código (19 dic)
 
 - **Carrera (5.2):** objetivo a mano y colores. Llega con la pantalla de Carrera. La columna «Objetivo (s)» del Excel ya está, vacía hasta entonces.
-- **El nombre de una marca en los avisos** no distingue vallas, apoyos ni peso. Hoy no se nota: solo los tests de gimnasio crean marcas. Se arregla con Marcas.
 
 ### Decisiones aplazadas (contrato, sección 16)
 
@@ -524,7 +534,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  457 passed (457)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  40 passed (40)` y `Tests  512 passed (512)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -534,7 +544,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 457 pruebas en 36 archivos, y **pasan todas**: dominio 281, almacén 64, pantallas 107 y textos 5.
+- 512 pruebas en 40 archivos, y **pasan todas**: dominio 305, almacén 64, pantallas 138 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.

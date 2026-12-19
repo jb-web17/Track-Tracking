@@ -228,7 +228,7 @@ export function entrenosAfectados(
 }
 
 /** Las series de otros entrenos guardados que ganan o pierden el PR. */
-function cambiosDePR(antes: readonly Sesion[], despues: readonly Sesion[], idEditada: string): CambioPR[] {
+export function cambiosDePR(antes: readonly Sesion[], despues: readonly Sesion[], idEditada: string | null = null): CambioPR[] {
   const prAntes = new Map<string, boolean>();
   for (const s of antes) for (const c of seriesDeSesion(s)) prAntes.set(c.serie.id, c.serie.pr);
   const cambios: CambioPR[] = [];

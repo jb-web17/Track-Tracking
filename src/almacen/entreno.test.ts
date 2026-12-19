@@ -8,7 +8,7 @@ import type { Datos, Referencia, SerieGym, Sesion } from '../dominio/tipos';
 import { arrancar } from './arranque';
 import { crearAutoguardado } from './autoguardado';
 import { abrirAlmacenDePrueba, idsPR, ordenadoPorId } from './ayuda-pruebas';
-import { borrarEntreno, borrarReferencia, guardarBorrador, guardarEdicion, guardarReferencia, terminarEntreno } from './entreno';
+import { borrarEntreno, cambiarMarca, guardarBorrador, guardarEdicion, terminarEntreno } from './entreno';
 
 const AHORA = 1796300000000;
 
@@ -173,12 +173,12 @@ describe('referencias y PR', () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
 
-    const conMarca = await guardarReferencia(almacen, marcaAMano, AHORA);
+    const conMarca = await cambiarMarca(almacen, { guardar: marcaAMano }, AHORA);
     if (!conMarca.ok) throw new Error(conMarca.error);
     expect(idsPR((await almacen.cargarDatos())!)).not.toContain(SERIE_742);
     expect((await almacen.cargarDatos())!.referencias.map((r) => r.id)).toContain('ref_a_mano');
 
-    const sinMarca = await borrarReferencia(almacen, 'ref_a_mano', AHORA);
+    const sinMarca = await cambiarMarca(almacen, { borrar: 'ref_a_mano' }, AHORA);
     if (!sinMarca.ok) throw new Error(sinMarca.error);
     expect(idsPR((await almacen.cargarDatos())!)).toContain(SERIE_742);
   });
@@ -186,7 +186,7 @@ describe('referencias y PR', () => {
   it('una referencia no válida no se escribe', async () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
-    const r = await guardarReferencia(almacen, { ...marcaAMano, clave: '60 metros' }, AHORA);
+    const r = await cambiarMarca(almacen, { guardar: { ...marcaAMano, clave: '60 metros' } }, AHORA);
     expect(r.ok).toBe(false);
     expect((await almacen.cargarDatos())!.referencias.map((x) => x.id)).not.toContain('ref_a_mano');
   });

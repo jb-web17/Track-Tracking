@@ -139,6 +139,11 @@ export function formatearDiaMes(fecha: string): string {
   return fechaCon(fecha, { day: 'numeric', month: 'short' });
 }
 
+/** «30 jun» o, si no es de este año, «30 jun 2024». */
+export function formatearDiaMesAnio(fecha: string, hoy: string): string {
+  return fecha.slice(0, 4) === hoy.slice(0, 4) ? formatearDiaMes(fecha) : fechaCon(fecha, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /** «diciembre de 2026». */
 export function formatearMesAnio(fecha: string): string {
   return fechaCon(fecha, { month: 'long', year: 'numeric' });
@@ -219,6 +224,16 @@ export const separadorDecimal = (): string => simbolo('decimal');
 export function leerKg(texto: string): number | null {
   const centesimas = leerEnteroEscalado(texto, 2);
   return centesimas === null ? null : centesimas / 100;
+}
+
+/** Altura de una valla escrita en cm, en milímetros: «91,4» → 914. `null` si no es válida. */
+export function leerAlturaValla(texto: string): number | null {
+  return leerEnteroEscalado(texto, 1);
+}
+
+/** Un número para corregirlo en un campo: sin unidad ni separador de miles, como se escribiría. 91.4 → «91,4». */
+export function cifraParaCampo(n: number, maxDecimales: number): string {
+  return nf({ ...decimales(0, maxDecimales), useGrouping: false }).format(n);
 }
 
 /** Peso de un artefacto escrito en kg, en gramos: «7,26» → 7260 · «0,8» → 800. `null` si no es válido. */

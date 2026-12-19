@@ -1,31 +1,19 @@
 // Lo que las pantallas de editar, añadir a posteriori y borrar entrenos (4.4.1)
 // dicen con palabras y leen de los campos, sin interfaz. Se prueba aparte.
-import { es, IDIOMA } from '../../textos/es';
-import { PREDEFINIDOS } from '../../dominio/catalogo';
+import { es } from '../../textos/es';
 import type { CambioPR, EntrenosAfectados, Repercusion } from '../../dominio/edicion';
-import { formatearDiaMes, formatearKg, formatearMarca, formatearMetros, formatearTiempo } from '../../dominio/formato';
+import { formatearDiaMes, formatearKg } from '../../dominio/formato';
 import { horaLocal } from '../../dominio/fechas';
-import { ejercicioDeClave } from '../../dominio/series';
+import type { RepercusionMarca } from '../../dominio/marcas';
 import type { Datos, Referencia, SemanaCarga } from '../../dominio/tipos';
+import { claveEnFrase, textoValor } from '../marcas/logica';
 import { describirPR } from './logica';
 
-/** «sentadilla» para «Tu marca de sentadilla»: el nombre del ejercicio con la inicial en minúscula; en carrera, «60 m con clavos». */
-export function nombreMarca(ref: Referencia, datos: Pick<Datos, 'ejercicios'>): string {
-  if (ref.seccion === 'carrera') {
-    const [distancia, clavos] = ref.clave.split('|');
-    return `${formatearMetros(Number(distancia))} ${clavos === '1' ? es.sesion.detalle.conClavos : es.sesion.detalle.sinClavos}`;
-  }
-  const id = ejercicioDeClave(ref.seccion, ref.clave);
-  const nombre = datos.ejercicios.find((e) => e.id === id)?.nombre ?? PREDEFINIDOS.find((p) => p.id === id)?.nombre ?? ref.clave;
-  return nombre.charAt(0).toLocaleLowerCase(IDIOMA) + nombre.slice(1);
-}
+/** «sentadilla a 90°» para «Tu marca de sentadilla a 90°». */
+export const nombreMarca = (ref: Referencia, datos: Pick<Datos, 'ejercicios'>): string => claveEnFrase(ref.seccion, ref.clave, datos.ejercicios);
 
 /** El valor de una marca con su unidad: «125 kg», «7,45 s», «6,52 m». */
-export function valorMarca(ref: Referencia): string {
-  if (ref.seccion === 'gym') return formatearKg(ref.valor);
-  if (ref.seccion === 'carrera') return formatearTiempo(ref.valor);
-  return formatearMarca(ref.valor);
-}
+export const valorMarca = (ref: Referencia): string => textoValor(ref.seccion, ref.valor);
 
 function lineaPR(p: CambioPR): string {
   const { ejercicio, detalle } = describirPR(p.serie);
@@ -62,6 +50,9 @@ export function lineasRepercusion(r: Repercusion, datos: Pick<Datos, 'ejercicios
   for (const p of r.prs) lineas.push(lineaPR(p));
   return lineas;
 }
+
+/** Lo mismo al guardar o borrar una marca en Marcas. */
+export const lineasDeMarca = (r: RepercusionMarca): string[] => [...lineasRM(r.afectados), ...r.prs.map(lineaPR)];
 
 /** La línea de la pantalla final si se creó la semana sola (4.3). */
 export function lineaSemanaNueva(semana: SemanaCarga | null): string | null {
