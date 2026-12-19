@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan la lista de ejercicios, las cinco pantallas de sección, Marcas y Resumen. En `v1/dominio`, sin publicar, los datos ya usan el esquema 2 (apartado 1.11).
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Pero **todavía no se pueden apuntar series**. Faltan las cinco pantallas de sección, Marcas y Resumen. En `v1/dominio`, sin publicar, los datos ya usan el esquema 2 (apartado 1.11) y están la lista de ejercicios y crear ejercicio (1.12).
 
 ---
 
@@ -215,7 +215,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.11 Esquema 2 de los datos (sin publicar)
 
-- El commit que añade este apartado: «Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas»
+- `a9ec7c7` Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas
 
 **Qué cambia en los datos** (contrato 4.2, 4.5, 11.2, 13 y anexo A):
 - **`rm_de_id` («% sobre el RM de»):** un ejercicio puede sacar sus % del RM de otro. Se copia en cada entreno, así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
@@ -235,13 +235,36 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic): datos creados con la versión publicada, con un entreno a medias, y abiertos después con esta. Pasan al esquema 2, el entreno sigue y en «Tus datos» queda la copia de antes.
 
+### 1.12 Lista de ejercicios y crear ejercicio (sin publicar)
+
+- El commit que añade este apartado: «Lista de ejercicios y crear ejercicio, con familias, buscador y avisos de nombre»
+
+**Cómo se llega:** con «+ Añadir ejercicio» en el entreno en curso, en uno añadido a posteriori o al editar uno guardado. «Iniciar entreno» → «Gimnasio» abre la lista directamente, con el filtro de gimnasio.
+
+**La lista:**
+- Buscador, filtros por sección y, en gimnasio, familias que se despliegan. El buscador encuentra las variantes aunque su familia esté cerrada.
+- Se marcan uno o varios y se añaden juntos, en el orden en que se marcaron. De momento, **solo los de gimnasio**; los demás se ven, pero sin círculo.
+- Uno que ya está en el entreno avisa, pero deja añadirlo otra vez.
+- Funciona con cualquier catálogo: cuando llegue el nuevo, no hay que tocar la pantalla.
+
+**Nuevo ejercicio,** de cualquier tipo menos carrera:
+- Avisa si el nombre ya existe (no deja crearlo) o se parece a otro («Usar «X»» o «Es otro, crear»).
+- «Partir de un ejercicio existente» copia el tipo y los ajustes. La variante cuelga del principal de la familia.
+- Se guarda en tu lista aunque luego descartes el entreno. Los de gimnasio vuelven a la lista ya marcados.
+
+**En el entreno,** un ejercicio recién añadido no tiene series todavía: se ponen en la pantalla de Gimnasio, que es lo siguiente. Mientras, su sección sale «En curso» aunque lo demás esté hecho.
+
+**Pruebas:** `ejercicios.test.ts` (dominio y almacén), `pantallas/ejercicios/logica.test.ts`, y casos nuevos en `sesion.test.ts`, `atras.test.ts` (volver de una vez a una pantalla) y `sesion/logica.test.ts`. El ejemplo no trae familias ni ejercicios propios: las pruebas los forman dentro, a partir de los ejercicios del ejemplo.
+
+**Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
 
-**En construcción: los puntos 1 y 2,** con las respuestas del usuario del 19 dic ya puestas en `PROPUESTA.md`. Cada paso lleva su commit:
+**En construcción: Gimnasio (punto 2),** con las respuestas del usuario del 19 dic ya puestas en `PROPUESTA.md`. Cada paso lleva su commit:
 1. Contrato y esquema 2: **hecho** (apartado 1.11).
-2. Lista de ejercicios y crear ejercicio.
+2. Lista de ejercicios y crear ejercicio: **hecho** (apartado 1.12).
 3. Gimnasio, temporizador de descanso común y guardar los tests al terminar.
 4. Cambiar de mes en Inicio deslizando sobre el calendario (petición del 19 dic). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
 
@@ -249,9 +272,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Los bloques de la v1:**
 
-1. **Lista de ejercicios y crear ejercicio** (`boceto/Ejercicio.dc.html`).
-   - Es la puerta de todas las secciones. Hoy «+ Añadir ejercicio» dice «En construcción», y las cinco opciones de «¿Con qué empiezas?» abren la misma sesión vacía.
-   - Decisión 12 del contrato, cerrada el 19 dic.
+1. **Lista de ejercicios y crear ejercicio:** hecho (apartado 1.12). Es la puerta de todas las secciones.
+   - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
 2. **Gimnasio** (`Gimnasio.dc.html`), junto con el **temporizador de descanso común** de la sesión.
    - El temporizador aún no existe. Según el contrato (4.4), es de la sesión, no de cada pantalla.
    - Va primero porque es la sección que más lógica ya hecha usa: peso planeado por %, test que crea una marca y Epley.
@@ -318,6 +340,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Al borrar o al confirmar con «Sí, guardar»,** la hoja se queda a la vista, con los botones apagados, hasta que termina de escribir. Si falla, se cierra y el error sale en la vista final.
     - **«Adelante»** del navegador del ordenador se ignora: la app vuelve a donde estaba.
     - **Hoja del título:** al abrirla, el campo «Título nuevo» enseña el título si no es uno de la lista, y la lista marca un título solo si es exactamente ese.
+14. **Lista y crear ejercicio** (lo aprobado está en el apartado 1.12; esto es lo que añadí yo):
+    - **Orden:** en gimnasio, por rol (principal, complementario, transición) y luego por nombre. En lo demás, por tipo y luego por nombre.
+    - **Buscar:** tienen que estar todas las palabras, en cualquier orden y aunque sean solo una parte. «banca pre» encuentra «Press banca».
+    - **Varios nombres parecidos:** propone el más cercano. Al partir de un ejercicio, no avisa de que el nombre se parece al suyo.
+    - **Fuera de gimnasio** no se pliega nada: las variantes salen siempre debajo de su principal.
+    - **Al volver de «Nuevo ejercicio»,** la lista sigue por donde iba; si se ha creado uno, lo enseña. Con «+ Crear «X»» el formulario empieza vacío, con ese nombre.
+    - **«Otro peso» de un lanzamiento:** entre 0,1 y 30 kg. Entra también al salir del campo, para no perderlo si se toca «Crear ejercicio» sin pulsar «+ Guardar».
+    - **Apoyos por defecto:** de 1 a 60 (en multisaltos, al menos 2).
 
 ---
 
@@ -329,7 +359,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** las series no se pueden apuntar ni editar. «+ Añadir ejercicio», las secciones, Marcas y Resumen dicen «En construcción».
+- **Pantallas sin hacer:** las series no se pueden apuntar ni editar. Las secciones, Marcas y Resumen dicen «En construcción».
+- **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
 - **Entrenos que reaparecen:** fusionar con una copia antigua hace reaparecer los entrenos borrados después (contrato 11.2).
@@ -410,7 +441,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  27 passed (27)` y `Tests  316 passed (316)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  30 passed (30)` y `Tests  369 passed (369)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -420,7 +451,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 316 pruebas en 27 archivos, y **pasan todas**: dominio 190, almacén 58, pantallas 63 y textos 5.
+- 369 pruebas en 30 archivos, y **pasan todas**: dominio 220, almacén 61, pantallas 83 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -441,12 +472,19 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
    - Deja la hora de las 18:00 y pulsa «Añadir entreno». Se abre el entreno sin cronómetro.
    - Pulsa «Terminar entreno», pon un título y una duración, y pulsa «Guardar entreno».
    - Debe salir: «La semana del 23 nov se ha creado como Carga 1…».
+5. **Crear una variante y añadirla:**
+   - «Iniciar entreno» → «Gimnasio». Se abre «Añadir ejercicio» con el filtro de gimnasio.
+   - Busca «zancadas»: no hay ninguno y sale «+ Crear «zancadas»». Borra la búsqueda con la ✕.
+   - «+ Crear ejercicio nuevo» → «Partir de un ejercicio existente» → «Sentadilla a 90°». El aviso rojo dice que ese nombre ya existe.
+   - Cambia el nombre a «Sentadilla profunda», elige «Complementario» (el descanso pasa a 2:00) y, en «% sobre el RM de», «Sentadilla a 90°».
+   - «Crear y marcar para la sesión»: vuelves a la lista, con el aviso verde y la variante marcada debajo de «Sentadilla a 90°».
+   - «Añadir 1 ejercicio al entreno» → «Volver a la sesión»: la tarjeta «Gimnasio» dice «1 ejercicio · Sentadilla profunda».
 
 **Comprobaciones del «atrás» en el ordenador (unos 10 minutos).** El botón «atrás» del navegador hace de gesto. Para probar que se sale de la app, la pestaña tiene que venir de otra página: abre antes cualquier otra (por ejemplo http://localhost:5173/pruebas/demo_corta.json) y luego http://localhost:5173. Usa los datos de `demo_corta.json`.
 
 1. **Pestañas:** Marcas → Resumen → «atrás»: vuelves a Inicio, no a Marcas.
 2. **Hoja:** toca «Iniciar entreno» → «atrás»: se cierra la hoja y sigues en Inicio.
-3. **Hoja que lleva a otra pantalla:** «Iniciar entreno» → «Gimnasio» → «atrás»: vuelves a Inicio (con «Continuar entreno»), no a la hoja.
+3. **Hoja que lleva a otra pantalla:** «Iniciar entreno» → «Gimnasio» abre la lista de ejercicios. Un «atrás» lleva al entreno; otro, a Inicio (con «Continuar entreno»), no a la hoja.
 4. **Título:** abre «Fuerza + saltos» del 9 dic, toca el título y escribe «velocidad».
    - Sale el aviso «Se parece a «Velocidad»…», pero el título ya dice «velocidad».
    - Cierra con «atrás», con el velo o con la ✕: el título sigue siendo «velocidad».
@@ -460,6 +498,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 8. **Doble toque:** en «Terminar entreno», abre «Descartar este entreno» y toca dos veces seguidas «Cancelar»: se cierra la hoja y sigues en «Terminar entreno».
 9. **Recargar dentro:** en la vista «Terminar edición», recarga (F5): arranca en Inicio. Un solo «atrás» sale de la app.
 10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
+11. **Lista de ejercicios:** en «+ Añadir ejercicio» → «+ Crear ejercicio nuevo», escribe un nombre y ve «atrás»: vuelves a la lista. Entra otra vez: el nombre sigue ahí. Al añadir un ejercicio, «Volver a la sesión» va al entreno de una vez, y el siguiente «atrás», a Inicio.
 
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
@@ -482,6 +521,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **El gesto «atrás»** hace lo mismo que la flecha ‹ en cada pantalla y cierra las hojas sin salir de la pantalla.
 - **Chrome no se salta entradas:** «Seguir editando» y luego el gesto deben volver a preguntar. Si el gesto sale de la edición sin preguntar, Chrome se ha saltado la entrada.
 - **Con el teclado abierto** (escribiendo el título), el primer gesto cierra el teclado, el segundo cierra la hoja, y el título queda como lo escribiste.
+- **Lista de ejercicios con el teclado abierto:** se ven el buscador y los primeros resultados, y la tecla de buscar cierra el teclado.
 - **Desde Inicio,** el gesto sale de la app: en Chrome, a la página anterior; en la app instalada, al escritorio del móvil.
 - **Tras recargar** en una pantalla interior (en Chrome), arranca en Inicio y un gesto sale.
 - **En la app instalada:** los mismos puntos.
@@ -550,6 +590,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **Datos:**
   - `tipos.ts`: los tipos del contrato;
   - `catalogo.ts`: el anexo A (los 21 ejercicios predefinidos), las familias y de qué ejercicio sale el RM;
+  - `ejercicios.ts`: crear un ejercicio: nombres que chocan, valores de partida de cada tipo y el registro que se guarda;
   - `ajustes.ts`: los ajustes iniciales;
   - `validacion.ts`: las reglas de la sección 12.
 - **Marcas y cálculos:**
@@ -559,7 +600,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `objetivo.ts`: progreso hacia el objetivo de los ajustes (la tarjeta del Inicio);
   - `resumen.ts`: comparación semanal y columna «anterior».
 - **Entrenos y semanas:**
-  - `sesion.ts`: entreno en curso, terminar, a posteriori, hora por defecto;
+  - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `edicion.ts`: editar y borrar, y lo que cambia fuera del entreno;
   - `semanas.ts`: tipo sugerido y semana que falta.
 - **Copias:**
@@ -578,6 +619,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **Entrenos:**
   - `autoguardado.ts`: autoguardado del entreno en curso;
   - `entreno.ts`: terminar, guardar una edición, borrar un entreno y guardar o borrar una marca, cada uno en una transacción.
+- **Catálogo:** `ejercicios.ts`, guardar un ejercicio nuevo.
 - **Copias y Excel:**
   - `copias.ts`: exportar e importar, y el aviso de 14 días;
   - `exportarExcel.ts`: escribe el `.xlsx`; la librería se carga solo al exportar.
@@ -590,13 +632,19 @@ dist/                  app compilada (se genera, fuera de git)
 - **General:**
   - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición y el arranque del «atrás»;
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
-  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, la barra de navegación, el reloj y la pantalla «En construcción»;
+  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, la barra de navegación, el reloj y la pantalla «En construcción»;
   - `estilos.css`.
 - **`inicio/`:** `Inicio.tsx` y `calendario.ts` (las filas del calendario, sin interfaz).
 - **`sesion/`:**
   - `Sesion.tsx`: entreno en directo, a posteriori y modo edición;
   - `logica.ts`: tarjetas de sección, descripción de un PR y la regla de la hoja del título;
   - `edicion.ts`: frases de lo que cambia al guardar o borrar.
+- **`ejercicios/`:**
+  - `Ejercicios.tsx`: lo que comparten la lista y «Nuevo ejercicio» (lo marcado, el filtro, el formulario) y la hoja «Añadido al entreno»;
+  - `Lista.tsx` y `NuevoEjercicio.tsx`: las dos vistas;
+  - `ElegirEjercicio.tsx`: la hoja para elegir uno («Partir de…» y «% sobre el RM de»);
+  - `Buscador.tsx`: el campo de búsqueda;
+  - `logica.ts`: grupos, familias, búsqueda y línea de datos de cada fila, sin interfaz.
 - **`datos/`:**
   - `TusDatos.tsx`;
   - `logica.ts`: leer, importar y mensajes de copia;

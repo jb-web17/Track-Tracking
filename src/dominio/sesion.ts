@@ -1,11 +1,11 @@
 // Terminar un entreno (4.4 y 6): lo pendiente pasa a no realizado y la
 // sesión queda guardada con su hora de fin y su duración.
 import { es } from '../textos/es';
-import { normalizarNombre } from './catalogo';
+import { normalizarNombre, rmDe } from './catalogo';
 import { fechaLocal, horaLocal, instanteLocal } from './fechas';
 import { calcularPR, ordenarSesiones } from './pr';
 import { mapearSeries, seriesDeSesion } from './series';
-import type { Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
+import type { Ejercicio, EjercicioGym, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
 
 /** Un entreno nuevo, vacío: las secciones se crean al añadir ejercicios (4.4). */
 export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion {
@@ -80,6 +80,29 @@ export function moverInicio(sesion: Sesion, fecha: Fecha, inicio_ms: Instante): 
 export function cambiarDuracion(sesion: Sesion, duracion_s: number | null): Sesion {
   if (sesion.fin_ms === null) return { ...sesion, duracion_s };
   return { ...sesion, duracion_s, fin_ms: sesion.inicio_ms + (duracion_s ?? 0) * 1000 };
+}
+
+/** Un ejercicio de gimnasio recién añadido (4.5): sin series, con el descanso y el `rm_de_id` que tiene hoy en el catálogo. */
+function ejercicioGym(e: Ejercicio): EjercicioGym {
+  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, rm_de_id: rmDe(e), series: [] };
+}
+
+/**
+ * Añade ejercicios del catálogo al entreno, en ese orden y al final de su
+ * sección; si la sección no existe, se crea al final (4.4). El mismo ejercicio
+ * puede salir dos veces (4.5). De momento, solo los de gimnasio: los demás se
+ * añadirán cuando exista la pantalla de su sección.
+ */
+export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[]): Sesion {
+  const nuevos = ejercicios.filter((e) => e.tipo === 'gym').map(ejercicioGym);
+  if (nuevos.length === 0) return sesion;
+  if (!sesion.secciones.some((s) => s.tipo === 'gym')) {
+    return { ...sesion, secciones: [...sesion.secciones, { tipo: 'gym', ejercicios: nuevos }] };
+  }
+  return {
+    ...sesion,
+    secciones: sesion.secciones.map((s) => (s.tipo === 'gym' ? { ...s, ejercicios: [...s.ejercicios, ...nuevos] } : s)),
+  };
 }
 
 export interface Progreso {

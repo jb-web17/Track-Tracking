@@ -34,7 +34,7 @@ import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../domini
 import type { Capa } from '../atras';
 import { COLOR_SECCION, Hoja, useAtras, useHojas } from '../comunes';
 import { leerHora, leerMinutos, lineaSemanaNueva, lineasRepercusion, valorHora, valorMinutos } from './edicion';
-import { describirPR, escribirTitulo, estadoDeProgreso, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
+import { describirPR, escribirTitulo, estadoDeSeccion, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
 
 export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
 
@@ -378,7 +378,7 @@ function Panel(p: PropsPanel) {
 
         {sesion.secciones.map((sec) => {
           const pr = progresoSeccion(sec);
-          const estado = estadoDeProgreso(pr);
+          const estado = estadoDeSeccion(sec);
           const color = COLOR_SECCION[sec.tipo];
           return (
             <button

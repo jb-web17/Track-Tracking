@@ -262,6 +262,52 @@ describe('«atrás»: recargar, hojas que llevan a pantallas, pantalla final, pe
     expect(atras.capas).toBe(0);
   });
 
+  it('«Volver a la sesión» quita de una vez la hoja y la lista, y la sesión queda como estaba', () => {
+    const { h, atras, quitadas, capa } = preparar();
+    const sesion = capa('sesion');
+    atras.abrir(sesion);
+    const debajo = atras.arriba;
+    expect(debajo).toBe(sesion);
+    atras.abrir(capa('lista'));
+    atras.abrir(capa('añadido', { hoja: true }));
+    atras.volverA(debajo);
+    atras.volverA(debajo); // un doble toque no retrocede de más
+    h.entregar(atras);
+    expect(quitadas).toEqual(['añadido', 'lista']);
+    expect(atras.arriba).toBe(sesion);
+    expect(h.pos).toBe(1);
+    // «Atrás» sigue llevando a Inicio.
+    h.back();
+    h.entregar(atras);
+    expect(quitadas).toEqual(['añadido', 'lista', 'sesion']);
+  });
+
+  it('volver a una pantalla que ya está arriba o que ya no está no hace nada', () => {
+    const { h, atras, quitadas, capa } = preparar();
+    const sesion = capa('sesion');
+    atras.abrir(sesion);
+    atras.volverA(sesion);
+    atras.volverA(capa('otra'));
+    atras.volverA(null);
+    h.entregar(atras);
+    expect(quitadas).toEqual([]);
+    expect(h.pos).toBe(1);
+  });
+
+  it('volver a una edición con cambios desde la lista no pregunta: la edición sigue abierta', () => {
+    const { h, atras, quitadas, capa } = preparar();
+    const retener = vi.fn(() => true);
+    const edicion = capa('edicion', { retener });
+    atras.abrir(edicion);
+    atras.abrir(capa('lista'));
+    atras.abrir(capa('añadido', { hoja: true }));
+    atras.volverA(edicion);
+    h.entregar(atras);
+    expect(quitadas).toEqual(['añadido', 'lista']);
+    expect(retener).not.toHaveBeenCalled();
+    expect(atras.pendiente).toBe(false);
+  });
+
   it('tras guardar, «atrás» desde la pantalla final va a Inicio de una vez', () => {
     const { h, atras, quitadas, capa } = preparar();
     atras.abrir(capa('sesion'));

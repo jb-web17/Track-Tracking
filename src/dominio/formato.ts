@@ -196,3 +196,8 @@ export function leerTiempo(texto: string): number | null {
 export function leerMarca(texto: string): number | null {
   return leerEnteroEscalado(texto, 2);
 }
+
+/** Peso de un artefacto escrito en kg, en gramos: «7,26» → 7260 · «0,8» → 800. `null` si no es válido. */
+export function leerPesoArtefacto(texto: string): number | null {
+  return leerEnteroEscalado(texto, 3);
+}

@@ -11,14 +11,17 @@ import { crearAutoguardado } from '../almacen/autoguardado';
 import { generarCopia, importarCopia, necesitaAvisoCopia, nombreArchivoCopiaAutomatica } from '../almacen/copias';
 import { exportarExcel } from '../almacen/exportarExcel';
 import { abiertaInstalada, pedirPersistencia } from '../almacen/persistencia';
-import { borrarEntreno, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoTerminarEntreno } from '../almacen/entreno';
+import { guardarEjercicioNuevo } from '../almacen/ejercicios';
+import { borrarEntreno, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoEscritura, type ResultadoTerminarEntreno } from '../almacen/entreno';
 import { aplicarEdicion, borrarSesion, hayCambios, type ResultadoEdicion } from '../dominio/edicion';
 import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
-import { crearBorrador, crearBorradorAPosteriori } from '../dominio/sesion';
-import type { Datos, Fecha, SeccionId, Sesion } from '../dominio/tipos';
+import { anadirEjercicios, crearBorrador, crearBorradorAPosteriori } from '../dominio/sesion';
+import type { Datos, Ejercicio, Fecha, SeccionId, Sesion } from '../dominio/tipos';
 import { Atras, type Capa } from './atras';
 import { AtrasContexto, Navegacion, Provisional, useAhora, useAtras, type Pestana } from './comunes';
+import { Ejercicios } from './ejercicios/Ejercicios';
+import type { Filtro } from './ejercicios/logica';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
@@ -85,14 +88,19 @@ export function App() {
   );
 }
 
+/** Dónde está el entreno que se ve: el que está en curso o la copia de trabajo del que se edita. */
+type Entreno = 'sesion' | 'editar';
+
 type Ruta =
   | { nombre: Pestana }
   | { nombre: 'sesion' }
   /** Modo edición de un entreno guardado (4.4.1). */
   | { nombre: 'editar' }
   | { nombre: 'datos' }
+  /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió. */
+  | { nombre: 'ejercicios'; filtro: Filtro; entreno: Entreno; debajo: Capa | null }
   /** Una pantalla aún sin construir; al volver se regresa a `volverA`. */
-  | { nombre: 'provisional'; titulo: string; volverA: 'sesion' | 'editar' };
+  | { nombre: 'provisional'; titulo: string; volverA: Entreno };
 
 /** El entreno guardado que se edita y su copia de trabajo, que no se autoguarda (4.4.1). */
 interface Edicion {
@@ -193,9 +201,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     auto.programar(nuevo);
   };
 
-  // La opción elegida («Gimnasio», «Carrera»…) abrirá la lista de ejercicios
-  // filtrada cuando esa lista exista (próximo bloque). Por ahora, todas abren la sesión.
-  const iniciar = (_opcion: OpcionInicio) => {
+  /** «Iniciar entreno». Con «Gimnasio» sigue hasta su lista de ejercicios; las demás opciones lo harán cuando exista su pantalla. */
+  const iniciar = (opcion: OpcionInicio) => {
     if (!borradorRef.current) {
       const t = Date.now();
       const nuevo = crearBorrador(crypto.randomUUID(), t, fechaLocal(t));
@@ -205,6 +212,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
       void auto.vaciar(); // el entreno existe en la base desde el primer momento
     }
     abrirPantalla({ nombre: 'sesion' });
+    if (opcion === 'gym') abrirLista('gym', 'sesion');
   };
 
   /** «Añadir entreno este día» (4.4.1): un borrador con esa fecha y esa hora. Solo si no hay otro en curso. */
@@ -260,6 +268,26 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
       setEdicion(null);
     }
     return r;
+  };
+
+  // ---------- Lista de ejercicios ----------
+
+  const cambiarEdicion = (cambio: (s: Sesion) => Sesion) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e));
+  const cambiarEntreno: Record<Entreno, (cambio: (s: Sesion) => Sesion) => void> = { sesion: cambiarBorrador, editar: cambiarEdicion };
+
+  const abrirLista = (filtro: Filtro, entreno: Entreno) =>
+    abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba }, { nombre: entreno });
+
+  /** Guarda un ejercicio nuevo en el catálogo. Se queda aunque luego se descarte el entreno. */
+  const crearEjercicio = async (ejercicio: Ejercicio): Promise<ResultadoEscritura> => {
+    try {
+      const r = await guardarEjercicioNuevo(almacen, ejercicio, Date.now());
+      // Solo el catálogo: lo demás no ha cambiado, y lo leído puede llevar el entreno en curso de hace un segundo.
+      if (r.ok) setDatos((d) => ({ ...d, ejercicios: r.datos.ejercicios }));
+      return r;
+    } catch {
+      return { ok: false, error: es.nuevoEjercicio.errorGuardar };
+    }
   };
 
   const terminar = async (): Promise<ResultadoTerminarEntreno> => {
@@ -361,7 +389,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setRuta({ nombre: p });
   };
   const volver = () => atras.atras();
-  const abrirProvisional = (titulo: string, volverA: 'sesion' | 'editar') =>
+  const abrirProvisional = (titulo: string, volverA: Entreno) =>
     abrirPantalla({ nombre: 'provisional', titulo, volverA }, { nombre: volverA });
 
   let pantalla;
@@ -425,7 +453,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           alTerminar={terminar}
           alDescartar={descartar}
           alAbrirSeccion={(tipo: SeccionId) => abrirProvisional(es.secciones[tipo], 'sesion')}
-          alAnadirEjercicio={() => abrirProvisional(es.provisional.listaEjercicios, 'sesion')}
+          alAnadirEjercicio={() => abrirLista('todos', 'sesion')}
         />
       );
       break;
@@ -439,12 +467,27 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           hoy={hoy}
           ahora={ahora}
           guardado="guardado"
-          alCambiar={(cambio) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e))}
+          alCambiar={cambiarEdicion}
           alAbrirSeccion={(tipo: SeccionId) => abrirProvisional(es.secciones[tipo], 'editar')}
-          alAnadirEjercicio={() => abrirProvisional(es.provisional.listaEjercicios, 'editar')}
+          alAnadirEjercicio={() => abrirLista('todos', 'editar')}
         />
       );
       break;
+    case 'ejercicios': {
+      const { entreno, filtro, debajo } = ruta;
+      const sesion = entreno === 'editar' ? edicion?.copia : borrador;
+      pantalla = sesion && (
+        <Ejercicios
+          ejercicios={datos.ejercicios}
+          sesion={sesion}
+          filtroInicial={filtro}
+          alAnadir={(nuevos) => cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos))}
+          alCrear={crearEjercicio}
+          alVolverAlEntreno={() => atras.volverA(debajo)}
+        />
+      );
+      break;
+    }
     case 'provisional':
       pantalla = <Provisional titulo={ruta.titulo} alVolver={volver} />;
       break;

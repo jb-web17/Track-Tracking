@@ -57,9 +57,12 @@ export interface Ajustes extends Registro {
 
 // ---------- Ejercicio (4.2) ----------
 
-export type Rol = 'principal' | 'complementario' | 'transicion';
-export type Modalidad = 'peso_libre' | 'maquina' | 'calistenia';
-export type Gesto = 'completo' | 'parado';
+export const ROLES = ['principal', 'complementario', 'transicion'] as const;
+export type Rol = (typeof ROLES)[number];
+export const MODALIDADES = ['peso_libre', 'maquina', 'calistenia'] as const;
+export type Modalidad = (typeof MODALIDADES)[number];
+export const GESTOS = ['completo', 'parado'] as const;
+export type Gesto = (typeof GESTOS)[number];
 
 export interface Ejercicio extends Registro {
   nombre: string;

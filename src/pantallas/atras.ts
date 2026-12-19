@@ -99,6 +99,11 @@ export class Atras {
     return this.pila.length;
   }
 
+  /** La pantalla o la hoja que se ve ahora (`null` en Inicio). Sirve para volver a ella después con `volverA`. */
+  get arriba(): Capa | null {
+    return this.pila[this.pila.length - 1]?.capa ?? null;
+  }
+
   /** Una capa preguntó al retroceder y el historial va un paso por detrás. */
   get pendiente(): boolean {
     return this.pila.length > this.nivelHistorial;
@@ -132,6 +137,18 @@ export class Atras {
   /** Cierra `capa` (✕, velo, «Cancelar») si sigue arriba. Si ya se quitó, no hace nada: no se sale de la pantalla de debajo. */
   cerrar(capa: Capa | null | undefined): void {
     if (capa && this.pila[this.pila.length - 1]?.capa === capa) this.atras();
+  }
+
+  /**
+   * Vuelve a `capa` de una vez, quitando todo lo que tiene encima: «Volver a la
+   * sesión», desde la hoja «Añadido al entreno», quita la hoja y la lista. Si
+   * `capa` ya está arriba o ya no está, no hace nada.
+   */
+  volverA(capa: Capa | null): void {
+    const i = this.pila.findIndex((c) => c.capa === capa);
+    const encima = this.pila.length - 1 - i;
+    if (i < 0 || encima === 0 || this.pendiente || this.esperando) return;
+    this.mover(-encima);
   }
 
   /** Vuelve a Inicio de una vez. Con `sinPreguntar`, ninguna capa retiene («Salir sin guardar»). */

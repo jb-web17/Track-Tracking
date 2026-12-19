@@ -1,7 +1,8 @@
 import { cargarEjemplo } from '../../dominio/ayuda-pruebas';
+import { completarPredefinidos } from '../../dominio/catalogo';
 import { seriesDeSesion } from '../../dominio/series';
-import { progresoSeccion, titulosUsados } from '../../dominio/sesion';
-import { describirPR, escribirTitulo, estadoDeProgreso, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
+import { anadirEjercicios, titulosUsados } from '../../dominio/sesion';
+import { describirPR, escribirTitulo, estadoDeSeccion, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
 
 // Intl separa número y unidad con un espacio especial: aquí se compara como espacio normal.
 const plano = (t: string) => t.replace(/\s/g, ' ');
@@ -27,13 +28,21 @@ describe('pantalla Sesión: tarjetas de sección', () => {
   it('estado de la tarjeta según su progreso', () => {
     const s = cargarEjemplo().sesiones[5]!;
     const gym = s.secciones[0]!;
-    expect(estadoDeProgreso(progresoSeccion(gym))).toBe('hecha');
+    expect(estadoDeSeccion(gym)).toBe('hecha');
     if (gym.tipo !== 'gym') throw new Error('se esperaba gimnasio');
     gym.ejercicios[0]!.series[4]!.estado = 'pendiente';
-    expect(estadoDeProgreso(progresoSeccion(gym))).toBe('en_curso');
+    expect(estadoDeSeccion(gym)).toBe('en_curso');
     for (const ej of gym.ejercicios) for (const serie of ej.series) serie.estado = 'pendiente';
-    expect(estadoDeProgreso(progresoSeccion(gym))).toBe('pendiente');
-    expect(estadoDeProgreso({ hechas: 0, total: 0 })).toBe('pendiente');
+    expect(estadoDeSeccion(gym)).toBe('pendiente');
+    for (const ej of gym.ejercicios) ej.series = [];
+    expect(estadoDeSeccion(gym)).toBe('pendiente');
+  });
+
+  it('con todo hecho y un ejercicio recién añadido, aún sin series, la sección sigue en curso', () => {
+    const s = cargarEjemplo().sesiones[5]!;
+    const banca = completarPredefinidos([], 0).find((e) => e.id === 'pre:press-banca')!;
+    expect(s.secciones.map(estadoDeSeccion)).toEqual(['hecha', 'hecha', 'hecha']);
+    expect(anadirEjercicios(s, [banca]).secciones.map(estadoDeSeccion)).toEqual(['en_curso', 'hecha', 'hecha']);
   });
 });
 

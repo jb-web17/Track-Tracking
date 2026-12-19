@@ -234,6 +234,21 @@ button:disabled {
   color: var(--rojo);
 }
 
+.hoja-exito .hoja-titulo {
+  color: var(--acento-oscuro);
+  font-weight: 700;
+}
+
+/* Con buscador: siempre igual de alta. Si encogiera al filtrar, el teclado del móvil taparía los resultados. */
+.hoja-alta {
+  height: 92%;
+}
+
+/* Los botones de una hoja larga no encogen: la hoja se desplaza. */
+.hoja > * {
+  flex-shrink: 0;
+}
+
 .hoja-texto {
   margin: 0;
   font-size: 13px;
@@ -270,6 +285,42 @@ button:disabled {
   font-size: 11.5px;
   color: var(--suave);
   font-weight: 500;
+}
+
+/* El rótulo de un grupo: «GIMNASIO · 7». */
+.titulillo {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+/* «− 2:00 +». */
+.contador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.contador button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: var(--gris-chip);
+  font-size: 17px;
+  line-height: 1;
+  padding: 0;
+}
+
+.contador-valor {
+  min-width: 44px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .punto {
@@ -1166,6 +1217,488 @@ button:disabled {
   font-size: 12.5px;
   line-height: 1.35;
   color: var(--verde-texto);
+}
+
+/* ---------- Lista de ejercicios ---------- */
+
+.lista-filtros {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 16px 10px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.buscador {
+  position: relative;
+  display: flex;
+}
+
+.buscador-texto {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--borde-campo);
+  border-radius: 12px;
+  padding: 11px 44px 11px 14px;
+  font-size: 14.5px;
+  background: #fff;
+  outline: none;
+}
+
+.buscador-borrar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  background: none;
+  border: none;
+  font-size: 14px;
+  color: #888780;
+}
+
+/* Los filtros no caben en una fila: se desplazan de lado, hasta el borde de la pantalla. */
+.filtros {
+  display: flex;
+  gap: 6px;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filtros button {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--gris-chip);
+}
+
+.filtros button[aria-pressed='true'] {
+  background: var(--acento);
+  color: #fff;
+}
+
+.aviso-verde {
+  background: var(--verde-claro);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--verde-texto);
+}
+
+.lista-ejercicios {
+  padding: 12px 16px 14px;
+  gap: 16px;
+}
+
+.lista-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lista-vacia {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.fila {
+  display: flex;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.fila.marcada {
+  border-color: var(--acento);
+  background: var(--verde-claro);
+}
+
+/* Una variante, debajo de su principal. */
+.variante {
+  margin-left: 22px;
+}
+
+.fila-cuerpo {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  background: none;
+  border: none;
+  text-align: left;
+}
+
+.fila-circulo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--borde-fuerte);
+  border-radius: 50%;
+  background: #fff;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marcada .fila-circulo {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+
+/* El nombre y, debajo, sus datos. */
+.fila-textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fila-nombre {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.fila-datos {
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--suave);
+}
+
+.insignia {
+  flex-shrink: 0;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #5f5e5a;
+  background: var(--gris-chip);
+}
+
+.insignia.tuyo {
+  color: var(--morado-texto);
+  background: var(--morado-claro);
+}
+
+/* «3 ▾ variantes»: despliega la familia sin marcar el principal. */
+.fila-familia {
+  flex-shrink: 0;
+  width: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  background: none;
+  border: none;
+  border-left: 1px solid var(--borde);
+  padding: 6px 4px;
+  font-size: 10.5px;
+  color: var(--suave);
+}
+
+.fila-familia-numero {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.fila-familia-flecha {
+  display: inline-block;
+  color: var(--suave);
+}
+
+.fila-familia[aria-expanded='true'] .fila-familia-flecha {
+  transform: rotate(180deg);
+}
+
+.fila-familia-marcadas {
+  font-weight: 700;
+  color: var(--acento);
+}
+
+.boton-crear {
+  background: #fff;
+  color: var(--morado);
+  border: 1px dashed var(--borde-fuerte);
+  padding: 12px;
+  font-weight: 600;
+}
+
+/* Lo que se acaba de añadir, en la hoja «✓ Añadido al entreno». */
+.anadidos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f7f6f2;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+/* ---------- Nuevo ejercicio ---------- */
+
+.nuevo-ejercicio {
+  padding: 14px 16px 16px;
+  gap: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.enlace-morado {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--morado);
+  text-align: left;
+}
+
+.copiado-de {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--morado-claro);
+  border-radius: 10px;
+  padding: 4px 4px 4px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--morado-texto);
+}
+
+.copiado-de span {
+  flex: 1;
+}
+
+.copiado-de button {
+  background: none;
+  border: none;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: inherit;
+}
+
+.nombre-ejercicio {
+  border: 1px solid var(--borde-campo);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+  background: #fff;
+  outline: none;
+}
+
+.nombre-ejercicio.aviso {
+  border-color: #c98a2b;
+}
+
+.nombre-ejercicio.mal {
+  border-color: #d63c3c;
+}
+
+.aviso-nombre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--ambar-borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  background: var(--ambar-fondo);
+  color: var(--ambar-texto);
+}
+
+.aviso-nombre.mal {
+  border-color: #f1d0d0;
+  background: #fcebeb;
+  color: #791f1f;
+}
+
+.aviso-nombre-botones {
+  display: flex;
+  gap: 8px;
+}
+
+.aviso-nombre-botones button {
+  flex: 1;
+  border-radius: 9px;
+  padding: 9px 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.aviso-nombre-botones .boton-acento {
+  border: none;
+}
+
+.aviso-nombre-botones .boton-borde {
+  border-color: var(--borde-campo);
+  color: var(--texto);
+}
+
+/* Las tarjetas de tipo, en dos columnas debajo del nombre de su sección. */
+.tipos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+
+.tipos .titulillo {
+  grid-column: 1 / -1;
+}
+
+.tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  text-align: left;
+}
+
+.tipo-nombre {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.tipo[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--verde-claro);
+}
+
+.tipo[aria-pressed='true'] .tipo-nombre {
+  color: var(--verde-texto);
+}
+
+.se-anota {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--verde-claro);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 12.5px;
+  color: var(--verde-texto);
+}
+
+.se-anota-campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.se-anota-campos span {
+  background: #fff;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* Elegir uno entre dos o tres: rol, modalidad, gesto. */
+.opciones {
+  display: flex;
+  gap: 8px;
+}
+
+.opciones button {
+  flex: 1;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  background: var(--gris-chip);
+}
+
+.opciones button[aria-pressed='true'] {
+  background: var(--acento);
+  color: #fff;
+}
+
+.campo-flecha {
+  font-size: 18px;
+  line-height: 1;
+  color: var(--apagado);
+}
+
+.ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.pesos {
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.pesos-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+}
+
+.peso {
+  border: 1px solid var(--borde-campo);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.peso-atajo {
+  border-color: var(--gris-chip);
+  background: var(--gris-chip);
+}
+
+.peso[aria-pressed='true'] {
+  border-color: var(--acento);
+  background: var(--acento);
+  color: #fff;
+}
+
+.peso-quitar {
+  color: var(--suave);
+}
+
+.boton-guardar-peso {
+  background: #fff;
+  color: var(--morado);
+  border: 1px solid #cecbf6;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 /* ---------- Tus datos ---------- */

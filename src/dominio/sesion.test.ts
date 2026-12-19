@@ -1,9 +1,11 @@
 import { es } from '../textos/es';
 import { datosIniciales } from './ajustes';
 import { cargarEjemplo } from './ayuda-pruebas';
+import { completarPredefinidos } from './catalogo';
 import { aplicarPR } from './pr';
 import { instanteLocal } from './fechas';
 import {
+  anadirEjercicios,
   cambiarDuracion,
   contarPendientes,
   crearBorrador,
@@ -34,6 +36,56 @@ function borradorDel1Dic(): Sesion {
   for (const serie of sec.ejercicios[0]!.series.slice(3)) Object.assign(serie, { estado: 'pendiente', reps: null, kg: null });
   return s;
 }
+
+describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
+  const catalogo = completarPredefinidos(cargarEjemplo().ejercicios, 0);
+  const de = (id: string) => catalogo.find((e) => e.id === id)!;
+
+  it('crea la sección la primera vez y copia el nombre, el descanso y el rm_de_id ya resuelto', () => {
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [de('pre:sentadilla'), de('pre:saltos-cajon')]);
+    expect(s.secciones).toEqual([
+      {
+        tipo: 'gym',
+        ejercicios: [
+          { ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla a 90°', descanso_s: 180, rm_de_id: 'pre:sentadilla', series: [] },
+          // En transición no se usa, pero tampoco es null (4.5).
+          { ejercicio_id: 'pre:saltos-cajon', nombre: 'Saltos al cajón', descanso_s: 120, rm_de_id: 'pre:saltos-cajon', series: [] },
+        ],
+      },
+    ]);
+    expect(validarDatos({ ...datosIniciales(0), sesiones: [s] })).toEqual([]);
+  });
+
+  it('con el RM de otro ejercicio, se guarda el suyo; cambiar el catálogo después no altera el entreno', () => {
+    const rumano = { ...de('pre:peso-muerto-rumano'), rm_de_id: 'pre:peso-muerto' };
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [rumano]);
+    rumano.rm_de_id = 'pre:sentadilla';
+    rumano.nombre = 'Otro nombre';
+    const sec = s.secciones[0]!;
+    expect(sec.ejercicios[0]).toMatchObject({ nombre: 'Peso muerto rumano', rm_de_id: 'pre:peso-muerto' });
+  });
+
+  it('una sección nueva va al final; si ya existe, el ejercicio va detrás de los que hay', () => {
+    const velocidad = cargarEjemplo().sesiones[0]!; // solo carrera
+    expect(anadirEjercicios(velocidad, [de('pre:press-banca')]).secciones.map((x) => x.tipo)).toEqual(['carrera', 'gym']);
+
+    const pierna = borradorDel1Dic();
+    const s = anadirEjercicios(pierna, [de('pre:press-banca')]);
+    expect(s.secciones.map((x) => x.tipo)).toEqual(['gym', 'horiz', 'vert']);
+    expect(s.secciones[0]!.ejercicios.map((e) => e.nombre)).toEqual(['Sentadilla', 'Peso muerto rumano', 'Press banca']);
+    expect(pierna.secciones[0]!.ejercicios).toHaveLength(2); // el de antes no cambia
+  });
+
+  it('el mismo ejercicio puede salir dos veces', () => {
+    const s = anadirEjercicios(borradorDel1Dic(), [de('pre:sentadilla')]);
+    expect(s.secciones[0]!.ejercicios.map((e) => e.ejercicio_id)).toEqual(['pre:sentadilla', 'pre:peso-muerto-rumano', 'pre:sentadilla']);
+  });
+
+  it('de momento, solo los de gimnasio: con los demás, el entreno se queda igual', () => {
+    const s = borradorDel1Dic();
+    expect(anadirEjercicios(s, [de('pre:salto-longitud'), de('pre:disco')])).toBe(s);
+  });
+});
 
 describe('terminar un entreno', () => {
   it('cuenta las series pendientes para avisar antes de guardar', () => {

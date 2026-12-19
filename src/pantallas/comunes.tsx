@@ -1,5 +1,6 @@
 // Piezas que comparten varias pantallas: el «atrás», la hoja que sube desde
-// abajo, la barra de navegación, el reloj y la pantalla provisional.
+// abajo, el contador − valor +, la barra de navegación, el reloj y la pantalla
+// provisional.
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { es } from '../textos/es';
@@ -69,11 +70,15 @@ interface PropsHoja {
   sinCruz?: boolean;
   /** Para confirmar algo que borra datos: el título va en rojo. */
   peligro?: boolean;
+  /** Para decir que algo ha salido bien: el título va en verde. */
+  exito?: boolean;
+  /** Ocupa casi toda la pantalla y no cambia de alto: para las que llevan buscador, que al filtrar se quedarían bajo el teclado. */
+  alta?: boolean;
   children: ComponentChildren;
 }
 
 /** Panel que sube desde abajo, sobre un velo oscuro. Tocar el velo, la ✕ o Esc llaman a `alCerrar`. */
-export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, children }: PropsHoja) {
+export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, exito, alta, children }: PropsHoja) {
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.key === 'Escape') alCerrar();
@@ -84,7 +89,7 @@ export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, children }: Prop
   return (
     <>
       <div class="velo" onClick={alCerrar} />
-      <div class={peligro ? 'hoja hoja-peligro' : 'hoja'} role="dialog" aria-modal="true" aria-label={titulo}>
+      <div class={`hoja${peligro ? ' hoja-peligro' : ''}${exito ? ' hoja-exito' : ''}${alta ? ' hoja-alta' : ''}`} role="dialog" aria-modal="true" aria-label={titulo}>
         <div class="hoja-cabecera">
           <span class="hoja-titulo">{titulo}</span>
           {!sinCruz && (
@@ -97,6 +102,30 @@ export function Hoja({ titulo, sub, alCerrar, sinCruz, peligro, children }: Prop
         {children}
       </div>
     </>
+  );
+}
+
+interface PropsContador {
+  /** Qué se cuenta: lo leen los lectores de pantalla en cada botón. */
+  nombre: string;
+  /** El valor, ya formateado. */
+  valor: string;
+  /** Con un paso de −1 o +1. */
+  alMover: (pasos: -1 | 1) => void;
+}
+
+/** «− 12 +»: un número que se sube o se baja a toques. Los límites los pone quien lo usa. */
+export function Contador({ nombre, valor, alMover }: PropsContador) {
+  return (
+    <span class="contador">
+      <button type="button" aria-label={es.contador.menos(nombre)} onClick={() => alMover(-1)}>
+        −
+      </button>
+      <span class="contador-valor">{valor}</span>
+      <button type="button" aria-label={es.contador.mas(nombre)} onClick={() => alMover(1)}>
+        +
+      </button>
+    </span>
   );
 }
 

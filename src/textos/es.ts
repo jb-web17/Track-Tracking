@@ -28,11 +28,16 @@ export const es = {
     cancelar: 'Cancelar',
   },
 
+  /** Los botones de un contador − valor +, para lectores de pantalla. */
+  contador: {
+    menos: (que: string) => `Menos: ${que}`,
+    mas: (que: string) => `Más: ${que}`,
+  },
+
   /** Pantallas que aún no están construidas (se quitan cuando llegue cada bloque). */
   provisional: {
     titulo: 'En construcción',
     texto: (pantalla: string) => `${pantalla}: esta pantalla llega en un próximo bloque.`,
-    listaEjercicios: 'Añadir ejercicio',
     volver: 'Volver',
   },
 
@@ -244,8 +249,145 @@ export const es = {
     },
   },
 
+  /** Lista de ejercicios: «Añadir ejercicio». */
+  ejercicios: {
+    titulo: 'Añadir ejercicio',
+    sub: 'Marca uno o varios y añádelos al entreno.',
+    volver: 'Volver al entreno',
+    buscar: 'Buscar ejercicio',
+    borrarBusqueda: 'Borrar la búsqueda',
+    filtrosAria: 'Filtrar por sección',
+    todos: 'Todos',
+    grupo: (seccion: string, n: number) => `${seccion} · ${numero.format(n)}`,
+    /** En las secciones cuya pantalla aún no existe: sus ejercicios se ven, pero no se marcan. */
+    aunNoSeAnaden: 'Aún no se pueden añadir: llegan con su pantalla, en un próximo bloque.',
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    porcentajeDe: (nombre: string) => `% de ${nombre}`,
+    datosCarrera: 'Bloques por distancia, tiempos y recuperaciones',
+    pesos: (lista: string) => `Pesos: ${lista}`,
+    saltos: (n: number) => cuenta(n, 'salto', 'saltos'),
+    enLaSesion: 'En la sesión',
+    tuyo: 'Tuyo',
+    otraVez: 'Ya está en la sesión: se añadirá otra vez.',
+    familia: {
+      numero: (n: number) => numero.format(n),
+      variantes: (n: number) => (reglasPlural.select(n) === 'one' ? 'variante' : 'variantes'),
+      marcadas: (n: number) => cuenta(n, 'marcada', 'marcadas'),
+      ver: (nombre: string, n: number) => `Ver ${cuenta(n, 'variante', 'variantes')} de ${nombre}`,
+      ocultar: (nombre: string) => `Ocultar las variantes de ${nombre}`,
+    },
+    /** `seccion`: solo si hay un filtro puesto. Así no dice que no existe uno que está en otra sección. */
+    sinResultados: (texto: string, seccion: string | null) =>
+      seccion ? `En ${seccion} no hay ningún ejercicio que se llame «${texto}».` : `No hay ningún ejercicio que se llame «${texto}».`,
+    /** Un filtro sin ningún ejercicio y sin nada escrito en el buscador. */
+    seccionVacia: 'No hay ejercicios en esta sección.',
+    crearCon: (texto: string) => `+ Crear «${texto}»`,
+    crearNuevo: '+ Crear ejercicio nuevo',
+    anadir: (n: number) => `Añadir ${cuenta(n, 'ejercicio', 'ejercicios')} al entreno`,
+    ningunoMarcado: 'Marca uno o más ejercicios',
+    creadoYMarcado: (nombre: string) => `«${nombre}» creado: ya está en tu lista y marcado para añadirlo al entreno.`,
+    creado: (nombre: string) => `«${nombre}» creado: ya está en tu lista.`,
+    marcado: (nombre: string) => `«${nombre}» queda marcado para añadirlo al entreno.`,
+    yaEnLista: (nombre: string) => `«${nombre}» ya está en tu lista.`,
+    anadido: {
+      titulo: '✓ Añadido al entreno',
+      seccion: (seccion: string) => `Sección: ${seccion}`,
+      volver: 'Volver a la sesión',
+      seguir: 'Seguir añadiendo',
+    },
+  },
+
+  /** Crear un ejercicio: «Nuevo ejercicio». */
+  nuevoEjercicio: {
+    titulo: 'Nuevo ejercicio',
+    sub: 'Se guarda en tu lista y queda marcado para añadirlo al entreno.',
+    subSinMarcar: 'Se guarda en tu lista. Podrás añadirlo a un entreno cuando llegue su pantalla.',
+    volver: 'Volver a la lista',
+    copiar: {
+      boton: '⧉ Partir de un ejercicio existente (variantes)',
+      copiadoDe: 'Copiado de',
+      varianteDe: (nombre: string) => `variante de ${nombre}`,
+      quitar: 'Quitar la copia',
+      titulo: 'Partir de un ejercicio',
+      sub: 'Se copian el tipo y los ajustes; luego pones el nombre de la variante. Cada variante tiene sus propias marcas.',
+    },
+    nombre: '1 · Nombre',
+    nombreEjemplo: 'Ej.: Longitud con plataforma 10 cm',
+    igual: (nombre: string) => `Ya existe «${nombre}». Elige otro nombre para la variante, por ejemplo añadiendo qué la distingue.`,
+    parecido: (nombre: string) =>
+      `Ya tienes uno parecido: «${nombre}». Si es el mismo, úsalo y tus marcas siguen juntas. Si es una variante (otra plataforma, otro peso), créalo aparte: sus marcas no se mezclarán.`,
+    usar: (nombre: string) => `Usar «${nombre}»`,
+    esOtro: 'Es otro, crear',
+    tipo: '2 · Tipo',
+    tipoAyuda: '(decide qué se anota en cada intento)',
+    seAnota: 'Se anotará en cada intento o serie',
+    anota: {
+      gym: ['Repeticiones', 'Peso (kg)', '% del RM', 'RPE'],
+      transicion: ['Repeticiones', 'RPE'],
+      salto_carrera: ['Distancia (m)', 'Apoyos de carrera', 'Clavos', 'Nulo'],
+      salto_sin_carrera: ['Distancia (m)', 'Clavos', 'Nulo'],
+      multisaltos: ['Distancia total (m)', 'Nº de saltos', 'Clavos', 'Nulo'],
+      salto_altura: ['Altura del listón (m)', 'O / X / paso', 'Apoyos de carrera', 'Clavos'],
+      pertiga: ['Altura del listón (m)', 'O / X / paso', 'Apoyos de carrera', 'Pértiga', 'Agarre (puños o cm)', 'Clavos'],
+      lanzamiento: ['Distancia (m)', 'Peso del artefacto', 'Gesto (completo o parado)', 'Nulo'],
+    },
+    rol: 'Rol en la sesión',
+    rolNota: {
+      principal: 'Ejercicio de fuerza clave: se mide y cuenta para el volumen y el % del RM.',
+      complementario: 'Trabajo de apoyo: se mide y cuenta para el volumen.',
+      transicion: 'No se mide: solo se anotan las repeticiones. No cuenta en volumen ni en %.',
+    },
+    modalidad: 'Modalidad',
+    rmDe: '% sobre el RM de',
+    rmDeNota: 'De qué ejercicio sale el RM cuando planeas una serie en %. Las marcas siguen siendo de cada ejercicio.',
+    elMismo: 'Él mismo',
+    elMismoNota: 'Su propio RM',
+    hojaRm: {
+      titulo: '% sobre el RM de',
+      sub: 'Ejemplo: sentadilla profunda al 60 % del RM de la sentadilla a 90°.',
+    },
+    apoyos: 'Apoyos de carrera por defecto',
+    saltos: 'Nº de saltos por defecto',
+    apoyosNota: 'Valor por defecto; cada intento puede cambiarlo.',
+    pesos: '3 · Pesos del artefacto',
+    pesosNota: 'Rellena con los habituales y añade los tuyos. El marcado es el de partida. Cada lanzamiento puede cambiarlo y el PR se guarda por peso.',
+    artefactos: { peso: 'Peso', disco: 'Disco', martillo: 'Martillo', jabalina: 'Jabalina', balon: 'Balón' },
+    otroPeso: 'Otro peso, en kg (ej.: 8 o 7,26)',
+    otroPesoAria: 'Otro peso en kg',
+    otroPesoMal: 'Escribe un peso en kg entre 0,1 y 30.',
+    guardarPeso: '+ Guardar',
+    quitarPesoNota: 'Quitar un peso: pulsa «✕» en su etiqueta de abajo.',
+    quitarPeso: (peso: string) => `${peso} ✕`,
+    quitarPesoAria: (peso: string) => `Quitar ${peso}`,
+    gesto: 'Gesto de partida',
+    descanso: 'Descanso por defecto',
+    descansoNota: 'Es el que arranca el temporizador.',
+    crearYMarcar: 'Crear y marcar para la sesión',
+    crear: 'Crear ejercicio',
+    creando: 'Guardando…',
+    falta: {
+      nombre: 'Escribe un nombre.',
+      tipo: 'Elige un tipo.',
+      igual: 'Cambia el nombre: ya existe.',
+      parecido: 'Decide arriba si usas el parecido o lo creas aparte.',
+    },
+    errorGuardar: 'No se ha podido guardar el ejercicio. Vuelve a intentarlo.',
+  },
+
   si: 'Sí',
   no: 'No',
+
+  roles: { principal: 'Principal', complementario: 'Complementario', transicion: 'Transición' },
+  modalidades: { peso_libre: 'Peso libre', maquina: 'Máquina', calistenia: 'Calistenia' },
+  tiposEjercicio: {
+    gym: { nombre: 'Gimnasio', nota: 'Series con repeticiones y kg' },
+    salto_carrera: { nombre: 'Salto con carrera', nota: 'Longitud, triple…' },
+    salto_sin_carrera: { nombre: 'Salto sin carrera', nota: 'Pies juntos, parado…' },
+    multisaltos: { nombre: 'Multisalto', nota: 'Varios saltos seguidos' },
+    salto_altura: { nombre: 'Salto de altura', nota: 'Listón: salvado, fallo o paso' },
+    pertiga: { nombre: 'Pértiga', nota: 'Listón, pértiga y agarre' },
+    lanzamiento: { nombre: 'Lanzamiento', nota: 'Peso, disco, martillo, jabalina, balón…' },
+  },
 
   secciones: {
     gym: 'Gimnasio',
@@ -490,6 +632,7 @@ export const es = {
     noExiste: 'Este entreno ya no está guardado: puede que se borrara.',
     sesionNoValida: 'La sesión tiene datos no válidos.',
     marcaNoValida: 'La marca tiene datos no válidos.',
+    ejercicioNoValido: 'No se puede guardar este ejercicio: puede que ya exista otro con ese nombre.',
   },
 
   /** Exportación a Excel (contrato, 11.3): nombres de hoja y cabeceras. */

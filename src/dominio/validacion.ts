@@ -5,7 +5,7 @@
 import { es } from '../textos/es';
 import { ESTADOS_POR_SECCION, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
 import { esFechaValida, esLunes } from './fechas';
-import { FORMATO_COPIA, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
+import { FORMATO_COPIA, GESTOS, MODALIDADES, ROLES, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
 
 const msj = es.validacion;
 const esp = msj.esperado;
@@ -28,9 +28,6 @@ const esBooleano = (v: unknown): v is boolean => typeof v === 'boolean';
 /** Múltiplo de 0,25: en binario 0,25 es exacto, así que `v × 4` da un entero sin error. */
 const esMultiplo025 = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Number.isInteger(v * 4);
 
-const ROLES = ['principal', 'complementario', 'transicion'];
-const MODALIDADES = ['peso_libre', 'maquina', 'calistenia'];
-const GESTOS = ['completo', 'parado'];
 const METODOS = ['real', 'epley', 'manual'];
 const ORIGENES = ['entreno', 'test', 'competicion'];
 

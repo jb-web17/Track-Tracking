@@ -9,7 +9,7 @@
 Donde el boceto y el contrato chocan, manda el contrato.
 
 **Se construye en dos partes,** cada una con su commit:
-1. **Lista de ejercicios y crear ejercicio.** Ya sirve para todas las secciones.
+1. **Lista de ejercicios y crear ejercicio.** Ya sirve para todas las secciones. **Hecha** (19 dic; `ESTADO.md`, apartado 1.12).
 2. **Gimnasio, el temporizador de descanso común y guardar los tests al terminar.**
 
 Cada parte lleva sus pruebas, `ESTADO.md` al día y `git push origin v1/dominio`. `main` no se toca.

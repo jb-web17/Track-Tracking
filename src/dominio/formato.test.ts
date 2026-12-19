@@ -21,6 +21,7 @@ import {
   formatearTiempo,
   formatearViento,
   leerMarca,
+  leerPesoArtefacto,
   leerTiempo,
 } from './formato';
 
@@ -92,6 +93,8 @@ describe('lectura de lo que escribe el usuario', () => {
     expect(leerMarca('6,5')).toBe(650);
     expect(leerMarca('14.81')).toBe(1481);
     expect(leerMarca('6,525')).toBeNull();
+    expect(leerPesoArtefacto('7,26')).toBe(7260);
+    expect(leerPesoArtefacto('7,2605')).toBeNull();
   });
 });
 

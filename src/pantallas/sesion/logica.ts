@@ -4,15 +4,17 @@
 import { es, IDIOMA } from '../../textos/es';
 import { formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
 import type { SerieEnContexto } from '../../dominio/series';
-import { tituloParecido, type Progreso, type TituloUsado } from '../../dominio/sesion';
+import { progresoSeccion, tituloParecido, type TituloUsado } from '../../dominio/sesion';
 import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert } from '../../dominio/tipos';
 
 export type EstadoTarjeta = 'pendiente' | 'en_curso' | 'hecha';
 
-/** «Pendiente» si no se ha hecho nada, «Hecha» si está todo, «En curso» si va a medias. */
-export function estadoDeProgreso(p: Progreso): EstadoTarjeta {
-  if (p.total === 0 || p.hechas === 0) return 'pendiente';
-  return p.hechas >= p.total ? 'hecha' : 'en_curso';
+/** «Pendiente» si no se ha hecho nada, «Hecha» si está todo, «En curso» si va a medias. Un ejercicio recién añadido, aún sin series, está por hacer. */
+export function estadoDeSeccion(seccion: Seccion): EstadoTarjeta {
+  const { hechas, total } = progresoSeccion(seccion);
+  if (hechas === 0) return 'pendiente';
+  const sinSeries = seccion.ejercicios.some((e) => ('bloques' in e ? e.bloques : e.series).length === 0);
+  return hechas < total || sinSeries ? 'en_curso' : 'hecha';
 }
 
 /** «3 ejercicios · Salto de longitud · Pies juntos · Multisaltos»; desde el cuarto, «· +1». */
