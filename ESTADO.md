@@ -295,7 +295,14 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 3. Gimnasio, temporizador de descanso común y guardar los tests al terminar: **hecho** (apartado 1.13).
 4. Cambiar de mes en Inicio deslizando sobre el calendario: **hecho** (apartado 1.6). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
 
-**Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales.
+**Revisado por el usuario el 19 dic:** los cuatro pasos están bien. Los tipos y las 446 pruebas salen en verde también en otra máquina.
+
+**Esperan respuesta del usuario: dos propuestas, sin construir nada** (encargo del 19 dic):
+- `PROPUESTA_MARCAS.md`: pantalla mínima de Marcas, con 7 preguntas.
+- `PROPUESTA_CARRERA.md`: Carrera, con 8 preguntas. Va después de Marcas.
+- **No se construye ninguna hasta que responda.** Cada una se borra en el commit que termine su bloque.
+
+**Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales. Puede traer su propio orden para la lista de gimnasio, que hoy va por rol y luego por nombre: no se cambia hasta que llegue.
 
 **Los bloques de la v1:**
 
@@ -303,9 +310,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
    - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas,** el bloque siguiente: lista por sección y alta a mano de marcas previas.
-   - No está en el boceto. **Hay que enseñar una propuesta antes de construirla** (contrato, sección 16).
+   - No está en el boceto. Propuesta hecha, sin aprobar: `PROPUESTA_MARCAS.md`.
    - La adelanto respecto a lo que propuse el 13 dic: sin ella no hay forma de escribir tu RM, y los pesos por % de Gimnasio salen «—» hasta que hagas un test.
-4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad.
+4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo por intensidad. Propuesta hecha, sin aprobar: `PROPUESTA_CARRERA.md`.
 5. **Saltos horizontales** (`Saltos.dc.html`).
 6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
@@ -451,6 +458,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - dos ejercicios con el mismo nombre se juntan en uno. Si son de distinto tipo (uno de gimnasio y uno de saltos, por ejemplo) no se pueden juntar: se quedan los dos, uno pasa a llamarse «Comba (2)» y el informe lo dice (contrato 11.2).
 - **Ejercicio nuevo de la app que se llama como uno tuyo:** al abrir la versión nueva se juntan. Se queda el de la app, con tus entrenos y tus marcas, y antes se guarda una copia automática.
 
+### Encontrado al preparar las propuestas (19 dic)
+
+Nada de esto se ha tocado. Se decide o se arregla con su bloque:
+- **RM escrito a mitad de un entreno:** con fecha de hoy no cuenta en ese entreno; de un día anterior o sin fecha, sí. El contrato (4.6) dice las dos cosas (`PROPUESTA_MARCAS.md`, pregunta 1).
+- **Objetivo de carrera sin marca:** el contrato y el código dividen el tiempo de los ajustes entre la intensidad; el boceto no (`PROPUESTA_CARRERA.md`, pregunta 1).
+- **Tiempos de partida de la app:** 60, 150 y 200 m traen un tiempo del boceto, no del atleta (pregunta 2).
+- **Avisos al guardar:** el nombre de una marca no distingue vallas, apoyos ni peso, y el de un test nuevo dice siempre «pesos». Hoy no se nota: solo los tests de gimnasio crean marcas.
+
 ### Decisiones aplazadas (contrato, sección 16)
 
 - **11. Títulos casi iguales:** la app avisa con la normalización del boceto (minúsculas, sin acentos ni signos) y solo cambia el título si pulsas «Usar» (15 dic). Falta decidir cuánto parecido basta.
@@ -459,7 +474,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
 - **Pendientes de diseño:**
-  - la pantalla mínima de Marcas: hay que proponerla antes de construirla;
+  - la pantalla mínima de Marcas: propuesta hecha, falta la respuesta (`PROPUESTA_MARCAS.md`);
   - el boceto del Resumen, que compara de otra manera que el contrato.
 
 ### Sin comprobar
@@ -619,6 +634,8 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
+PROPUESTA_MARCAS.md    propuesta de la pantalla de Marcas, sin aprobar
+PROPUESTA_CARRERA.md   propuesta de Carrera, sin aprobar
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
