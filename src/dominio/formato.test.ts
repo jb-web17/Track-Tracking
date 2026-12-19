@@ -1,8 +1,11 @@
 import {
   diasDeLaSemana,
   formatearAlturaValla,
+  formatearCifraKg,
   formatearDia,
   formatearDiaMes,
+  formatearDiferencia,
+  formatearDiferenciaKg,
   formatearEntero,
   formatearFechaCorta,
   formatearFechaLarga,
@@ -20,9 +23,11 @@ import {
   formatearPesoArtefacto,
   formatearTiempo,
   formatearViento,
+  leerKg,
   leerMarca,
   leerPesoArtefacto,
   leerTiempo,
+  separadorDecimal,
 } from './formato';
 
 // Ejemplos sacados de la tabla de la sección 2 del contrato. Los formatos salen
@@ -67,6 +72,12 @@ describe('formatos de pantalla', () => {
     expect(formatearDecimal(5457.5, 1)).toBe('5457,5');
     expect(formatearKg(12500)).toBe('12.500 kg');
   });
+
+  it('casillas de Gimnasio: kilos sin unidad y diferencias con su signo', () => {
+    expect([92.5, 100, 97.25, 0].map(formatearCifraKg)).toEqual(['92,5', '100', '97,25', '0']);
+    expect([2.5, -2.5].map((n) => formatearDiferenciaKg(n).replace(/\s/g, ' '))).toEqual(['+2,5 kg', '-2,5 kg']);
+    expect([1, -2].map(formatearDiferencia)).toEqual(['+1', '-2']);
+  });
 });
 
 describe('lectura de lo que escribe el usuario', () => {
@@ -95,6 +106,12 @@ describe('lectura de lo que escribe el usuario', () => {
     expect(leerMarca('6,525')).toBeNull();
     expect(leerPesoArtefacto('7,26')).toBe(7260);
     expect(leerPesoArtefacto('7,2605')).toBeNull();
+  });
+
+  it('kilos del teclado de Gimnasio', () => {
+    expect(separadorDecimal()).toBe(',');
+    expect(['97,5', '97,25', '97,', '100', '0'].map(leerKg)).toEqual([97.5, 97.25, 97, 100, 0]);
+    expect(['', ',5', '97,255'].map(leerKg)).toEqual([null, null, null]);
   });
 });
 

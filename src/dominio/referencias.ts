@@ -41,14 +41,21 @@ export function esReferenciaAnterior(ref: Referencia, sesion: MomentoSesion, ini
   return momentoReferencia(ref, inicios) < sesion.inicio_ms;
 }
 
-/** Orden cronológico de las referencias: sin fecha primero; luego por fecha y por su momento. */
+/** Positivo si `a` es mejor marca que `b`: menos tiempo en carrera; en lo demás, más. */
+const mejorMarca = (a: Referencia, b: Referencia) => (a.seccion === 'carrera' ? b.valor - a.valor : a.valor - b.valor);
+
+/**
+ * Orden cronológico de las referencias: sin fecha primero; luego por fecha y por
+ * su momento. Dos tests del mismo ejercicio en un mismo entreno tienen el mismo
+ * momento: cuenta como última la mejor (4.6), aunque se guardara antes.
+ */
 export function compararReferencias(a: Referencia, b: Referencia, inicios: InicioPorSerie): number {
   if (a.fecha !== b.fecha) {
     if (a.fecha === null) return -1;
     if (b.fecha === null) return 1;
     return a.fecha < b.fecha ? -1 : 1;
   }
-  return momentoReferencia(a, inicios) - momentoReferencia(b, inicios) || a.creado_en - b.creado_en;
+  return momentoReferencia(a, inicios) - momentoReferencia(b, inicios) || mejorMarca(a, b) || a.creado_en - b.creado_en;
 }
 
 /**

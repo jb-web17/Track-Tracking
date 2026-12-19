@@ -112,6 +112,11 @@ export function rmDe(e: Pick<Ejercicio, 'id' | 'rm_de_id'>): string {
   return e.rm_de_id ?? e.id;
 }
 
+/** Si un ejercicio es de transición: solo lleva repeticiones, sin kg ni % (4.2). */
+export function esTransicion(ejercicios: readonly Ejercicio[], id: string): boolean {
+  return (ejercicios.find((e) => e.id === id)?.rol ?? PREDEFINIDOS.find((p) => p.id === id)?.rol) === 'transicion';
+}
+
 /**
  * El principal de la familia a la que lleva `baseId`: sigue los `base_id` hasta
  * un ejercicio que no cuelga de ninguno. `null` si dan vueltas (A cuelga de B y B, de A).

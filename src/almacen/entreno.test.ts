@@ -42,6 +42,24 @@ describe('terminar el entreno', () => {
     expect(idsPR(guardados)).toEqual(idsPR(datosDelEjemplo())); // los mismos cuatro PR del archivo
   });
 
+  it('los tests elegidos crean su marca en la misma escritura, y entra en el PR (4.6)', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const { datos, borrador } = conBorrador();
+    const test = seriesDeSesion(borrador).find((c) => c.seccion === 'gym')!.serie as SerieGym;
+    Object.assign(test, { es_test: true, kg: 105 }); // 5 × 105 kg: Epley 122,5, más que los 120 de antes
+    await almacen.reemplazarDatos(datos, AHORA);
+    const escribir = vi.spyOn(almacen, 'aplicarCambios');
+
+    const r = await terminarEntreno(almacen, borrador, borrador.inicio_ms + 3_600_000, { [test.id]: 'epley' });
+    if (!r.ok) throw new Error(r.error);
+    expect(escribir).toHaveBeenCalledTimes(1);
+    expect(r.prsDeLaSesion).toContain(test.id);
+
+    const enLaBase = (await almacen.cargarDatos())!;
+    expect(enLaBase.referencias.find((x) => x.serie_id === test.id)).toMatchObject({ clave: 'pre:sentadilla', valor: 122.5, metodo: 'epley', origen: 'test', fecha: '2026-12-01' });
+    expect(idsPR(enLaBase)).toContain(test.id);
+  });
+
   it('un segundo «Terminar» no la vuelve a guardar con otra hora de fin', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const { datos, borrador } = conBorrador();
@@ -194,6 +212,20 @@ describe('editar, añadir a posteriori y borrar entrenos (4.4.1)', () => {
     expect(enLaBase.referencias.find((x) => x.serie_id === TEST_125)!.valor).toBe(120);
     expect(idsPR(enLaBase)).toEqual(idsPR(r.datos));
     expect(await almacen.borradorActual()).toBeNull(); // editar no crea un entreno en curso
+  });
+
+  it('un test marcado al editar también crea su marca', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const d = datosDeDemo();
+    await almacen.reemplazarDatos(d, AHORA);
+    const copia = del9(d);
+    const otra = 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8'; // 5 × 95 kg
+    serieGym(copia, otra).es_test = true;
+    const r = await guardarEdicion(almacen, copia, HOY, { [otra]: 'real' });
+    expect(r.ok).toBe(true);
+    const refs = (await almacen.cargarDatos())!.referencias;
+    expect(refs.find((x) => x.serie_id === otra)).toMatchObject({ valor: 95, metodo: 'real', fecha: '2026-12-09' });
+    expect(refs.find((x) => x.serie_id === TEST_125)!.valor).toBe(125); // la que ya estaba, igual
   });
 
   it('si la edición no vale, no escribe nada', async () => {

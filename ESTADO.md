@@ -237,7 +237,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.12 Lista de ejercicios y crear ejercicio (sin publicar)
 
-- El commit que añade este apartado: «Lista de ejercicios y crear ejercicio, con familias, buscador y avisos de nombre»
+- `d7c08f2` Lista de ejercicios y crear ejercicio, con familias, buscador y avisos de nombre
 
 **Cómo se llega:** con «+ Añadir ejercicio» en el entreno en curso, en uno añadido a posteriori o al editar uno guardado. «Iniciar entreno» → «Gimnasio» abre la lista directamente, con el filtro de gimnasio.
 
@@ -258,6 +258,23 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso.
 
+### 1.13 Gimnasio: la lógica, sin pantalla todavía (a medias)
+
+- El commit que añade este apartado: «Lógica de Gimnasio, temporizador y marcas de los tests, con pruebas (sin pantalla)»
+
+**En la app no se nota nada todavía:** «Gimnasio» sigue «En construcción». Está hecho y probado:
+- **Series** (`gimnasio.ts`): planear, insertar, confirmar, deshacer, RPE, test, quitar ejercicios, descanso, volumen, % medio y si la serie cumple el plan.
+- **Descanso** (`temporizador.ts`): cuenta con la hora de fin.
+- **Tests** (`marcasDeTest.ts`, `edicion.ts` y `almacen/entreno.ts`): terminar o guardar una edición puede crear las marcas elegidas en la misma transacción. La pantalla aún no las pide, así que no se crea ninguna.
+
+**Falta, en este orden:**
+1. Las frases de las marcas nuevas en `lineasRepercusion` (`repercusion.nuevas`), para avisar de los entrenos posteriores que cambian.
+2. La lógica del teclado, con pruebas.
+3. La pantalla Gimnasio, con sus hojas y la barra de descanso (el temporizador vive en `App.tsx`, para que siga al cambiar de pantalla).
+4. La hoja «Guardar tus tests en Marcas» en Sesión.
+5. Vibración y pantalla encendida.
+6. Probarlo en el navegador y borrar `PROPUESTA.md`, que hasta entonces es la guía (apartados 1.3 a 1.5, 4 y 5).
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -265,7 +282,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **En construcción: Gimnasio (punto 2),** con las respuestas del usuario del 19 dic ya puestas en `PROPUESTA.md`. Cada paso lleva su commit:
 1. Contrato y esquema 2: **hecho** (apartado 1.11).
 2. Lista de ejercicios y crear ejercicio: **hecho** (apartado 1.12).
-3. Gimnasio, temporizador de descanso común y guardar los tests al terminar.
+3. Gimnasio, temporizador de descanso común y guardar los tests al terminar: **a medias**. Está la lógica; faltan las pantallas (apartado 1.13).
 4. Cambiar de mes en Inicio deslizando sobre el calendario (petición del 19 dic). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
 
 **Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales.
@@ -348,6 +365,10 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Al volver de «Nuevo ejercicio»,** la lista sigue por donde iba; si se ha creado uno, lo enseña. Con «+ Crear «X»» el formulario empieza vacío, con ese nombre.
     - **«Otro peso» de un lanzamiento:** entre 0,1 y 30 kg. Entra también al salir del campo, para no perderlo si se toca «Crear ejercicio» sin pulsar «+ Guardar».
     - **Apoyos por defecto:** de 1 a 60 (en multisaltos, al menos 2).
+15. **Gimnasio (lógica):**
+    - **Deshacer una serie de test** para corregirla no le quita la marca de test. Si se la quitara, al editar un entreno su marca se quedaría suelta.
+    - **Dos tests del mismo ejercicio en un entreno:** la marca vigente es la mejor (añadido al contrato, 4.6).
+    - **Un test necesita kg:** con peso corporal (0 kg) no se puede marcar.
 
 ---
 
@@ -441,7 +462,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  30 passed (30)` y `Tests  369 passed (369)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  33 passed (33)` y `Tests  424 passed (424)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -451,7 +472,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 369 pruebas en 30 archivos, y **pasan todas**: dominio 220, almacén 61, pantallas 83 y textos 5.
+- 424 pruebas en 33 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 83 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -601,7 +622,10 @@ dist/                  app compilada (se genera, fuera de git)
   - `resumen.ts`: comparación semanal y columna «anterior».
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
-  - `edicion.ts`: editar y borrar, y lo que cambia fuera del entreno;
+  - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
+  - `marcasDeTest.ts`: los tests que crean su marca al guardar;
+  - `temporizador.ts`: el descanso entre series;
+  - `edicion.ts`: terminar, editar y borrar, y lo que cambia fuera del entreno;
   - `semanas.ts`: tipo sugerido y semana que falta.
 - **Copias:**
   - `copia.ts`: exportar, leer, reemplazar, fusionar y completar el catálogo sin nombres repetidos;

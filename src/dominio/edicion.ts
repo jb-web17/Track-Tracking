@@ -1,14 +1,16 @@
-// Editar y borrar entrenos guardados (4.4.1), sin interfaz. Lo que cambia la
-// sesión, las referencias que vienen de sus series (4.6), los PR de todas las
-// sesiones (sección 7, regla 5) y la semana que falte (4.3) se calcula aquí y
-// se devuelve como una lista de cambios para escribirla en una sola transacción.
+// Terminar el entreno en curso, y editar y borrar los guardados (4.4.1), sin
+// interfaz. Lo que cambia la sesión, las marcas de sus tests y las que ya venían
+// de sus series (4.6), los PR de todas las sesiones (sección 7, regla 5) y la
+// semana que falte (4.3) se calcula aquí y se devuelve como una lista de cambios
+// para escribirla en una sola transacción.
 import { es } from '../textos/es';
 import { recalcularPR } from './pr';
-import { iniciosPorSerie, referenciaVigente, valorDesdeTest } from './referencias';
+import { marcasDeTests, type EleccionesTest } from './marcasDeTest';
+import { compararReferencias, iniciosPorSerie, referenciaVigente, valorDesdeTest } from './referencias';
 import { claveCarrera, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
-import { cerrarSesion, errorDeMomento } from './sesion';
+import { cerrarSesion, errorDeMomento, esAPosteriori, terminarSesion } from './sesion';
 import { semanaQueFalta } from './semanas';
-import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, SerieCarrera, SerieGym, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Instante, Referencia, SeccionId, SemanaCarga, SerieCarrera, SerieGym, Sesion } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
 
 /** Una referencia que viene de una serie del entreno y cambia al guardar. */
@@ -18,6 +20,13 @@ export interface CambioMarca {
   /** Su serie ya no existe o ya no es un test: queda como marca a mano. */
   desenlazada: boolean;
   /** Entrenos guardados (sin contar el editado) cuya referencia vigente cambia de valor: pesos u objetivos distintos. */
+  posteriores: number;
+}
+
+/** La marca que crea un test al guardar (4.6). */
+export interface MarcaNueva {
+  marca: Referencia;
+  /** Entrenos guardados que calcularán con ella: pasa si el test es de un día ya pasado. */
   posteriores: number;
 }
 
@@ -31,14 +40,16 @@ export interface CambioPR {
 /** Lo que un cambio altera fuera del entreno editado, para enseñarlo antes de guardar (7, regla 5). */
 export interface Repercusion {
   marcas: CambioMarca[];
+  /** Una por ejercicio: si hay varios tests suyos, la que queda vigente. */
+  nuevas: MarcaNueva[];
   prs: CambioPR[];
   /** La semana que se crea sola con el tipo sugerido (4.3), si hace falta. */
   semanaNueva: SemanaCarga | null;
 }
 
-/** Si hay que pedir confirmación: cambian PR de otros entrenos o marcas que vienen de sus series. */
+/** Si hay que pedir confirmación: cambian PR o pesos de otros entrenos, o marcas que vienen de sus series. */
 export function hayCambiosFuera(r: Repercusion): boolean {
-  return r.marcas.length > 0 || r.prs.length > 0;
+  return r.marcas.length > 0 || r.prs.length > 0 || r.nuevas.some((n) => n.posteriores > 0);
 }
 
 /** Lo que hay que escribir, todo en una transacción. */
@@ -57,54 +68,94 @@ export function hayCambios(original: Sesion, copia: Sesion): boolean {
 }
 
 /**
- * «Guardar cambios» de un entreno guardado (4.4.1): reglas de terminar, la
- * fecha y la hora nunca futuras, las referencias de sus series las siguen, PR
- * recalculados y semana nueva si hace falta.
+ * «Guardar entreno» (4.4 y 6): lo pendiente pasa a no realizado, los tests
+ * elegidos crean su marca (4.6) y se recalculan los PR. En uno añadido a
+ * posteriori, además, la fecha y la hora nunca son futuras y, si su semana no
+ * existe, se crea con el tipo sugerido (4.3); en directo la pide Inicio.
  */
-export function aplicarEdicion(datos: Datos, editada: Sesion, ahora: Instante, nuevoId?: () => string): ResultadoEdicion {
+export function aplicarTerminar(datos: Datos, borrador: Sesion, ahora: Instante, elecciones: EleccionesTest = {}, nuevoId?: () => string): ResultadoEdicion {
+  // Un segundo toque en «Guardar entreno» no vuelve a guardarlo con otra hora de fin.
+  if (datos.sesiones.some((s) => s.id === borrador.id && s.estado !== 'borrador')) return { ok: false, error: es.guardar.yaGuardada };
+  const conSemana = esAPosteriori(borrador);
+  const momento = conSemana ? errorDeMomento(borrador.fecha, borrador.inicio_ms, ahora) : null;
+  if (momento) return { ok: false, error: momento };
+  const t = terminarSesion(borrador, ahora);
+  if (!t.ok) return t;
+  return aplicar(datos, borrador, t.sesion, ahora, { conSemana, elecciones, nuevoId });
+}
+
+/**
+ * «Guardar cambios» de un entreno guardado (4.4.1): reglas de terminar, la
+ * fecha y la hora nunca futuras, las referencias de sus series las siguen, los
+ * tests elegidos crean su marca, PR recalculados y semana nueva si hace falta.
+ */
+export function aplicarEdicion(datos: Datos, editada: Sesion, ahora: Instante, elecciones: EleccionesTest = {}, nuevoId?: () => string): ResultadoEdicion {
   const original = datos.sesiones.find((s) => s.id === editada.id && s.estado === 'guardada');
   if (!original) return { ok: false, error: es.guardar.noExiste };
   const momento = errorDeMomento(editada.fecha, editada.inicio_ms, ahora);
   if (momento) return { ok: false, error: momento };
   const c = cerrarSesion({ ...editada, estado: 'guardada' }, ahora);
   if (!c.ok) return c;
-  return aplicar(datos, original, c.sesion, ahora, nuevoId);
+  return aplicar(datos, original, c.sesion, ahora, { conSemana: true, elecciones, nuevoId });
 }
 
 /** «Borrar entreno» (4.4.1): sus referencias quedan como marcas a mano y se recalculan los PR. */
 export function borrarSesion(datos: Datos, id: string, ahora: Instante): ResultadoEdicion {
   const original = datos.sesiones.find((s) => s.id === id && s.estado === 'guardada');
   if (!original) return { ok: false, error: es.guardar.noExiste };
-  return aplicar(datos, original, null, ahora);
+  return aplicar(datos, original, null, ahora, { conSemana: false, elecciones: {} });
 }
 
-function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante, nuevoId?: () => string): ResultadoEdicion {
-  const sesiones = nueva ? datos.sesiones.map((s) => (s.id === original.id ? nueva : s)) : datos.sesiones.filter((s) => s.id !== original.id);
+interface Opciones {
+  conSemana: boolean;
+  elecciones: EleccionesTest;
+  nuevoId?: (() => string) | undefined;
+}
+
+/** Cambia `original` por `nueva` (o lo borra, con `null`) y calcula todo lo que eso arrastra. */
+function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante, { conSemana, elecciones, nuevoId }: Opciones): ResultadoEdicion {
+  const estaba = datos.sesiones.some((s) => s.id === original.id);
+  const otras = datos.sesiones.filter((s) => s.id !== original.id);
+  const sesiones = !nueva ? otras : estaba ? datos.sesiones.map((s) => (s.id === original.id ? nueva : s)) : [...otras, nueva];
   const seriesOriginal = new Set(seriesDeSesion(original).map((c) => c.serie.id));
-  const referencias = seguirSeries(datos.referencias, seriesOriginal, sesiones, ahora);
-  const semanaNueva = nueva ? semanaQueFalta(datos, nueva.fecha, ahora, nuevoId) : null;
+  const seguidas = seguirSeries(datos.referencias, seriesOriginal, sesiones, ahora);
+  const creadas = nueva ? marcasDeTests(nueva, datos.referencias, elecciones, ahora, nuevoId) : [];
+  const semanaNueva = nueva && conSemana ? semanaQueFalta(datos, nueva.fecha, ahora, nuevoId) : null;
   const semanas = semanaNueva ? [...datos.semanas, semanaNueva] : datos.semanas;
 
-  const despues = recalcularPR({ ...datos, sesiones, referencias, semanas });
+  const despues = recalcularPR({ ...datos, sesiones, referencias: [...seguidas, ...creadas], semanas });
   const errores = validarDatos(despues);
   if (errores.length > 0) return { ok: false, error: es.guardar.sesionNoValida, errores };
 
   const previas = new Map(datos.sesiones.map((s) => [s.id, s]));
-  const refsCambiadas = despues.referencias.filter((r, i) => r !== datos.referencias[i]);
+  const refsCambiadas = seguidas.filter((r, i) => r !== datos.referencias[i]);
+  const posteriores = (seccion: SeccionId, ...claves: string[]) => posterioresAfectados(datos, despues, seccion, claves, original.id);
   const marcas = refsCambiadas.map((r) => {
     const antes = datos.referencias.find((x) => x.id === r.id)!;
-    return { antes, despues: r, desenlazada: antes.serie_id !== null && r.serie_id === null, posteriores: posterioresAfectados(datos, despues, antes, r, original.id) };
+    return { antes, despues: r, desenlazada: antes.serie_id !== null && r.serie_id === null, posteriores: posteriores(antes.seccion, antes.clave, r.clave) };
   });
+  const nuevas = vigentesPorClave(creadas, sesiones).map((marca) => ({ marca, posteriores: posteriores(marca.seccion, marca.clave) }));
   return {
     ok: true,
     datos: despues,
     sesion: nueva ? despues.sesiones.find((s) => s.id === original.id)! : null,
     cambios: {
-      guardar: { sesiones: despues.sesiones.filter((s) => previas.get(s.id) !== s), referencias: refsCambiadas, semanas: semanaNueva ? [semanaNueva] : [] },
+      guardar: { sesiones: despues.sesiones.filter((s) => previas.get(s.id) !== s), referencias: [...refsCambiadas, ...creadas], semanas: semanaNueva ? [semanaNueva] : [] },
       borrar: { sesiones: nueva ? [] : [original.id] },
     },
-    repercusion: { marcas, prs: cambiosDePR(datos.sesiones, despues.sesiones, original.id), semanaNueva },
+    repercusion: { marcas, nuevas, prs: cambiosDePR(datos.sesiones, despues.sesiones, original.id), semanaNueva },
   };
+}
+
+/** De las marcas de un mismo entreno, la que queda vigente de cada ejercicio. */
+function vigentesPorClave(creadas: readonly Referencia[], sesiones: readonly Sesion[]): Referencia[] {
+  const inicios = iniciosPorSerie(sesiones);
+  const porClave = new Map<string, Referencia>();
+  for (const marca of creadas) {
+    const otra = porClave.get(marca.clave);
+    if (!otra || compararReferencias(marca, otra, inicios) > 0) porClave.set(marca.clave, marca);
+  }
+  return [...porClave.values()];
 }
 
 // ---------- Referencias que siguen a su serie (4.6) ----------
@@ -155,21 +206,20 @@ function usaClave(sesion: Sesion, seccion: Referencia['seccion'], clave: string)
 
 /**
  * Cuántos entrenos guardados, sin contar el editado, calcularán con otra
- * referencia vigente (otro valor) por este cambio de marca. Solo gimnasio y
+ * referencia vigente (otro valor) de alguna de esas claves. Solo gimnasio y
  * carrera usan la referencia vigente para calcular (5.1 y 5.2).
  */
-function posterioresAfectados(antes: Datos, despues: Datos, refAntes: Referencia, refDespues: Referencia, idEditada: string): number {
-  if (refAntes.seccion !== 'gym' && refAntes.seccion !== 'carrera') return 0;
+function posterioresAfectados(antes: Datos, despues: Datos, seccion: SeccionId, claves: readonly string[], idEditada: string): number {
+  if (seccion !== 'gym' && seccion !== 'carrera') return 0;
   const iniciosAntes = iniciosPorSerie(antes.sesiones);
   const iniciosDespues = iniciosPorSerie(despues.sesiones);
-  const claves = new Set([refAntes.clave, refDespues.clave]);
   let n = 0;
   for (const sesion of despues.sesiones) {
     if (sesion.estado !== 'guardada' || sesion.id === idEditada) continue;
-    const cambia = [...claves].some((clave) => {
-      if (!usaClave(sesion, refAntes.seccion, clave)) return false;
-      const v1 = referenciaVigente(antes.referencias, refAntes.seccion, clave, sesion, iniciosAntes)?.valor ?? null;
-      const v2 = referenciaVigente(despues.referencias, refAntes.seccion, clave, sesion, iniciosDespues)?.valor ?? null;
+    const cambia = claves.some((clave) => {
+      if (!usaClave(sesion, seccion, clave)) return false;
+      const v1 = referenciaVigente(antes.referencias, seccion, clave, sesion, iniciosAntes)?.valor ?? null;
+      const v2 = referenciaVigente(despues.referencias, seccion, clave, sesion, iniciosDespues)?.valor ?? null;
       return v1 !== v2;
     });
     if (cambia) n++;

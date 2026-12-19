@@ -47,6 +47,21 @@ export function formatearKg(kg: number): string {
   return nf(unidad('kilogram', 0, 2)).format(kg);
 }
 
+/** Los kilos de una casilla, sin la unidad (la pone la cabecera): «92,5». */
+export function formatearCifraKg(kg: number): string {
+  return nf(decimales(0, 2)).format(kg);
+}
+
+/** Kilos de más o de menos: «+2,5 kg», «-2,5 kg». */
+export function formatearDiferenciaKg(kg: number): string {
+  return nf({ ...unidad('kilogram', 0, 2), signDisplay: 'exceptZero' }).format(kg);
+}
+
+/** Un entero con su signo: «+1», «-2». */
+export function formatearDiferencia(n: number): string {
+  return nf({ maximumFractionDigits: 0, signDisplay: 'exceptZero' }).format(n);
+}
+
 /** Segundos → «2:30». */
 export function formatearDuracion(s: number): string {
   return `${nf({}).format(Math.floor(s / 60))}:${nf({ minimumIntegerDigits: 2 }).format(s % 60)}`;
@@ -195,6 +210,15 @@ export function leerTiempo(texto: string): number | null {
 /** «6,52» → 652 · «6,5» → 650 (en metros, con hasta 2 decimales). `null` si no es válido. */
 export function leerMarca(texto: string): number | null {
   return leerEnteroEscalado(texto, 2);
+}
+
+/** El separador decimal del idioma, para la tecla del teclado propio: «,». */
+export const separadorDecimal = (): string => simbolo('decimal');
+
+/** Kilos escritos, con hasta 2 decimales: «97,5» → 97.5 · «97,» → 97. `null` si no es válido. */
+export function leerKg(texto: string): number | null {
+  const centesimas = leerEnteroEscalado(texto, 2);
+  return centesimas === null ? null : centesimas / 100;
 }
 
 /** Peso de un artefacto escrito en kg, en gramos: «7,26» → 7260 · «0,8» → 800. `null` si no es válido. */

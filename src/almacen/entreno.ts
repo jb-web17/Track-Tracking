@@ -2,11 +2,10 @@
 // el entreno, editar o borrar uno guardado (4.4.1) y las referencias, que
 // obligan a recalcular los PR (sección 7).
 import { es } from '../textos/es';
-import { aplicarEdicion, borrarSesion, type ResultadoEdicion } from '../dominio/edicion';
+import { aplicarEdicion, aplicarTerminar, borrarSesion, type ResultadoEdicion } from '../dominio/edicion';
+import type { EleccionesTest } from '../dominio/marcasDeTest';
 import { recalcularPR } from '../dominio/pr';
 import { seriesDeSesion } from '../dominio/series';
-import { semanaQueFalta } from '../dominio/semanas';
-import { errorDeMomento, esAPosteriori, terminarSesion } from '../dominio/sesion';
 import type { Datos, Instante, Referencia, SemanaCarga, Sesion } from '../dominio/tipos';
 import { validarDatos, type ErrorValidacion } from '../dominio/validacion';
 import type { Almacen } from './bd';
@@ -37,57 +36,37 @@ export type ResultadoTerminarEntreno =
   | { ok: false; error: string; errores?: ErrorValidacion[] };
 
 /**
- * Terminar el entreno: lo pendiente pasa a no realizado, se recalculan los PR
- * de todas las sesiones y se escribe todo lo que cambió en una sola transacción.
- * Si es un entreno añadido a posteriori y su semana no existe, se crea con el
- * tipo sugerido (4.3). Con el primer entreno guardado se pide la persistencia
- * del almacenamiento.
+ * Terminar el entreno: la sesión cerrada, las marcas de los tests elegidos
+ * (4.6), los PR de todas las sesiones y, si hace falta, la semana nueva, en una
+ * sola transacción. Con el primer entreno guardado se pide la persistencia del
+ * almacenamiento.
  */
-export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora: Instante): Promise<ResultadoTerminarEntreno> {
+export async function terminarEntreno(almacen: Almacen, borrador: Sesion, ahora: Instante, elecciones: EleccionesTest = {}): Promise<ResultadoTerminarEntreno> {
   const datos = await almacen.cargarDatos();
   if (!datos) return { ok: false, error: es.guardar.sinDatos };
-  // Un segundo toque en «Terminar» no vuelve a guardarla con otra hora de fin.
-  if (datos.sesiones.some((s) => s.id === borrador.id && s.estado !== 'borrador')) {
-    return { ok: false, error: es.guardar.yaGuardada };
-  }
-  const aPosteriori = esAPosteriori(borrador);
-  const momento = aPosteriori ? errorDeMomento(borrador.fecha, borrador.inicio_ms, ahora) : null;
-  if (momento) return { ok: false, error: momento };
-  const t = terminarSesion(borrador, ahora);
-  if (!t.ok) return t;
-
-  const semanaNueva = aPosteriori ? semanaQueFalta(datos, t.sesion.fecha, ahora) : null;
-  const conLaNueva = {
-    ...datos,
-    sesiones: [...datos.sesiones.filter((s) => s.id !== borrador.id), t.sesion],
-    semanas: semanaNueva ? [...datos.semanas, semanaNueva] : datos.semanas,
-  };
-  const recalculado = recalcularPR(conLaNueva);
-  const errores = validarDatos(recalculado);
-  if (errores.length > 0) return { ok: false, error: es.guardar.sesionNoValida, errores };
+  const r = aplicarTerminar(datos, borrador, ahora, elecciones);
+  if (!r.ok) return r;
+  await almacen.aplicarCambios(r.cambios, ahora);
 
   const primeraGuardada = !datos.sesiones.some((s) => s.estado === 'guardada');
-  await almacen.aplicarCambios(
-    { guardar: { sesiones: sesionesCambiadas(datos.sesiones, recalculado.sesiones), semanas: semanaNueva ? [semanaNueva] : [] } },
-    ahora,
-  );
   if (primeraGuardada) void pedirPersistencia(globalThis.navigator ?? {}); // sin esperar: el entreno ya está guardado
 
-  const sesion = recalculado.sesiones.find((s) => s.id === borrador.id)!;
+  const sesion = r.sesion!;
   const prsDeLaSesion = seriesDeSesion(sesion).filter((c) => c.serie.pr).map((c) => c.serie.id);
-  return { ok: true, datos: recalculado, sesion, prsDeLaSesion, semanaNueva };
+  return { ok: true, datos: r.datos, sesion, prsDeLaSesion, semanaNueva: r.repercusion.semanaNueva };
 }
 
 /**
  * «Guardar cambios» de un entreno guardado (4.4.1): la sesión, las marcas que
- * vienen de sus series, los PR de todas las sesiones y la semana nueva, si hace
- * falta, en una sola transacción. La pantalla ya ha enseñado lo que cambia
- * fuera del entreno (con `aplicarEdicion` sobre sus datos) y el usuario ha dicho que sí.
+ * vienen de sus series, las de sus tests nuevos, los PR de todas las sesiones y
+ * la semana nueva, si hace falta, en una sola transacción. La pantalla ya ha
+ * enseñado lo que cambia fuera del entreno (con `aplicarEdicion` sobre sus
+ * datos) y el usuario ha dicho que sí.
  */
-export async function guardarEdicion(almacen: Almacen, editada: Sesion, ahora: Instante): Promise<ResultadoEdicion> {
+export async function guardarEdicion(almacen: Almacen, editada: Sesion, ahora: Instante, elecciones: EleccionesTest = {}): Promise<ResultadoEdicion> {
   const datos = await almacen.cargarDatos();
   if (!datos) return { ok: false, error: es.guardar.sinDatos };
-  const r = aplicarEdicion(datos, editada, ahora);
+  const r = aplicarEdicion(datos, editada, ahora, elecciones);
   if (r.ok) await almacen.aplicarCambios(r.cambios, ahora);
   return r;
 }

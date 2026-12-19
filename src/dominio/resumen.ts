@@ -1,6 +1,6 @@
 // Comparación semanal (sección 9) y columna «anterior» dentro de una sesión.
 // Devuelve números en unidades base; formatearlos es cosa de la pantalla.
-import { normalizarNombre, PREDEFINIDOS } from './catalogo';
+import { esTransicion, normalizarNombre } from './catalogo';
 import { lunesDe } from './fechas';
 import { ordenarSesiones } from './pr';
 import { epley, iniciosPorSerie, referenciaVigente, type InicioPorSerie } from './referencias';
@@ -109,11 +109,6 @@ interface AgregadoSemana {
   contexto: Map<SeccionId, number>;
 }
 
-function esTransicion(datos: Pick<Datos, 'ejercicios'>, ejercicioId: string): boolean {
-  const rol = datos.ejercicios.find((e) => e.id === ejercicioId)?.rol ?? PREDEFINIDOS.find((p) => p.id === ejercicioId)?.rol;
-  return rol === 'transicion';
-}
-
 function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: readonly Sesion[], inicios: InicioPorSerie): AgregadoSemana {
   const porSeccion = new Map<SeccionId, Map<string, Agregado>>();
   const contexto = new Map<SeccionId, number>();
@@ -132,7 +127,7 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
       switch (ctx.seccion) {
         case 'gym': {
           const s = ctx.serie as SerieGym;
-          if (s.estado !== 'hecha' || s.kg === null || s.reps === null || s.reps < 1 || esTransicion(datos, idEj)) break;
+          if (s.estado !== 'hecha' || s.kg === null || s.reps === null || s.reps < 1 || esTransicion(datos.ejercicios, idEj)) break;
           sumar('gym', s.reps * s.kg);
           const a = agregado('gym', idEj, idEj);
           a.valores.push(s.kg);

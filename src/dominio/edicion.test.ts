@@ -4,8 +4,9 @@
 // escritos a mano). Los cambios de cada prueba se hacen sobre una copia.
 import { es } from '../textos/es';
 import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
-import { aplicarEdicion, borrarSesion, hayCambios, hayCambiosFuera } from './edicion';
+import { aplicarEdicion, aplicarTerminar, borrarSesion, hayCambios, hayCambiosFuera } from './edicion';
 import { instanteLocal } from './fechas';
+import { rmVigentes } from './gimnasio';
 import { iniciosPorSerie, pesoPlaneado, referenciaVigente } from './referencias';
 import { seriesDeSesion } from './series';
 import { moverInicio } from './sesion';
@@ -150,7 +151,7 @@ describe('editar un entreno guardado (4.4.1)', () => {
   it('si la semana de la nueva fecha no existe, se crea con el tipo sugerido en la misma escritura', () => {
     const d = datosDeDemo(); // semanas: 30-nov «Carga 1» y 7-dic «Carga 2»
     const copia = moverInicio(copiaDe(d, '2026-12-07'), '2026-11-25', instanteLocal('2026-11-25', 18, 0));
-    const r = bien(aplicarEdicion(d, copia, AHORA, () => 'sem_nueva'));
+    const r = bien(aplicarEdicion(d, copia, AHORA, {}, () => 'sem_nueva'));
     expect(r.repercusion.semanaNueva).toMatchObject({ id: 'sem_nueva', fecha_inicio: '2026-11-23', tipo: 'Carga 1' });
     expect(r.cambios.guardar.semanas.map((s) => s.id)).toEqual(['sem_nueva']);
     // Dentro de una semana que ya existe, no se crea ninguna.
@@ -178,6 +179,78 @@ describe('editar un entreno guardado (4.4.1)', () => {
     expect(hayCambios(original, copia)).toBe(false);
     copia.rpe = 8;
     expect(hayCambios(original, copia)).toBe(true);
+  });
+});
+
+describe('los tests crean su marca al guardar (4.6)', () => {
+  // ejemplo_v1, 1 dic: sentadilla 5 × 95, 95, 92,5, 92,5 y 90, con un RM de 120 kg del 10 nov.
+  const S1 = 'ser_c2216b02-fc24-1d0b-c9d4-88b1cfbf3360';
+  const S2 = 'ser_3d4882a5-ce5b-2a92-31f5-1707da45e18a';
+
+  /** El ejemplo con el entreno del 1 dic aún en curso y esas series marcadas como test. */
+  function enCurso(...tests: string[]) {
+    const datos = datosDelEjemplo();
+    const borrador = datos.sesiones.find((s) => s.fecha === '2026-12-01')!;
+    Object.assign(borrador, { estado: 'borrador', fin_ms: null, duracion_s: null, creado_en: borrador.inicio_ms, es_dia_test: true });
+    for (const id of tests) serie(borrador, id).es_test = true;
+    return { datos, borrador, fin: borrador.inicio_ms + 3_600_000 };
+  }
+
+  it('al terminar, la marca se escribe con el entreno y cuenta para el PR', () => {
+    const { datos, borrador, fin } = enCurso(S1);
+    serie(borrador, S1).kg = 105; // Epley de 5 × 105 = 122,5 kg: más que los 120 de antes
+    const r = bien(aplicarTerminar(datos, borrador, fin, { [S1]: 'epley' }, () => 'ref_nueva'));
+    expect(r.cambios.guardar.referencias).toMatchObject([{ id: 'ref_nueva', valor: 122.5, metodo: 'epley', reps_test: 5, serie_id: S1, fecha: '2026-12-01' }]);
+    expect(r.datos.referencias).toHaveLength(datos.referencias.length + 1);
+    expect(serie(r.sesion!, S1).pr).toBe(true);
+    expect(r.sesion).toMatchObject({ estado: 'guardada', duracion_s: 3600 });
+    expect(hayCambiosFuera(r.repercusion)).toBe(false); // no hay entrenos posteriores
+  });
+
+  it('sin guardar la marca no hay PR; con una marca que no supera la anterior, tampoco', () => {
+    const { datos, borrador, fin } = enCurso(S1);
+    const sinMarca = bien(aplicarTerminar(datos, borrador, fin, { [S1]: null }));
+    expect([sinMarca.cambios.guardar.referencias, serie(sinMarca.sesion!, S1).pr]).toEqual([[], false]);
+    const conMarca = bien(aplicarTerminar(datos, borrador, fin, { [S1]: 'epley' })); // 110,75 < 120
+    expect([conMarca.cambios.guardar.referencias.length, serie(conMarca.sesion!, S1).pr]).toEqual([1, false]);
+  });
+
+  it('la marca nueva no cambia los pesos de su propio entreno, sí los del siguiente', () => {
+    const { datos, borrador, fin } = enCurso(S1);
+    const r = bien(aplicarTerminar(datos, borrador, fin, { [S1]: 'epley' }));
+    expect(rmVigentes(r.datos, r.sesion!)('pre:sentadilla')).toBe(120);
+    const siguiente = { ...r.sesion!, id: 'ses_otra', fecha: '2026-12-03', inicio_ms: instanteLocal('2026-12-03', 18, 0), secciones: [] };
+    expect(rmVigentes(r.datos, siguiente)('pre:sentadilla')).toBe(110.75);
+  });
+
+  it('dos tests del mismo ejercicio: cuenta como vigente la mejor marca, en el orden que sea', () => {
+    for (const elecciones of [{ [S1]: 'real', [S2]: 'epley' }, { [S1]: 'epley', [S2]: 'real' }] as const) {
+      const { datos, borrador, fin } = enCurso(S1, S2);
+      const r = bien(aplicarTerminar(datos, borrador, fin, elecciones)); // 95 y 110,75 kg
+      expect(r.cambios.guardar.referencias).toHaveLength(2);
+      expect(r.repercusion.nuevas.map((n) => n.marca.valor)).toEqual([110.75]);
+      const despues = { fecha: '2026-12-03', inicio_ms: instanteLocal('2026-12-03', 18, 0) };
+      expect(referenciaVigente(r.datos.referencias, 'gym', 'pre:sentadilla', despues, iniciosPorSerie(r.datos.sesiones))!.valor).toBe(110.75);
+    }
+  });
+
+  it('al editar un día ya pasado, avisa de los entrenos posteriores que calcularán con la marca nueva', () => {
+    const d = datosDelEjemplo();
+    const test = 'ser_6b4cb242-4a23-d596-2217-beaddbc496cb'; // 24 nov, 5 × 90
+    const copia = copiaDe(d, '2026-11-24');
+    serie(copia, test).es_test = true;
+    const r = bien(aplicarEdicion(d, copia, AHORA, { [test]: 'epley' })); // 105 kg
+    expect(r.repercusion.marcas).toEqual([]);
+    expect(r.repercusion.nuevas.map((n) => [n.marca.valor, n.marca.fecha, n.posteriores])).toEqual([[105, '2026-11-24', 1]]); // el 1 dic
+    expect(hayCambiosFuera(r.repercusion)).toBe(true);
+    // Sin guardar la marca, no cambia nada fuera.
+    expect(hayCambiosFuera(bien(aplicarEdicion(d, copia, AHORA, { [test]: null })).repercusion)).toBe(false);
+  });
+
+  it('un entreno que ya está guardado no se termina otra vez', () => {
+    const d = datosDelEjemplo();
+    const guardada = copiaDe(d, '2026-12-01');
+    expect(aplicarTerminar(d, { ...guardada, estado: 'borrador' }, AHORA)).toEqual({ ok: false, error: es.guardar.yaGuardada });
   });
 });
 
