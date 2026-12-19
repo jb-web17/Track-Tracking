@@ -65,6 +65,10 @@ interface Props {
   /** Se ha confirmado una serie: empieza el descanso de su ejercicio. */
   alDescansar: (segundos: number) => void;
   alAnadirEjercicio: () => void;
+  /** «Escribir RM», donde pone «sin RM»: abre una marca nueva de ese ejercicio. */
+  alEscribirRM: (ejercicioId: string) => void;
+  /** La serie que se viene a corregir desde Marcas: sale señalada y a la vista. */
+  serieSenalada: string | null;
   alTerminar: () => void;
   /** La barra de descanso, si está en marcha. */
   descanso: ComponentChildren;
@@ -127,7 +131,8 @@ export function Gimnasio(p: Props) {
   const recienAbierta = useRef(true);
   useEffect(() => {
     // Al volver a Gimnasio con el entreno a medias, en el centro; después, solo si no se ve.
-    llevarA(siguiente, recienAbierta.current && total.hechas > 0 ? 'center' : 'nearest');
+    if (recienAbierta.current && p.serieSenalada) llevarA(p.serieSenalada, 'center');
+    else llevarA(siguiente, recienAbierta.current && total.hechas > 0 ? 'center' : 'nearest');
     recienAbierta.current = false;
   }, [siguiente]);
   useEffect(() => llevarA(foco?.serieId ?? null, 'nearest') as void, [foco?.serieId]);
@@ -271,6 +276,12 @@ export function Gimnasio(p: Props) {
               <div class="ejercicio-datos">
                 {modalidad && <span>{es.modalidades[modalidad]}</span>}
                 {!transicion && <span class={rm === null ? undefined : 'ejercicio-rm'}>{textoRM(e, rm, nombreDe)}</span>}
+                {/* Al editar un entreno guardado no sale: la marca se guardaría al momento y «Descartar cambios» no la desharía. */}
+                {!transicion && rm === null && !p.editando && (
+                  <button class="escribir-rm" aria-label={t.escribirRMAria(nombreDe(e.rm_de_id))} onClick={() => p.alEscribirRM(e.rm_de_id)}>
+                    {t.escribirRM}
+                  </button>
+                )}
                 <button aria-label={t.descansoAria(formatearDuracion(e.descanso_s))} onClick={() => alCambiar((s) => cambiarDescanso(s, i))}>
                   {t.descanso(formatearDuracion(e.descanso_s))}
                 </button>
@@ -300,6 +311,7 @@ export function Gimnasio(p: Props) {
                   anterior={textoAnterior(anteriores[i]?.[j])}
                   foco={foco?.serieId === s.id ? foco.campo : null}
                   siguiente={s.id === siguiente}
+                  senalada={s.id === p.serieSenalada}
                   alAbrirMenu={() => ver({ tipo: 'serie', serieId: s.id })}
                   alTocar={(campo) => tocarCasilla(s, campo)}
                   alPulsarCheck={() => tocarCheck(e, s)}
@@ -426,12 +438,14 @@ interface PropsFila {
   foco: Campo | null;
   /** Es la próxima por hacer. */
   siguiente: boolean;
+  /** Es la que se viene a corregir desde Marcas. */
+  senalada: boolean;
   alAbrirMenu: () => void;
   alTocar: (campo: Campo) => void;
   alPulsarCheck: () => void;
 }
 
-function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
+function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, senalada, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
   const { estado } = serie;
   const cumple = cumplePlan(serie, kgPlan);
   let tono = '';
@@ -460,7 +474,7 @@ function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior,
   const check = { pendiente: t.confirmarAria, hecha: t.deshacerAria, no_realizada: t.recuperarAria }[estado];
 
   return (
-    <div class={`serie${tono}`} data-serie={serie.id}>
+    <div class={`serie${tono}${senalada ? ' senalada' : ''}`} data-serie={serie.id}>
       <div class="serie-fila">
         <button class="serie-numero" aria-label={t.menuAria(ejercicio, numero)} onClick={alAbrirMenu}>
           {formatearEntero(numero)}

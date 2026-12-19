@@ -59,6 +59,8 @@ export const TIPOS_GYM = ['carga', 'transicion'] as const;
 export type TipoGym = (typeof TIPOS_GYM)[number];
 export const MODALIDADES = ['peso_libre', 'maquina', 'calistenia'] as const;
 export type Modalidad = (typeof MODALIDADES)[number];
+export const ORIGENES = ['entreno', 'test', 'competicion'] as const;
+export type Origen = (typeof ORIGENES)[number];
 export const GESTOS = ['completo', 'parado'] as const;
 export type Gesto = (typeof GESTOS)[number];
 
@@ -253,7 +255,7 @@ export interface Referencia extends Registro {
   metodo: 'real' | 'epley' | 'manual';
   reps_test: number | null;
   serie_id: string | null;
-  origen: 'entreno' | 'test' | 'competicion';
+  origen: Origen;
   /** `null` si no se recuerda: cuenta como anterior a todo. */
   fecha: Fecha | null;
   nota: string | null;

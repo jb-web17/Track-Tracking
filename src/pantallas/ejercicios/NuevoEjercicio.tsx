@@ -24,7 +24,7 @@ import {
 } from '../../dominio/ejercicios';
 import { formatearDuracion, formatearEntero, formatearPesoArtefacto, leerPesoArtefacto } from '../../dominio/formato';
 import { GESTOS, MODALIDADES, SECCIONES, TIPOS_EJERCICIO, TIPOS_GYM, type Ejercicio } from '../../dominio/tipos';
-import { Contador, useHojas } from '../comunes';
+import { Ajuste, Opciones, useHojas } from '../comunes';
 import { ElegirEjercicio } from './ElegirEjercicio';
 
 const esCreable = (tipo: string): tipo is TipoCreable => tipo !== 'carrera';
@@ -219,39 +219,6 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
         />
       )}
     </>
-  );
-}
-
-interface PropsOpciones<T extends string> {
-  valores: readonly T[];
-  textos: Readonly<Record<T, string>>;
-  valor: T;
-  alElegir: (valor: T) => void;
-}
-
-/** Botones de los que se elige uno. */
-function Opciones<T extends string>({ valores, textos, valor, alElegir }: PropsOpciones<T>) {
-  return (
-    <div class="opciones">
-      {valores.map((v) => (
-        <button key={v} aria-pressed={v === valor} onClick={() => alElegir(v)}>
-          {textos[v]}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-/** Un ajuste con su contador: «Descanso por defecto  − 2:00 +». */
-function Ajuste({ nombre, nota, valor, alMover }: { nombre: string; nota: string; valor: string; alMover: (pasos: -1 | 1) => void }) {
-  return (
-    <div class="ajuste">
-      <span class="fila-textos">
-        <span class="campo-nombre">{nombre}</span>
-        <span class="campo-ayuda">{nota}</span>
-      </span>
-      <Contador nombre={nombre} valor={valor} alMover={alMover} />
-    </div>
   );
 }
 

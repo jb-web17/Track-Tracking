@@ -393,7 +393,7 @@ export const es = {
     origen: {
       pct: (pct: string, rmDe: string | null, rm: string, kg: string) => `${pct} ${rmDe ? `del RM de ${rmDe}` : 'de tu RM'} (${rm}) = ${kg}, redondeado a 2,5 kg.`,
       kg: (rm: string) => `Peso fijado por ti (RM ${rm}).`,
-      kgSinRM: 'Sin RM no se puede planear en %: usa kg. Cuando guardes un test aparecerá la opción.',
+      kgSinRM: 'Sin RM no se puede planear en %: usa kg. Escribe tu RM o guarda un test y aparecerá la opción.',
       pctSinRM: 'Sin RM, un % no da ningún peso: pásalo a kg o escribe los kg al hacer la serie.',
     },
     hojaSerie: {
@@ -423,6 +423,7 @@ export const es = {
 
   /** Marcas: tus referencias (4.6). */
   marcas: {
+    todas: 'Todas',
     anadir: '+ Añadir marca',
     vacia: 'Aún no hay marcas',
     vaciaSub: 'Escribe tu RM para calcular los pesos, o tu mejor tiempo para saber cuándo haces un PR.',

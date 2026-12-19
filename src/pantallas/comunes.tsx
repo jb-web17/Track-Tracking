@@ -129,6 +129,44 @@ export function Contador({ nombre, valor, alMover }: PropsContador) {
   );
 }
 
+/** Un ajuste con su contador: «Descanso por defecto  − 2:00 +». */
+export function Ajuste({ nombre, nota, valor, alMover }: { nombre: string; nota?: string; valor: string; alMover: (pasos: -1 | 1) => void }) {
+  return (
+    <div class="ajuste">
+      <span class="fila-textos">
+        <span class="campo-nombre">{nombre}</span>
+        {nota && <span class="campo-ayuda">{nota}</span>}
+      </span>
+      <Contador nombre={nombre} valor={valor} alMover={alMover} />
+    </div>
+  );
+}
+
+interface PropsOpciones<T extends string> {
+  valores: readonly T[];
+  textos: Readonly<Record<T, string>>;
+  valor: T;
+  alElegir: (valor: T) => void;
+}
+
+/** Botones de los que se elige uno. */
+export function Opciones<T extends string>({ valores, textos, valor, alElegir }: PropsOpciones<T>) {
+  return (
+    <div class="opciones">
+      {valores.map((v) => (
+        <button key={v} aria-pressed={v === valor} onClick={() => alElegir(v)}>
+          {textos[v]}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Para el `ref` de una fila de filtros que se desplaza de lado: al abrirse, el elegido queda a la vista. */
+export function verElegido(fila: HTMLElement | null): void {
+  fila?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
 /** Una cifra de la cabecera de un entreno: «Duración» y, debajo, «32 min». */
 export function Cifra({ nombre, valor, color }: { nombre: string; valor: string; color?: string | undefined }) {
   return (

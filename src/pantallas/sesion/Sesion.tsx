@@ -71,6 +71,8 @@ interface Props {
   alDescartar?: () => Promise<void>;
   alAbrirSeccion: (tipo: SeccionId) => void;
   alAnadirEjercicio: () => void;
+  /** La pantalla desde la que se abrió, si no fue Inicio: al acabar o salir se vuelve a ella (Marcas). */
+  desde?: Capa | null;
   /** Se abre en «Terminar entreno», porque viene de Gimnasio: «atrás» vuelve allí, no al panel. */
   soloTerminar?: boolean | undefined;
   /** La barra de descanso, si está en marcha. */
@@ -102,18 +104,22 @@ export function Sesion(props: Props) {
   const atras = useAtras();
   const capaVista = useRef<Capa>({ alQuitar: () => setVista('panel') });
 
+  const desde = props.desde ?? null;
+  /** Sale del entreno de una vez, a la pantalla desde la que se abrió. */
+  const salir = (opciones?: { sinPreguntar?: boolean }) => (desde ? atras.volverA(desde, opciones) : atras.volverAlInicio(opciones));
+
   const cambiada = edicion && sesion ? hayCambios(edicion.original, sesion) : false;
   /** «¿Salir sin guardar?» abierta por «atrás»: el historial ya está en la entrada de debajo. */
   const preguntaSinEntrada = edicion?.preguntaSalir ?? false;
 
-  /** La pantalla final ocupa la entrada de arriba; «atrás» o «Volver al inicio» llevan a Inicio de una vez. */
+  /** La pantalla final ocupa la entrada de arriba; «atrás» o su botón salen del entreno de una vez. */
   const acabar = (f: Fin) => {
     hojas.cambiar(null);
     setFin(f);
-    atras.finalizar({ alQuitar: () => setFin(null) });
+    atras.finalizar({ alQuitar: () => setFin(null) }, desde);
   };
 
-  if (fin) return <PantallaFin fin={fin} datos={datos} alVolverInicio={() => atras.volverAlInicio()} />;
+  if (fin) return <PantallaFin fin={fin} datos={datos} volverA={desde ? es.sesion.fin.volverMarcas : es.sesion.fin.volverInicio} alVolver={() => salir()} />;
   if (!sesion) return null;
 
   const enDirecto = !edicion && !esAPosteriori(sesion);
@@ -130,7 +136,7 @@ export function Sesion(props: Props) {
   /** «Salir sin guardar». */
   const salirSinGuardar = () => {
     if (preguntaSinEntrada) atras.soltar(); // no apila nada
-    else atras.volverAlInicio({ sinPreguntar: true });
+    else salir({ sinPreguntar: true });
   };
   /** «Seguir editando» (también Esc y el velo). Si «atrás» ya quitó la entrada, este toque la vuelve a apilar. */
   const seguirEditando = () => {
@@ -143,7 +149,7 @@ export function Sesion(props: Props) {
   const pedirDescartar = () => {
     if (!edicion) hojas.abrir({ tipo: 'descartar' });
     else if (cambiada) hojas.abrir({ tipo: 'salir' });
-    else atras.volverAlInicio();
+    else salir();
   };
 
   /** Un error se enseña en «Terminar»: si había una hoja encima, se cierra. */
@@ -154,7 +160,7 @@ export function Sesion(props: Props) {
 
   /** «Guardar entreno» y «Guardar cambios». Si hay tests sin su marca, primero se elige cuál se guarda (4.6). */
   const pedirGuardar = () => {
-    if (edicion && !cambiada) return atras.volverAlInicio();
+    if (edicion && !cambiada) return salir();
     const tests = testsSinMarca(sesion, datos.referencias);
     if (tests.length > 0) hojas.abrir({ tipo: 'tests', tests });
     else guardar({});
@@ -704,10 +710,10 @@ function HojaTitulo({ actual, sesiones, hoy, alElegir, alEscribir, alCerrar }: P
 
 // ---------- Fin ----------
 
-function PantallaFin({ fin, datos, alVolverInicio }: { fin: Fin; datos: Datos; alVolverInicio: () => void }) {
+function PantallaFin({ fin, datos, volverA, alVolver }: { fin: Fin; datos: Datos; volverA: string; alVolver: () => void }) {
   const volver = (
-    <button class="boton boton-borde" style={{ padding: '13px 26px' }} onClick={alVolverInicio}>
-      {es.sesion.fin.volverInicio}
+    <button class="boton boton-borde" style={{ padding: '13px 26px' }} onClick={alVolver}>
+      {volverA}
     </button>
   );
   if (fin.modo === 'descartado' || fin.modo === 'borrado') {

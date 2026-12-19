@@ -5,7 +5,7 @@
 import { es } from '../textos/es';
 import { ESTADOS_POR_SECCION, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
 import { esFechaValida, esLunes } from './fechas';
-import { FORMATO_COPIA, GESTOS, MODALIDADES, TIPOS_GYM, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
+import { FORMATO_COPIA, GESTOS, MODALIDADES, ORIGENES, TIPOS_GYM, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
 
 const msj = es.validacion;
 const esp = msj.esperado;
@@ -29,7 +29,6 @@ const esBooleano = (v: unknown): v is boolean => typeof v === 'boolean';
 const esMultiplo025 = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Number.isInteger(v * 4);
 
 const METODOS = ['real', 'epley', 'manual'];
-const ORIGENES = ['entreno', 'test', 'competicion'];
 
 /** Recoge errores y lleva las comprobaciones de tipo más repetidas. */
 class Revisor {

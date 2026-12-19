@@ -16,7 +16,8 @@
 //   se repone con `reponer()` al tocar «Seguir editando»; «Salir sin guardar»
 //   llama a `soltar()`, que no apila nada.
 // - Al guardar, descartar o borrar un entreno, la pantalla final sustituye a la
-//   capa de arriba y las de debajo quedan «muertas»: «atrás» las salta hasta Inicio.
+//   capa de arriba y las de debajo quedan «muertas»: «atrás» las salta hasta
+//   Inicio, o hasta la pantalla desde la que se abrió el entreno (Marcas).
 
 /** Marca de las entradas de esta app en el historial. */
 const MARCA = 'entreno-atletismo';
@@ -104,6 +105,11 @@ export class Atras {
     return this.pila[this.pila.length - 1]?.capa ?? null;
   }
 
+  /** La pantalla que se ve, sin contar la hoja que tenga encima (`null` en Inicio). */
+  get pantalla(): Capa | null {
+    return this.pila.findLast((c) => !c.capa.hoja)?.capa ?? null;
+  }
+
   /** Una capa preguntó al retroceder y el historial va un paso por detrás. */
   get pendiente(): boolean {
     return this.pila.length > this.nivelHistorial;
@@ -142,12 +148,14 @@ export class Atras {
   /**
    * Vuelve a `capa` de una vez, quitando todo lo que tiene encima: «Volver a la
    * sesión», desde la hoja «Añadido al entreno», quita la hoja y la lista. Si
-   * `capa` ya está arriba o ya no está, no hace nada.
+   * `capa` ya está arriba o ya no está, no hace nada. Con `sinPreguntar`,
+   * ninguna capa retiene («Salir sin guardar»).
    */
-  volverA(capa: Capa | null): void {
+  volverA(capa: Capa | null, opciones: { sinPreguntar?: boolean } = {}): void {
     const i = this.pila.findIndex((c) => c.capa === capa);
     const encima = this.pila.length - 1 - i;
     if (i < 0 || encima === 0 || this.pendiente || this.esperando) return;
+    this.sinPreguntar = opciones.sinPreguntar ?? false;
     this.mover(-encima);
   }
 
@@ -179,11 +187,13 @@ export class Atras {
   /**
    * La pantalla final de un entreno guardado, descartado o borrado: ocupa la
    * entrada de arriba y las capas de debajo quedan muertas. «Atrás» o «Volver
-   * al inicio» llevan a Inicio de una vez.
+   * al inicio» llevan a Inicio de una vez. Si el entreno se abrió desde otra
+   * pantalla (`desde`), esa sigue viva y se vuelve a ella.
    */
-  finalizar(capa: Capa): void {
+  finalizar(capa: Capa, desde: Capa | null = null): void {
     if (this.pila.length === 0) return this.abrir(capa);
-    for (const c of this.pila) c.muerta = true;
+    const vivas = this.pila.findIndex((c) => c.capa === desde) + 1;
+    for (const c of this.pila.slice(vivas)) c.muerta = true;
     this.pila[this.pila.length - 1] = { capa, muerta: false };
   }
 

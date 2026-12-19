@@ -320,6 +320,66 @@ describe('«atrás»: recargar, hojas que llevan a pantallas, pantalla final, pe
     expect(atras.capas).toBe(0);
   });
 
+  describe('«Corregir en el entreno», desde Marcas', () => {
+    function corregir(conCambios: boolean) {
+      const p = preparar();
+      const marcas = p.capa('marcas');
+      p.atras.abrir(marcas);
+      p.atras.abrir(p.capa('hoja del test', { hoja: true }));
+      const desde = p.atras.pantalla;
+      const retener = vi.fn(() => conCambios);
+      p.atras.abrir(p.capa('edicion', { retener })); // ocupa la entrada de la hoja
+      p.atras.abrir(p.capa('gimnasio'));
+      return { ...p, marcas, desde, retener };
+    }
+
+    it('la pantalla de debajo es Marcas, aunque tenga una hoja encima', () => {
+      const { marcas, desde } = corregir(false);
+      expect(desde).toBe(marcas);
+    });
+
+    it('al guardar, «atrás» o «Volver a Marcas» llevan a Marcas de una vez', () => {
+      for (const salir of ['atras', 'boton'] as const) {
+        const { h, atras, marcas, quitadas, capa, retener } = corregir(true);
+        atras.abrir(capa('vista terminar'));
+        atras.finalizar(capa('cambios guardados'), marcas);
+        if (salir === 'atras') h.back();
+        else atras.volverA(marcas);
+        h.entregar(atras);
+        expect(atras.arriba).toBe(marcas);
+        expect(h.pos).toBe(1);
+        expect(quitadas).toContain('edicion');
+        expect(quitadas).not.toContain('marcas');
+        expect(retener).not.toHaveBeenCalled();
+        // Y desde Marcas, «atrás» va a Inicio.
+        h.back();
+        h.entregar(atras);
+        expect(atras.capas).toBe(0);
+      }
+    });
+
+    it('con cambios, «atrás» desde el entreno pregunta; «Salir sin guardar» deja en Marcas', () => {
+      const { h, atras, marcas } = corregir(true);
+      h.back(); // de Gimnasio al entreno
+      h.entregar(atras);
+      h.back();
+      h.entregar(atras);
+      expect(atras.pendiente).toBe(true);
+      atras.soltar();
+      expect(atras.arriba).toBe(marcas);
+      expect(h.pos).toBe(1);
+    });
+
+    it('«Descartar cambios» vuelve a Marcas sin preguntar otra vez', () => {
+      const { h, atras, marcas, capa, retener } = corregir(true);
+      atras.abrir(capa('¿salir?', { hoja: true }));
+      atras.volverA(marcas, { sinPreguntar: true });
+      h.entregar(atras);
+      expect(atras.arriba).toBe(marcas);
+      expect(retener).not.toHaveBeenCalled();
+    });
+  });
+
   it('«Volver al inicio» desde la pantalla final, también de una vez', () => {
     const { h, atras, quitadas, capa } = preparar();
     atras.abrir(capa('edicion', { retener: () => true }));

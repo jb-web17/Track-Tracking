@@ -1,0 +1,165 @@
+// Las hojas de Marcas: la marca que viene de un test, estimar el RM y las
+// confirmaciones antes de guardar y de borrar (4.6 y 7, regla 5).
+import { useState } from 'preact/hooks';
+import { es } from '../../textos/es';
+import { cifraParaCampo, formatearDiaMesAnio, formatearKg } from '../../dominio/formato';
+import { conMetodo, serieDeMarca } from '../../dominio/marcas';
+import { seEstima } from '../../dominio/marcasDeTest';
+import { valorDesdeTest } from '../../dominio/referencias';
+import type { Datos, Fecha, Referencia, SerieGym } from '../../dominio/tipos';
+import { Hoja } from '../comunes';
+import { rmEstimado } from './formulario';
+import { textoValor, tituloDeClave } from './logica';
+
+const t = es.marcas;
+
+// ---------- La marca de un test ----------
+
+interface PropsTest {
+  marca: Referencia;
+  datos: Datos;
+  hoy: Fecha;
+  ocupado: boolean;
+  error: string | null;
+  alGuardar: (marca: Referencia) => void;
+  alCorregir: () => void;
+  alBorrar: () => void;
+  alCerrar: () => void;
+}
+
+/** Una marca que sigue a su serie: aquí se elige real o estimada y la nota; los kg, las reps y la fecha, en el entreno. */
+export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, alCorregir, alBorrar, alCerrar }: PropsTest) {
+  const [nueva, setNueva] = useState(marca);
+  const origen = serieDeMarca(marca, datos.sesiones);
+  const serie = origen?.ctx.seccion === 'gym' ? (origen.ctx.serie as SerieGym) : null;
+  const { kg, reps } = serie ?? { kg: null, reps: null };
+  const conKg = kg !== null && reps !== null;
+  const hecho = conKg ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.valor);
+  const nota = (nueva.nota ?? '').trim() || null;
+  const igual = nueva.metodo === marca.metodo && nota === marca.nota;
+  return (
+    <Hoja
+      titulo={t.partes([tituloDeClave(marca.seccion, marca.clave, datos.ejercicios), textoValor(nueva.seccion, nueva.valor)])}
+      {...(origen ? { sub: t.deTest.de(origen.sesion.titulo || t.deTest.sinTitulo, formatearDiaMesAnio(origen.sesion.fecha, hoy), hecho) } : {})}
+      alCerrar={alCerrar}
+    >
+      {conKg && seEstima({ reps }) && (
+        <div class="test">
+          <div class="opciones">
+            {(['real', 'epley'] as const).map((m) => (
+              <button key={m} aria-pressed={nueva.metodo === m} onClick={() => setNueva((r) => conMetodo(r, { kg, reps }, m))}>
+                <span>{m === 'real' ? es.sesion.hojaTests.real : es.sesion.hojaTests.estimada}</span>
+                <strong>{formatearKg(valorDesdeTest(kg, reps, m))}</strong>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      <label class="campo">
+        <span class="campo-nombre">
+          {t.nota} <span class="campo-opcional">{es.sesion.opcional}</span>
+        </span>
+        <textarea
+          class="area-texto"
+          rows={2}
+          value={nueva.nota ?? ''}
+          onInput={(e) => {
+            const texto = (e.target as HTMLTextAreaElement).value;
+            setNueva((r) => ({ ...r, nota: texto }));
+          }}
+        />
+      </label>
+      {error && (
+        <span class="error-texto" role="alert">
+          {error}
+        </span>
+      )}
+      <button class="boton boton-acento" disabled={ocupado || igual} onClick={() => alGuardar({ ...nueva, nota })}>
+        {ocupado ? t.guardando : t.deTest.guardar}
+      </button>
+      <button class="boton boton-borde" disabled={ocupado} onClick={alCorregir}>
+        {t.deTest.corregir}
+      </button>
+      <span class="campo-ayuda">{t.deTest.corregirNota}</span>
+      <button class="enlace-peligro" disabled={ocupado} onClick={alBorrar}>
+        {t.borrar}
+      </button>
+    </Hoja>
+  );
+}
+
+// ---------- «¿No sabes tu RM?» ----------
+
+/** Solo rellena el campo: la marca se guarda como escrita a mano. */
+export function HojaEpley({ alUsar, alCerrar }: { alUsar: (kg: string) => void; alCerrar: () => void }) {
+  const [reps, setReps] = useState('');
+  const [kg, setKg] = useState('');
+  const rm = rmEstimado(reps, kg);
+  const campo = (nombre: string, valor: string, modo: 'numeric' | 'decimal', poner: (texto: string) => void) => (
+    <label class="campo">
+      <span class="campo-nombre">{nombre}</span>
+      <input class="entrada" inputMode={modo} autocomplete="off" value={valor} onInput={(e) => poner((e.target as HTMLInputElement).value)} />
+    </label>
+  );
+  return (
+    <Hoja titulo={t.epley.titulo} sub={t.epley.sub} alCerrar={alCerrar}>
+      <div class="campos-fila">
+        {campo(t.epley.reps, reps, 'numeric', setReps)}
+        {campo(t.epley.kg, kg, 'decimal', setKg)}
+      </div>
+      <button class="boton boton-acento" disabled={rm === null} onClick={() => rm !== null && alUsar(cifraParaCampo(rm, 2))}>
+        {rm === null ? t.epley.usarVacio : t.epley.usar(formatearKg(rm))}
+      </button>
+    </Hoja>
+  );
+}
+
+// ---------- Antes de guardar y de borrar ----------
+
+interface PropsConfirmar {
+  /** Lo que cambia en los entrenos guardados. */
+  lineas: readonly string[];
+  ocupado: boolean;
+  alAceptar: () => void;
+  alCerrar: () => void;
+}
+
+const Lineas = ({ lineas }: Pick<PropsConfirmar, 'lineas'>) => (
+  <>
+    {lineas.map((l) => (
+      <p key={l} class="hoja-texto">
+        {l}
+      </p>
+    ))}
+  </>
+);
+
+export function HojaConfirmar({ lineas, ocupado, alAceptar, alCerrar }: PropsConfirmar) {
+  const c = es.edicion.hojaConfirmar;
+  return (
+    <Hoja titulo={c.titulo} sub={c.sub} alCerrar={alCerrar} sinCruz>
+      <Lineas lineas={lineas} />
+      <button class="boton boton-acento" disabled={ocupado} onClick={alAceptar}>
+        {c.guardar}
+      </button>
+      <button class="boton boton-borde" disabled={ocupado} onClick={alCerrar}>
+        {c.volver}
+      </button>
+    </Hoja>
+  );
+}
+
+export function HojaBorrarMarca({ marca, datos, lineas, ocupado, alAceptar, alCerrar }: PropsConfirmar & { marca: Referencia; datos: Datos }) {
+  const nombre = tituloDeClave(marca.seccion, marca.clave, datos.ejercicios);
+  return (
+    <Hoja titulo={t.hojaBorrar.titulo} sub={t.hojaBorrar.sub(nombre, textoValor(marca.seccion, marca.valor))} alCerrar={alCerrar} sinCruz peligro>
+      <Lineas lineas={marca.serie_id === null ? lineas : [t.hojaBorrar.deTest, ...lineas]} />
+      <button class="boton boton-peligro" disabled={ocupado} onClick={alAceptar}>
+        {t.borrar}
+      </button>
+      <button class="boton boton-borde" disabled={ocupado} onClick={alCerrar}>
+        {es.navegacion.cancelar}
+      </button>
+    </Hoja>
+  );
+}
