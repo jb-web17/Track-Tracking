@@ -87,6 +87,16 @@ export function formatearMetros(m: number): string {
   return nf(unidad('meter', 0)).format(m);
 }
 
+/** Metros de un entreno entero → «760 m» o, desde 1.000, «1,11 km». */
+export function formatearDistancia(m: number): string {
+  return m < 1000 ? formatearMetros(m) : nf(unidad('kilometer', 0, 2)).format(m / 1000);
+}
+
+/** Centésimas de más o de menos, siempre en segundos: «+0,20 s», «-0,06 s». */
+export function formatearDiferenciaTiempo(cs: number): string {
+  return nf({ ...unidad('second', 2), signDisplay: 'exceptZero' }).format(cs / 100);
+}
+
 /** Fracción de 0 a 1 → «63 %». */
 export function formatearPorcentaje(fraccion: number): string {
   return nf({ style: 'percent', maximumFractionDigits: 0 }).format(fraccion);

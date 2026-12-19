@@ -6,6 +6,8 @@ import {
   formatearDiaMes,
   formatearDiferencia,
   formatearDiferenciaKg,
+  formatearDiferenciaTiempo,
+  formatearDistancia,
   formatearEntero,
   formatearFechaCorta,
   formatearFechaLarga,
@@ -146,6 +148,8 @@ describe('formatos de las pantallas Inicio y Sesión', () => {
     expect(plano(formatearMinutos(72))).toBe('1 h 12 min');
     expect(plano(formatearPorcentaje(38 / 60))).toBe('63 %');
     expect(plano(formatearMetros(60))).toBe('60 m');
+    expect([760, 1000, 1110].map((m) => plano(formatearDistancia(m)))).toEqual(['760 m', '1 km', '1,11 km']);
+    expect([20, -6, 0, 6100].map((cs) => plano(formatearDiferenciaTiempo(cs)))).toEqual(['+0,20 s', '-0,06 s', '0,00 s', '+61,00 s']);
     expect(formatearEntero(12500)).toBe('12.500');
   });
 });

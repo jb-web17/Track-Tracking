@@ -166,7 +166,10 @@ export const es = {
     hojaTests: {
       titulo: 'Guardar tus tests en Marcas',
       sub: 'Elige la marca de cada uno. La estimada es tu 1RM calculado con Epley a partir de las repeticiones.',
+      /** Si ninguno se puede estimar: carrera, o 1 repetición. */
+      subSinEstimar: 'Cada marca guardada cuenta para tus próximos PR.',
       real: 'Real',
+      guardar: 'Guardar',
       estimada: 'Estimada',
       no: 'No guardar',
       test: (nombre: string, hecho: string) => `${nombre} · ${hecho}`,

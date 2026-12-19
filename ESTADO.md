@@ -323,6 +323,14 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 px de ancho, también con 450 px de alto: todo lo de arriba. Falta en el móvil.
 
+### 1.15 Carrera (sin publicar, a medias)
+
+- Este commit: la lógica de Carrera, con pruebas. Falta la pantalla.
+
+**Qué hace la lógica:** crear, repetir y eliminar bloques; poner objetivos por distancia; apuntar tiempos; colores; diferencia con tu mejor marca; resumen al pie y descanso que toca. Un test de carrera ya puede crear su marca al terminar.
+
+**Pruebas:** `carrera.test.ts`, y casos nuevos en `marcasDeTest.test.ts`, `sesion.test.ts` y `formato.test.ts`.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -339,7 +347,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Dos propuestas aprobadas por el usuario el 19 dic:**
 - Marcas: **hecha** (apartado 1.14).
-- `PROPUESTA_CARRERA.md`: Carrera, sin construir. Ha dicho que sí a las 4 preguntas. **Es lo siguiente.**
+- `PROPUESTA_CARRERA.md`: Carrera. Ha dicho que sí a las 4 preguntas. **En marcha:** hecha la lógica, falta la pantalla (apartado 1.15).
 - El contrato ya recoge las respuestas (4.1, 4.4, 4.6, 5.2, 7, 8, 13 y 16): **va por delante del código** (sección 4, «El contrato va por delante»).
 - La propuesta se borra en el commit que termine su bloque.
 
@@ -551,7 +559,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  40 passed (40)` y `Tests  516 passed (516)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  41 passed (41)` y `Tests  558 passed (558)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -561,7 +569,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 516 pruebas en 40 archivos, y **pasan todas**: dominio 305, almacén 64, pantallas 142 y textos 5.
+- 558 pruebas en 41 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 142 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -729,13 +737,14 @@ dist/                  app compilada (se genera, fuera de git)
   - `validacion.ts`: las reglas de la sección 12.
 - **Marcas y cálculos:**
   - `series.ts`: claves de comparación, recorrido de las series de una sesión y la marca de cada serie;
-  - `pr.ts`: cálculo y recálculo de los PR;
+  - `pr.ts`: cálculo y recálculo de los PR, y la mejor marca anterior de cada serie;
   - `referencias.ts`: referencia vigente, momento de una marca, Epley, peso planeado y objetivo de una serie de carrera;
   - `objetivo.ts`: progreso hacia el objetivo de los ajustes (la tarjeta del Inicio);
   - `resumen.ts`: comparación semanal y columna «anterior».
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
+  - `carrera.ts`: bloques, objetivos, tiempos, colores y resumen de carrera;
   - `marcas.ts`: las tarjetas de Marcas, guardar o borrar una marca con lo que cambia fuera, y los avisos de un RM;
   - `marcasDeTest.ts`: los tests que crean su marca al guardar;
   - `temporizador.ts`: el descanso entre series;

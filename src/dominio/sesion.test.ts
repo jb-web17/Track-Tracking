@@ -82,7 +82,17 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
     expect(s.secciones[0]!.ejercicios.map((e) => e.ejercicio_id)).toEqual(['pre:sentadilla', 'pre:peso-muerto-rumano', 'pre:sentadilla']);
   });
 
-  it('de momento, solo los de gimnasio: con los demás, el entreno se queda igual', () => {
+  it('«Series y rodajes» entra una sola vez, en pista y sin bloques', () => {
+    const carrera = de('pre:series-rodajes');
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [carrera, carrera], catalogo);
+    expect(s.secciones).toEqual([
+      { tipo: 'carrera', ejercicios: [{ ejercicio_id: 'pre:series-rodajes', nombre: 'Series y rodajes', descanso_s: 120, superficie: 'pista', bloques: [] }] },
+    ]);
+    expect(anadirEjercicios(s, [carrera], catalogo)).toBe(s);
+    expect(validarDatos({ ...datosIniciales(0), sesiones: [s] })).toEqual([]);
+  });
+
+  it('de momento, solo los de gimnasio y carrera: con los demás, el entreno se queda igual', () => {
     const s = borradorDel1Dic();
     expect(anadirEjercicios(s, [de('pre:salto-longitud'), de('pre:disco')], catalogo)).toBe(s);
   });

@@ -2,14 +2,14 @@
 // `Referencia` que sale (4.6). Los números se guardan como texto, tal como se
 // escriben; se leen al guardar.
 import { cifraParaCampo, leerAlturaValla, leerKg, leerMarca } from '../../dominio/formato';
+import { MAX_DISTANCIA_M } from '../../dominio/carrera';
 import { MULTIPLO_KG } from '../../dominio/gimnasio';
 import { claveDe, leerClave, type CamposClave } from '../../dominio/marcas';
 import { epley, redondearA } from '../../dominio/referencias';
 import type { Ejercicio, Fecha, Gesto, Instante, Referencia, SeccionId, Vallas } from '../../dominio/tipos';
 import { centesimasDe, cifrasDeTiempo } from '../tiempo';
 
-/** Límites de la pantalla (contrato, 16). */
-export const MAX_DISTANCIA_M = 10_000;
+/** Límite de la pantalla (contrato, 16). */
 export const LIMITE_APOYOS = { min: 0, max: 60 } as const;
 
 export interface FormularioMarca {
@@ -108,9 +108,12 @@ const enteroPositivo = (texto: string, max: number): number | null => {
   return n >= 1 && n <= max ? n : null;
 };
 
+/** Una distancia de carrera en metros, o `null` si no vale. */
+export const leerDistancia = (texto: string): number | null => enteroPositivo(texto, MAX_DISTANCIA_M);
+
 const positivo = (n: number | null): number | null => (n !== null && n > 0 ? n : null);
 
-export const distanciaDe = (f: FormularioMarca): number | null => enteroPositivo(f.distancia, MAX_DISTANCIA_M);
+export const distanciaDe = (f: FormularioMarca): number | null => leerDistancia(f.distancia);
 
 export function vallasDe(f: FormularioMarca): Vallas | null {
   const n = enteroPositivo(f.vallas_n, 50);

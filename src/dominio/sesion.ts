@@ -5,7 +5,7 @@ import { normalizarNombre, rmDe } from './catalogo';
 import { fechaLocal, horaLocal, instanteLocal } from './fechas';
 import { calcularPR, ordenarSesiones } from './pr';
 import { mapearSeries, seriesDeSesion } from './series';
-import type { Ejercicio, EjercicioGym, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
+import type { Ejercicio, EjercicioCarrera, EjercicioGym, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
 
 /** Un entreno nuevo, vacío: las secciones se crean al añadir ejercicios (4.4). */
 export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion {
@@ -87,23 +87,31 @@ function ejercicioGym(e: Ejercicio, catalogo: readonly Ejercicio[]): EjercicioGy
   return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, rm_de_id: rmDe(e, catalogo), series: [] };
 }
 
+/** «Series y rodajes» recién añadido: sin bloques y en pista (5.2). */
+function ejercicioCarrera(e: Ejercicio): EjercicioCarrera {
+  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, superficie: 'pista', bloques: [] };
+}
+
 /**
  * Añade ejercicios del catálogo al entreno, en ese orden y al final de su
  * sección; si la sección no existe, se crea al final (4.4). El mismo ejercicio
- * puede salir dos veces (4.5). De momento, solo los de gimnasio: los demás se
+ * puede salir dos veces (4.5), menos el de carrera: solo hay uno, y dentro van
+ * todos sus bloques. De momento, solo los de gimnasio y carrera: los demás se
  * añadirán cuando exista la pantalla de su sección. `catalogo`: todos los
  * ejercicios, para saber de qué RM salen los %.
  */
 export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[], catalogo: readonly Ejercicio[]): Sesion {
-  const nuevos = ejercicios.filter((e) => e.tipo === 'gym').map((e) => ejercicioGym(e, catalogo));
-  if (nuevos.length === 0) return sesion;
-  if (!sesion.secciones.some((s) => s.tipo === 'gym')) {
-    return { ...sesion, secciones: [...sesion.secciones, { tipo: 'gym', ejercicios: nuevos }] };
-  }
-  return {
-    ...sesion,
-    secciones: sesion.secciones.map((s) => (s.tipo === 'gym' ? { ...s, ejercicios: [...s.ejercicios, ...nuevos] } : s)),
-  };
+  return ejercicios.reduce((s, e): Sesion => {
+    if (e.tipo === 'gym') {
+      const nuevo = ejercicioGym(e, catalogo);
+      if (!s.secciones.some((x) => x.tipo === 'gym')) return { ...s, secciones: [...s.secciones, { tipo: 'gym', ejercicios: [nuevo] }] };
+      return { ...s, secciones: s.secciones.map((x) => (x.tipo === 'gym' ? { ...x, ejercicios: [...x.ejercicios, nuevo] } : x)) };
+    }
+    if (e.tipo === 'carrera' && !s.secciones.some((x) => x.tipo === 'carrera')) {
+      return { ...s, secciones: [...s.secciones, { tipo: 'carrera', ejercicios: [ejercicioCarrera(e)] }] };
+    }
+    return s;
+  }, sesion);
 }
 
 export interface Progreso {

@@ -1,7 +1,10 @@
-// Los tests de gimnasio que crean su marca al guardar (4.6). ejemplo_v1.json no
-// trae día de test: se marca como test la primera sentadilla del 1 dic (5 × 95).
+// Los tests que crean su marca al guardar (4.6). ejemplo_v1.json no trae día de
+// test: se marcan como test la primera sentadilla del 1 dic (5 × 95) y el primer
+// 60 m del 30 nov (7,42 s).
 import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
 import { alternarTest, ejerciciosGym } from './gimnasio';
+import { alternarTestCarrera, cambiarCalzado, seriesCarrera } from './carrera';
+import { aplicarEdicion } from './edicion';
 import { eleccionesDePartida, marcasDeTests, seEstima, testsSinMarca } from './marcasDeTest';
 import type { Sesion } from './tipos';
 
@@ -13,7 +16,7 @@ const conTest = (): Sesion => alternarTest(structuredClone(datosDelEjemplo().ses
 
 describe('tests sin marca', () => {
   it('la serie de test hecha que aún no tiene su marca', () => {
-    expect(testsSinMarca(conTest(), REFS())).toEqual([{ serie_id: S1, ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla', reps: 5, kg: 95 }]);
+    expect(testsSinMarca(conTest(), REFS())).toEqual([{ seccion: 'gym', serie_id: S1, ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla', reps: 5, kg: 95 }]);
   });
 
   it('si ya la tiene, no se vuelve a proponer (demo: el test de 125 kg del 9 dic)', () => {
@@ -69,5 +72,34 @@ describe('la marca que crea cada test', () => {
     const s = conTest();
     ejerciciosGym(s)[0]!.rm_de_id = 'pre:peso-muerto';
     expect(marcasDeTests(s, REFS(), { [S1]: 'real' }, AHORA)[0]!.clave).toBe('pre:sentadilla');
+  });
+});
+
+describe('los tests de carrera', () => {
+  /** El entreno del 30 nov con su primer 60 m (7,42 s) marcado como test. */
+  const entreno = () => {
+    const datos = datosDelEjemplo();
+    const sesion = datos.sesiones.find((s) => s.fecha === '2026-11-30')!;
+    const id = seriesCarrera(sesion)[0]!.id;
+    return { datos, id, sesion: alternarTestCarrera(sesion, id) };
+  };
+
+  it('propone el tiempo, sin nada que estimar', () => {
+    const { datos, id, sesion } = entreno();
+    const tests = testsSinMarca(sesion, datos.referencias);
+    expect(tests).toEqual([{ seccion: 'carrera', serie_id: id, clave: '60|1', distancia_m: 60, clavos: true, tiempo_cs: 742 }]);
+    expect(eleccionesDePartida(tests)).toEqual({ [id]: 'real' });
+  });
+
+  it('al guardar crea la marca 60|1 de 7,42 s, y si luego pasa a zapatillas la marca la sigue', () => {
+    const { datos, id, sesion } = entreno();
+    const r = aplicarEdicion(datos, sesion, AHORA, { [id]: 'real' }, () => 'ref_nueva');
+    if (!r.ok) throw new Error(r.error);
+    const marca = (d: typeof datos) => d.referencias.find((x) => x.id === 'ref_nueva');
+    expect(marca(r.datos)).toMatchObject({ seccion: 'carrera', clave: '60|1', valor: 742, metodo: 'real', reps_test: null, serie_id: id, origen: 'test', fecha: '2026-11-30' });
+
+    const otra = aplicarEdicion(r.datos, cambiarCalzado(r.sesion!, id, false), AHORA);
+    if (!otra.ok) throw new Error(otra.error);
+    expect(marca(otra.datos)).toMatchObject({ clave: '60|0', valor: 742, serie_id: id });
   });
 });

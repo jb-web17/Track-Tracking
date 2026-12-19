@@ -1,18 +1,31 @@
-// Los tests de gimnasio que crean su marca al terminar el entreno o al guardar
-// una edición (4.6), sin interfaz.
+// Los tests de gimnasio y de carrera que crean su marca al terminar el entreno
+// o al guardar una edición (4.6), sin interfaz.
+import { puedeSerTestCarrera } from './carrera';
 import { puedeSerTest } from './gimnasio';
 import { valorDesdeTest } from './referencias';
-import { seriesDeSesion } from './series';
-import type { Instante, Referencia, SerieGym, Sesion } from './tipos';
+import { claveCarrera, seriesDeSesion } from './series';
+import type { Instante, Referencia, SerieCarrera, SerieGym, Sesion } from './tipos';
 
-/** Una serie de test hecha que aún no tiene su marca. */
-export interface TestSinMarca {
+export interface TestGym {
+  seccion: 'gym';
   serie_id: string;
   ejercicio_id: string;
   nombre: string;
   reps: number;
   kg: number;
 }
+
+export interface TestCarrera {
+  seccion: 'carrera';
+  serie_id: string;
+  clave: string;
+  distancia_m: number;
+  clavos: boolean;
+  tiempo_cs: number;
+}
+
+/** Una serie de test hecha que aún no tiene su marca. */
+export type TestSinMarca = TestGym | TestCarrera;
 
 /** La marca real (los kg levantados) o la estimada con Epley. */
 export type MetodoTest = 'real' | 'epley';
@@ -23,16 +36,23 @@ export type EleccionesTest = Readonly<Record<string, MetodoTest | null>>;
 /** Los tests del entreno que aún no tienen su `Referencia`, en orden. */
 export function testsSinMarca(sesion: Sesion, referencias: readonly Referencia[]): TestSinMarca[] {
   const conMarca = new Set(referencias.map((r) => r.serie_id));
-  return seriesDeSesion(sesion).flatMap(({ seccion, serie, ejercicio }) => {
-    if (seccion !== 'gym' || !serie.es_test || conMarca.has(serie.id)) return [];
+  return seriesDeSesion(sesion).flatMap(({ seccion, serie, ejercicio }): TestSinMarca[] => {
+    if (!serie.es_test || conMarca.has(serie.id)) return [];
+    if (seccion === 'carrera') {
+      const s = serie as SerieCarrera;
+      const clave = claveCarrera(s);
+      if (!puedeSerTestCarrera(s) || clave === null || s.distancia_m === null || s.tiempo_cs === null) return [];
+      return [{ seccion, serie_id: s.id, clave, distancia_m: s.distancia_m, clavos: s.clavos, tiempo_cs: s.tiempo_cs }];
+    }
+    if (seccion !== 'gym') return [];
     const { reps, kg } = serie as SerieGym;
     if (!puedeSerTest(serie as SerieGym) || reps === null || kg === null) return [];
-    return [{ serie_id: serie.id, ejercicio_id: ejercicio.ejercicio_id, nombre: ejercicio.nombre, reps, kg }];
+    return [{ seccion, serie_id: serie.id, ejercicio_id: ejercicio.ejercicio_id, nombre: ejercicio.nombre, reps, kg }];
   });
 }
 
-/** Con 1 repetición no hay nada que estimar: la marca son los kg (4.6). */
-export const seEstima = (test: Pick<TestSinMarca, 'reps'>): boolean => test.reps > 1;
+/** Con 1 repetición no hay nada que estimar: la marca son los kg (4.6). En carrera, nunca: la marca es el tiempo. */
+export const seEstima = (test: Pick<TestGym, 'reps'> | TestCarrera): boolean => 'reps' in test && test.reps > 1;
 
 /** Lo que sale marcado de partida: la estimada, si la hay. */
 export function eleccionesDePartida(tests: readonly TestSinMarca[]): EleccionesTest {
@@ -56,11 +76,12 @@ export function marcasDeTests(
         id: nuevoId(),
         creado_en: ahora,
         actualizado_en: ahora,
-        seccion: 'gym',
-        clave: t.ejercicio_id, // el PR es de cada ejercicio, aunque use el RM de otro (7, regla 7)
-        valor: valorDesdeTest(t.kg, t.reps, metodo),
+        seccion: t.seccion,
+        // En gimnasio, el PR es de cada ejercicio, aunque use el RM de otro (7, regla 7).
+        ...(t.seccion === 'gym'
+          ? { clave: t.ejercicio_id, valor: valorDesdeTest(t.kg, t.reps, metodo), reps_test: t.reps }
+          : { clave: t.clave, valor: t.tiempo_cs, reps_test: null }),
         metodo,
-        reps_test: t.reps,
         serie_id: t.serie_id,
         origen: 'test',
         fecha: sesion.fecha,
