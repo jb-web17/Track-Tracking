@@ -3,7 +3,7 @@
 // lista de un día se edita un entreno guardado o se añade uno pasado (4.4.1).
 // La semana de carga no es un tipo de sesión: tiene muchos entrenos (incluso dos
 // el mismo día), así que va como etiqueta del calendario y no en el titular.
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { DIAS_AVISO_COPIA } from '../../almacen/copias';
 import type { Entrega } from '../datos/entregar';
@@ -29,6 +29,7 @@ import type { Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
 import { COLOR_SECCION, Hoja, useHojas } from '../comunes';
 import { leerHora, valorHora } from '../sesion/edicion';
 import { colorTipoSemana, entrenosDeLaSemana, filasDelMes, guardadasPorDia, puntosDelDia, sesionesDelDia } from './calendario';
+import { mesesDelGesto, type Punto } from './deslizar';
 
 export type OpcionInicio = 'gym' | 'carrera' | 'saltos' | 'lanz' | 'libre';
 
@@ -88,6 +89,16 @@ export function Inicio(props: Props) {
   const ciclo = esMesDeHoy ? cicloDeHoy(datos, hoy) : cicloDelMes(datos, mes);
   const filas = filasDelMes(mes, datos.semanas);
   const cerrar = hojas.cerrar;
+  /** Dónde se apoyó el dedo en el calendario, por si desliza para cambiar de mes. Con el ratón están las flechas. */
+  const apoyo = useRef<Punto | null>(null);
+  const alApoyar = (e: PointerEvent) => {
+    apoyo.current = e.isPrimary && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY } : null; // con dos dedos, es el zoom
+  };
+  const alLevantar = (e: PointerEvent) => {
+    const meses = apoyo.current ? mesesDelGesto(apoyo.current, { x: e.clientX, y: e.clientY }) : 0;
+    apoyo.current = null;
+    if (meses !== 0) props.alCambiarMes(primeroDelMes(mes, meses));
+  };
   const abrirInicio = () => hojas.abrir({ tipo: 'inicio' });
 
   // Los entrenos guardados y el que está en curso (el de `datos` puede ser una copia antigua).
@@ -181,54 +192,58 @@ export function Inicio(props: Props) {
             <span class="tarjeta-nota">{es.inicio.estaSemana(entrenosDeLaSemana(sesiones, lunesHoy))}</span>
           </div>
 
-          <div class="calendario-fila">
-            <div class="calendario-etiqueta" />
-            {diasDeLaSemana().map((d) => (
-              <div key={d} class="calendario-nombre-dia">
-                {mayusculaInicial(d)}
-              </div>
-            ))}
-          </div>
-
-          <div class="calendario-dias">
-            {filas.map((fila) => {
-              const color = colorTipoSemana(tipos, fila.semana?.tipo ?? null);
-              const nombre = fila.semana?.tipo ?? es.inicio.sinSemana;
-              return (
-                <div key={fila.lunes} class="calendario-fila">
-                  <button
-                    class="calendario-semana"
-                    style={{ background: color.fondo, color: color.texto }}
-                    aria-label={es.inicio.cambiarSemana(nombre)}
-                    onClick={() => hojas.abrir({ tipo: 'semana', lunes: fila.lunes })}
-                  >
-                    {nombre}
-                  </button>
-                  {fila.dias.map((dia) => {
-                    const entrenos = porDia.get(dia.fecha) ?? 0;
-                    const { puntos, mas } = puntosDelDia(entrenos);
-                    return (
-                      <button
-                        key={dia.fecha}
-                        class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
-                        aria-pressed={dia.fecha === elegido}
-                        aria-label={es.inicio.diaAria(formatearFechaLarga(dia.fecha), entrenos)}
-                        onClick={() => props.alElegirDia(dia.fecha)}
-                      >
-                        <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
-                        {/* Un punto por entreno guardado; siempre ocupa su sitio para que los números no bailen. */}
-                        <span class="calendario-puntos" aria-hidden="true">
-                          {Array.from({ length: puntos }, (_, i) => (
-                            <span key={i} class="calendario-punto" />
-                          ))}
-                          {mas && <span class="calendario-mas">{es.inicio.masPuntos}</span>}
-                        </span>
-                      </button>
-                    );
-                  })}
+          {/* Se desliza de lado para cambiar de mes. Si el dedo va hacia arriba o abajo, el navegador
+              se queda con el gesto (`touch-action`), desplaza la página y avisa con `pointercancel`. */}
+          <div class="calendario" onPointerDown={alApoyar} onPointerUp={alLevantar} onPointerCancel={() => (apoyo.current = null)}>
+            <div class="calendario-fila">
+              <div class="calendario-etiqueta" />
+              {diasDeLaSemana().map((d) => (
+                <div key={d} class="calendario-nombre-dia">
+                  {mayusculaInicial(d)}
                 </div>
-              );
-            })}
+              ))}
+            </div>
+
+            <div class="calendario-dias">
+              {filas.map((fila) => {
+                const color = colorTipoSemana(tipos, fila.semana?.tipo ?? null);
+                const nombre = fila.semana?.tipo ?? es.inicio.sinSemana;
+                return (
+                  <div key={fila.lunes} class="calendario-fila">
+                    <button
+                      class="calendario-semana"
+                      style={{ background: color.fondo, color: color.texto }}
+                      aria-label={es.inicio.cambiarSemana(nombre)}
+                      onClick={() => hojas.abrir({ tipo: 'semana', lunes: fila.lunes })}
+                    >
+                      {nombre}
+                    </button>
+                    {fila.dias.map((dia) => {
+                      const entrenos = porDia.get(dia.fecha) ?? 0;
+                      const { puntos, mas } = puntosDelDia(entrenos);
+                      return (
+                        <button
+                          key={dia.fecha}
+                          class={`calendario-dia${dia.delMes ? '' : ' fuera'}${dia.fecha === hoy ? ' hoy' : ''}`}
+                          aria-pressed={dia.fecha === elegido}
+                          aria-label={es.inicio.diaAria(formatearFechaLarga(dia.fecha), entrenos)}
+                          onClick={() => props.alElegirDia(dia.fecha)}
+                        >
+                          <span class="calendario-numero">{formatearDia(dia.fecha)}</span>
+                          {/* Un punto por entreno guardado; siempre ocupa su sitio para que los números no bailen. */}
+                          <span class="calendario-puntos" aria-hidden="true">
+                            {Array.from({ length: puntos }, (_, i) => (
+                              <span key={i} class="calendario-punto" />
+                            ))}
+                            {mas && <span class="calendario-mas">{es.inicio.masPuntos}</span>}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
           <div class="leyenda">

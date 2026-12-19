@@ -97,7 +97,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
   - «Guardar copia» o «Ahora no»; «Ahora no» lo oculta hasta mañana.
   - Si la copia falla, lo dice. También si se cancela, donde haya menú de compartir (en el móvil no sale: apartado 1.7).
 - **Calendario:**
-  - flechas ‹ › para cambiar de mes;
+  - flechas ‹ › para cambiar de mes o, con el dedo, deslizar de lado sobre los días (19 dic, sin publicar): a la izquierda, el mes siguiente; a la derecha, el anterior;
   - los días de los meses vecinos también se pueden elegir;
   - un punto por entreno (hasta 3, y «+» si hay más);
   - la etiqueta «Semana · Carga N», que se toca para cambiar el tipo;
@@ -261,7 +261,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 ### 1.13 Gimnasio, descanso y tests al terminar (sin publicar)
 
 - `ae1c0d1` Lógica de Gimnasio, temporizador y marcas de los tests, con pruebas (sin pantalla)
-- El commit que añade este apartado: «Pantalla Gimnasio con su teclado, descanso común y guardar los tests al terminar»
+- `38ab2f9` Pantalla Gimnasio con su teclado, descanso común y guardar los tests al terminar
 
 **Cómo se llega:** en el entreno, toca la tarjeta «Gimnasio». Funciona en directo, a posteriori y al editar un entreno guardado.
 
@@ -293,7 +293,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 1. Contrato y esquema 2: **hecho** (apartado 1.11).
 2. Lista de ejercicios y crear ejercicio: **hecho** (apartado 1.12).
 3. Gimnasio, temporizador de descanso común y guardar los tests al terminar: **hecho** (apartado 1.13).
-4. Cambiar de mes en Inicio deslizando sobre el calendario (petición del 19 dic). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
+4. Cambiar de mes en Inicio deslizando sobre el calendario: **hecho** (apartado 1.6). El gesto empieza dentro del calendario, para no chocar con el «atrás» de Android, y no bloquea el desplazamiento vertical.
 
 **Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales.
 
@@ -385,6 +385,10 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Corregir una serie** y volver a confirmarla empieza el descanso otra vez: la app no sabe si la has repetido.
     - **Lo escrito sin confirmar** se conserva al ir a otra pantalla y volver, pero no al cerrar la app.
     - **Test con «No guardar»:** la pregunta vuelve a salir si editas ese entreno y cambias algo.
+17. **Deslizar el calendario:**
+    - Cuenta como gesto de lado desde 48 px y si va al menos el doble de lado que de alto. Menos es un toque.
+    - Solo con el dedo o un lápiz: con el ratón están las flechas.
+    - El mes cambia al levantar el dedo, sin animación. El día elegido no cambia, igual que con las flechas.
 
 ---
 
@@ -460,6 +464,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 ### Sin comprobar
 
+- **Deslizar el calendario en un móvil real:** en el ordenador solo he simulado el dedo (sección 5).
 - **Gimnasio en un móvil real:** la vibración, la pantalla encendida, la vuelta tras un minuto bloqueado y el gesto «atrás» con el teclado y las hojas (sección 5, «Gimnasio»).
 - **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
@@ -481,7 +486,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  35 passed (35)` y `Tests  443 passed (443)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  446 passed (446)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -491,7 +496,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 443 pruebas en 35 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 102 y textos 5.
+- 446 pruebas en 36 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 105 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -540,6 +545,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
 11. **Lista de ejercicios:** en «+ Añadir ejercicio» → «+ Crear ejercicio nuevo», escribe un nombre y ve «atrás»: vuelves a la lista. Entra otra vez: el nombre sigue ahí. Al añadir un ejercicio, «Volver a la sesión» va al entreno de una vez, y el siguiente «atrás», a Inicio.
 12. **Gimnasio:** con el teclado o una hoja abiertos, «atrás» los cierra y sigues en Gimnasio. Otro «atrás» va a Sesión. «Terminar entreno» desde Gimnasio y «atrás»: vuelves a Gimnasio.
+
+**Deslizar el calendario, en el móvil** (con el ratón no funciona, a propósito):
+1. En Inicio, desliza hacia la izquierda sobre los días: sale el mes siguiente. Hacia la derecha, el anterior.
+2. Desliza hacia arriba empezando sobre los días: la página se mueve y el mes no cambia.
+3. Toca un día: se elige, sin cambiar de mes.
+4. Desliza desde el borde de la pantalla: es el «atrás» de Android, no el calendario.
 
 **Gimnasio, con `demo_corta.json` importada:**
 1. «Iniciar entreno» → «Gimnasio» → marca «Sentadilla a 90°» y «Remo sentado» → «Añadir» → «Volver a la sesión» → toca «Gimnasio».
@@ -687,7 +698,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
   - `descanso.tsx`: la barra de descanso, la vibración y la pantalla encendida, para todas las secciones;
   - `estilos.css`.
-- **`inicio/`:** `Inicio.tsx` y `calendario.ts` (las filas del calendario, sin interfaz).
+- **`inicio/`:** `Inicio.tsx`, `calendario.ts` (las filas del calendario) y `deslizar.ts` (si un movimiento del dedo cambia de mes), los dos sin interfaz.
 - **`sesion/`:**
   - `Sesion.tsx`: entreno en directo, a posteriori y modo edición;
   - `HojaTests.tsx`: «Guardar tus tests en Marcas»;

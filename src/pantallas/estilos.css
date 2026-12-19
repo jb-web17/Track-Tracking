@@ -456,6 +456,14 @@ button:disabled {
   color: var(--suave);
 }
 
+/* De lado, cambia de mes (Inicio.tsx); hacia arriba y abajo sigue desplazando la página. */
+.calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  touch-action: pan-y pinch-zoom;
+}
+
 .calendario-fila {
   display: flex;
   align-items: center;
