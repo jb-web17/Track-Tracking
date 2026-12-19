@@ -20,7 +20,7 @@ export function ajustesPorDefecto(ahora: Instante): Ajustes {
   };
 }
 
-/** Lo que hay en el dispositivo la primera vez que se abre la app: ajustes y los 21 predefinidos. */
+/** Lo que hay en el dispositivo la primera vez que se abre la app: ajustes y los predefinidos. */
 export function datosIniciales(ahora: Instante): Datos {
   return {
     ajustes: ajustesPorDefecto(ahora),

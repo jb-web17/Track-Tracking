@@ -1,5 +1,6 @@
 // Catálogo predefinido (anexo A), secciones derivadas del tipo (4.2),
 // estados válidos por sección (6) y normalización de nombres.
+import { PREDEFINIDOS_GYM } from './catalogoGimnasio';
 import type { Ejercicio, Instante, SeccionId, TipoEjercicio } from './tipos';
 
 /** La sección se deduce del tipo; no se guarda (4.2). */
@@ -44,24 +45,8 @@ export function normalizarNombre(texto: string): string {
     .trim();
 }
 
-/** Lo fijo de cada predefinido. Sin `base_id`, es el principal de su familia (4.2). */
-type DatosPredefinido = Omit<Ejercicio, 'creado_en' | 'actualizado_en' | 'predefinido' | 'archivado' | 'base_id'> & { base_id?: string };
-
-const gym = (
-  id: string,
-  nombre: string,
-  rol: Ejercicio['rol'],
-  modalidad: Ejercicio['modalidad'],
-  descanso_s: number,
-): DatosPredefinido => ({
-  id,
-  nombre,
-  tipo: 'gym',
-  descanso_s,
-  rol,
-  modalidad,
-  ...(rol === 'transicion' ? {} : { rm_de_id: null }), // en transición no hay pesos ni %
-});
+/** Lo fijo de cada predefinido. Sin `base_id`, es la base de su familia (4.2). */
+type DatosPredefinido = Omit<Ejercicio, 'creado_en' | 'actualizado_en' | 'predefinido' | 'archivado' | 'base_id'> & { base_id?: string | null };
 
 const lanz = (
   id: string,
@@ -73,16 +58,10 @@ const lanz = (
   descanso_s: number,
 ): DatosPredefinido => ({ id, nombre, tipo: 'lanzamiento', descanso_s, pesos_g, peso_defecto_g, gesto_defecto, paso_g });
 
-/** Anexo A. Estos `id` son fijos: no se cambian ni se inventan otros. */
+/** Anexo A. Estos `id` son fijos: no se cambian ni se inventan otros. En gimnasio, su orden es el de la lista. */
 export const PREDEFINIDOS: readonly DatosPredefinido[] = [
   { id: 'pre:series-rodajes', nombre: 'Series y rodajes', tipo: 'carrera', descanso_s: 120 },
-  gym('pre:sentadilla', 'Sentadilla a 90°', 'principal', 'peso_libre', 180),
-  gym('pre:press-banca', 'Press banca', 'principal', 'peso_libre', 180),
-  gym('pre:peso-muerto', 'Peso muerto', 'principal', 'peso_libre', 180),
-  gym('pre:peso-muerto-rumano', 'Peso muerto rumano', 'complementario', 'peso_libre', 120),
-  gym('pre:remo-sentado', 'Remo sentado', 'complementario', 'maquina', 120),
-  gym('pre:dominadas', 'Dominadas', 'complementario', 'calistenia', 120),
-  gym('pre:saltos-cajon', 'Saltos al cajón', 'transicion', 'calistenia', 120),
+  ...PREDEFINIDOS_GYM,
   { id: 'pre:salto-longitud', nombre: 'Salto de longitud', tipo: 'salto_carrera', descanso_s: 180, apoyos_defecto: 12 },
   { id: 'pre:triple-salto', nombre: 'Triple salto', tipo: 'salto_carrera', descanso_s: 180, apoyos_defecto: 12 },
   { id: 'pre:pies-juntos', nombre: 'Pies juntos', tipo: 'salto_sin_carrera', descanso_s: 120, apoyos_defecto: 0 },
@@ -107,21 +86,27 @@ export function crearPredefinido(datos: DatosPredefinido, ahora: Instante): Ejer
   return e;
 }
 
-/** El ejercicio cuyo RM da los % de este (4.2): el de `rm_de_id` o, si es `null`, él mismo. */
-export function rmDe(e: Pick<Ejercicio, 'id' | 'rm_de_id'>): string {
-  return e.rm_de_id ?? e.id;
+/** Cómo se registra un ejercicio de gimnasio, aunque sea un predefinido que no está en la lista. */
+const tipoGymDe = (ejercicios: readonly Ejercicio[], id: string) => (ejercicios.find((e) => e.id === id) ?? PREDEFINIDOS.find((p) => p.id === id))?.tipo_gym;
+
+/**
+ * El ejercicio cuyo RM da los % de este (4.2): su base o, si no tiene o lleva
+ * `rm_propio`, él mismo. Una base de transición no tiene RM: tampoco cuenta.
+ */
+export function rmDe(e: Pick<Ejercicio, 'id' | 'base_id' | 'rm_propio'>, ejercicios: readonly Ejercicio[]): string {
+  return e.base_id !== null && e.rm_propio === false && tipoGymDe(ejercicios, e.base_id) === 'carga' ? e.base_id : e.id;
 }
 
 /** Si un ejercicio es de transición: solo lleva repeticiones, sin kg ni % (4.2). */
 export function esTransicion(ejercicios: readonly Ejercicio[], id: string): boolean {
-  return (ejercicios.find((e) => e.id === id)?.rol ?? PREDEFINIDOS.find((p) => p.id === id)?.rol) === 'transicion';
+  return tipoGymDe(ejercicios, id) === 'transicion';
 }
 
 /**
- * El principal de la familia a la que lleva `baseId`: sigue los `base_id` hasta
+ * La base de la familia a la que lleva `baseId`: sigue los `base_id` hasta
  * un ejercicio que no cuelga de ninguno. `null` si dan vueltas (A cuelga de B y B, de A).
  */
-export function principalDe(baseId: string, baseDe: (id: string) => string | null): string | null {
+export function baseDeFamilia(baseId: string, baseDe: (id: string) => string | null): string | null {
   const vistos = new Set<string>();
   let id = baseId;
   while (!vistos.has(id)) {

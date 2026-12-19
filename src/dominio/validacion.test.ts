@@ -133,7 +133,7 @@ describe('errores que la validación detecta', () => {
     }
     const mensaje = (errores: ErrorValidacion[], ruta: string) => errores.find((e) => e.ruta === ruta)?.mensaje;
 
-    it('una variante cuelga de un principal, también si es un predefinido que no viene en el archivo', () => {
+    it('una variante cuelga de una base, también si es un predefinido que no viene en el archivo', () => {
       expect(validarCopia(con({ base_id: 'pre:sentadilla' }).copia)).toEqual([]);
       expect(validarCopia(con({ base_id: 'pre:peso-muerto' }).copia)).toEqual([]);
     });
@@ -146,23 +146,18 @@ describe('errores que la validación detecta', () => {
       expect(rutas(validarCopia(copia))).toContain(`${ruta}.base_id`);
     });
 
-    it('el RM puede ser el suyo (null) o el de otro ejercicio de gimnasio que se mida', () => {
-      expect(validarCopia(con({ rm_de_id: null }).copia)).toEqual([]);
-      expect(validarCopia(con({ rm_de_id: 'pre:sentadilla' }).copia)).toEqual([]);
-      for (const id of ['usr:profunda', 'pre:saltos-cajon', 'pre:salto-longitud', 'usr:no-existe']) {
-        const { copia, ruta } = con({ rm_de_id: id });
-        expect(mensaje(validarCopia(copia), `${ruta}.rm_de_id`), id).toBe(es.validacion.debeSer(es.validacion.esperado.rmDeId, id));
-      }
-    });
-
-    it('si falta el campo, es un error; en transición, lo es que lo lleve', () => {
+    it('con carga lleva tipo_gym y rm_propio (sí o no); en transición, rm_propio sobra', () => {
+      for (const rm_propio of [true, false]) expect(validarCopia(con({ base_id: 'pre:sentadilla', rm_propio }).copia)).toEqual([]);
       const { copia, ruta } = con({});
-      delete copia.ejercicios.at(-1)!.rm_de_id;
-      expect(rutas(validarCopia(copia))).toEqual([`${ruta}.rm_de_id`]);
-      copia.ejercicios.at(-1)!.rol = 'transicion';
+      const e = copia.ejercicios.at(-1)!;
+      delete e.rm_propio;
+      expect(rutas(validarCopia(copia))).toEqual([`${ruta}.rm_propio`]);
+      e.tipo_gym = 'transicion';
       expect(validarCopia(copia)).toEqual([]);
-      copia.ejercicios.at(-1)!.rm_de_id = 'pre:sentadilla';
-      expect(mensaje(validarCopia(copia), `${ruta}.rm_de_id`)).toBe(es.validacion.transicionConRm);
+      e.rm_propio = false;
+      expect(mensaje(validarCopia(copia), `${ruta}.rm_propio`)).toBe(es.validacion.transicionConRm);
+      Object.assign(e, { tipo_gym: 'principal' });
+      expect(rutas(validarCopia(copia))).toContain(`${ruta}.tipo_gym`);
     });
 
     it('en la sesión va siempre resuelto, y es de gimnasio', () => {

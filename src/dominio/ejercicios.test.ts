@@ -7,7 +7,6 @@ import {
   cambiarNombre,
   crearEjercicio,
   elegirArtefacto,
-  elegirRol,
   elegirTipo,
   esPesoValido,
   FORMULARIO_VACIO,
@@ -57,20 +56,31 @@ describe('nombres que chocan con el catálogo', () => {
     expect(resumen('Salto a pies juntos')).toEqual(['igual', 'Pies juntos']);
   });
 
+  it('en gimnasio, «salto» sí distingue un ejercicio de otro', () => {
+    expect(resumen('Sentadilla con saltos')).toEqual(['igual', 'Sentadilla con salto']);
+    expect(resumen('Vertical')).toEqual(['parecido', 'Salto vertical']);
+  });
+
+  it('igual: en singular o en plural', () => {
+    expect(resumen('Zancadas')).toEqual(['igual', 'Zancada']);
+    expect(resumen('Dominada')).toEqual(['igual', 'Dominadas']);
+  });
+
   it('parecido: todas las palabras del más corto están en el otro', () => {
-    expect(resumen('Press banca inclinado')).toEqual(['parecido', 'Press banca']);
-    expect(resumen('Sentadilla')).toEqual(['parecido', 'Sentadilla a 90°']);
+    expect(resumen('Press banca con pausa')).toEqual(['parecido', 'Press banca']);
+    expect(resumen('Sentadilla')).toEqual(['parecido', 'Sentadilla a 90°']); // a igual distancia, la base antes que una variante
     expect(resumen('Longitud con plataforma 10 cm')).toEqual(['parecido', 'Salto de longitud']);
   });
 
   it('de varios parecidos, el más cercano', () => {
     expect(resumen('Peso muerto')).toEqual(['igual', 'Peso muerto']);
     expect(resumen('Peso muerto rumano con mancuernas')).toEqual(['parecido', 'Peso muerto rumano']); // no «Peso muerto»
+    expect(resumen('Press banca inclinado')).toEqual(['parecido', 'Press banca']); // y no «Press inclinado», que es variante
   });
 
   it('nada en común, o menos de 3 letras: sin aviso', () => {
-    expect(resumen('Zancadas')).toBeNull();
-    expect(resumen('Sentadilla búlgara')).toBeNull(); // comparten «sentadilla», pero no «90»
+    expect(resumen('Comba')).toBeNull();
+    expect(resumen('Sentadilla isométrica')).toBeNull(); // comparten «sentadilla», pero no «90»
     expect(resumen('pr')).toBeNull();
     expect(resumen('  ')).toBeNull();
   });
@@ -79,38 +89,28 @@ describe('nombres que chocan con el catálogo', () => {
     const ejercicios = catalogo();
     de(ejercicios, 'pre:press-banca').archivado = true;
     expect(resumen('press banca', ejercicios)).toEqual(['igual', 'Press banca']);
-    expect(resumen('Press banca inclinado', ejercicios)).toBeNull();
+    expect(resumen('Press banca con pausa', ejercicios)).toBeNull();
   });
 
   it('al partir de un ejercicio, no avisa de que se parece a ese: ya se sabe', () => {
     const ejercicios = catalogo();
     const banca = de(ejercicios, 'pre:press-banca');
-    expect(buscarParecido('Press banca inclinado', ejercicios, banca)).toBeNull();
+    expect(buscarParecido('Press banca con pausa', ejercicios, banca)).toBeNull();
     expect(buscarParecido('Press banca', ejercicios, banca)).toMatchObject({ grado: 'igual' }); // sin cambiar el nombre no se puede
     expect(buscarParecido('Sentadilla', ejercicios, banca)).toMatchObject({ grado: 'parecido' }); // con los demás, sí avisa
   });
 });
 
 describe('crear un ejercicio de cada tipo (4.2)', () => {
-  it('gimnasio: rol, modalidad y rm_de_id; complementario y 2:00 de partida', () => {
-    const e = crear(formulario('  Hip   thrust ', 'gym'));
-    expect(e).toEqual({ ...COMUN, nombre: 'Hip thrust', tipo: 'gym', descanso_s: 120, rol: 'complementario', modalidad: 'peso_libre', rm_de_id: null });
+  it('gimnasio: con carga, peso libre y 2:00 de partida', () => {
+    const e = crear(formulario('  Press   Svend ', 'gym'));
+    expect(e).toEqual({ ...COMUN, nombre: 'Press Svend', tipo: 'gym', descanso_s: 120, tipo_gym: 'carga', modalidad: 'peso_libre', rm_propio: false });
     expect(errores(e)).toEqual([]);
   });
 
-  it('gimnasio: el rol pone el descanso, 3:00, 2:00 y 2:00', () => {
-    const f = formulario('Hip thrust', 'gym');
-    expect(elegirRol(f, 'principal').descanso_s).toBe(180);
-    expect(elegirRol(elegirRol(f, 'principal'), 'complementario').descanso_s).toBe(120);
-    expect(elegirRol(f, 'transicion').descanso_s).toBe(120);
-  });
-
-  it('gimnasio: con el RM de otro ejercicio; en transición no se guarda', () => {
-    const f = { ...formulario('Hip thrust', 'gym'), rm_de_id: 'pre:sentadilla' };
-    expect(crear(f).rm_de_id).toBe('pre:sentadilla');
-    expect(errores(crear(f))).toEqual([]);
-    const transicion = crear(elegirRol(f, 'transicion'));
-    expect('rm_de_id' in transicion).toBe(false);
+  it('gimnasio: en transición no se guarda «% sobre el RM de»', () => {
+    const transicion = crear({ ...formulario('Comba', 'gym'), tipo_gym: 'transicion', rm_propio: true });
+    expect('rm_propio' in transicion).toBe(false);
     expect(errores(transicion)).toEqual([]);
   });
 
@@ -159,7 +159,7 @@ describe('crear un ejercicio de cada tipo (4.2)', () => {
   });
 
   it('al elegir otro tipo, los valores de partida son los del nuevo', () => {
-    const f = elegirTipo(elegirRol(formulario('Algo', 'gym'), 'principal'), 'pertiga');
+    const f = elegirTipo(formulario('Algo', 'gym'), 'pertiga');
     expect(f).toMatchObject({ tipo: 'pertiga', descanso_s: 240, apoyos_defecto: 14 });
     expect(elegirTipo(f, 'pertiga')).toBe(f); // tocar el mismo no cambia nada
   });
@@ -169,22 +169,26 @@ describe('partir de un ejercicio existente: familias de un solo nivel (4.2)', ()
   it('copia el tipo y los ajustes, y la variante cuelga de él', () => {
     const ejercicios = catalogo();
     const f = partirDe(de(ejercicios, 'pre:sentadilla'));
-    expect(f).toMatchObject({ nombre: 'Sentadilla a 90°', tipo: 'gym', rol: 'principal', modalidad: 'peso_libre', descanso_s: 180, rm_de_id: null });
-    const e = crear(cambiarNombre(f, 'Sentadilla profunda'));
-    expect(e.base_id).toBe('pre:sentadilla');
+    expect(f).toMatchObject({ nombre: 'Sentadilla a 90°', tipo: 'gym', tipo_gym: 'carga', modalidad: 'peso_libre', descanso_s: 180, rm_propio: false });
+    const e = crear(cambiarNombre(f, 'Sentadilla con pausa'));
+    expect(e).toMatchObject({ base_id: 'pre:sentadilla', rm_propio: false }); // sus % salen del RM de la base
     expect(errores(e)).toEqual([]);
   });
 
-  it('de una variante: copia también su rm_de_id, y cuelga del principal, no de ella', () => {
+  it('de una variante: copia también su rm_propio, y cuelga de la base, no de ella', () => {
     const ejercicios = catalogo();
-    const profunda: Ejercicio = { ...de(ejercicios, 'pre:peso-muerto-rumano'), id: 'usr:profunda', nombre: 'Sentadilla profunda', predefinido: false, base_id: 'pre:sentadilla', rm_de_id: 'pre:sentadilla' };
-    const conVariante = [...ejercicios, profunda];
-    expect(errores(profunda)).toEqual([]);
+    const copiar = (id: string, nombre: string) => crear(cambiarNombre(partirDe(de(ejercicios, id)), nombre));
+    expect(baseDe(de(ejercicios, 'pre:sentadilla-profunda'))).toBe('pre:sentadilla');
+    const profunda = copiar('pre:sentadilla-profunda', 'Sentadilla profunda con pausa');
+    expect(profunda).toMatchObject({ base_id: 'pre:sentadilla', rm_propio: false, modalidad: 'peso_libre' });
+    const multipower = copiar('pre:sentadilla-multipower', 'Sentadilla en multipower con pausa');
+    expect(multipower).toMatchObject({ base_id: 'pre:sentadilla', rm_propio: true, modalidad: 'maquina' });
+    for (const e of [profunda, multipower]) expect(errores(e)).toEqual([]);
+  });
 
-    const e = crear(cambiarNombre(partirDe(profunda), 'Sentadilla profunda con pausa'));
-    expect(baseDe(profunda)).toBe('pre:sentadilla');
-    expect(e).toMatchObject({ base_id: 'pre:sentadilla', rm_de_id: 'pre:sentadilla', rol: 'complementario' });
-    expect(errores(e, conVariante)).toEqual([]);
+  it('si se quita la copia deja de ser variante, y «Él mismo» ya no se guarda', () => {
+    const f = { ...partirDe(de(catalogo(), 'pre:sentadilla-multipower')), copiado_de: null };
+    expect(crear(cambiarNombre(f, 'Otra cosa'))).toMatchObject({ base_id: null, rm_propio: false });
   });
 
   it('si luego se le cambia el tipo, deja de ser variante', () => {
@@ -214,15 +218,15 @@ describe('lo que falta para poder crear', () => {
     const falta = (f: FormularioEjercicio) => loQueFalta(f, buscarParecido(f.nombre, ejercicios, f.copiado_de));
     expect(falta(FORMULARIO_VACIO)).toBe('nombre');
     expect(falta(cambiarNombre(FORMULARIO_VACIO, 'a'))).toBe('nombre');
-    expect(falta(cambiarNombre(FORMULARIO_VACIO, 'Zancadas'))).toBe('tipo');
+    expect(falta(cambiarNombre(FORMULARIO_VACIO, 'Comba'))).toBe('tipo');
     expect(falta(formulario('press banca', 'gym'))).toBe('igual');
-    expect(falta(formulario('Press banca inclinado', 'gym'))).toBe('parecido');
-    expect(falta({ ...formulario('Press banca inclinado', 'gym'), es_otro: true })).toBeNull(); // «Es otro, crear»
-    expect(falta(formulario('Zancadas', 'gym'))).toBeNull();
+    expect(falta(formulario('Press banca con pausa', 'gym'))).toBe('parecido');
+    expect(falta({ ...formulario('Press banca con pausa', 'gym'), es_otro: true })).toBeNull(); // «Es otro, crear»
+    expect(falta(formulario('Comba', 'gym'))).toBeNull();
   });
 
   it('cambiar el nombre vuelve a preguntar por los parecidos', () => {
-    const f = { ...formulario('Press banca inclinado', 'gym'), es_otro: true };
+    const f = { ...formulario('Press banca con pausa', 'gym'), es_otro: true };
     expect(cambiarNombre(f, 'Press banca declinado').es_otro).toBe(false);
   });
 });

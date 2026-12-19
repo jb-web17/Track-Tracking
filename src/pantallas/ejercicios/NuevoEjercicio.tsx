@@ -11,7 +11,6 @@ import {
   buscarParecido,
   cambiarNombre,
   elegirArtefacto,
-  elegirRol,
   elegirTipo,
   esPesoValido,
   loQueFalta,
@@ -24,7 +23,7 @@ import {
   type TipoCreable,
 } from '../../dominio/ejercicios';
 import { formatearDuracion, formatearEntero, formatearPesoArtefacto, leerPesoArtefacto } from '../../dominio/formato';
-import { GESTOS, MODALIDADES, ROLES, SECCIONES, TIPOS_EJERCICIO, type Ejercicio } from '../../dominio/tipos';
+import { GESTOS, MODALIDADES, SECCIONES, TIPOS_EJERCICIO, TIPOS_GYM, type Ejercicio } from '../../dominio/tipos';
 import { Contador, useHojas } from '../comunes';
 import { ElegirEjercicio } from './ElegirEjercicio';
 
@@ -52,15 +51,16 @@ interface Props {
 
 export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error, alVolver, alUsar, alCrear }: Props) {
   const t = es.nuevoEjercicio;
-  const hojas = useHojas<'copiar' | 'rm'>();
+  const hojas = useHojas<'copiar'>();
   const parecido = useMemo(() => buscarParecido(f.nombre, ejercicios, f.copiado_de), [f.nombre, f.copiado_de, ejercicios]);
   const falta = loQueFalta(f, parecido);
-  const nombreDe = (id: string | null) => ejercicios.find((e) => e.id === id)?.nombre;
   const deGimnasio = f.tipo === null || f.tipo === 'gym';
-  const transicion = f.rol === 'transicion';
+  const transicion = f.tipo_gym === 'transicion';
+  /** La base de la que colgará, si se ha partido de otro ejercicio. */
+  const base = ejercicios.find((e) => e.id === baseDe(f.copiado_de));
 
-  /** «Copiado de Sentadilla profunda · variante de Sentadilla a 90°»: el principal solo se dice si es otro. */
-  const suPrincipal = f.copiado_de && baseDe(f.copiado_de) !== f.copiado_de.id ? nombreDe(baseDe(f.copiado_de)) : undefined;
+  /** «Copiado de Sentadilla profunda · variante de Sentadilla a 90°»: la base solo se dice si es otra. */
+  const otraBase = base && base.id !== f.copiado_de?.id ? base.nombre : undefined;
 
   return (
     <>
@@ -84,7 +84,7 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
               <div class="copiado-de">
                 <span>
                   {t.copiar.copiadoDe} <strong>{f.copiado_de.nombre}</strong>
-                  {suPrincipal && ` · ${t.copiar.varianteDe(suPrincipal)}`}
+                  {otraBase && ` · ${t.copiar.varianteDe(otraBase)}`}
                 </span>
                 <button aria-label={t.copiar.quitar} onClick={() => alCambiar((x) => ({ ...x, copiado_de: null }))}>
                   ✕
@@ -159,24 +159,25 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
           {f.tipo === 'gym' && (
             <>
               <div class="campo">
-                <span class="campo-nombre">{t.rol}</span>
-                <Opciones valores={ROLES} textos={es.roles} valor={f.rol} alElegir={(rol) => alCambiar((x) => elegirRol(x, rol))} />
-                <span class="campo-ayuda">{t.rolNota[f.rol]}</span>
+                <span class="campo-nombre">{t.tipoGym}</span>
+                <Opciones valores={TIPOS_GYM} textos={es.tiposGym} valor={f.tipo_gym} alElegir={(tipo_gym) => alCambiar((x) => ({ ...x, tipo_gym }))} />
+                <span class="campo-ayuda">{t.tipoGymNota[f.tipo_gym]}</span>
               </div>
               <div class="campo">
                 <span class="campo-nombre">{t.modalidad}</span>
                 <Opciones valores={MODALIDADES} textos={es.modalidades} valor={f.modalidad} alElegir={(modalidad) => alCambiar((x) => ({ ...x, modalidad }))} />
               </div>
-              {!transicion && (
+              {/* Solo en una variante. Una base de transición no tiene RM: no hay nada que elegir. */}
+              {!transicion && base?.tipo_gym === 'carga' && (
                 <div class="campo">
                   <span class="campo-nombre">{t.rmDe}</span>
-                  <button class="campo-titulo" onClick={() => hojas.abrir('rm')}>
-                    <span>{nombreDe(f.rm_de_id) ?? t.elMismo}</span>
-                    <span class="campo-flecha" aria-hidden="true">
-                      ›
-                    </span>
-                  </button>
-                  <span class="campo-ayuda">{t.rmDeNota}</span>
+                  <Opciones
+                    valores={['base', 'propio']}
+                    textos={t.rmDeOpciones}
+                    valor={f.rm_propio ? 'propio' : 'base'}
+                    alElegir={(v) => alCambiar((x) => ({ ...x, rm_propio: v === 'propio' }))}
+                  />
+                  <span class="campo-ayuda">{f.rm_propio ? t.rmDeNota.propio : t.rmDeNota.base(base.nombre)}</span>
                 </div>
               )}
             </>
@@ -210,26 +211,8 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
           titulo={t.copiar.titulo}
           sub={t.copiar.sub}
           ejercicios={ejercicios.filter((e) => e.tipo !== 'carrera')}
-          nombreDe={nombreDe}
           alElegir={(e) => {
-            if (e) alCambiar(() => partirDe(e));
-            hojas.cerrar();
-          }}
-          alCerrar={hojas.cerrar}
-        />
-      )}
-
-      {hojas.hoja === 'rm' && (
-        <ElegirEjercicio
-          titulo={t.hojaRm.titulo}
-          sub={t.hojaRm.sub}
-          ejercicios={ejercicios.filter((e) => e.tipo === 'gym' && e.rol !== 'transicion')}
-          // Sin «% de…»: aquí se elige el RM de cada uno, y el ajuste de ese otro no cuenta (no hay cadenas, 4.2).
-          nombreDe={() => undefined}
-          elegido={f.rm_de_id}
-          primera={{ nombre: t.elMismo, nota: t.elMismoNota }}
-          alElegir={(e) => {
-            alCambiar((x) => ({ ...x, rm_de_id: e?.id ?? null }));
+            alCambiar(() => partirDe(e));
             hojas.cerrar();
           }}
           alCerrar={hojas.cerrar}

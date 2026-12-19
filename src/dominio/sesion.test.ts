@@ -42,7 +42,7 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
   const de = (id: string) => catalogo.find((e) => e.id === id)!;
 
   it('crea la sección la primera vez y copia el nombre, el descanso y el rm_de_id ya resuelto', () => {
-    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [de('pre:sentadilla'), de('pre:saltos-cajon')]);
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [de('pre:sentadilla'), de('pre:saltos-cajon')], catalogo);
     expect(s.secciones).toEqual([
       {
         tipo: 'gym',
@@ -56,34 +56,35 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
     expect(validarDatos({ ...datosIniciales(0), sesiones: [s] })).toEqual([]);
   });
 
-  it('con el RM de otro ejercicio, se guarda el suyo; cambiar el catálogo después no altera el entreno', () => {
-    const rumano = { ...de('pre:peso-muerto-rumano'), rm_de_id: 'pre:peso-muerto' };
-    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [rumano]);
-    rumano.rm_de_id = 'pre:sentadilla';
+  it('una variante guarda el RM de su base; cambiar el catálogo después no altera el entreno', () => {
+    const rumano = { ...de('pre:peso-muerto-rumano') };
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-19'), [rumano], catalogo);
+    rumano.rm_propio = true;
     rumano.nombre = 'Otro nombre';
     const sec = s.secciones[0]!;
     expect(sec.ejercicios[0]).toMatchObject({ nombre: 'Peso muerto rumano', rm_de_id: 'pre:peso-muerto' });
+    expect(anadirEjercicios(crearBorrador('ses_otra', 0, '2026-12-19'), [rumano], catalogo).secciones[0]!.ejercicios[0]).toMatchObject({ rm_de_id: 'pre:peso-muerto-rumano' });
   });
 
   it('una sección nueva va al final; si ya existe, el ejercicio va detrás de los que hay', () => {
     const velocidad = cargarEjemplo().sesiones[0]!; // solo carrera
-    expect(anadirEjercicios(velocidad, [de('pre:press-banca')]).secciones.map((x) => x.tipo)).toEqual(['carrera', 'gym']);
+    expect(anadirEjercicios(velocidad, [de('pre:press-banca')], catalogo).secciones.map((x) => x.tipo)).toEqual(['carrera', 'gym']);
 
     const pierna = borradorDel1Dic();
-    const s = anadirEjercicios(pierna, [de('pre:press-banca')]);
+    const s = anadirEjercicios(pierna, [de('pre:press-banca')], catalogo);
     expect(s.secciones.map((x) => x.tipo)).toEqual(['gym', 'horiz', 'vert']);
     expect(s.secciones[0]!.ejercicios.map((e) => e.nombre)).toEqual(['Sentadilla', 'Peso muerto rumano', 'Press banca']);
     expect(pierna.secciones[0]!.ejercicios).toHaveLength(2); // el de antes no cambia
   });
 
   it('el mismo ejercicio puede salir dos veces', () => {
-    const s = anadirEjercicios(borradorDel1Dic(), [de('pre:sentadilla')]);
+    const s = anadirEjercicios(borradorDel1Dic(), [de('pre:sentadilla')], catalogo);
     expect(s.secciones[0]!.ejercicios.map((e) => e.ejercicio_id)).toEqual(['pre:sentadilla', 'pre:peso-muerto-rumano', 'pre:sentadilla']);
   });
 
   it('de momento, solo los de gimnasio: con los demás, el entreno se queda igual', () => {
     const s = borradorDel1Dic();
-    expect(anadirEjercicios(s, [de('pre:salto-longitud'), de('pre:disco')])).toBe(s);
+    expect(anadirEjercicios(s, [de('pre:salto-longitud'), de('pre:disco')], catalogo)).toBe(s);
   });
 });
 
@@ -178,9 +179,9 @@ describe('cambiar la hora y la duración de un entreno guardado (4.4.1)', () => 
 });
 
 describe('datos de una instalación nueva', () => {
-  it('son válidos y traen los 21 predefinidos', () => {
+  it('son válidos y traen los 121 predefinidos', () => {
     const d = datosIniciales(1800000000000);
-    expect(d.ejercicios).toHaveLength(21);
+    expect(d.ejercicios).toHaveLength(121);
     expect(validarDatos(d)).toEqual([]);
   });
 });

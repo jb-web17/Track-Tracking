@@ -86,26 +86,27 @@ Todas llevan además `id`, `creado_en` y `actualizado_en`.
 | `nombre` | texto | Único sin tener en cuenta mayúsculas, acentos ni signos. |
 | `tipo` | enumerado | `gym`, `carrera`, `salto_carrera`, `salto_sin_carrera`, `multisaltos`, `salto_altura`, `pertiga`, `lanzamiento`. |
 | `seccion` | enumerado | **Derivado** del tipo, no se guarda: `gym→gym`, `carrera→carrera`, `salto_carrera/salto_sin_carrera/multisaltos→horiz`, `salto_altura/pertiga→vert`, `lanzamiento→lanz`. |
-| `descanso_s` | entero | Descanso sugerido. De partida, en gimnasio: principal `180`; complementario y transición `120`, también en las variantes. |
+| `descanso_s` | entero | Descanso sugerido. En gimnasio, el de cada predefinido está en el anexo A: `180` en los multiarticulares con barra y `120` en los demás. Al crear uno, `120` de partida. |
 | `predefinido` | booleano | `true` si viene con la app. Los predefinidos no se borran, se archivan. |
 | `archivado` | booleano | Oculto en la lista, pero el historial lo conserva. |
-| `base_id` | id o `null` | Si es una variante («Salto de longitud con plataforma 10 cm»), el `id` del **principal de su familia**. **Cada variante es un ejercicio distinto**, con sus propios PR. |
+| `base_id` | id o `null` | Si es una variante («Salto de longitud con plataforma 10 cm»), el `id` de la **base de su familia**. **Cada variante es un ejercicio distinto**, con sus propios PR. |
 
 Campos según el tipo:
 
-- **`gym`:** `rol` (`principal`, `complementario`, `transicion`), `modalidad` (`peso_libre`, `maquina`, `calistenia`) y `rm_de_id` (abajo). Los de transición no se miden: se registran, pero sin peso, sin PR y sin `rm_de_id`.
+- **`gym`:** `tipo_gym` (`carga`, `transicion`), `modalidad` (`peso_libre`, `maquina`, `calistenia`) y `rm_propio` (abajo). En pantalla, `tipo_gym` se llama «Con carga o transición»; en los datos no puede llamarse `tipo`, porque ese campo ya dice si es de gimnasio, carrera… Los de transición no se miden: se registran, pero sin peso, sin PR y sin `rm_propio`. El catálogo no dice qué ejercicio es principal: eso se decide en cada entreno.
 - **`carrera`:** hay **un único** ejercicio, «Series y rodajes» (`pre:series-rodajes`). La distancia no es un ejercicio: es un dato de cada serie.
 - **`salto_carrera`, `salto_sin_carrera`, `multisaltos`:** `apoyos_defecto` (entero).
 - **`salto_altura`, `pertiga`:** `apoyos_defecto`, `altura_inicial_cm`, `paso_cm` (5 en altura, 10 en pértiga). Al crear uno, la altura inicial es 170 en altura y 340 en pértiga.
 - **`lanzamiento`:** `pesos_g` (lista de pesos que ofrece, incluidos los que añade el usuario), `peso_defecto_g`, `gesto_defecto`, `paso_g`. Al crear uno, el paso es el del artefacto elegido (peso, disco y martillo, 250; jabalina, 50; balón, 500) o, si no es ninguno, 250.
 
-**Familias, de un solo nivel.** Una familia es un principal (`base_id: null`) y sus variantes. `base_id` solo puede apuntar a un principal: una variante nunca cuelga de otra variante. «Partir de un ejercicio existente» copia sus datos, también `rm_de_id`, y cuelga el nuevo del principal de esa familia. Ejemplo: si partes de «Sentadilla profunda», que es variante de «Sentadilla a 90°», la nueva también cuelga de «Sentadilla a 90°». Si al crearlo le cambias el tipo, deja de ser variante (`base_id: null`).
+**Familias, de un solo nivel.** Una familia es una base (`base_id: null`) y sus variantes. `base_id` solo puede apuntar a una base: una variante nunca cuelga de otra variante. «Partir de un ejercicio existente» copia sus datos, también `rm_propio`, y cuelga el nuevo de la base de esa familia. Ejemplo: si partes de «Sentadilla profunda», que es variante de «Sentadilla a 90°», la nueva también cuelga de «Sentadilla a 90°». Si al crearlo le cambias el tipo, deja de ser variante (`base_id: null`).
 
-**`rm_de_id` («% sobre el RM de»).** De qué ejercicio sale el RM para los %. Solo en `gym`, y no en transición.
+**`rm_propio` («% sobre el RM de»).** Booleano. De qué ejercicio sale el RM para los %. Solo en `gym` con `tipo_gym: "carga"`.
 
-- `null` = de él mismo. Si no, el `id` de otro ejercicio de gimnasio que no sea de transición. Nunca su propio `id`: para eso está `null`.
-- Ejemplo: sentadilla profunda al 60 % del RM de la sentadilla a 90°.
-- El RM sale de las referencias del ejercicio apuntado. **No hay cadenas:** el `rm_de_id` de ese otro no influye.
+- `false` (de partida): del RM de su **base**. Ejemplo: sentadilla profunda al 60 % del RM de la sentadilla a 90°.
+- `true`: del suyo. Ejemplo: la sentadilla en multipower, porque en una máquina los kg no se parecen.
+- Un ejercicio sin `base_id` va siempre sobre sí mismo: el campo no se usa y se guarda `false`. Tampoco se usa si la base es de transición, que no tiene RM.
+- No hay cadenas: una base no cuelga de nadie.
 - El PR sigue siendo de cada ejercicio (sección 7).
 
 ### 4.3 Ciclo y SemanaCarga
@@ -155,7 +156,7 @@ El temporizador de descanso es **de la sesión**, no de cada pantalla. Es estado
 
 Campos comunes: `ejercicio_id`, `nombre` (copia), `descanso_s`, `series` (o `bloques` en carrera). Campos propios en la sección 5.
 
-**`rm_de_id` en gimnasio.** Al añadir el ejercicio al entreno se copia el del catálogo **ya resuelto**: si allí es `null`, aquí va su propio `ejercicio_id`. Nunca es `null`, tampoco en transición (donde no se usa). De ese ejercicio salen el peso planeado (5.1), la intensidad media (sección 8) y todo lo que Gimnasio enseña con %. Así, cambiar el ajuste en el catálogo después no altera los entrenos ya hechos.
+**`rm_de_id` en gimnasio.** Al añadir el ejercicio al entreno se guarda **ya resuelto** de qué ejercicio sale el RM: el `base_id` si sus % van sobre su base (`rm_propio: false`, 4.2) y, si no, su propio `ejercicio_id`. Nunca es `null`, tampoco en transición (donde no se usa). De ese ejercicio salen el peso planeado (5.1), la intensidad media (sección 8) y todo lo que Gimnasio enseña con %. Así, cambiar el ajuste en el catálogo después no altera los entrenos ya hechos.
 
 Un mismo ejercicio puede aparecer dos veces en una sección (Salto de longitud con 12 apoyos y luego con 8): son dos `EjercicioEnSesion` con el mismo `ejercicio_id`.
 
@@ -430,8 +431,8 @@ En gimnasio, saltos y lanzamientos, cada serie enseña lo que hiciste en la **se
 
    **Choques al fusionar.** Dos registros con `id` distinto pueden chocar con una regla de unicidad (sección 12). La fusión los resuelve en vez de rechazar el archivo, y gana el de `actualizado_en` más reciente (con empate, el que ya estaba en el dispositivo):
    - **Dos `SemanaCarga` con el mismo `fecha_inicio`:** se queda una. Las sesiones no cambian, porque su semana se deduce de la fecha.
-   - **Dos ejercicios con el mismo nombre** (sin tener en cuenta mayúsculas, acentos ni signos): se queda uno, y todo lo que apuntaba al descartado pasa al que queda: el `ejercicio_id` de las sesiones, la `clave` de las referencias (entera en gimnasio; su primera parte en saltos y lanzamientos), el `base_id` de sus variantes y los `rm_de_id`, tanto del catálogo como de las sesiones. El `nombre` copiado dentro de las sesiones no cambia (principio 7). Si uno de los dos es predefinido, se queda siempre el predefinido, porque su `id` es fijo (principio 9).
-     - Después se arreglan los vínculos que ya no valgan: una variante que quede colgando de otra variante pasa al principal de la familia, y un `rm_de_id` que quede apuntando a su propio ejercicio vuelve a `null`.
+   - **Dos ejercicios con el mismo nombre** (sin tener en cuenta mayúsculas, acentos ni signos): se queda uno, y todo lo que apuntaba al descartado pasa al que queda: el `ejercicio_id` de las sesiones, la `clave` de las referencias (entera en gimnasio; su primera parte en saltos y lanzamientos), el `base_id` de sus variantes y los `rm_de_id` de las sesiones. El `nombre` copiado dentro de las sesiones no cambia (principio 7). Si uno de los dos es predefinido, se queda siempre el predefinido, porque su `id` es fijo (principio 9).
+     - Después se aplanan las familias: una variante que quede colgando de otra variante pasa a la base.
      - **Si no son del mismo tipo no se juntan**, porque las series de uno no valen para el otro (en gimnasio, tampoco uno con peso y uno de transición). Se quedan los dos, y el que habría perdido cambia de nombre: «Comba» pasa a «Comba (2)». La app lo dice en el informe.
    - **Dos borradores:** se queda el más reciente y el otro se descarta.
 
@@ -516,7 +517,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 - Una `Referencia` no tiene campo `ejercicio_id`: el ejercicio va dentro de su `clave`. En una referencia de **gimnasio**, la `clave` es un `ejercicio_id` que debe existir en el catálogo. En saltos y lanzamientos, la primera parte de la clave (`ejercicio_id|…`) también debe existir. `serie_id` es `null` o apunta a una serie que existe.
 - `SemanaCarga.fecha_inicio` es lunes y no se repite.
 - `base_id` es `null` o el `id` de otro ejercicio que tenga `base_id: null` (4.2).
-- `rm_de_id` en el catálogo (obligatorio en los de gimnasio que no son de transición) es `null` o el `id` de otro ejercicio de gimnasio que no sea de transición. En una sesión es un `id` de gimnasio, nunca `null` (4.5).
+- `rm_propio` es obligatorio en los de gimnasio con carga y no puede estar en los de transición (4.2). El `rm_de_id` de una sesión es un `id` de gimnasio, nunca `null` (4.5).
 
 ---
 
@@ -532,14 +533,18 @@ Reglas para que sea cómodo en una hoja de cálculo:
 **De la 1 a la 2:**
 
 - Quita `patron` y `zona` de los ejercicios.
-- Pone `rm_de_id: null` en los de gimnasio que no son de transición.
+- Cambia `rol` por `tipo_gym`: `transicion` sigue igual; `principal` y `complementario` pasan a `carga`.
+- Pone `rm_propio` en los de gimnasio con carga: `true` en los creados por el usuario que ya tienen `base_id` (hasta ahora calculaban sobre sí mismos) y `false` en los demás.
+- Pone `base_id: "pre:peso-muerto"` en `pre:peso-muerto-rumano`.
 - Pone `rm_de_id` (su propio `ejercicio_id`) en los ejercicios de gimnasio de todas las sesiones, también en el borrador.
-- Deja las familias en un solo nivel: una variante de una variante pasa a colgar del principal.
-- Cambia el descanso de `pre:dominadas` y `pre:remo-sentado` (de 90 a 120) y de `pre:saltos-cajon` (de 60 a 120), solo si siguen con el valor antiguo.
+- Deja las familias en un solo nivel: una variante de una variante pasa a colgar de la base.
+- Cambia el descanso de `pre:peso-muerto-rumano` (de 120 a 180), de `pre:dominadas` y `pre:remo-sentado` (de 90 a 120) y de `pre:saltos-cajon` (de 60 a 120), solo si siguen con el valor antiguo.
 - Renombra `pre:sentadilla` a «Sentadilla a 90°», solo si se sigue llamando «Sentadilla» y ningún otro ejercicio se llama así.
 - Quita `objetivos_distancia_cs` de los ajustes. Sus valores (60 m en 7,50 s, 150 m en 20,00 s y 200 m en 27,00 s) eran ejemplos del boceto y ninguna pantalla dejaba cambiarlos.
 
 Las series de carrera no cambian: un `objetivo_cs: null`, que antes quería decir «calcúlalo», ahora es «sin objetivo».
+
+El esquema 2 tuvo un borrador, nunca publicado, con `rol` y `rm_de_id` en el catálogo. Si la app encuentra datos así, les pasa esta misma migración; las sesiones conservan su `rm_de_id`.
 
 ---
 
@@ -567,12 +572,12 @@ El boceto usa nombres cortos y distintos en cada pantalla. Al leerlo como refere
 | saltos `ap`, `d`, `cl`, `note`, `test` | `apoyos`, `distancia_cm`, `clavos`, `nota`, `es_test` |
 | vertical `h`, `ag`, `pole` | `altura_cm`, `agarre`, `pertiga` |
 | lanzamientos `w`, `g` (`'c'`/`'p'`), `d` | `peso_g`, `gesto` (`completo`/`parado`), `distancia_cm` |
-| gimnasio `p`, `m`, `v`, `reps`, `kg`, `rpe`, `role`, `rest` | `reps_plan`, `modo_plan`, `valor_plan`, `reps`, `kg`, `rpe`, `rol`, `descanso_s` |
+| gimnasio `p`, `m`, `v`, `reps`, `kg`, `rpe`, `role`, `rest` | `reps_plan`, `modo_plan`, `valor_plan`, `reps`, `kg`, `rpe`, `descanso_s`. `role` ya no existe: `tipo_gym`, en el catálogo |
 | gimnasio `pr`, `prev`, `weekPrev` | Se calculan: el RM vigente del ejercicio de `rm_de_id`, la columna «anterior» y el tipo de la semana anterior (sección 9) |
-| ejercicio `name`, `rest`, `rol`, `modal`, `ap` | `nombre`, `descanso_s`, `rol`, `modalidad`, `apoyos_defecto` |
+| ejercicio `name`, `rest`, `rol`, `modal`, `ap` | `nombre`, `descanso_s`, `tipo_gym` (solo `carga` o `transicion`), `modalidad`, `apoyos_defecto` |
 | ejercicio `type` (`run`, `carrera`, `sin`, `multi`, `altura`; los demás, igual) | `tipo` (`carrera`, `salto_carrera`, `salto_sin_carrera`, `multisaltos`, `salto_altura`) |
 | ejercicio `ws`, `w`, `g` (`'c'`/`'p'`) | `pesos_g`, `peso_defecto_g`, `gesto_defecto` (`completo`/`parado`) |
-| ejercicio `dupOf` (un nombre) | `base_id` (el `id` del principal de la familia) |
+| ejercicio `dupOf` (un nombre) | `base_id` (el `id` de la base de la familia) |
 | ejercicio `mine` | `predefinido: false` |
 | ejercicio `patron`, `zona` | No existen desde la versión 2 |
 | `dReps`, `dKg`, `dD` | No se guardan (borrador de edición en pantalla) |
@@ -607,7 +612,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 
 11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
 12. **Lista, crear ejercicio y Gimnasio: cerrada** por el usuario el 2026-12-19. Como el boceto, y además:
-    - **Lista:** buscador y filtros por sección ya en la v1, sin filtros de tren superior o inferior. La de gimnasio va por familias desplegables, y el buscador encuentra las variantes aunque su familia esté cerrada.
+    - **Lista:** buscador y filtros por sección ya en la v1, sin filtros de tren superior o inferior. La de gimnasio va por familias desplegables, y el buscador encuentra las variantes aunque su familia esté cerrada. Los predefinidos van en el orden del anexo A y los propios, detrás y por nombre.
     - **Añadir:** de momento, solo ejercicios de gimnasio (crear, de cualquier tipo). Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
@@ -650,23 +655,17 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 1 | 2026-12-15 | Decisión 15: repositorio público y dirección de GitHub de momento; objetivo a largo plazo, Google Play como TWA (Bubblewrap), con dominio propio antes de compartir la app (pendiente). Sección 14: red social con servidor y cuentas, como idea para v2 o posterior, sin efecto en la v1. No cambia los datos: no sube `version_esquema`. |
 | **2** | 2026-12-19 | **Sube `version_esquema` a 2.** Ejercicio de gimnasio sin `patron` ni `zona` y con `rm_de_id` («% sobre el RM de»), que se copia ya resuelto en cada entreno: de él salen el peso planeado y la intensidad media; el PR sigue siendo de cada ejercicio (4.2, 4.5, 5.1, 7 y 8). Familias de un solo nivel (4.2). La fusión reasigna los `rm_de_id`, arregla los vínculos y no junta ejercicios de distinto tipo (11.2). Descansos de partida de 3:00 y 2:00, y «Sentadilla a 90°» (anexo A). Mancuernas: `kg` es el peso de cada una (5.1). Migración 1 → 2 (13). Sin cambio de datos: el usuario marca cada test en gimnasio (4.4) y elige real o estimada al terminar (4.6); competición en dos pasos (4.7); buscador, filtros y familias en la v1 (14); decisión 12 cerrada (16). |
 | 2 | 2026-12-19 | Respuestas del usuario a las propuestas de Marcas y Carrera. **Escrito antes de construir: el código aún no lo cumple** (`ESTADO.md`). Una marca escrita a mano cuenta en todos los entrenos de su día, también en el que está en curso, y la de un test, desde el siguiente; cuál manda si hay varias del mismo día; las que pierden su serie quedan sueltas y no pasan a ser «a mano»; qué se corrige en Marcas (4.6 y 7). La intensidad de carrera es una sensación: fuera la fórmula del objetivo, que pone el usuario, y colores en los dos sentidos (5.2). Diferencia con la mejor marca (8). Fuera `ajustes.objetivos_distancia_cs` (4.1), dentro de la migración 1 → 2, que sigue abierta: no sube `version_esquema`. Decisión 16 (16). |
+| 2 | 2026-12-19 | Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, en el orden de la lista (anexo A). `rol` pasa a `tipo_gym` (`carga` o `transicion`) y, en el catálogo, `rm_de_id` pasa a `rm_propio`: los % salen de la base salvo que se diga lo contrario (4.2). La sesión sigue guardando `rm_de_id` resuelto (4.5). El peso muerto rumano cuelga del peso muerto y descansa 3:00. Dentro de la migración 1 → 2 (13): no sube `version_esquema`. |
 
 ---
 
 ## Anexo A · Catálogo predefinido
 
-Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inventes otros para estos ejercicios. Los pesos y valores son sugerencias editables. Todos tienen `base_id: null` y, los de gimnasio que no son de transición, `rm_de_id: null`.
+Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inventes otros para estos ejercicios. Los pesos y valores son sugerencias editables. Los de esta primera tabla tienen `base_id: null`.
 
 | id | nombre | tipo | datos propios | descanso_s |
 |---|---|---|---|---|
 | `pre:series-rodajes` | Series y rodajes | `carrera` | — | 120 |
-| `pre:sentadilla` | Sentadilla a 90° | `gym` | principal · peso_libre | 180 |
-| `pre:press-banca` | Press banca | `gym` | principal · peso_libre | 180 |
-| `pre:peso-muerto` | Peso muerto | `gym` | principal · peso_libre | 180 |
-| `pre:peso-muerto-rumano` | Peso muerto rumano | `gym` | complementario · peso_libre | 120 |
-| `pre:remo-sentado` | Remo sentado | `gym` | complementario · maquina | 120 |
-| `pre:dominadas` | Dominadas | `gym` | complementario · calistenia | 120 |
-| `pre:saltos-cajon` | Saltos al cajón | `gym` | transicion · calistenia | 120 |
 | `pre:salto-longitud` | Salto de longitud | `salto_carrera` | apoyos 12 | 180 |
 | `pre:triple-salto` | Triple salto | `salto_carrera` | apoyos 12 | 180 |
 | `pre:pies-juntos` | Pies juntos | `salto_sin_carrera` | apoyos 0 | 120 |
@@ -680,5 +679,154 @@ Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inven
 | `pre:martillo` | Martillo | `lanzamiento` | pesos 4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
 | `pre:jabalina` | Jabalina | `lanzamiento` | pesos 600/700/800 · defecto 700 · completo · paso 50 | 120 |
 | `pre:balon-medicinal-atras` | Balón medicinal (atrás) | `lanzamiento` | pesos 3000/4000/5000/6000 · defecto 4000 · parado · paso 500 | 90 |
+
+### Gimnasio: 107 ejercicios en 49 familias
+
+- **El orden de las filas es el de la lista** en la app. Los bloques (Tren inferior, Olímpicos…) no son un dato.
+- **Sin `base_id`** («—»), es la base de su familia. Las variantes (↳) van detrás de su base.
+- **% sobre el RM de:** «su base» es `rm_propio: false`; «él mismo», `rm_propio: true` en una variante y `false` en una base, donde el campo no se usa (4.2); «—», transición, sin el campo.
+- **Gomas:** `kg = 0`, sin RM.
+
+#### Tren inferior (30 ejercicios, 11 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:sentadilla` | Sentadilla a 90° | — | carga | peso_libre | él mismo | 180 |
+| `pre:sentadilla-profunda` | ↳ Sentadilla profunda | `pre:sentadilla` | carga | peso_libre | su base | 180 |
+| `pre:media-sentadilla` | ↳ Media sentadilla | `pre:sentadilla` | carga | peso_libre | su base | 180 |
+| `pre:sentadilla-frontal` | ↳ Sentadilla frontal | `pre:sentadilla` | carga | peso_libre | su base | 180 |
+| `pre:sentadilla-salto` | ↳ Sentadilla con salto | `pre:sentadilla` | carga | peso_libre | su base | 180 |
+| `pre:sentadilla-multipower` | ↳ Sentadilla en multipower | `pre:sentadilla` | carga | maquina | él mismo | 120 |
+| `pre:sentadilla-unipodal` | ↳ Sentadilla unipodal (con barra) | `pre:sentadilla` | carga | peso_libre | su base | 180 |
+| `pre:peso-muerto` | Peso muerto | — | carga | peso_libre | él mismo | 180 |
+| `pre:peso-muerto-rumano` | ↳ Peso muerto rumano | `pre:peso-muerto` | carga | peso_libre | su base | 180 |
+| `pre:peso-muerto-sumo` | ↳ Peso muerto sumo | `pre:peso-muerto` | carga | peso_libre | su base | 180 |
+| `pre:peso-muerto-hexagonal` | ↳ Peso muerto con barra hexagonal | `pre:peso-muerto` | carga | peso_libre | su base | 180 |
+| `pre:buenos-dias` | ↳ Buenos días | `pre:peso-muerto` | carga | peso_libre | su base | 180 |
+| `pre:hip-thrust` | Hip thrust | — | carga | peso_libre | él mismo | 180 |
+| `pre:hip-thrust-una-pierna` | ↳ Hip thrust a una pierna | `pre:hip-thrust` | carga | peso_libre | su base | 180 |
+| `pre:puente-gluteo` | ↳ Puente de glúteo | `pre:hip-thrust` | carga | peso_libre | su base | 180 |
+| `pre:curl-femoral` | Curl femoral tumbado | — | carga | maquina | él mismo | 120 |
+| `pre:curl-femoral-sentado` | ↳ Curl femoral sentado | `pre:curl-femoral` | carga | maquina | él mismo | 120 |
+| `pre:curl-femoral-pie` | ↳ Curl femoral de pie | `pre:curl-femoral` | carga | maquina | él mismo | 120 |
+| `pre:curl-nordico` | Curl nórdico | — | carga | calistenia | él mismo | 120 |
+| `pre:ghr` | ↳ Elevación glúteo-isquio (GHR) | `pre:curl-nordico` | carga | calistenia | su base | 120 |
+| `pre:extension-cuadriceps` | Extensión de cuádriceps | — | carga | maquina | él mismo | 120 |
+| `pre:prensa` | Prensa de piernas | — | carga | maquina | él mismo | 120 |
+| `pre:sentadilla-hack` | ↳ Sentadilla hack (hack squat) | `pre:prensa` | carga | maquina | él mismo | 120 |
+| `pre:talones-pie` | Elevación de talones de pie | — | carga | maquina | él mismo | 120 |
+| `pre:talones-sentado` | ↳ Elevación de talones sentado (máquina de sóleo) | `pre:talones-pie` | carga | maquina | él mismo | 120 |
+| `pre:tibial` | Elevación de puntas (tibial) | — | carga | calistenia | él mismo | 120 |
+| `pre:aductor-maquina` | Aductor en máquina | — | carga | maquina | él mismo | 120 |
+| `pre:aduccion-goma` | ↳ Aducción con goma | `pre:aductor-maquina` | carga | calistenia | él mismo | 120 |
+| `pre:abductor-maquina` | Abductor en máquina | — | carga | maquina | él mismo | 120 |
+| `pre:abduccion-goma` | ↳ Abducción con goma | `pre:abductor-maquina` | carga | calistenia | él mismo | 120 |
+
+#### Olímpicos y derivados (9 ejercicios, 3 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:cargada` | Cargada (de fuerza, sin bajar a sentadilla) | — | carga | peso_libre | él mismo | 180 |
+| `pre:cargada-colgante` | ↳ Cargada colgante | `pre:cargada` | carga | peso_libre | su base | 180 |
+| `pre:cargada-bloques` | ↳ Cargada desde bloques | `pre:cargada` | carga | peso_libre | su base | 180 |
+| `pre:cargada-completa` | ↳ Cargada completa (recibiendo en sentadilla) | `pre:cargada` | carga | peso_libre | su base | 180 |
+| `pre:tiron-cargada` | ↳ Tirón de cargada | `pre:cargada` | carga | peso_libre | su base | 180 |
+| `pre:cargada-envion` | Cargada y envión (clean and jerk) | — | carga | peso_libre | él mismo | 180 |
+| `pre:arrancada` | Arrancada | — | carga | peso_libre | él mismo | 180 |
+| `pre:arrancada-colgante` | ↳ Arrancada colgante | `pre:arrancada` | carga | peso_libre | su base | 180 |
+| `pre:tiron-arrancada` | ↳ Tirón de arrancada | `pre:arrancada` | carga | peso_libre | su base | 180 |
+
+#### Tren superior (14 ejercicios, 8 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:press-militar` | Press militar | — | carga | peso_libre | él mismo | 180 |
+| `pre:push-press` | ↳ Push press | `pre:press-militar` | carga | peso_libre | su base | 180 |
+| `pre:push-jerk` | ↳ Push jerk | `pre:press-militar` | carga | peso_libre | su base | 180 |
+| `pre:envion-tijera` | ↳ Envión en tijera | `pre:press-militar` | carga | peso_libre | su base | 180 |
+| `pre:press-banca` | Press banca | — | carga | peso_libre | él mismo | 180 |
+| `pre:press-inclinado` | ↳ Press inclinado | `pre:press-banca` | carga | peso_libre | su base | 180 |
+| `pre:press-agarre-estrecho` | ↳ Press banca agarre estrecho | `pre:press-banca` | carga | peso_libre | su base | 180 |
+| `pre:remo-sentado` | Remo sentado | — | carga | maquina | él mismo | 120 |
+| `pre:remo-barra` | Remo con barra | — | carga | peso_libre | él mismo | 180 |
+| `pre:triceps-polea` | Extensión de tríceps en polea | — | carga | maquina | él mismo | 120 |
+| `pre:press-frances` | Press francés | — | carga | peso_libre | él mismo | 120 |
+| `pre:curl-biceps` | Curl de bíceps con barra | — | carga | peso_libre | él mismo | 120 |
+| `pre:curl-barra-z` | ↳ Curl con barra Z | `pre:curl-biceps` | carga | peso_libre | su base | 120 |
+| `pre:face-pull` | Face pull | — | carga | maquina | él mismo | 120 |
+
+#### Mancuernas (kg de cada mancuerna) (18 ejercicios, 10 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:zancada` | Zancada | — | carga | peso_libre | él mismo | 120 |
+| `pre:zancada-atras` | ↳ Zancada atrás | `pre:zancada` | carga | peso_libre | su base | 120 |
+| `pre:zancada-caminando` | ↳ Zancada caminando | `pre:zancada` | carga | peso_libre | su base | 120 |
+| `pre:sentadilla-bulgara` | ↳ Sentadilla búlgara | `pre:zancada` | carga | peso_libre | su base | 120 |
+| `pre:subida-cajon` | Subida al cajón | — | carga | peso_libre | él mismo | 120 |
+| `pre:subida-cajon-lateral` | ↳ Subida al cajón lateral | `pre:subida-cajon` | carga | peso_libre | su base | 120 |
+| `pre:subida-cajon-rodilla` | ↳ Subida al cajón con elevación de rodilla | `pre:subida-cajon` | carga | peso_libre | su base | 120 |
+| `pre:talones-mancuernas` | Elevación de talones con mancuernas | — | carga | peso_libre | él mismo | 120 |
+| `pre:talones-una-pierna` | ↳ Elevación de talones a una pierna | `pre:talones-mancuernas` | carga | peso_libre | su base | 120 |
+| `pre:rumano-una-pierna` | Peso muerto rumano a una pierna | — | carga | peso_libre | él mismo | 120 |
+| `pre:arrancada-mancuerna` | Arrancada con mancuerna | — | carga | peso_libre | él mismo | 120 |
+| `pre:press-mancuernas` | Press con mancuernas | — | carga | peso_libre | él mismo | 120 |
+| `pre:press-inclinado-mancuernas` | ↳ Press inclinado con mancuernas | `pre:press-mancuernas` | carga | peso_libre | su base | 120 |
+| `pre:press-hombro-mancuernas` | Press de hombro con mancuernas | — | carga | peso_libre | él mismo | 120 |
+| `pre:remo-mancuerna` | Remo con mancuerna | — | carga | peso_libre | él mismo | 120 |
+| `pre:curl-mancuernas` | Curl con mancuernas | — | carga | peso_libre | él mismo | 120 |
+| `pre:curl-inclinado` | ↳ Curl inclinado con mancuernas | `pre:curl-mancuernas` | carga | peso_libre | su base | 120 |
+| `pre:elevaciones-laterales` | Elevaciones laterales | — | carga | peso_libre | él mismo | 120 |
+
+#### Core y peso corporal (17 ejercicios, 11 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:flexiones` | Flexiones | — | carga | calistenia | él mismo | 120 |
+| `pre:flexiones-pica` | ↳ Flexiones en pica | `pre:flexiones` | carga | calistenia | su base | 120 |
+| `pre:flexiones-palmada` | ↳ Flexiones con palmada | `pre:flexiones` | transicion | calistenia | — | 120 |
+| `pre:fondos` | Fondos en paralelas | — | carga | calistenia | él mismo | 120 |
+| `pre:dominadas` | Dominadas | — | carga | calistenia | él mismo | 120 |
+| `pre:dominadas-supinas` | ↳ Dominadas supinas | `pre:dominadas` | carga | calistenia | su base | 120 |
+| `pre:jalon-pecho` | ↳ Jalón al pecho | `pre:dominadas` | carga | maquina | él mismo | 120 |
+| `pre:remo-invertido` | Remo invertido | — | carga | calistenia | él mismo | 120 |
+| `pre:rueda-abdominal` | Rueda abdominal | — | carga | calistenia | él mismo | 120 |
+| `pre:elevacion-piernas` | Elevación de piernas colgado | — | carga | calistenia | él mismo | 120 |
+| `pre:elevacion-rodillas` | ↳ Elevación de rodillas colgado | `pre:elevacion-piernas` | carga | calistenia | su base | 120 |
+| `pre:elevacion-piernas-l` | ↳ Elevación de piernas en L | `pre:elevacion-piernas` | carga | calistenia | su base | 120 |
+| `pre:pallof` | Pallof press | — | carga | maquina | él mismo | 120 |
+| `pre:lenador` | Leñador en polea | — | carga | maquina | él mismo | 120 |
+| `pre:crunch-polea` | Crunch en polea | — | carga | maquina | él mismo | 120 |
+| `pre:hiperextension` | Hiperextensión lumbar | — | carga | calistenia | él mismo | 120 |
+| `pre:giros-rusos` | Giros rusos | — | carga | calistenia | él mismo | 120 |
+
+#### Pliometría y transición (8 ejercicios, 3 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:saltos-cajon` | Saltos al cajón | — | transicion | calistenia | — | 120 |
+| `pre:saltos-cajon-una-pierna` | ↳ Saltos al cajón a una pierna | `pre:saltos-cajon` | transicion | calistenia | — | 120 |
+| `pre:drop-jump` | ↳ Salto en profundidad (drop jump) | `pre:saltos-cajon` | transicion | calistenia | — | 120 |
+| `pre:saltos-vallas` | Saltos de vallas (pies juntos) | — | transicion | calistenia | — | 120 |
+| `pre:saltos-vallas-una-pierna` | ↳ Saltos de vallas a una pierna | `pre:saltos-vallas` | transicion | calistenia | — | 120 |
+| `pre:salto-vertical` | Salto vertical | — | transicion | calistenia | — | 120 |
+| `pre:saltos-rodillas-pecho` | ↳ Saltos con rodillas al pecho | `pre:salto-vertical` | transicion | calistenia | — | 120 |
+| `pre:pogos` | ↳ Saltos de tobillo (pogos) | `pre:salto-vertical` | transicion | calistenia | — | 120 |
+
+#### Multilanzamientos (balón medicinal) (11 ejercicios, 3 familias)
+
+| `id` | nombre | `base_id` | `tipo_gym` | `modalidad` | % sobre el RM de | `descanso_s` |
+|---|---|---|---|---|---|---|
+| `pre:balon-pase-pecho` | Pase de pecho a la pared, dos brazos | — | transicion | peso_libre | — | 120 |
+| `pre:balon-pecho-pared-uno` | ↳ Pase de pecho a la pared, un brazo | `pre:balon-pase-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-cabeza-pared` | ↳ Lanzamiento por encima de la cabeza a la pared, dos brazos | `pre:balon-pase-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-cabeza-pared-uno` | ↳ Lanzamiento por encima de la cabeza a la pared, un brazo | `pre:balon-pase-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-lateral-pared` | ↳ Lanzamiento lateral a la pared | `pre:balon-pase-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-slam` | Lanzamiento al suelo de frente | — | transicion | peso_libre | — | 120 |
+| `pre:balon-suelo-lado` | ↳ Lanzamiento al suelo de lado a lado | `pre:balon-slam` | transicion | peso_libre | — | 120 |
+| `pre:balon-banco-pecho` | Lanzamiento en banco hacia arriba, de pecho | — | transicion | peso_libre | — | 120 |
+| `pre:balon-banco-cabeza` | ↳ Lanzamiento en banco hacia arriba, por encima de la cabeza | `pre:balon-banco-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-banco-pecho-uno` | ↳ Lanzamiento en banco hacia arriba, de pecho a un brazo | `pre:balon-banco-pecho` | transicion | peso_libre | — | 120 |
+| `pre:balon-banco-cabeza-uno` | ↳ Lanzamiento en banco hacia arriba, por encima de la cabeza a un brazo | `pre:balon-banco-pecho` | transicion | peso_libre | — | 120 |
 
 Las variantes que aparecen en el boceto como «Variante tuya» (por ejemplo, con plataforma de 10 cm) **no** son predefinidas: las crea el usuario.

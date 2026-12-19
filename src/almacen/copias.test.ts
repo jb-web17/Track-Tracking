@@ -38,7 +38,7 @@ describe('importar una copia de seguridad', () => {
     if (!r.ok) throw new Error(JSON.stringify(r));
     const guardados = (await almacen.cargarDatos())!;
     expect(guardados.sesiones).toHaveLength(6);
-    expect(guardados.ejercicios).toHaveLength(21);
+    expect(guardados.ejercicios).toHaveLength(121);
     expect(idsPR(guardados)).toEqual(idsPR(datosDelEjemplo()));
   });
 

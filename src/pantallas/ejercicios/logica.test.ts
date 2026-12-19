@@ -7,25 +7,35 @@ import { datosDeEjercicio, gruposDeLista, seAnade, type Vista } from './logica';
 const catalogo = (): Ejercicio[] => completarPredefinidos(datosDelEjemplo().ejercicios, 0);
 const de = (lista: readonly Ejercicio[], id: string): Ejercicio => lista.find((e) => e.id === id)!;
 
-/**
- * El ejemplo no trae familias: aquí el peso muerto rumano y el remo cuelgan del
- * peso muerto, y el rumano saca sus % del RM de ese (contrato 4.2).
- */
-function conFamilia(): Ejercicio[] {
-  const lista = catalogo();
-  Object.assign(de(lista, 'pre:peso-muerto-rumano'), { base_id: 'pre:peso-muerto', rm_de_id: 'pre:peso-muerto' });
-  de(lista, 'pre:remo-sentado').base_id = 'pre:peso-muerto';
-  return lista;
-}
-
 const VISTA: Vista = { filtro: 'todos', busqueda: '', abiertas: new Set(), marcados: [] };
 const ver = (ejercicios: readonly Ejercicio[], vista: Partial<Vista> = {}) =>
   gruposDeLista(ejercicios, { ...VISTA, ...vista }).map((g) => [g.seccion, g.total, g.filas.map((f) => (f.esVariante ? `  ${f.ejercicio.nombre}` : f.ejercicio.nombre))]);
 
+/** Los nombres que se ven en gimnasio. */
+const deGym = (lista: readonly Ejercicio[], vista: Partial<Vista> = {}) => ver(lista, { filtro: 'gym', ...vista })[0]![2] as string[];
+
 describe('lista de ejercicios: grupos y orden', () => {
-  it('las cinco secciones, en orden y con su número; gimnasio por rol y lo demás por tipo, a igualdad por nombre', () => {
-    expect(ver(catalogo())).toEqual([
-      ['gym', 7, ['Peso muerto', 'Press banca', 'Sentadilla a 90°', 'Dominadas', 'Peso muerto rumano', 'Remo sentado', 'Saltos al cajón']],
+  it('gimnasio: las 49 bases, en el orden del anexo A', () => {
+    const [gym] = gruposDeLista(catalogo(), { ...VISTA, filtro: 'gym' });
+    expect([gym!.total, gym!.filas.length]).toEqual([107, 49]);
+    const nombres = gym!.filas.map((f) => f.ejercicio.nombre);
+    expect(nombres.slice(0, 4)).toEqual(['Sentadilla a 90°', 'Peso muerto', 'Hip thrust', 'Curl femoral tumbado']);
+    expect(nombres.at(-1)).toBe('Lanzamiento en banco hacia arriba, de pecho');
+  });
+
+  it('gimnasio: los propios, detrás de los predefinidos y por nombre; en su familia, detrás de las variantes', () => {
+    const lista = catalogo();
+    const mio = (id: string, nombre: string, base_id: string | null = null) => lista.push({ ...de(lista, 'pre:sentadilla'), id, nombre, base_id, predefinido: false });
+    mio('usr:z', 'Yugo');
+    mio('usr:a', 'Arrastre');
+    mio('usr:s', 'Abierta', 'pre:hip-thrust');
+    const filas = deGym(lista, { abiertas: new Set(['pre:hip-thrust']) });
+    expect(filas.slice(-2)).toEqual(['Arrastre', 'Yugo']);
+    expect(filas.slice(2, 6)).toEqual(['Hip thrust', '  Hip thrust a una pierna', '  Puente de glúteo', '  Abierta']);
+  });
+
+  it('las demás secciones, en orden y con su número; por tipo y, a igualdad, por nombre', () => {
+    expect(ver(catalogo()).slice(1)).toEqual([
       ['carrera', 1, ['Series y rodajes']],
       ['horiz', 4, ['Salto de longitud', 'Triple salto', 'Pies juntos', 'Multisaltos']],
       ['vert', 4, ['Altura con carrera corta', 'Salto de altura', 'Pértiga', 'Pértiga con carrera corta']],
@@ -45,28 +55,28 @@ describe('lista de ejercicios: grupos y orden', () => {
   it('los archivados no salen ni cuentan', () => {
     const lista = catalogo();
     de(lista, 'pre:press-banca').archivado = true;
-    expect(ver(lista, { filtro: 'gym' })[0]!.slice(0, 2)).toEqual(['gym', 6]);
-    expect(ver(lista, { busqueda: 'press' })).toEqual([]);
+    expect(ver(lista, { filtro: 'gym' })[0]![1]).toBe(106);
+    expect(ver(lista, { busqueda: 'press banca' })).toEqual([['gym', 1, ['Press banca agarre estrecho']]]);
   });
 });
 
 describe('lista de ejercicios: familias de gimnasio', () => {
-  it('cerrada enseña el principal y cuántas variantes tiene; el grupo las cuenta a todas', () => {
-    const [gym] = gruposDeLista(conFamilia(), { ...VISTA, filtro: 'gym' });
-    expect(gym!.total).toBe(7);
-    expect(gym!.filas.map((f) => f.ejercicio.nombre)).toEqual(['Peso muerto', 'Press banca', 'Sentadilla a 90°', 'Dominadas', 'Saltos al cajón']);
-    expect(gym!.filas[0]!.familia).toEqual({ variantes: 2, marcadas: 0, abierta: false });
-    expect(gym!.filas[1]!.familia).toBeNull(); // sin variantes no hay nada que desplegar
+  const fila = (id: string, vista: Partial<Vista> = {}) =>
+    gruposDeLista(catalogo(), { ...VISTA, filtro: 'gym', ...vista })[0]!.filas.find((f) => f.ejercicio.id === id);
+
+  it('cerrada enseña la base y cuántas variantes tiene', () => {
+    expect(fila('pre:peso-muerto')!.familia).toEqual({ variantes: 4, marcadas: 0, abierta: false });
+    expect(fila('pre:peso-muerto-rumano')).toBeUndefined();
+    expect(fila('pre:remo-sentado')!.familia).toBeNull(); // sin variantes no hay nada que desplegar
   });
 
   it('cerrada, dice si alguna variante está marcada', () => {
-    const [gym] = gruposDeLista(conFamilia(), { ...VISTA, filtro: 'gym', marcados: ['pre:remo-sentado', 'pre:press-banca'] });
-    expect(gym!.filas[0]!.familia).toEqual({ variantes: 2, marcadas: 1, abierta: false });
+    expect(fila('pre:peso-muerto', { marcados: ['pre:buenos-dias', 'pre:press-banca'] })!.familia).toEqual({ variantes: 4, marcadas: 1, abierta: false });
   });
 
-  it('abierta, las variantes salen debajo de su principal', () => {
-    expect(ver(conFamilia(), { filtro: 'gym', abiertas: new Set(['pre:peso-muerto']) })).toEqual([
-      ['gym', 7, ['Peso muerto', '  Peso muerto rumano', '  Remo sentado', 'Press banca', 'Sentadilla a 90°', 'Dominadas', 'Saltos al cajón']],
+  it('abierta, las variantes salen debajo de su base, en el orden del anexo', () => {
+    expect(deGym(catalogo(), { abiertas: new Set(['pre:peso-muerto']) }).slice(1, 7)).toEqual([
+      'Peso muerto', '  Peso muerto rumano', '  Peso muerto sumo', '  Peso muerto con barra hexagonal', '  Buenos días', 'Hip thrust',
     ]);
   });
 
@@ -77,47 +87,50 @@ describe('lista de ejercicios: familias de gimnasio', () => {
     expect(vert!.filas.map((f) => [f.ejercicio.nombre, f.esVariante, f.familia])).toContainEqual(['Pértiga con carrera corta', true, null]);
   });
 
-  it('si el principal está archivado, sus variantes salen sueltas', () => {
-    const lista = conFamilia();
-    de(lista, 'pre:peso-muerto').archivado = true;
-    expect(ver(lista, { filtro: 'gym' })).toEqual([['gym', 6, ['Press banca', 'Sentadilla a 90°', 'Dominadas', 'Peso muerto rumano', 'Remo sentado', 'Saltos al cajón']]]);
+  it('si la base está archivada, sus variantes salen sueltas, en el mismo sitio', () => {
+    const lista = catalogo();
+    de(lista, 'pre:press-banca').archivado = true;
+    const filas = deGym(lista);
+    expect(filas.slice(filas.indexOf('Press militar'), filas.indexOf('Remo sentado') + 1)).toEqual(['Press militar', 'Press inclinado', 'Press banca agarre estrecho', 'Remo sentado']);
   });
 });
 
 describe('lista de ejercicios: buscar', () => {
   it('encuentra una variante aunque su familia esté cerrada', () => {
-    expect(ver(conFamilia(), { busqueda: 'rumano' })).toEqual([['gym', 1, ['Peso muerto rumano']]]);
+    expect(ver(catalogo(), { busqueda: 'rumano' })).toEqual([['gym', 2, ['Peso muerto rumano', 'Peso muerto rumano a una pierna']]]); // el segundo es de otra familia
   });
 
-  it('si el principal también coincide, la variante sale debajo y no hay nada que desplegar', () => {
-    const [gym] = gruposDeLista(conFamilia(), { ...VISTA, busqueda: 'peso muerto' });
+  it('si la base también coincide, la variante sale debajo y no hay nada que desplegar', () => {
+    const [gym] = gruposDeLista(catalogo(), { ...VISTA, busqueda: 'hip thrust' });
     expect(gym!.filas.map((f) => [f.ejercicio.nombre, f.esVariante, f.familia])).toEqual([
-      ['Peso muerto', false, null],
-      ['Peso muerto rumano', true, null],
+      ['Hip thrust', false, null],
+      ['Hip thrust a una pierna', true, null],
     ]);
   });
 
   it('sin mayúsculas ni acentos, por partes de palabra y en cualquier orden', () => {
     expect(ver(catalogo(), { busqueda: 'PERTIGA' })).toEqual([['vert', 2, ['Pértiga', 'Pértiga con carrera corta']]]);
-    expect(ver(catalogo(), { busqueda: 'banca pre' })).toEqual([['gym', 1, ['Press banca']]]);
+    expect(ver(catalogo(), { busqueda: 'banca pre' })).toEqual([['gym', 2, ['Press banca', '  Press banca agarre estrecho']]]);
   });
 
   it('busca dentro del filtro; sin letras no busca', () => {
-    expect(ver(catalogo(), { busqueda: 'salto', filtro: 'gym' })).toEqual([['gym', 1, ['Saltos al cajón']]]);
-    expect(ver(catalogo(), { busqueda: 'zancadas' })).toEqual([]);
+    expect(ver(catalogo(), { busqueda: 'longitud', filtro: 'gym' })).toEqual([]);
+    expect(ver(catalogo(), { busqueda: 'saltos al cajon', filtro: 'gym' })).toEqual([['gym', 2, ['Saltos al cajón', '  Saltos al cajón a una pierna']]]);
+    expect(ver(catalogo(), { busqueda: 'comba' })).toEqual([]);
     expect(ver(catalogo(), { busqueda: ' ¿? ' })).toEqual(ver(catalogo()));
   });
 });
 
 describe('línea de datos de cada ejercicio', () => {
   // Intl separa número y unidad con un espacio especial: aquí se compara como espacio normal.
-  const linea = (lista: readonly Ejercicio[], id: string) => datosDeEjercicio(de(lista, id), (x) => de(lista, x)?.nombre).replace(/\s/g, ' ');
+  const linea = (lista: readonly Ejercicio[], id: string) => datosDeEjercicio(de(lista, id), lista).replace(/\s/g, ' ');
 
-  it('gimnasio: rol y modalidad, y de qué ejercicio sale el % si no es del suyo', () => {
-    const lista = conFamilia();
-    expect(linea(lista, 'pre:sentadilla')).toBe('Principal · peso libre');
+  it('gimnasio: tipo y modalidad, y de qué ejercicio sale el % si no es del suyo', () => {
+    const lista = catalogo();
+    expect(linea(lista, 'pre:sentadilla')).toBe('Con carga · peso libre');
     expect(linea(lista, 'pre:saltos-cajon')).toBe('Transición · calistenia');
-    expect(linea(lista, 'pre:peso-muerto-rumano')).toBe('Complementario · peso libre · % de Peso muerto');
+    expect(linea(lista, 'pre:peso-muerto-rumano')).toBe('Con carga · peso libre · % de Peso muerto');
+    expect(linea(lista, 'pre:sentadilla-multipower')).toBe('Con carga · máquina'); // cuelga de la sentadilla, pero va sobre sí misma
   });
 
   it('carrera, saltos y lanzamientos', () => {
@@ -132,7 +145,7 @@ describe('línea de datos de cada ejercicio', () => {
   });
 
   it('de momento solo se añaden los de gimnasio', () => {
-    expect(catalogo().filter(seAnade)).toHaveLength(7);
+    expect(catalogo().filter(seAnade)).toHaveLength(107);
     expect(seAnade(de(catalogo(), 'pre:salto-longitud'))).toBe(false);
   });
 });

@@ -1,7 +1,7 @@
 // Copia de seguridad: exportar, leer, reemplazar y fusionar (sección 11).
 // Todo es puro: recibe datos y devuelve datos. Guardar en IndexedDB es cosa del almacén.
 import { es } from '../textos/es';
-import { completarPredefinidos, normalizarNombre, principalDe } from './catalogo';
+import { baseDeFamilia, completarPredefinidos, normalizarNombre } from './catalogo';
 import { migrarCopia, MIGRACIONES, type CopiaSinTipo, type Migracion } from './migraciones';
 import { recalcularPR } from './pr';
 import { cambiarEjercicioDeClave, ejercicioDeClave, seriesDeSesion } from './series';
@@ -162,11 +162,7 @@ function reasignarEjercicios(datos: Datos, cambio: ReadonlyMap<string, string>, 
   if (cambio.size === 0) return datos;
   const seVa = (id: string | null | undefined): id is string => typeof id === 'string' && cambio.has(id);
   const ejercicios = datos.ejercicios.map((e): Ejercicio => {
-    if (!seVa(e.base_id) && !seVa(e.rm_de_id)) return e;
-    const nuevo = { ...e, actualizado_en: ahora };
-    if (seVa(e.base_id)) nuevo.base_id = cambio.get(e.base_id)!;
-    if (seVa(e.rm_de_id)) nuevo.rm_de_id = cambio.get(e.rm_de_id)!;
-    return nuevo;
+    return seVa(e.base_id) ? { ...e, base_id: cambio.get(e.base_id)!, actualizado_en: ahora } : e;
   });
   const sesiones = datos.sesiones.map((s): Sesion => {
     let tocada = false;
@@ -189,28 +185,21 @@ function reasignarEjercicios(datos: Datos, cambio: ReadonlyMap<string, string>, 
   return { ...datos, ejercicios, sesiones, referencias };
 }
 
-/**
- * Juntar ejercicios puede romper dos reglas del catálogo (4.2). Las arregla:
- * - una variante que queda colgando de otra variante pasa al principal de la familia;
- * - un `rm_de_id` que ya no vale (a sí mismo, o a uno sin RM) vuelve a `null`, «él mismo».
- */
-function arreglarVinculos(ejercicios: readonly Ejercicio[], ahora: Instante): Ejercicio[] {
+/** Al juntar ejercicios, una variante puede quedar colgando de otra variante: pasa a la base de la familia (4.2). */
+function aplanarFamilias(ejercicios: readonly Ejercicio[], ahora: Instante): Ejercicio[] {
   const porId = new Map(ejercicios.map((e) => [e.id, e]));
   return ejercicios.map((e): Ejercicio => {
-    const principal = e.base_id === null ? null : principalDe(e.base_id, (id) => porId.get(id)?.base_id ?? null);
-    const base_id = principal === e.id ? null : principal;
-    const otro = e.rm_de_id ? porId.get(e.rm_de_id) : undefined;
-    const rmMal = Boolean(e.rm_de_id) && (otro === undefined || otro === e || otro.tipo !== 'gym' || otro.rol === 'transicion');
-    if (base_id === e.base_id && !rmMal) return e;
-    return { ...e, base_id, ...(rmMal ? { rm_de_id: null } : {}), actualizado_en: ahora };
+    const base = e.base_id === null ? null : baseDeFamilia(e.base_id, (id) => porId.get(id)?.base_id ?? null);
+    const base_id = base === e.id ? null : base;
+    return base_id === e.base_id ? e : { ...e, base_id, actualizado_en: ahora };
   });
 }
 
 /**
  * Dos ejercicios que se llaman igual solo son el mismo si sus series significan
- * lo mismo: mismo tipo y, en gimnasio, los dos con peso o los dos de transición.
+ * lo mismo: mismo tipo y, en gimnasio, los dos con carga o los dos de transición.
  */
-const queSerieLleva = (e: Ejercicio): string => `${e.tipo}|${e.rol === 'transicion'}`;
+const queSerieLleva = (e: Ejercicio): string => `${e.tipo}|${e.tipo_gym === 'transicion'}`;
 
 /** «Comba» → «Comba (2)», con el primer número que esté libre. */
 function nombreLibre(nombre: string, usados: ReadonlySet<string>): string {
@@ -261,7 +250,7 @@ export function completarCatalogo(datos: Datos, ahora: Instante, idsLocales: Rea
     .filter((e) => !cambio.has(e.id))
     .map((e) => (nombres.has(e.id) ? { ...e, nombre: nombres.get(e.id)!, actualizado_en: ahora } : e));
   const reasignados = reasignarEjercicios({ ...datos, ejercicios: quedan }, cambio, ahora);
-  return { datos: { ...reasignados, ejercicios: arreglarVinculos(reasignados.ejercicios, ahora) }, choques, renombrados };
+  return { datos: { ...reasignados, ejercicios: aplanarFamilias(reasignados.ejercicios, ahora) }, choques, renombrados };
 }
 
 /**

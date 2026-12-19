@@ -95,9 +95,8 @@ export function Gimnasio(p: Props) {
   const ficha = (e: EjercicioGym) => {
     const c = enCatalogo(e.ejercicio_id);
     return {
-      rol: c?.rol ?? null,
       modalidad: c?.modalidad ?? null,
-      transicion: c?.rol === 'transicion',
+      transicion: c?.tipo_gym === 'transicion',
       rm: rmDe(e.rm_de_id),
       /** De quién es el RM, si no es suyo. */
       rmDe: e.rm_de_id === e.ejercicio_id ? null : nombreDe(e.rm_de_id),
@@ -258,13 +257,13 @@ export function Gimnasio(p: Props) {
         )}
 
         {ejercicios.map((e, i) => {
-          const { rol, modalidad, transicion, rm } = ficha(e);
+          const { modalidad, transicion, rm } = ficha(e);
           const pie = textoPie(e, rm);
           return (
             <section key={i} class="ejercicio" aria-label={e.nombre}>
               <div class="ejercicio-cabecera">
                 <span class="ejercicio-nombre">{e.nombre}</span>
-                {rol && <span class={`rol ${rol}`}>{es.roles[rol]}</span>}
+                {transicion && <span class="etiqueta-transicion">{es.tiposGym.transicion}</span>}
                 <button class="ejercicio-quitar" aria-label={t.quitarAria(e.nombre)} onClick={() => quitar(i)}>
                   ✕
                 </button>

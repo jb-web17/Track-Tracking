@@ -465,20 +465,17 @@ export const es = {
       pertiga: ['Altura del listón (m)', 'O / X / paso', 'Apoyos de carrera', 'Pértiga', 'Agarre (puños o cm)', 'Clavos'],
       lanzamiento: ['Distancia (m)', 'Peso del artefacto', 'Gesto (completo o parado)', 'Nulo'],
     },
-    rol: 'Rol en la sesión',
-    rolNota: {
-      principal: 'Ejercicio de fuerza clave: se mide y cuenta para el volumen y el % del RM.',
-      complementario: 'Trabajo de apoyo: se mide y cuenta para el volumen.',
+    tipoGym: 'Con carga o transición',
+    tipoGymNota: {
+      carga: 'Se anotan repeticiones y kg. Cuenta para el volumen, el % del RM y los PR.',
       transicion: 'No se mide: solo se anotan las repeticiones. No cuenta en volumen ni en %.',
     },
     modalidad: 'Modalidad',
     rmDe: '% sobre el RM de',
-    rmDeNota: 'De qué ejercicio sale el RM cuando planeas una serie en %. Las marcas siguen siendo de cada ejercicio.',
-    elMismo: 'Él mismo',
-    elMismoNota: 'Su propio RM',
-    hojaRm: {
-      titulo: '% sobre el RM de',
-      sub: 'Ejemplo: sentadilla profunda al 60 % del RM de la sentadilla a 90°.',
+    rmDeOpciones: { base: 'Su base', propio: 'Él mismo' },
+    rmDeNota: {
+      base: (nombre: string) => `Una serie al 60 % será el 60 % del RM de ${nombre}. Los PR siguen siendo de cada ejercicio.`,
+      propio: 'Los % salen de su propio RM. Elígelo si los kg no se parecen a los de su base, como en una máquina.',
     },
     apoyos: 'Apoyos de carrera por defecto',
     saltos: 'Nº de saltos por defecto',
@@ -511,7 +508,7 @@ export const es = {
   si: 'Sí',
   no: 'No',
 
-  roles: { principal: 'Principal', complementario: 'Complementario', transicion: 'Transición' },
+  tiposGym: { carga: 'Con carga', transicion: 'Transición' },
   modalidades: { peso_libre: 'Peso libre', maquina: 'Máquina', calistenia: 'Calistenia' },
   tiposEjercicio: {
     gym: { nombre: 'Gimnasio', nota: 'Series con repeticiones y kg' },
@@ -592,7 +589,6 @@ export const es = {
       kgONulo: 'un número ≥ 0 y múltiplo de 0,25, o null',
       kgReferencia: 'un número de kg positivo y múltiplo de 0,25',
       baseId: 'null o el id de otro ejercicio del catálogo',
-      rmDeId: 'null (él mismo) o el id de otro ejercicio de gimnasio que no sea de transición',
       cicloId: 'null o el id de un ciclo que existe',
       serieId: 'null o el id de una serie que existe',
     },
@@ -612,7 +608,7 @@ export const es = {
       `«${nombre}» se confunde con el ejercicio ${otro} (mismo nombre sin mayúsculas, acentos ni signos)`,
     noEsPredefinido: (id: string) => `«${id}» no es un predefinido del anexo A`,
     debeSerPredefinido: (id: string) => `«${id}» es un id del anexo A: debe ser predefinido`,
-    baseEsVariante: (id: string) => `«${id}» ya es una variante: las variantes cuelgan del principal de su familia`,
+    baseEsVariante: (id: string) => `«${id}» ya es una variante: las variantes cuelgan de la base de su familia`,
     transicionConRm: 'un ejercicio de transición no lleva % ni RM (no debe tener este campo)',
     noEsLunes: (fecha: string) => `${fecha} no es lunes`,
     semanaRepetida: (fecha: string, otra: number) => `la semana del ${fecha} ya existe (semanas[${otra}])`,

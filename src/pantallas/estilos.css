@@ -1333,7 +1333,7 @@ button:disabled {
   background: var(--verde-claro);
 }
 
-/* Una variante, debajo de su principal. */
+/* Una variante, debajo de su base. */
 .variante {
   margin-left: 22px;
 }
@@ -1406,7 +1406,7 @@ button:disabled {
   background: var(--morado-claro);
 }
 
-/* «3 ▾ variantes»: despliega la familia sin marcar el principal. */
+/* «3 ▾ variantes»: despliega la familia sin marcar la base. */
 .fila-familia {
   flex-shrink: 0;
   width: 70px;
@@ -1625,7 +1625,7 @@ button:disabled {
   font-weight: 600;
 }
 
-/* Elegir uno entre dos o tres: rol, modalidad, gesto. */
+/* Elegir uno entre dos o tres: tipo, modalidad, gesto. */
 .opciones {
   display: flex;
   gap: 8px;
@@ -1744,22 +1744,12 @@ button:disabled {
   font-weight: 700;
 }
 
-.rol {
+.etiqueta-transicion {
   flex-shrink: 0;
   border-radius: 6px;
   padding: 2px 7px;
   font-size: 10.5px;
   font-weight: 700;
-  color: var(--verde-texto);
-  background: var(--verde-claro);
-}
-
-.rol.complementario {
-  color: #0c447c;
-  background: #e6f1fb;
-}
-
-.rol.transicion {
   color: #5f5e5a;
   background: var(--gris-chip);
 }

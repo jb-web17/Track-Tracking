@@ -1,8 +1,8 @@
 // Migraciones entre versiones del esquema (sección 13). Cada una es una
 // función pura que recibe la copia de la versión N y devuelve la de la N+1.
 import { es } from '../textos/es';
-import { normalizarNombre, principalDe } from './catalogo';
-import { VERSION_ESQUEMA } from './tipos';
+import { baseDeFamilia, normalizarNombre } from './catalogo';
+import { VERSION_ESQUEMA, type TipoGym } from './tipos';
 
 export type CopiaSinTipo = Record<string, unknown>;
 export type Migracion = (copia: CopiaSinTipo) => CopiaSinTipo;
@@ -23,25 +23,36 @@ const cambiarCada = (v: unknown, fn: (o: CopiaSinTipo) => CopiaSinTipo): unknown
 
 /** Descansos del anexo A que cambian. Solo se aplican si siguen con el valor de la v1: si no, los cambió el usuario. */
 const DESCANSOS_V2: Readonly<Record<string, { antes: number; ahora: number }>> = {
+  'pre:peso-muerto-rumano': { antes: 120, ahora: 180 },
   'pre:dominadas': { antes: 90, ahora: 120 },
   'pre:remo-sentado': { antes: 90, ahora: 120 },
   'pre:saltos-cajon': { antes: 60, ahora: 120 },
 };
 
+const TIPO_DE_ROL: Readonly<Record<string, TipoGym>> = { principal: 'carga', complementario: 'carga', transicion: 'transicion' };
+
 /**
- * Esquema v2 (contrato, 4.2 y 4.5):
- * - fuera `patron` y `zona`; `rm_de_id: null` en los de gimnasio que no son de transición;
+ * Esquema v2 (contrato, 4.2, 4.5 y 13):
+ * - fuera `patron` y `zona`; `rol` pasa a `tipo_gym` (`carga` o `transicion`);
+ * - `rm_propio` en los que llevan carga: `true` en las variantes del usuario,
+ *   que hasta ahora calculaban sobre sí mismas; `false` en lo demás;
+ * - el peso muerto rumano pasa a ser variante del peso muerto;
  * - `rm_de_id` (su propio `ejercicio_id`) en cada ejercicio de gimnasio de las
  *   sesiones, también en el entreno en curso;
- * - familias de un solo nivel: una variante de una variante pasa a colgar del principal;
- * - cambios del anexo A: tres descansos y «Sentadilla» → «Sentadilla a 90°».
+ * - familias de un solo nivel: una variante de una variante pasa a colgar de la base;
+ * - cambios del anexo A: cuatro descansos y «Sentadilla» → «Sentadilla a 90°».
  *
  * No toca `actualizado_en`: migrar no es un cambio del usuario. Si lo tocara,
  * al fusionar, una copia vieja recién migrada ganaría a los datos de ahora.
+ *
+ * Vale también para el borrador de la v2 (`esBorradorDeV2`): ahí las sesiones ya
+ * tienen su `rm_de_id`, que se conserva, y una variante cuyo `rm_de_id` era su
+ * base sigue calculando sobre ella.
  */
 export const migrar_1_a_2: Migracion = (copia) => {
   const ejercicios = objetosDe(copia.ejercicios);
-  const bases = new Map(ejercicios.map((e) => [e.id, e.base_id]));
+  const suBase = (e: CopiaSinTipo) => (e.id === 'pre:peso-muerto-rumano' && e.base_id === null ? 'pre:peso-muerto' : e.base_id);
+  const bases = new Map(ejercicios.map((e) => [e.id, suBase(e)]));
   const baseDe = (id: string): string | null => {
     const base = bases.get(id);
     return typeof base === 'string' ? base : null;
@@ -53,11 +64,15 @@ export const migrar_1_a_2: Migracion = (copia) => {
   return {
     ...copia,
     ejercicios: cambiarCada(copia.ejercicios, (original) => {
-      const { patron: _p, zona: _z, ...e } = original;
-      if (e.tipo === 'gym' && e.rol !== 'transicion') e.rm_de_id = null;
+      const { patron: _p, zona: _z, rol, rm_de_id, ...e } = original;
+      e.base_id = suBase(e);
+      if (e.tipo === 'gym') {
+        e.tipo_gym = TIPO_DE_ROL[String(rol)] ?? rol; // un rol que no existe lo señalará la validación
+        if (e.tipo_gym !== 'transicion') e.rm_propio = e.predefinido !== true && typeof e.base_id === 'string' && rm_de_id !== e.base_id;
+      }
       if (typeof e.base_id === 'string') {
-        const principal = principalDe(e.base_id, baseDe);
-        e.base_id = principal === e.id ? null : principal;
+        const base = baseDeFamilia(e.base_id, baseDe);
+        e.base_id = base === e.id ? null : base;
       }
       const descanso = DESCANSOS_V2[String(e.id)];
       if (descanso && e.descanso_s === descanso.antes) e.descanso_s = descanso.ahora;
@@ -67,11 +82,19 @@ export const migrar_1_a_2: Migracion = (copia) => {
     sesiones: cambiarCada(copia.sesiones, (s) => ({
       ...s,
       secciones: cambiarCada(s.secciones, (sec) =>
-        sec.tipo === 'gym' ? { ...sec, ejercicios: cambiarCada(sec.ejercicios, (ej) => ({ ...ej, rm_de_id: ej.ejercicio_id })) } : sec,
+        sec.tipo === 'gym' ? { ...sec, ejercicios: cambiarCada(sec.ejercicios, (ej) => ({ ...ej, rm_de_id: ej.rm_de_id ?? ej.ejercicio_id })) } : sec,
       ),
     })),
   };
 };
+
+/**
+ * Datos con el borrador del esquema 2, que nunca se publicó: aún llevan `rol`.
+ * Solo los tiene un navegador de desarrollo que abrió la app el 19 dic 2026.
+ */
+export function esBorradorDeV2(datos: { ejercicios?: unknown }): boolean {
+  return objetosDe(datos.ejercicios).some((e) => 'rol' in e);
+}
 
 /**
  * `MIGRACIONES[N]` es `migrar_N_a_N+1`. Al subir `version_esquema` se añade aquí
@@ -94,6 +117,7 @@ export function migrarCopia(
     return { ok: false, error: es.importar.versionMasNueva(version, hasta) };
   }
   let actual = structuredClone(copia);
+  if (version === 2 && esBorradorDeV2(actual)) actual = migrar_1_a_2(actual);
   while (version < hasta) {
     const migrar = migraciones[version];
     if (!migrar) return { ok: false, error: es.importar.faltaMigracion(version) };

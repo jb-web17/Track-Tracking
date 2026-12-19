@@ -2,7 +2,7 @@
 // de cada tipo, lo que falta por rellenar y el registro que se guarda en el
 // catálogo. Sin interfaz: la pantalla es pantallas/ejercicios/NuevoEjercicio.tsx.
 import { normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
-import type { Ejercicio, Gesto, Instante, Modalidad, Rol, TipoEjercicio } from './tipos';
+import type { Ejercicio, Gesto, Instante, Modalidad, TipoEjercicio, TipoGym } from './tipos';
 
 // ---------- Nombres parecidos ----------
 
@@ -13,9 +13,16 @@ export interface Parecido {
 }
 
 /** Palabras que no distinguen un ejercicio de otro: «Salto a pies juntos» es «Pies juntos». */
-const SIN_VALOR = new Set(['de', 'del', 'con', 'a', 'al', 'el', 'la', 'los', 'las', 'en', 'y', 'salto', 'saltos']);
+const SIN_VALOR = new Set(['de', 'del', 'con', 'a', 'al', 'el', 'la', 'los', 'las', 'en', 'y']);
+/** Tampoco estas, salvo en gimnasio: «Sentadilla con salto» no es «Sentadilla». */
+const SALTO = new Set(['salto', 'saltos']);
 
-const palabras = (nombre: string): string[] => normalizarNombre(nombre).split(' ').filter((p) => p !== '' && !SIN_VALOR.has(p));
+/** Sin la «s» final: «Zancadas» es «Zancada». */
+const palabras = (nombre: string, deGimnasio: boolean): string[] =>
+  normalizarNombre(nombre)
+    .split(' ')
+    .filter((p) => p !== '' && !SIN_VALOR.has(p) && (deGimnasio || !SALTO.has(p)))
+    .map((p) => (p.length > 2 ? p.replace(/s$/, '') : p));
 const estanEn = (unas: readonly string[], otras: readonly string[]) => unas.every((p) => otras.includes(p));
 
 /**
@@ -24,8 +31,9 @@ const estanEn = (unas: readonly string[], otras: readonly string[]) => unas.ever
  *   mismas palabras en otro orden. Cuentan también los archivados: el nombre
  *   es único en todo el catálogo (4.2);
  * - **parecido**, si todas las palabras del más corto están en el otro. De
- *   varios, el que menos palabras tiene de diferencia. El ejercicio del que se
- *   ha partido y su principal no cuentan: ya se sabe que es una variante suya.
+ *   varios, el que menos palabras tiene de diferencia y, si empatan, una base
+ *   antes que una variante. El ejercicio del que se
+ *   ha partido y su base no cuentan: ya se sabe que es una variante suya.
  */
 export function buscarParecido(nombre: string, ejercicios: readonly Ejercicio[], copiadoDe: Ejercicio | null = null): Parecido | null {
   const n = normalizarNombre(nombre);
@@ -34,19 +42,20 @@ export function buscarParecido(nombre: string, ejercicios: readonly Ejercicio[],
   if (mismo) return { grado: 'igual', ejercicio: mismo };
   if (n.length < 3) return null;
 
-  const nuevas = palabras(nombre);
-  if (nuevas.length === 0) return null;
   // «Series y rodajes» no entra: la carrera no se crea ni se añade con otro nombre.
-  const otros = ejercicios.filter((e) => e.tipo !== 'carrera').map((e) => ({ e, suyas: palabras(e.nombre) })).filter(({ suyas }) => suyas.length > 0);
-  const igual = otros.find(({ suyas }) => suyas.length === nuevas.length && estanEn(nuevas, suyas) && estanEn(suyas, nuevas));
+  const otros = ejercicios
+    .filter((e) => e.tipo !== 'carrera')
+    .map((e) => ({ e, suyas: palabras(e.nombre, e.tipo === 'gym'), nuevas: palabras(nombre, e.tipo === 'gym') }))
+    .filter(({ suyas, nuevas }) => suyas.length > 0 && nuevas.length > 0);
+  const igual = otros.find(({ suyas, nuevas }) => suyas.length === nuevas.length && estanEn(nuevas, suyas) && estanEn(suyas, nuevas));
   if (igual) return { grado: 'igual', ejercicio: igual.e };
 
   const suFamilia = [copiadoDe?.id, copiadoDe?.base_id];
-  const diferencia = (suyas: readonly string[]) => Math.abs(suyas.length - nuevas.length);
+  const diferencia = ({ suyas, nuevas }: (typeof otros)[number]) => Math.abs(suyas.length - nuevas.length);
   const parecidos = otros
     .filter(({ e }) => !e.archivado && !suFamilia.includes(e.id))
-    .filter(({ suyas }) => (suyas.length < nuevas.length ? estanEn(suyas, nuevas) : estanEn(nuevas, suyas)))
-    .sort((a, b) => diferencia(a.suyas) - diferencia(b.suyas));
+    .filter(({ suyas, nuevas }) => (suyas.length < nuevas.length ? estanEn(suyas, nuevas) : estanEn(nuevas, suyas)))
+    .sort((a, b) => diferencia(a) - diferencia(b) || Number(a.e.base_id !== null) - Number(b.e.base_id !== null));
   return parecidos[0] ? { grado: 'parecido', ejercicio: parecidos[0].e } : null;
 }
 
@@ -65,9 +74,10 @@ export interface FormularioEjercicio {
   es_otro: boolean;
   descanso_s: number;
   // gimnasio
-  rol: Rol;
+  tipo_gym: TipoGym;
   modalidad: Modalidad;
-  rm_de_id: string | null;
+  /** «% sobre el RM de»: `false`, «Su base»; `true`, «Él mismo». Solo cuenta en una variante. */
+  rm_propio: boolean;
   // saltos
   apoyos_defecto: number;
   // verticales
@@ -79,9 +89,6 @@ export interface FormularioEjercicio {
   gesto_defecto: Gesto;
   paso_g: number;
 }
-
-/** El rol pone el descanso de partida (4.2). */
-export const DESCANSO_POR_ROL: Readonly<Record<Rol, number>> = { principal: 180, complementario: 120, transicion: 120 };
 
 export const LIMITE_DESCANSO = { min: 15, max: 600, paso: 15 } as const;
 export const MAX_APOYOS = 60;
@@ -110,9 +117,9 @@ export const FORMULARIO_VACIO: FormularioEjercicio = {
   copiado_de: null,
   es_otro: false,
   descanso_s: 120,
-  rol: 'complementario',
+  tipo_gym: 'carga',
   modalidad: 'peso_libre',
-  rm_de_id: null,
+  rm_propio: false,
   apoyos_defecto: 0,
   altura_inicial_cm: 170,
   paso_cm: 5,
@@ -121,7 +128,7 @@ export const FORMULARIO_VACIO: FormularioEjercicio = {
 
 /** Con qué empieza cada tipo, como en el boceto; las alturas y los pasos, del contrato (4.2). */
 const DE_PARTIDA: Readonly<Record<TipoCreable, Partial<FormularioEjercicio>>> = {
-  gym: { rol: 'complementario', modalidad: 'peso_libre', rm_de_id: null, descanso_s: DESCANSO_POR_ROL.complementario },
+  gym: { tipo_gym: 'carga', modalidad: 'peso_libre', rm_propio: false, descanso_s: 120 },
   salto_carrera: { apoyos_defecto: 12, descanso_s: 180 },
   salto_sin_carrera: { apoyos_defecto: 0, descanso_s: 120 },
   multisaltos: { apoyos_defecto: 5, descanso_s: 180 },
@@ -137,10 +144,6 @@ export function cambiarNombre(f: FormularioEjercicio, nombre: string): Formulari
 /** Otro tipo: sus valores de partida. Si se había partido de un ejercicio, ya no es una variante suya. */
 export function elegirTipo(f: FormularioEjercicio, tipo: TipoCreable): FormularioEjercicio {
   return tipo === f.tipo ? f : { ...f, ...DE_PARTIDA[tipo], tipo, copiado_de: null };
-}
-
-export function elegirRol(f: FormularioEjercicio, rol: Rol): FormularioEjercicio {
-  return rol === f.rol ? f : { ...f, rol, descanso_s: DESCANSO_POR_ROL[rol] };
 }
 
 export function elegirArtefacto(f: FormularioEjercicio, artefacto: Artefacto): FormularioEjercicio {
@@ -174,7 +177,7 @@ export function moverDescanso(f: FormularioEjercicio, pasos: number): Formulario
   return { ...f, descanso_s: acotar(f.descanso_s + pasos * LIMITE_DESCANSO.paso, LIMITE_DESCANSO.min, LIMITE_DESCANSO.max) };
 }
 
-/** «Partir de un ejercicio existente»: copia el tipo y los ajustes, también `rm_de_id`. El nombre, para que el usuario añada qué la distingue. */
+/** «Partir de un ejercicio existente»: copia el tipo y los ajustes, también `rm_propio`. El nombre, para que el usuario añada qué la distingue. */
 export function partirDe(e: Ejercicio): FormularioEjercicio {
   const f = e.tipo === 'carrera' ? FORMULARIO_VACIO : elegirTipo(FORMULARIO_VACIO, e.tipo);
   return {
@@ -182,9 +185,9 @@ export function partirDe(e: Ejercicio): FormularioEjercicio {
     nombre: e.nombre,
     copiado_de: e,
     descanso_s: e.descanso_s,
-    rol: e.rol ?? f.rol,
+    tipo_gym: e.tipo_gym ?? f.tipo_gym,
     modalidad: e.modalidad ?? f.modalidad,
-    rm_de_id: e.rm_de_id ?? null,
+    rm_propio: e.rm_propio ?? f.rm_propio,
     apoyos_defecto: e.apoyos_defecto ?? f.apoyos_defecto,
     altura_inicial_cm: e.altura_inicial_cm ?? f.altura_inicial_cm,
     paso_cm: e.paso_cm ?? f.paso_cm,
@@ -195,7 +198,7 @@ export function partirDe(e: Ejercicio): FormularioEjercicio {
   };
 }
 
-/** De qué principal cuelga la variante: el de la familia, aunque se parta de otra variante (un solo nivel, 4.2). */
+/** De qué base cuelga la variante: la de la familia, aunque se parta de otra variante (un solo nivel, 4.2). */
 export function baseDe(copiadoDe: Ejercicio | null): string | null {
   return copiadoDe === null ? null : (copiadoDe.base_id ?? copiadoDe.id);
 }
@@ -226,8 +229,8 @@ export function crearEjercicio(f: FormularioEjercicio, id: string, ahora: Instan
     base_id: baseDe(f.copiado_de),
   };
   switch (seccionDeTipo(f.tipo)) {
-    case 'gym': // en transición no hay pesos ni %: no lleva rm_de_id
-      return { ...comun, rol: f.rol, modalidad: f.modalidad, ...(f.rol === 'transicion' ? {} : { rm_de_id: f.rm_de_id }) };
+    case 'gym': // en transición no hay pesos ni %: no lleva rm_propio
+      return { ...comun, tipo_gym: f.tipo_gym, modalidad: f.modalidad, ...(f.tipo_gym === 'transicion' ? {} : { rm_propio: comun.base_id !== null && f.rm_propio }) };
     case 'horiz':
       return { ...comun, apoyos_defecto: f.apoyos_defecto };
     case 'vert':

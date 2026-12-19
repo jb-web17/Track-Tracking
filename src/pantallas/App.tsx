@@ -302,7 +302,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
 
   const anadirAlEntreno = (entreno: Entreno, sesion: Sesion, nuevos: Ejercicio[]) => {
     if (nuevosDesde.current === null && nuevos.some((e) => e.tipo === 'gym')) nuevosDesde.current = ejerciciosGym(sesion).length;
-    cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos));
+    cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos, datos.ejercicios));
   };
 
   /** Guarda un ejercicio nuevo en el catálogo. Se queda aunque luego se descarte el entreno. */

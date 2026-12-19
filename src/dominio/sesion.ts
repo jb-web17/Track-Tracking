@@ -82,19 +82,20 @@ export function cambiarDuracion(sesion: Sesion, duracion_s: number | null): Sesi
   return { ...sesion, duracion_s, fin_ms: sesion.inicio_ms + (duracion_s ?? 0) * 1000 };
 }
 
-/** Un ejercicio de gimnasio recién añadido (4.5): sin series, con el descanso y el `rm_de_id` que tiene hoy en el catálogo. */
-function ejercicioGym(e: Ejercicio): EjercicioGym {
-  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, rm_de_id: rmDe(e), series: [] };
+/** Un ejercicio de gimnasio recién añadido (4.5): sin series, con el descanso que tiene hoy en el catálogo y de qué RM salen hoy sus %. */
+function ejercicioGym(e: Ejercicio, catalogo: readonly Ejercicio[]): EjercicioGym {
+  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, rm_de_id: rmDe(e, catalogo), series: [] };
 }
 
 /**
  * Añade ejercicios del catálogo al entreno, en ese orden y al final de su
  * sección; si la sección no existe, se crea al final (4.4). El mismo ejercicio
  * puede salir dos veces (4.5). De momento, solo los de gimnasio: los demás se
- * añadirán cuando exista la pantalla de su sección.
+ * añadirán cuando exista la pantalla de su sección. `catalogo`: todos los
+ * ejercicios, para saber de qué RM salen los %.
  */
-export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[]): Sesion {
-  const nuevos = ejercicios.filter((e) => e.tipo === 'gym').map(ejercicioGym);
+export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[], catalogo: readonly Ejercicio[]): Sesion {
+  const nuevos = ejercicios.filter((e) => e.tipo === 'gym').map((e) => ejercicioGym(e, catalogo));
   if (nuevos.length === 0) return sesion;
   if (!sesion.secciones.some((s) => s.tipo === 'gym')) {
     return { ...sesion, secciones: [...sesion.secciones, { tipo: 'gym', ejercicios: nuevos }] };

@@ -5,7 +5,7 @@
 import { es } from '../textos/es';
 import { ESTADOS_POR_SECCION, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
 import { esFechaValida, esLunes } from './fechas';
-import { FORMATO_COPIA, GESTOS, MODALIDADES, ROLES, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
+import { FORMATO_COPIA, GESTOS, MODALIDADES, TIPOS_GYM, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
 
 const msj = es.validacion;
 const esp = msj.esperado;
@@ -71,21 +71,21 @@ const enteroPositivoONulo = (v: unknown) => v === null || esEnteroPositivo(v);
 const rpeValido = (v: unknown) => v === null || (esEntero(v) && v >= 1 && v <= 10);
 const recuperacionValida = (v: unknown) => esEntero(v) && v >= 0 && v <= 1200;
 
-/** Lo que la validación necesita saber del catálogo: tipo, rol y familia de cada ejercicio. */
+/** Lo que la validación necesita saber del catálogo: tipo y familia de cada ejercicio. */
 interface InfoEjercicio {
   tipo: TipoEjercicio;
-  rol?: string;
-  /** Tiene un principal por encima (`base_id` no nulo). */
+  esTransicion: boolean;
+  /** Cuelga de una base (`base_id` no nulo). */
   esVariante: boolean;
 }
 
 function catalogoConocido(ejercicios: unknown[]): Map<string, InfoEjercicio> {
   const mapa = new Map<string, InfoEjercicio>();
   // Los predefinidos que no vengan en el archivo se vuelven a crear (11.2, punto 5).
-  for (const p of PREDEFINIDOS) mapa.set(p.id, { tipo: p.tipo, rol: p.rol, esVariante: p.base_id !== undefined });
+  for (const p of PREDEFINIDOS) mapa.set(p.id, { tipo: p.tipo, esTransicion: p.tipo_gym === 'transicion', esVariante: typeof p.base_id === 'string' });
   for (const e of ejercicios) {
     if (esObjeto(e) && esTexto(e.id) && TIPOS_EJERCICIO.includes(e.tipo as TipoEjercicio)) {
-      mapa.set(e.id, { tipo: e.tipo as TipoEjercicio, rol: esTexto(e.rol) ? e.rol : undefined, esVariante: esTexto(e.base_id) });
+      mapa.set(e.id, { tipo: e.tipo as TipoEjercicio, esTransicion: e.tipo_gym === 'transicion', esVariante: esTexto(e.base_id) });
     }
   }
   return mapa;
@@ -190,7 +190,7 @@ function validarEjercicios(r: Revisor, ejercicios: unknown[], catalogo: Readonly
     r.campo(e, ruta, 'descanso_s', esEnteroNoNegativo, esp.segundos);
     r.campo(e, ruta, 'predefinido', esBooleano, esp.booleano);
     r.campo(e, ruta, 'archivado', esBooleano, esp.booleano);
-    // Familias de un solo nivel (4.2): una variante cuelga de un principal, nunca de otra variante.
+    // Familias de un solo nivel (4.2): una variante cuelga de una base, nunca de otra variante.
     if (r.campo(e, ruta, 'base_id', (v) => v === null || (esTexto(v) && v !== e.id && catalogo.has(v)), esp.baseId)) {
       if (esTexto(e.base_id) && catalogo.get(e.base_id)!.esVariante) r.error(`${ruta}.base_id`, msj.baseEsVariante(e.base_id));
     }
@@ -201,15 +201,10 @@ function validarEjercicios(r: Revisor, ejercicios: unknown[], catalogo: Readonly
     const tipo = e.tipo as TipoEjercicio;
     const seccion = seccionDeTipo(tipo);
     if (tipo === 'gym') {
-      r.enumerado(e, ruta, 'rol', ROLES);
+      r.enumerado(e, ruta, 'tipo_gym', TIPOS_GYM);
       r.enumerado(e, ruta, 'modalidad', MODALIDADES);
-      if (e.rol === 'transicion') {
-        if (e.rm_de_id !== undefined && e.rm_de_id !== null) r.error(`${ruta}.rm_de_id`, msj.transicionConRm);
-      } else {
-        // Nunca su propio id: para eso está `null`.
-        const daRM = (v: unknown) => esTexto(v) && v !== e.id && catalogo.get(v)?.tipo === 'gym' && catalogo.get(v)?.rol !== 'transicion';
-        r.campo(e, ruta, 'rm_de_id', (v) => v === null || daRM(v), esp.rmDeId);
-      }
+      if (e.tipo_gym !== 'transicion') r.campo(e, ruta, 'rm_propio', esBooleano, esp.booleano);
+      else if (e.rm_propio !== undefined) r.error(`${ruta}.rm_propio`, msj.transicionConRm);
     }
     if (seccion === 'horiz' || seccion === 'vert') r.campo(e, ruta, 'apoyos_defecto', esEnteroNoNegativo, esp.enteroNoNegativo);
     if (seccion === 'vert') {
@@ -330,7 +325,7 @@ function validarSesiones(r: Revisor, sesiones: unknown[], catalogo: Map<string, 
                 r.error(`${re}.rm_de_id`, msj.ejercicioDeOtraSeccion(ej.rm_de_id as string, seccionDeTipo(suyo.tipo), tipo));
               }
             }
-            validarSeriesDe(ej.series, `${re}.series`, (s, rs2) => validarSerieGym(r, s, rs2, info?.rol === 'transicion'));
+            validarSeriesDe(ej.series, `${re}.series`, (s, rs2) => validarSerieGym(r, s, rs2, info?.esTransicion === true));
             break;
           }
           case 'carrera': {

@@ -14,10 +14,10 @@ describe('guardar un ejercicio creado por el usuario', () => {
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA, false);
     const antes = (await almacen.cargarDatos())!;
 
-    const r = await guardarEjercicioNuevo(almacen, nuevo('Zancadas'), AHORA);
+    const r = await guardarEjercicioNuevo(almacen, nuevo('Comba'), AHORA);
     if (!r.ok) throw new Error(r.error);
     const despues = (await almacen.cargarDatos())!;
-    expect(despues.ejercicios.find((e) => e.id === 'usr:nuevo')).toEqual(nuevo('Zancadas'));
+    expect(despues.ejercicios.find((e) => e.id === 'usr:nuevo')).toEqual(nuevo('Comba'));
     expect({ ...despues, ejercicios: despues.ejercicios.filter((e) => e.id !== 'usr:nuevo') }).toEqual(antes);
     expect((await almacen.leerMeta()).cambios_sin_copia_desde_ms).toBe(AHORA);
   });
@@ -25,15 +25,15 @@ describe('guardar un ejercicio creado por el usuario', () => {
   it('si otra pestaña acaba de crear uno con el mismo nombre, no lo guarda y lo dice', async () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
-    expect((await guardarEjercicioNuevo(almacen, nuevo('Zancadas', 'usr:uno'), AHORA)).ok).toBe(true);
+    expect((await guardarEjercicioNuevo(almacen, nuevo('Comba', 'usr:uno'), AHORA)).ok).toBe(true);
 
-    const r = await guardarEjercicioNuevo(almacen, nuevo('ZANCADAS', 'usr:dos'), AHORA);
+    const r = await guardarEjercicioNuevo(almacen, nuevo('COMBA', 'usr:dos'), AHORA);
     expect(r).toMatchObject({ ok: false, error: es.guardar.ejercicioNoValido });
-    expect((await almacen.cargarDatos())!.ejercicios.filter((e) => e.nombre.toLowerCase() === 'zancadas')).toHaveLength(1);
+    expect((await almacen.cargarDatos())!.ejercicios.filter((e) => e.nombre.toLowerCase() === 'comba')).toHaveLength(1);
   });
 
   it('en un dispositivo sin datos no escribe nada', async () => {
     const almacen = await abrirAlmacenDePrueba();
-    expect(await guardarEjercicioNuevo(almacen, nuevo('Zancadas'), AHORA)).toEqual({ ok: false, error: es.guardar.sinDatos });
+    expect(await guardarEjercicioNuevo(almacen, nuevo('Comba'), AHORA)).toEqual({ ok: false, error: es.guardar.sinDatos });
   });
 });

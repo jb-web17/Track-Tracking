@@ -15,7 +15,7 @@ function datosEjemplo(): Datos {
   return datos;
 }
 
-/** Los datos del ejemplo tal como quedarían en el dispositivo tras importarlos (con los 21 predefinidos). */
+/** Los datos del ejemplo tal como quedarían en el dispositivo tras importarlos (con los 121 predefinidos). */
 function datosEnDispositivo(): Datos {
   const r = importarReemplazando(datosEjemplo(), AHORA - 1000);
   if (!r.ok) throw new Error(JSON.stringify(r.errores));
@@ -94,7 +94,7 @@ describe('reemplazar todo', () => {
   it('vuelve a crear los predefinidos que faltan y mantiene los PR', () => {
     const r = importarReemplazando(datosEjemplo(), AHORA);
     if (!r.ok) throw new Error(JSON.stringify(r.errores));
-    expect(r.datos.ejercicios).toHaveLength(21);
+    expect(r.datos.ejercicios).toHaveLength(121);
     expect(prs(r.datos)).toEqual(prs(datosEjemplo()));
   });
 });
@@ -187,9 +187,9 @@ describe('choques al fusionar (11.2)', () => {
   /** El ejercicio `indice` de gimnasio del 1-dic. */
   const gymDel1dic = (d: Datos, indice: number) => d.sesiones.find((s) => s.fecha === '2026-12-01')!.secciones[0]!.ejercicios[indice] as EjercicioGym;
 
-  it('el descartado también pasa su RM: en el catálogo y en las sesiones que lo usaban (rm_de_id)', () => {
+  it('el descartado también pasa sus variantes y las sesiones que usaban su RM (rm_de_id)', () => {
     const local = datosEnDispositivo();
-    local.ejercicios.push(propio('usr:hack-movil', 'Sentadilla hack'), propio('usr:pausa', 'Sentadilla con pausa', { rm_de_id: 'usr:hack-movil' }));
+    local.ejercicios.push(propio('usr:hack-movil', 'Sentadilla hack'), propio('usr:pausa', 'Sentadilla con pausa', { base_id: 'usr:hack-movil' }));
     gymDel1dic(local, 1).rm_de_id = 'usr:hack-movil'; // el peso muerto rumano, con los % de la hack
     const entrante = datosEjemplo();
     entrante.ejercicios.push(propio('usr:hack-tableta', 'sentadilla HACK', { actualizado_en: AHORA - 100 }));
@@ -197,26 +197,12 @@ describe('choques al fusionar (11.2)', () => {
     const r = importarFusionando(local, entrante, AHORA);
     if (!r.ok) throw new Error(JSON.stringify(r.errores));
     expect(r.informe.choques).toEqual([{ entidad: 'ejercicios', ganador: 'usr:hack-tableta', descartado: 'usr:hack-movil' }]);
-    expect(r.datos.ejercicios.find((e) => e.id === 'usr:pausa')).toMatchObject({ rm_de_id: 'usr:hack-tableta', actualizado_en: AHORA });
+    expect(r.datos.ejercicios.find((e) => e.id === 'usr:pausa')).toMatchObject({ base_id: 'usr:hack-tableta', actualizado_en: AHORA });
     expect(gymDel1dic(r.datos, 1)).toMatchObject({ ejercicio_id: 'pre:peso-muerto-rumano', rm_de_id: 'usr:hack-tableta' });
     expect(gymDel1dic(r.datos, 0).rm_de_id).toBe('pre:sentadilla'); // las demás no cambian
   });
 
-  it('si el que se queda sacaba los % del descartado, vuelve a usar su propio RM (null)', () => {
-    const local = datosEnDispositivo();
-    local.ejercicios.push(propio('usr:hack-movil', 'Sentadilla hack'));
-    const entrante = datosEjemplo();
-    entrante.ejercicios.push(
-      propio('usr:hack-movil', 'Sentadilla hack de antes', { actualizado_en: AHORA - 9000 }), // mismo id, más viejo: gana el del móvil
-      propio('usr:hack-tableta', 'Sentadilla hack', { rm_de_id: 'usr:hack-movil', actualizado_en: AHORA - 100 }),
-    );
-    const r = importarFusionando(local, entrante, AHORA);
-    if (!r.ok) throw new Error(JSON.stringify(r.errores));
-    expect(r.datos.ejercicios.some((e) => e.id === 'usr:hack-movil')).toBe(false);
-    expect(r.datos.ejercicios.find((e) => e.id === 'usr:hack-tableta')!.rm_de_id).toBeNull();
-  });
-
-  it('las familias siguen con un solo nivel: la variante pasa al principal del que se queda', () => {
+  it('las familias siguen con un solo nivel: la variante pasa a la base del que se queda', () => {
     const local = datosEnDispositivo();
     local.ejercicios.push(propio('usr:hack-movil', 'Sentadilla hack'), propio('usr:hack-pausa', 'Sentadilla hack con pausa', { base_id: 'usr:hack-movil' }));
     const entrante = datosEjemplo();

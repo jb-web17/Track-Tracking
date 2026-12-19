@@ -1,10 +1,37 @@
-import { completarPredefinidos, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, principalDe, rmDe, seccionDeTipo } from './catalogo';
+import contrato from '../../CONTRATO_DATOS.md?raw';
+import { baseDeFamilia, completarPredefinidos, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, rmDe, seccionDeTipo } from './catalogo';
 import { cargarEjemplo } from './ayuda-pruebas';
 
+const GYM = PREDEFINIDOS.filter((p) => p.tipo === 'gym');
+
 describe('catálogo predefinido (anexo A)', () => {
-  it('tiene los 21 ejercicios con id fijo y sin repetir', () => {
-    expect(PREDEFINIDOS).toHaveLength(21);
-    expect(IDS_PREDEFINIDOS.size).toBe(21);
+  it('en gimnasio, 49 familias: cada base y, justo detrás, sus variantes', () => {
+    expect(GYM.filter((p) => p.base_id === null)).toHaveLength(49);
+    let base: string | undefined;
+    for (const p of GYM) {
+      if (p.base_id === null) base = p.id;
+      else expect(p.base_id, p.id).toBe(base);
+    }
+  });
+
+  it('coincide, fila a fila y en el mismo orden, con las tablas del contrato', () => {
+    const filas = [...contrato.matchAll(/^\| `(pre:[^`]+)` \| (.+?) \| (?:`(pre:[^`]+)`|—) \| (carga|transicion) \| (\w+) \| (.+?) \| (\d+) \|\r?$/gm)];
+    const delContrato = filas.map(([, id, nombre, base_id, tipo_gym, modalidad, rm, descanso]) => ({
+      id, nombre: nombre!.replace('↳ ', ''), base_id: base_id ?? null, tipo_gym, modalidad, descanso_s: Number(descanso),
+      rm: rm === '—' ? null : rm === 'su base' ? base_id : id,
+    }));
+    expect(delContrato).toHaveLength(107);
+    expect(GYM.map((p) => ({
+      id: p.id, nombre: p.nombre, base_id: p.base_id, tipo_gym: p.tipo_gym, modalidad: p.modalidad, descanso_s: p.descanso_s,
+      rm: p.tipo_gym === 'transicion' ? null : rmDe({ ...p, base_id: p.base_id ?? null }, []),
+    }))).toEqual(delContrato);
+  });
+
+  it('tiene 121 ejercicios (107 de gimnasio) con id fijo y sin repetir ni el id ni el nombre', () => {
+    expect(PREDEFINIDOS).toHaveLength(121);
+    expect(GYM).toHaveLength(107);
+    expect(IDS_PREDEFINIDOS.size).toBe(121);
+    expect(new Set(PREDEFINIDOS.map((p) => normalizarNombre(p.nombre))).size).toBe(121);
     expect([...IDS_PREDEFINIDOS].every((id) => id.startsWith('pre:'))).toBe(true);
   });
 
@@ -21,7 +48,7 @@ describe('catálogo predefinido (anexo A)', () => {
     const ejemplo = cargarEjemplo();
     ejemplo.ejercicios[1]!.archivado = true; // Sentadilla archivada por el usuario
     const completo = completarPredefinidos(ejemplo.ejercicios, 1800000000000);
-    expect(completo).toHaveLength(21);
+    expect(completo).toHaveLength(121);
     expect(completo.find((e) => e.id === 'pre:sentadilla')!.archivado).toBe(true);
     const martillo = completo.find((e) => e.id === 'pre:martillo')!;
     expect(martillo).toMatchObject({ predefinido: true, archivado: false, base_id: null, creado_en: 1800000000000 });
@@ -29,16 +56,22 @@ describe('catálogo predefinido (anexo A)', () => {
 });
 
 describe('familias y RM (4.2)', () => {
-  it('el RM de un ejercicio: el de rm_de_id o, si es null, el suyo', () => {
-    expect(rmDe({ id: 'usr:profunda', rm_de_id: 'pre:sentadilla' })).toBe('pre:sentadilla');
-    expect(rmDe({ id: 'pre:sentadilla', rm_de_id: null })).toBe('pre:sentadilla');
-    expect(rmDe({ id: 'pre:saltos-cajon' })).toBe('pre:saltos-cajon'); // en transición no hay campo
+  it('el RM de un ejercicio: el de su base; el suyo si no tiene base o lleva rm_propio', () => {
+    const base_id = 'pre:sentadilla';
+    expect(rmDe({ id: 'usr:pausa', base_id, rm_propio: false }, [])).toBe('pre:sentadilla');
+    expect(rmDe({ id: 'usr:pausa', base_id, rm_propio: true }, [])).toBe('usr:pausa');
+    expect(rmDe({ id: 'pre:sentadilla', base_id: null, rm_propio: false }, [])).toBe('pre:sentadilla');
+    expect(rmDe({ id: 'pre:drop-jump', base_id: 'pre:saltos-cajon' }, [])).toBe('pre:drop-jump'); // en transición no hay campo
   });
 
-  it('el principal de una familia, aunque haya varios niveles; null si dan vueltas', () => {
+  it('si la base es de transición no tiene RM: cuenta el suyo', () => {
+    expect(rmDe({ id: 'usr:cajon-lastre', base_id: 'pre:saltos-cajon', rm_propio: false }, [])).toBe('usr:cajon-lastre');
+  });
+
+  it('la base de una familia, aunque haya varios niveles; null si dan vueltas', () => {
     const bases: Record<string, string> = { b: 'a', c: 'b', x: 'y', y: 'x' };
     const baseDe = (id: string) => bases[id] ?? null;
-    expect([principalDe('a', baseDe), principalDe('b', baseDe), principalDe('c', baseDe), principalDe('x', baseDe)]).toEqual(['a', 'a', 'a', null]);
+    expect([baseDeFamilia('a', baseDe), baseDeFamilia('b', baseDe), baseDeFamilia('c', baseDe), baseDeFamilia('x', baseDe)]).toEqual(['a', 'a', 'a', null]);
   });
 });
 

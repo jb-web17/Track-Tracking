@@ -3,7 +3,7 @@
 import { es } from '../textos/es';
 import { datosIniciales } from '../dominio/ajustes';
 import { completarCatalogo, crearCopia } from '../dominio/copia';
-import { migrarCopia, MIGRACIONES, type Migracion } from '../dominio/migraciones';
+import { esBorradorDeV2, migrarCopia, MIGRACIONES, type Migracion } from '../dominio/migraciones';
 import { recalcularPR } from '../dominio/pr';
 import { VERSION_ESQUEMA, type Datos, type Instante, type Sesion } from '../dominio/tipos';
 import { validarCopia } from '../dominio/validacion';
@@ -49,7 +49,7 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
   if (v > version) {
     return { ok: false, error: es.importar.datosMasNuevos(v) };
   }
-  if (v < version) {
+  if (v < version || (v === 2 && esBorradorDeV2(datos))) {
     // Antes de migrar, una copia automática de lo que había (sección 13).
     const copia = await guardarCopiaAutomatica(datos, es.importar.motivoCopiaMigracion(v, version));
     const migrada = migrarCopia(copia as unknown as Record<string, unknown>, version, opciones.migraciones ?? MIGRACIONES);

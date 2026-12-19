@@ -42,7 +42,7 @@ describe('pantalla Sesión: tarjetas de sección', () => {
     const s = cargarEjemplo().sesiones[5]!;
     const banca = completarPredefinidos([], 0).find((e) => e.id === 'pre:press-banca')!;
     expect(s.secciones.map(estadoDeSeccion)).toEqual(['hecha', 'hecha', 'hecha']);
-    expect(anadirEjercicios(s, [banca]).secciones.map(estadoDeSeccion)).toEqual(['en_curso', 'hecha', 'hecha']);
+    expect(anadirEjercicios(s, [banca], [banca]).secciones.map(estadoDeSeccion)).toEqual(['en_curso', 'hecha', 'hecha']);
   });
 });
 

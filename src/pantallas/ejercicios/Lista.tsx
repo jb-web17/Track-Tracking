@@ -10,7 +10,7 @@ import { datosDeEjercicio, FILTROS, gruposDeLista, seAnade, SECCIONES_HECHAS, ty
 export interface EstadoLista {
   filtro: Filtro;
   busqueda: string;
-  /** Los principales con la familia desplegada. */
+  /** Las bases con la familia desplegada. */
   abiertas: ReadonlySet<string>;
   /** Los `id` marcados, en el orden en que se marcaron: así entran en el entreno. */
   marcados: readonly string[];
@@ -43,7 +43,6 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
   const { filtro, busqueda, abiertas, marcados, aviso } = estado;
   const caja = useRef<HTMLDivElement>(null);
   const texto = busqueda.trim();
-  const nombres = useMemo(() => new Map(ejercicios.map((e) => [e.id, e.nombre])), [ejercicios]);
   const grupos = useMemo(() => gruposDeLista(ejercicios, { filtro, busqueda, abiertas, marcados }), [ejercicios, filtro, busqueda, abiertas, marcados]);
 
   useLayoutEffect(() => {
@@ -104,7 +103,7 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
               <FilaEjercicio
                 key={fila.ejercicio.id}
                 fila={fila}
-                datos={datosDeEjercicio(fila.ejercicio, (id) => nombres.get(id))}
+                datos={datosDeEjercicio(fila.ejercicio, ejercicios)}
                 marcado={marcados.includes(fila.ejercicio.id)}
                 enSesion={enSesion.has(fila.ejercicio.id)}
                 alMarcar={() => marcar(fila.ejercicio.id)}
@@ -146,7 +145,7 @@ interface PropsFila {
   alDesplegar: () => void;
 }
 
-/** Un ejercicio. Tocar la fila lo marca; la parte derecha de un principal con variantes las despliega. */
+/** Un ejercicio. Tocar la fila lo marca; la parte derecha de una base con variantes las despliega. */
 function FilaEjercicio({ fila, datos, marcado, enSesion, alMarcar, alDesplegar }: PropsFila) {
   const t = es.ejercicios;
   const { ejercicio: e, esVariante, familia } = fila;

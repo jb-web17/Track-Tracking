@@ -1,9 +1,9 @@
 // Lo que calcula la lista de ejercicios, sin interfaz: los grupos por sección,
 // las familias que se despliegan, la búsqueda y la línea de datos de cada fila.
 import { es, IDIOMA } from '../../textos/es';
-import { normalizarNombre, seccionDeTipo } from '../../dominio/catalogo';
+import { normalizarNombre, PREDEFINIDOS, rmDe, seccionDeTipo } from '../../dominio/catalogo';
 import { formatearPesoArtefacto } from '../../dominio/formato';
-import { ROLES, SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId } from '../../dominio/tipos';
+import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId } from '../../dominio/tipos';
 
 export type Filtro = 'todos' | SeccionId;
 export const FILTROS: readonly Filtro[] = ['todos', ...SECCIONES];
@@ -15,9 +15,9 @@ export const seAnade = (e: Ejercicio): boolean => SECCIONES_HECHAS.has(seccionDe
 
 export interface Fila {
   ejercicio: Ejercicio;
-  /** Cuelga del principal que tiene encima: sale sangrada. */
+  /** Cuelga de la base que tiene encima: sale sangrada. */
   esVariante: boolean;
-  /** Solo en un principal con variantes que se pueda plegar: cuántas tiene y cuántas hay marcadas. */
+  /** Solo en una base con variantes que se pueda plegar: cuántas tiene y cuántas hay marcadas. */
   familia: { variantes: number; marcadas: number; abierta: boolean } | null;
 }
 
@@ -31,16 +31,18 @@ export interface Grupo {
 export interface Vista {
   filtro: Filtro;
   busqueda: string;
-  /** Los `id` de los principales con la familia desplegada, o `'todas'`. */
+  /** Los `id` de las bases con la familia desplegada, o `'todas'`. */
   abiertas: ReadonlySet<string> | 'todas';
   marcados: readonly string[];
 }
 
 const porNombre = new Intl.Collator(IDIOMA, { sensitivity: 'base', numeric: true });
 
-/** En gimnasio, primero los principales; en lo demás, por tipo. A igualdad, por nombre. */
+const EN_ANEXO = new Map(PREDEFINIDOS.map((p, i) => [p.id, i]));
+
+/** En gimnasio, los predefinidos en el orden del anexo A y los propios detrás; en lo demás, por tipo. A igualdad, por nombre. */
 function comparar(a: Ejercicio, b: Ejercicio): number {
-  const puesto = (e: Ejercicio) => (e.tipo === 'gym' ? ROLES.indexOf(e.rol ?? 'principal') : TIPOS_EJERCICIO.indexOf(e.tipo));
+  const puesto = (e: Ejercicio) => (e.tipo === 'gym' ? (EN_ANEXO.get(e.id) ?? PREDEFINIDOS.length) : TIPOS_EJERCICIO.indexOf(e.tipo));
   return puesto(a) - puesto(b) || porNombre.compare(a.nombre, b.nombre);
 }
 
@@ -53,10 +55,10 @@ export function coincide(e: Ejercicio, busqueda: string): boolean {
 }
 
 /**
- * La lista, por secciones y, dentro, por familias (4.2): el principal y debajo
+ * La lista, por secciones y, dentro, por familias (4.2): la base y debajo
  * sus variantes. Solo se pliegan las de gimnasio. Al buscar sale justo lo que
  * coincide, también las variantes de una familia cerrada. Los archivados no
- * salen. Una variante cuyo principal no sale (archivado o de otro tipo) va suelta.
+ * salen. Una variante cuya base no sale (archivada o de otro tipo) va suelta.
  */
 export function gruposDeLista(ejercicios: readonly Ejercicio[], vista: Vista): Grupo[] {
   const buscando = normalizarNombre(vista.busqueda) !== '';
@@ -87,16 +89,17 @@ function filasDeFamilias(ejercicios: readonly Ejercicio[], plegable: boolean, { 
 }
 
 /**
- * La línea de datos de una fila: «Principal · peso libre · % de Sentadilla a 90°»,
+ * La línea de datos de una fila: «Con carga · peso libre · % de Sentadilla a 90°»,
  * «Salto con carrera · 12 apoyos», «Pesos: 4 kg · 5 kg».
  */
-export function datosDeEjercicio(e: Ejercicio, nombreDe: (id: string) => string | undefined): string {
+export function datosDeEjercicio(e: Ejercicio, ejercicios: readonly Ejercicio[]): string {
   const t = es.ejercicios;
   switch (e.tipo) {
     case 'gym': {
-      const deOtro = e.rm_de_id ? nombreDe(e.rm_de_id) : undefined;
+      const rm = rmDe(e, ejercicios);
+      const deOtro = rm === e.id ? undefined : ejercicios.find((x) => x.id === rm)?.nombre;
       return t.partes([
-        es.roles[e.rol ?? 'principal'],
+        es.tiposGym[e.tipo_gym ?? 'carga'],
         es.modalidades[e.modalidad ?? 'peso_libre'].toLocaleLowerCase(IDIOMA),
         ...(deOtro ? [t.porcentajeDe(deOtro)] : []),
       ]);

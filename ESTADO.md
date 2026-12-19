@@ -49,7 +49,7 @@ El Resumen semanal ya está calculado y probado aquí, aunque todavía no tiene 
 - `45a632e` Persistencia: una sola función para pedirla, sin repetir la petición al guardar el primer entreno
 
 **Qué hace:**
-- **Al abrir la app por primera vez:** crea los ajustes y los 21 ejercicios predefinidos.
+- **Al abrir la app por primera vez:** crea los ajustes y los 121 ejercicios predefinidos.
 - **Con datos de una versión antigua:** guarda una copia automática y después migra.
 - **Autoguardado** del entreno en curso: como mucho 1 s después de cada cambio, y también cuando el móvil oculta la app.
 - **Al terminar un entreno:** guarda el entreno y los PR recalculados en una sola transacción.
@@ -216,22 +216,24 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 ### 1.11 Esquema 2 de los datos (sin publicar)
 
 - `a9ec7c7` Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas
+- Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, tipo_gym y rm_propio
 
 **Qué cambia en los datos** (contrato 4.2, 4.5, 11.2, 13 y anexo A):
-- **`rm_de_id` («% sobre el RM de»):** un ejercicio puede sacar sus % del RM de otro. Se copia en cada entreno, así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
-- **Familias de un solo nivel:** una variante cuelga del principal, nunca de otra variante.
-- **Fuera `patron` y `zona`.**
-- **Descansos de partida:** principal 3:00; complementario y transición 2:00. «Sentadilla» pasa a llamarse «Sentadilla a 90°».
+- **`rm_propio` («% sobre el RM de»):** los % de una variante salen del RM de su base o, si se elige, del suyo. Cada entreno guarda de qué ejercicio salió (`rm_de_id`), así que cambiarlo después no altera lo ya hecho. El PR sigue siendo de cada ejercicio.
+- **`tipo_gym`:** `carga` o `transicion`. Sustituye al rol: el catálogo no dice qué es principal. El usuario lo pidió como `tipo`, pero ese campo ya existe en todos los ejercicios (gimnasio, carrera…).
+- **Familias de un solo nivel:** una variante cuelga de la base, nunca de otra variante.
+- **Fuera `patron`, `zona` y `rol`.**
+- **Catálogo de gimnasio definitivo:** 107 ejercicios en 49 familias (anexo A), cada uno con su descanso: 3:00 los multiarticulares con barra y 2:00 el resto. «Sentadilla» pasa a llamarse «Sentadilla a 90°».
 
 **Cuándo se migra:** al abrir la app con datos del esquema 1 (antes guarda una copia automática) y al importar una copia del esquema 1.
 
-**La migración 1 → 2 no está cerrada.** Falta el catálogo nuevo de gimnasio (sección 2), y sus cambios en los ejercicios que ya existen irán dentro de ella.
-- Por eso `main` no se toca: el móvil sigue en el esquema 1.
-- Un navegador que abra antes esta versión (por ejemplo, `localhost:5173`) ya queda en el esquema 2 y **no volverá a migrar** cuando se cierre. Si tienes ahí datos que te importen, al cerrarla descarga la copia automática «antes de migrar del esquema 1 al 2» («Tus datos») e impórtala con «Reemplazar todo».
+**El catálogo ya está dentro de la migración 1 → 2.** Falta quitar los tiempos por distancia de los ajustes (sección 4, «El contrato va por delante»). `main` no se toca hasta que el usuario lo diga: el móvil sigue en el esquema 1.
+- **Un navegador que abrió el borrador del esquema 2** (por ejemplo, `localhost:5173`, el 19 dic) se pone al día solo al abrir la app, con copia automática antes. Sus entrenos conservan el RM con el que se calcularon.
+- **Los `id` del catálogo quedan fijos** desde que se publique.
 
 **Qué se ve en la app:** «Sentadilla a 90°» en los textos de marcas («Tu marca de sentadilla a 90°…»). Los entrenos ya hechos conservan el nombre con el que se hicieron.
 
-**Pruebas:** `migraciones.test.ts` (12), y las de validación, fusión, arranque, Resumen y edición que usan `rm_de_id`. `pruebas/ejemplo_v2.json` es `ejemplo_v1.json` migrado, y una prueba comprueba que coinciden.
+**Pruebas:** `migraciones.test.ts` (14), y las de validación, fusión, arranque, Resumen y edición. `catalogo.test.ts` compara los 107 ejercicios, fila a fila, con las tablas del contrato. `pruebas/ejemplo_v2.json` es `ejemplo_v1.json` migrado, y una prueba comprueba que coinciden.
 
 **Comprobado en el navegador del ordenador** (19 dic): datos creados con la versión publicada, con un entreno a medias, y abiertos después con esta. Pasan al esquema 2, el entreno sigue y en «Tus datos» queda la copia de antes.
 
@@ -245,18 +247,19 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - Buscador, filtros por sección y, en gimnasio, familias que se despliegan. El buscador encuentra las variantes aunque su familia esté cerrada.
 - Se marcan uno o varios y se añaden juntos, en el orden en que se marcaron. De momento, **solo los de gimnasio**; los demás se ven, pero sin círculo.
 - Uno que ya está en el entreno avisa, pero deja añadirlo otra vez.
-- Funciona con cualquier catálogo: cuando llegue el nuevo, no hay que tocar la pantalla.
+- En gimnasio salen las 49 bases en el orden del anexo A; los ejercicios tuyos, detrás y por nombre.
 
 **Nuevo ejercicio,** de cualquier tipo menos carrera:
 - Avisa si el nombre ya existe (no deja crearlo) o se parece a otro («Usar «X»» o «Es otro, crear»).
-- «Partir de un ejercicio existente» copia el tipo y los ajustes. La variante cuelga del principal de la familia.
+- «Partir de un ejercicio existente» copia el tipo y los ajustes. La variante cuelga de la base de la familia.
+- En gimnasio: con carga o transición, modalidad, descanso (2:00 de partida) y, si es una variante, «% sobre el RM de»: «Su base» o «Él mismo».
 - Se guarda en tu lista aunque luego descartes el entreno. Los de gimnasio vuelven a la lista ya marcados.
 
 **En el entreno,** un ejercicio recién añadido no tiene series: se ponen en Gimnasio (apartado 1.13). Mientras no las tenga, su sección sale «En curso» aunque lo demás esté hecho.
 
-**Pruebas:** `ejercicios.test.ts` (dominio y almacén), `pantallas/ejercicios/logica.test.ts`, y casos nuevos en `sesion.test.ts`, `atras.test.ts` (volver de una vez a una pantalla) y `sesion/logica.test.ts`. El ejemplo no trae familias ni ejercicios propios: las pruebas los forman dentro, a partir de los ejercicios del ejemplo.
+**Pruebas:** `ejercicios.test.ts` (dominio y almacén), `pantallas/ejercicios/logica.test.ts`, y casos nuevos en `sesion.test.ts`, `atras.test.ts` (volver de una vez a una pantalla) y `sesion/logica.test.ts`. El ejemplo no trae ejercicios propios: las pruebas los forman dentro, a partir de los del ejemplo.
 
-**Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso.
+**Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso. Con el catálogo definitivo: la lista entera, una variante nueva de la sentadilla profunda y su tarjeta en Gimnasio.
 
 ### 1.13 Gimnasio, descanso y tests al terminar (sin publicar)
 
@@ -297,13 +300,17 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Revisado por el usuario el 19 dic:** los cuatro pasos están bien. Los tipos y las 446 pruebas salen en verde también en otra máquina.
 
-**Dos propuestas respondidas por el usuario el 19 dic y ya actualizadas. Falta su visto bueno final, y no hay nada construido:**
-- `PROPUESTA_MARCAS.md`: pantalla mínima de Marcas. Sin preguntas; el apartado 6 dice los efectos de sus respuestas.
-- `PROPUESTA_CARRERA.md`: Carrera, con 4 preguntas cortas. Va después de Marcas.
+**Catálogo de gimnasio definitivo** (mensaje del usuario del 19 dic, noche): **hecho** (apartados 1.11 y 1.12).
+
+**Dos propuestas aprobadas por el usuario el 19 dic, sin construir todavía:**
+- `PROPUESTA_MARCAS.md`: pantalla mínima de Marcas. Es lo siguiente, empezando por los datos.
+- `PROPUESTA_CARRERA.md`: Carrera. Ha dicho que sí a las 4 preguntas. Va después de Marcas.
 - El contrato ya recoge las respuestas (4.1, 4.4, 4.6, 5.2, 7, 8, 13 y 16): **va por delante del código** (sección 4, «El contrato va por delante»).
 - Cada propuesta se borra en el commit que termine su bloque.
 
-**Espera un mensaje del usuario: el catálogo nuevo de gimnasio,** entre 60 y 90 ejercicios en familias. Cierra la migración 1 → 2. Hasta entonces no se añaden predefinidos ni se cambian los `base_id` de los actuales. Puede traer su propio orden para la lista de gimnasio, que hoy va por rol y luego por nombre: no se cambia hasta que llegue.
+**Propuesto al usuario, sin respuesta:** rótulos de bloque en la lista de gimnasio («Tren inferior», «Olímpicos»…), sin guardarlos en los datos. Las 49 familias ocupan unas 6 pantallas.
+
+**Espera un mensaje del usuario:** los lanzamientos de balón que se miden por distancia, para la sección Lanzamientos.
 
 **Los bloques de la v1:**
 
@@ -311,9 +318,9 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
    - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas,** el bloque siguiente: lista por sección y alta a mano de marcas previas.
-   - No está en el boceto. Propuesta respondida, falta el visto bueno final: `PROPUESTA_MARCAS.md`.
+   - No está en el boceto. Propuesta aprobada: `PROPUESTA_MARCAS.md`.
    - La adelanto respecto a lo que propuse el 13 dic: sin ella no hay forma de escribir tu RM, y los pesos por % de Gimnasio salen «—» hasta que hagas un test.
-4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo a mano. Propuesta respondida, con 4 preguntas abiertas: `PROPUESTA_CARRERA.md`.
+4. **Carrera** (`Carrera.dc.html`): bloques, recuperaciones, vallas y objetivo a mano. Propuesta aprobada: `PROPUESTA_CARRERA.md`.
 5. **Saltos horizontales** (`Saltos.dc.html`).
 6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
@@ -333,6 +340,10 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Idea para la v1.1 (pedida el 19 dic; no se construye ahora): calcular tu «85 %» real.** La intensidad de un bloque de carrera es una sensación, pero cada serie guarda su tiempo y su bloque, la intensidad. Con eso la app puede decir, por ejemplo: «tus series al 85 % en 150 m salen de media al 95 % de tu marca».
 - Solo es cálculo (marca ÷ tiempo), sin datos nuevos. Encaja en la evolución por ejercicio.
 - Habrá que decidir con qué marca se compara: la mejor que tenías el día de cada serie, para que el pasado no cambie al mejorar.
+
+**Para versiones futuras del gimnasio** (19 dic):
+- **Ejercicios dinámicos** (ejemplo: tijeras simples). El usuario los explicará.
+- **Isométricos y ejercicios por tiempo o distancia** (plancha, trineo, paseo del granjero): fuera de la v1, porque una serie de gimnasio solo guarda repeticiones y kg.
 
 **A largo plazo (no se construye nada todavía):**
 - **Google Play como Trusted Web Activity,** empaquetada con Bubblewrap (decisión 15 del contrato).
@@ -378,10 +389,11 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **«Adelante»** del navegador del ordenador se ignora: la app vuelve a donde estaba.
     - **Hoja del título:** al abrirla, el campo «Título nuevo» enseña el título si no es uno de la lista, y la lista marca un título solo si es exactamente ese.
 14. **Lista y crear ejercicio** (lo aprobado está en el apartado 1.12; esto es lo que añadí yo):
-    - **Orden:** en gimnasio, por rol (principal, complementario, transición) y luego por nombre. En lo demás, por tipo y luego por nombre.
+    - **Orden:** en gimnasio, el del anexo A y los propios detrás (pedido por el usuario). En lo demás, por tipo y luego por nombre.
     - **Buscar:** tienen que estar todas las palabras, en cualquier orden y aunque sean solo una parte. «banca pre» encuentra «Press banca».
-    - **Varios nombres parecidos:** propone el más cercano. Al partir de un ejercicio, no avisa de que el nombre se parece al suyo.
-    - **Fuera de gimnasio** no se pliega nada: las variantes salen siempre debajo de su principal.
+    - **Varios nombres parecidos:** propone el más cercano y, si empatan, la base antes que una variante. «Zancadas» cuenta como «Zancada». En gimnasio, «salto» distingue: «Sentadilla con salto» no es «Sentadilla».
+    - **Variante con carga de una base de transición:** sus % salen de su propio RM, porque la base no tiene. Al partir de un ejercicio, no avisa de que el nombre se parece al suyo.
+    - **Fuera de gimnasio** no se pliega nada: las variantes salen siempre debajo de su base.
     - **Al volver de «Nuevo ejercicio»,** la lista sigue por donde iba; si se ha creado uno, lo enseña. Con «+ Crear «X»» el formulario empieza vacío, con ese nombre.
     - **«Otro peso» de un lanzamiento:** entre 0,1 y 30 kg. Entra también al salir del campo, para no perderlo si se toca «Crear ejercicio» sin pulsar «+ Guardar».
     - **Apoyos por defecto:** de 1 a 60 (en multisaltos, al menos 2).
@@ -482,9 +494,9 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 - **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
-- **16. Carrera:** cerrada en lo principal el 19 dic (contrato, sección 16). Quedan las 4 preguntas de `PROPUESTA_CARRERA.md`.
+- **16. Carrera:** cerrada en lo principal el 19 dic (contrato, sección 16). Sí a las 4 preguntas de `PROPUESTA_CARRERA.md`.
 - **Pendientes de diseño:**
-  - la pantalla mínima de Marcas: propuesta respondida, falta el visto bueno final (`PROPUESTA_MARCAS.md`);
+  - la pantalla mínima de Marcas: propuesta aprobada, sin construir (`PROPUESTA_MARCAS.md`);
   - el boceto del Resumen, que compara de otra manera que el contrato.
 
 ### Sin comprobar
@@ -511,7 +523,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  446 passed (446)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  36 passed (36)` y `Tests  454 passed (454)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -521,7 +533,7 @@ El contrato ya dice lo decidido; el código aún no lo hace. Se pone al día al 
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 19 dic 2026:**
-- 446 pruebas en 36 archivos, y **pasan todas**: dominio 273, almacén 63, pantallas 105 y textos 5.
+- 454 pruebas en 36 archivos, y **pasan todas**: dominio 278, almacén 64, pantallas 107 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -676,7 +688,8 @@ dist/                  app compilada (se genera, fuera de git)
 **`src/dominio/`** (funciones puras; cada archivo tiene su `.test.ts` al lado)
 - **Datos:**
   - `tipos.ts`: los tipos del contrato;
-  - `catalogo.ts`: el anexo A (los 21 ejercicios predefinidos), las familias y de qué ejercicio sale el RM;
+  - `catalogo.ts`: el anexo A (los 121 predefinidos), las familias y de qué ejercicio sale el RM;
+  - `catalogoGimnasio.ts`: los 107 de gimnasio, en el orden de la lista;
   - `ejercicios.ts`: crear un ejercicio: nombres que chocan, valores de partida de cada tipo y el registro que se guarda;
   - `ajustes.ts`: los ajustes iniciales;
   - `validacion.ts`: las reglas de la sección 12.

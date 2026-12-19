@@ -57,8 +57,8 @@ export interface Ajustes extends Registro {
 
 // ---------- Ejercicio (4.2) ----------
 
-export const ROLES = ['principal', 'complementario', 'transicion'] as const;
-export type Rol = (typeof ROLES)[number];
+export const TIPOS_GYM = ['carga', 'transicion'] as const;
+export type TipoGym = (typeof TIPOS_GYM)[number];
 export const MODALIDADES = ['peso_libre', 'maquina', 'calistenia'] as const;
 export type Modalidad = (typeof MODALIDADES)[number];
 export const GESTOS = ['completo', 'parado'] as const;
@@ -70,13 +70,14 @@ export interface Ejercicio extends Registro {
   descanso_s: number;
   predefinido: boolean;
   archivado: boolean;
-  /** Si es una variante, el principal de su familia (un solo nivel: el principal tiene `null`). */
+  /** Si es una variante, la base de su familia (un solo nivel: la base tiene `null`). */
   base_id: string | null;
   // gym
-  rol?: Rol;
+  /** `transicion`: solo repeticiones, sin kg, sin % y sin PR. */
+  tipo_gym?: TipoGym;
   modalidad?: Modalidad;
-  /** «% sobre el RM de»: `null` = él mismo; si no, otro ejercicio de gimnasio. Los de transición no lo llevan. */
-  rm_de_id?: string | null;
+  /** «% sobre el RM de»: `false`, el de su base; `true`, el suyo. Sin base no se usa. Los de transición no lo llevan. */
+  rm_propio?: boolean;
   // saltos
   apoyos_defecto?: number;
   // verticales

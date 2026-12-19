@@ -8,12 +8,12 @@ import { abrirAlmacenDePrueba, ordenadoPorId } from './ayuda-pruebas';
 const AHORA = 1796300000000;
 
 describe('abrir la app', () => {
-  it('la primera vez crea los ajustes y los 21 predefinidos, sin pedir copia', async () => {
+  it('la primera vez crea los ajustes y los 121 predefinidos, sin pedir copia', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const r = await arrancar(almacen, AHORA);
     if (!r.ok) throw new Error(r.error);
     expect(r.nueva).toBe(true);
-    expect((await almacen.cargarDatos())!.ejercicios).toHaveLength(21);
+    expect((await almacen.cargarDatos())!.ejercicios).toHaveLength(121);
     expect(await almacen.leerMeta()).toEqual({ ultima_copia_ms: null, cambios_sin_copia_desde_ms: null, aviso_copia_pospuesto_hasta_ms: null });
   });
 
@@ -33,7 +33,7 @@ describe('abrir la app', () => {
     expect(r.nueva).toBe(false);
     expect(r.borrador?.id).toBe(datos.sesiones[5]!.id);
     expect((await almacen.borradorActual())?.id).toBe(datos.sesiones[5]!.id);
-    expect((await almacen.cargarDatos())!.ejercicios).toHaveLength(21); // el ejemplo traía 8
+    expect((await almacen.cargarDatos())!.ejercicios).toHaveLength(121); // el ejemplo traía 8
   });
 
   it('no toca datos de una versión más nueva de la app', async () => {
@@ -59,7 +59,7 @@ describe('abrir la app', () => {
     if (!r.ok) throw new Error(r.error);
     const guardados = (await almacen.cargarDatos())!;
     expect(guardados).toEqual(ordenadoPorId(r.datos));
-    expect(guardados.ejercicios).toHaveLength(21);
+    expect(guardados.ejercicios).toHaveLength(121);
     expect(validarDatos(guardados)).toEqual([]);
     const del26nov = guardados.sesiones.find((s) => s.fecha === '2026-11-26')!;
     expect(del26nov.secciones[0]!.ejercicios[0]).toMatchObject({ ejercicio_id: 'pre:press-banca', rm_de_id: 'pre:press-banca' });
@@ -100,6 +100,26 @@ describe('migrar al abrir (sección 13)', () => {
     const otra = await arrancar(almacen, AHORA + 1000);
     expect(otra.ok && otra.migradaDesde).toBeNull();
     expect(await almacen.copiasAutomaticas()).toHaveLength(1);
+  });
+
+  it('con el borrador del esquema 2 (nunca publicado): guarda copia, lo pone al día y solo una vez', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const datos = datosDelEjemplo();
+    for (const e of datos.ejercicios as unknown as Record<string, unknown>[]) {
+      if (e.tipo !== 'gym') continue;
+      delete e.tipo_gym;
+      delete e.rm_propio;
+      Object.assign(e, { rol: 'principal', rm_de_id: null, base_id: null });
+    }
+    await almacen.reemplazarDatos(datos, AHORA);
+    const r = await arrancar(almacen, AHORA);
+    if (!r.ok) throw new Error(r.error);
+    const guardados = (await almacen.cargarDatos())!;
+    expect(validarDatos(guardados)).toEqual([]);
+    expect(guardados.ejercicios.find((e) => e.id === 'pre:peso-muerto-rumano')).toMatchObject({ tipo_gym: 'carga', base_id: 'pre:peso-muerto' });
+    expect(await almacen.copiasAutomaticas()).toHaveLength(1);
+    const otra = await arrancar(almacen, AHORA + 1000);
+    expect(otra.ok && otra.migradaDesde).toBeNull();
   });
 
   it('si la migración falla, los datos se quedan como estaban', async () => {

@@ -6,7 +6,7 @@ import { datosIniciales } from './ajustes';
 import { ejemploV1 } from './ayuda-pruebas';
 import { crearPredefinido, PREDEFINIDOS } from './catalogo';
 import { leerCopia } from './copia';
-import { migrarCopia, type CopiaSinTipo } from './migraciones';
+import { esBorradorDeV2, migrarCopia, type CopiaSinTipo } from './migraciones';
 import { validarCopia } from './validacion';
 
 type Obj = Record<string, unknown>;
@@ -66,7 +66,7 @@ describe('de la v1 a la v2', () => {
   ] as const;
   const CREADO = 1796000000000;
 
-  /** El ejemplo con el catálogo entero de la v1 (el archivo solo trae 8 de los 21). */
+  /** El ejemplo con el catálogo entero de la v1 (el archivo solo trae 8 de los 21 que había). */
   function conCatalogoV1(): CopiaSinTipo {
     const gym = GYM_V1.map(([id, nombre, rol, patron, zona, modalidad, descanso_s]) => ({
       id, nombre, tipo: 'gym', descanso_s, rol, patron, zona, modalidad,
@@ -78,16 +78,65 @@ describe('de la v1 a la v2', () => {
 
   it('un catálogo de la v1 sin tocar queda igual que el de una instalación nueva', () => {
     const porId = (lista: Obj[]) => new Map(lista.map((e) => [e.id, e]));
-    expect(porId(ejercicios(aV2(conCatalogoV1())))).toEqual(porId(datosIniciales(CREADO).ejercicios as unknown as Obj[]));
+    const v1 = conCatalogoV1();
+    const estaban = new Set(ejercicios(v1).map((e) => e.id));
+    const nuevos = (datosIniciales(CREADO).ejercicios as unknown as Obj[]).filter((e) => estaban.has(e.id));
+    expect(nuevos).toHaveLength(21);
+    expect(porId(ejercicios(aV2(v1)))).toEqual(porId(nuevos));
   });
 
-  it('quita patrón y zona, y solo pone «% sobre el RM de» en los de gimnasio que se miden', () => {
+  it('quita patrón, zona y rol; pone tipo_gym en gimnasio y rm_propio solo en los que llevan carga', () => {
     const copia = aV2(conCatalogoV1());
     for (const e of ejercicios(copia)) {
-      expect('patron' in e || 'zona' in e, String(e.id)).toBe(false);
-      expect('rm_de_id' in e, String(e.id)).toBe(e.tipo === 'gym' && e.rol !== 'transicion');
+      expect(['patron', 'zona', 'rol', 'rm_de_id'].some((c) => c in e), String(e.id)).toBe(false);
+      expect('tipo_gym' in e, String(e.id)).toBe(e.tipo === 'gym');
+      expect('rm_propio' in e, String(e.id)).toBe(e.tipo_gym === 'carga');
     }
-    expect(ejercicio(copia, 'pre:press-banca').rm_de_id).toBeNull();
+    expect(ejercicio(copia, 'pre:press-banca')).toMatchObject({ tipo_gym: 'carga', rm_propio: false }); // era principal
+    expect(ejercicio(copia, 'pre:remo-sentado')).toMatchObject({ tipo_gym: 'carga', rm_propio: false }); // era complementario
+    expect(ejercicio(copia, 'pre:saltos-cajon').tipo_gym).toBe('transicion');
+  });
+
+  it('una variante del usuario sigue calculando sobre su propio RM; una sin base no usa el campo', () => {
+    const v1 = conCatalogoV1();
+    const mia = (id: string, cambios: Obj) => ({ ...ejercicio(v1, 'pre:sentadilla'), id, nombre: id, predefinido: false, ...cambios });
+    ejercicios(v1).push(
+      mia('usr:pausa', { base_id: 'pre:sentadilla' }),
+      mia('usr:suelta', {}),
+      mia('usr:salto', { base_id: 'pre:saltos-cajon', rol: 'transicion' }),
+      mia('usr:rumano-deficit', { base_id: 'pre:peso-muerto-rumano' }),
+    );
+    const copia = aV2(v1);
+    expect(ejercicio(copia, 'usr:pausa').rm_propio).toBe(true);
+    expect(ejercicio(copia, 'usr:suelta').rm_propio).toBe(false);
+    expect('rm_propio' in ejercicio(copia, 'usr:salto')).toBe(false);
+    // El rumano ya es una variante: las suyas pasan a colgar del peso muerto.
+    expect(ejercicio(copia, 'usr:rumano-deficit')).toMatchObject({ base_id: 'pre:peso-muerto', rm_propio: true });
+    expect(validarCopia(copia)).toEqual([]);
+  });
+
+  it('el borrador del esquema 2 (con rol y rm_de_id) se pone al día sin perder de qué RM salían los %', () => {
+    const borrador = aV2(conCatalogoV1());
+    const roles: Record<string, string> = Object.fromEntries(GYM_V1.map(([id, , rol]) => [id, rol]));
+    for (const e of ejercicios(borrador)) {
+      if (e.tipo !== 'gym') continue;
+      delete e.tipo_gym;
+      delete e.rm_propio;
+      Object.assign(e, { rol: roles[String(e.id)], base_id: null, ...(roles[String(e.id)] === 'transicion' ? {} : { rm_de_id: null }) });
+    }
+    const mia = (id: string, cambios: Obj) => ({ ...ejercicio(borrador, 'pre:sentadilla'), id, nombre: id, predefinido: false, base_id: 'pre:sentadilla', ...cambios });
+    ejercicios(borrador).push(mia('usr:con-base', { rm_de_id: 'pre:sentadilla' }), mia('usr:propio', {}));
+    const rumano = deSeccion(borrador, 'gym')[1]!;
+    rumano.rm_de_id = 'pre:sentadilla'; // ese entreno se calculó con el RM de la sentadilla
+
+    expect(esBorradorDeV2(borrador)).toBe(true);
+    const copia = aV2(borrador);
+    expect(esBorradorDeV2(copia)).toBe(false);
+    expect(validarCopia(copia)).toEqual([]);
+    expect([ejercicio(copia, 'usr:con-base').rm_propio, ejercicio(copia, 'usr:propio').rm_propio]).toEqual([false, true]);
+    expect(ejercicio(copia, 'pre:peso-muerto-rumano')).toMatchObject({ base_id: 'pre:peso-muerto', rm_propio: false, descanso_s: 180 });
+    expect(deSeccion(copia, 'gym')[1]!.rm_de_id).toBe('pre:sentadilla');
+    expect(aV2(copia)).toEqual(copia); // y ya no cambia más
   });
 
   it('respeta lo que el usuario había cambiado: descansos y nombre', () => {
@@ -96,6 +145,7 @@ describe('de la v1 a la v2', () => {
     ejercicio(v1, 'pre:sentadilla').nombre = 'Sentadilla trasera';
     const copia = aV2(v1);
     expect(ejercicio(copia, 'pre:dominadas').descanso_s).toBe(150);
+    expect(ejercicio(copia, 'pre:peso-muerto-rumano').descanso_s).toBe(180); // este no lo había tocado
     expect(ejercicio(copia, 'pre:remo-sentado').descanso_s).toBe(120);
     expect(ejercicio(copia, 'pre:sentadilla').nombre).toBe('Sentadilla trasera');
   });
@@ -108,7 +158,7 @@ describe('de la v1 a la v2', () => {
     expect(validarCopia(copia)).toEqual([]);
   });
 
-  it('una variante de una variante pasa a colgar del principal; si dan vueltas, quedan sueltas', () => {
+  it('una variante de una variante pasa a colgar de la base; si dan vueltas, quedan sueltas', () => {
     const v1 = ejemploV1();
     const longitud = ejercicio(v1, 'pre:salto-longitud');
     const variante = (id: string, base_id: string) => ({ ...longitud, id, nombre: id, base_id, predefinido: false });
