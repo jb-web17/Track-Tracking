@@ -109,6 +109,7 @@ describe('lectura de lo que escribe el usuario', () => {
     expect(leerMarca('6,525')).toBeNull();
     expect(leerPesoArtefacto('7,26')).toBe(7260);
     expect(leerPesoArtefacto('7,2605')).toBeNull();
+    expect(['800', ' 7260 ', '99', '1000,5', '099'].map(leerPesoArtefacto)).toEqual([800, 7260, 99_000, 1_000_500, 99_000]);
   });
 
   it('kilos del teclado de Gimnasio', () => {

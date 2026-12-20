@@ -3,6 +3,7 @@
 // pesos de cada ejercicio (4.2). Apuntar la distancia es como en saltos
 // horizontales (distancias.ts).
 import { INTENTOS_DE_PARTIDA, intentosConDistancia, LIMITE_INTENTOS, resumenPorClave, type ResumenDistancias } from './distancias';
+import { pesoMasCercano } from './ejercicios';
 import type { ObjetivoAnterior } from './intentos';
 import { anterioresA } from './pr';
 import { claveLanz } from './series';
@@ -87,12 +88,12 @@ export function ofrecerPeso(ejercicio: Ejercicio, peso_g: number): Ejercicio {
   return pesos.includes(peso_g) ? ejercicio : { ...ejercicio, pesos_g: [...pesos, peso_g].sort((a, b) => a - b) };
 }
 
-/** Quita un peso de la lista; el último no, porque un lanzamiento tiene al menos uno. Si era el de partida, pasa a serlo el primero. */
+/** Quita un peso de la lista; el último no, porque un lanzamiento tiene al menos uno. Si era el de partida, pasa a serlo el más cercano. */
 export function dejarDeOfrecerPeso(ejercicio: Ejercicio, peso_g: number): Ejercicio {
   const pesos = ejercicio.pesos_g ?? [];
   const quedan = pesos.filter((p) => p !== peso_g);
   if (quedan.length === 0 || quedan.length === pesos.length) return ejercicio;
-  return { ...ejercicio, pesos_g: quedan, ...(ejercicio.peso_defecto_g === peso_g ? { peso_defecto_g: quedan[0]! } : {}) };
+  return { ...ejercicio, pesos_g: quedan, ...(ejercicio.peso_defecto_g === peso_g ? { peso_defecto_g: pesoMasCercano(quedan, peso_g) } : {}) };
 }
 
 // ---------- Cálculos (8) ----------

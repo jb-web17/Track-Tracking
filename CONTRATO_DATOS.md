@@ -1,6 +1,6 @@
 # Contrato de datos · App de entrenamiento de atletismo
 
-**Versión del contrato:** 4 (`version_esquema = 4`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
+**Versión del contrato:** 5 (`version_esquema = 5`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
 
 > **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
 
@@ -317,7 +317,7 @@ Estructura del ejercicio: `objetivo_cm` y `objetivo_peso_g`, que la app pone y q
 
 **Con qué se empieza.** La app propone el peso y el gesto con los que se empezó la última vez ese ejercicio; si nunca se ha hecho, los del catálogo. Dentro de un ejercicio se pueden mezclar: en una pirámide de pesos, cada lanzamiento lleva el suyo.
 
-**La lista de pesos** (`pesos_g`, 4.2) se amplía y se recorta al elegir el peso de un lanzamiento, y se guarda en el ejercicio del catálogo. Quitar uno no cambia los lanzamientos ya apuntados. El último no se puede quitar.
+**La lista de pesos** (`pesos_g`, 4.2) se amplía al elegir un peso (en un lanzamiento, en el objetivo o en una marca a mano) con «+ Otro peso», y se guarda en el ejercicio del catálogo. Se recorta en el lanzamiento. Quitar uno no cambia los lanzamientos ya apuntados; si era el de partida, pasa a serlo el más cercano. El último no se puede quitar. Se escribe en kg; un entero de 100 o más son gramos («800»).
 
 ### Ejemplo: una serie de cada tipo
 
@@ -578,6 +578,8 @@ El esquema 2 tuvo un borrador, nunca publicado, con `rol` y `rm_de_id` en el cat
 
 **De la 3 a la 4:** la clave de las `Referencia` de saltos verticales pasa de `ejercicio_id|clavos` a `ejercicio_id|apoyos|clavos` (7). Los apoyos salen de la serie de la que viene la marca. Las escritas a mano o sueltas no los decían: llevan los del catálogo (`apoyos_defecto`) y el usuario los corrige en Marcas. Al abrir la app, después de migrar se recalculan los `pr` de todas las sesiones, igual que al importar.
 
+**De la 4 a la 5:** los lanzamientos predefinidos suman los pesos oficiales que faltaban en `pesos_g` (anexo A): 2 y 3 kg en peso y martillo; 600, 750 y 800 g en disco; 300, 400 y 500 g en jabalina. Se hace una sola vez, así que lo que el usuario quite después no vuelve. Los que quitó o añadió antes, el peso de partida y sus propios lanzamientos no cambian.
+
 ---
 
 ## 14. Capas de construcción
@@ -720,6 +722,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | **3** | 2026-12-20 | **Sube `version_esquema` a 3.** Una serie de carrera puede estar `hecha` sin tiempo (5.2, 6, 8, 11.3 y 12), pedido por el usuario. La migración no toca los datos (13). |
 | **4** | 2026-12-20 | **Sube `version_esquema` a 4.** Las marcas y los PR de saltos verticales se separan también por apoyos (5.4, 7, 9 y decisión 18), pedido por el usuario. La migración pone los apoyos en las marcas guardadas y recalcula los PR (13). |
 | 4 | 2026-12-20 | Resumen con una sección por desplegable (decisión 13). Los datos no cambian. |
+| 5 | 2026-12-20 | Pesos oficiales de todas las categorías en los lanzamientos predefinidos (anexo A y 13) y «+ Otro peso» en las tres pantallas donde se elige (5.5). |
 
 ---
 
@@ -738,11 +741,13 @@ Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inven
 | `pre:altura-carrera-corta` | Altura con carrera corta | `salto_altura` | apoyos 5 · inicio 160 · paso 5 | 150 |
 | `pre:pertiga` | Pértiga | `pertiga` | apoyos 14 · inicio 340 · paso 10 | 240 |
 | `pre:pertiga-carrera-corta` | Pértiga con carrera corta | `pertiga` | apoyos 8 · inicio 300 · paso 10 | 240 |
-| `pre:lanz-peso` | Lanzamiento de peso | `lanzamiento` | pesos 4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
-| `pre:disco` | Disco | `lanzamiento` | pesos 1000/1500/1750/2000 · defecto 1750 · completo · paso 250 | 120 |
-| `pre:martillo` | Martillo | `lanzamiento` | pesos 4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
-| `pre:jabalina` | Jabalina | `lanzamiento` | pesos 600/700/800 · defecto 700 · completo · paso 50 | 120 |
+| `pre:lanz-peso` | Lanzamiento de peso | `lanzamiento` | pesos 2000/3000/4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
+| `pre:disco` | Disco | `lanzamiento` | pesos 600/750/800/1000/1500/1750/2000 · defecto 1750 · completo · paso 250 | 120 |
+| `pre:martillo` | Martillo | `lanzamiento` | pesos 2000/3000/4000/5000/6000/7260 · defecto 6000 · completo · paso 250 | 120 |
+| `pre:jabalina` | Jabalina | `lanzamiento` | pesos 300/400/500/600/700/800 · defecto 700 · completo · paso 50 | 120 |
 | `pre:balon-medicinal-atras` | Balón medicinal (atrás) | `lanzamiento` | pesos 3000/4000/5000/6000 · defecto 4000 · parado · paso 500 | 90 |
+
+Los pesos de peso, disco, martillo y jabalina son los oficiales de todas las categorías, de sub-12 a máster (tablas de la Federación Catalana, 2025, y de máster de la RFEA, 2026, y USATF). El usuario añade los suyos (5.5).
 
 ### Gimnasio: 107 ejercicios en 49 familias
 

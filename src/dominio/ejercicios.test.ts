@@ -142,14 +142,14 @@ describe('crear un ejercicio de cada tipo (4.2)', () => {
       nombre: 'Kettlebell de espaldas',
       tipo: 'lanzamiento',
       descanso_s: 120,
-      pesos_g: [4000, 5000, 6000, 7260],
+      pesos_g: [2000, 3000, 4000, 5000, 6000, 7260],
       peso_defecto_g: 6000,
       gesto_defecto: 'completo',
       paso_g: 250,
     });
     expect(errores(e)).toEqual([]);
-    expect(crear(elegirArtefacto(f, 'disco'))).toMatchObject({ pesos_g: [1000, 1500, 1750, 2000], peso_defecto_g: 1750, gesto_defecto: 'completo', paso_g: 250 });
-    expect(crear(elegirArtefacto(f, 'jabalina'))).toMatchObject({ pesos_g: [600, 700, 800], peso_defecto_g: 700, paso_g: 50 });
+    expect(crear(elegirArtefacto(f, 'disco'))).toMatchObject({ pesos_g: [600, 750, 800, 1000, 1500, 1750, 2000], peso_defecto_g: 1750, gesto_defecto: 'completo', paso_g: 250 });
+    expect(crear(elegirArtefacto(f, 'jabalina'))).toMatchObject({ pesos_g: [300, 400, 500, 600, 700, 800], peso_defecto_g: 700, paso_g: 50 });
     expect(crear(elegirArtefacto(f, 'balon'))).toMatchObject({ pesos_g: [3000, 4000, 5000, 6000], peso_defecto_g: 4000, gesto_defecto: 'parado', paso_g: 500 });
   });
 
@@ -210,7 +210,7 @@ describe('partir de un ejercicio existente: familias de un solo nivel (4.2)', ()
       apoyos_defecto: 5,
       descanso_s: 150,
     });
-    expect(crear(cambiarNombre(partirDe(de(ejercicios, 'pre:jabalina')), 'Jabalina con 3 pasos'))).toMatchObject({ pesos_g: [600, 700, 800], paso_g: 50, base_id: 'pre:jabalina' });
+    expect(crear(cambiarNombre(partirDe(de(ejercicios, 'pre:jabalina')), 'Jabalina con 3 pasos'))).toMatchObject({ pesos_g: [300, 400, 500, 600, 700, 800], paso_g: 50, base_id: 'pre:jabalina' });
   });
 });
 
@@ -257,15 +257,15 @@ describe('apoyos, descanso y pesos del artefacto', () => {
     expect([100, 7260, 30000].every(esPesoValido)).toBe(true);
 
     const f = anadirPeso(formulario('Bola', 'lanzamiento'), 5500);
-    expect(f).toMatchObject({ pesos_g: [4000, 5000, 5500, 6000, 7260], peso_defecto_g: 5500 });
-    expect(anadirPeso(f, 5500).pesos_g).toHaveLength(5); // no se repite
+    expect(f).toMatchObject({ pesos_g: [2000, 3000, 4000, 5000, 5500, 6000, 7260], peso_defecto_g: 5500 });
+    expect(anadirPeso(f, 5500).pesos_g).toHaveLength(7); // no se repite
   });
 
-  it('quitar un peso: si era el de partida, pasa a serlo el primero; el último no se quita', () => {
+  it('quitar un peso: si era el de partida, pasa a serlo el más cercano; el último no se quita', () => {
     const f = elegirArtefacto(formulario('Bola', 'lanzamiento'), 'jabalina');
-    expect(quitarPeso(f, 700)).toMatchObject({ pesos_g: [600, 800], peso_defecto_g: 600 });
-    expect(quitarPeso(f, 600)).toMatchObject({ pesos_g: [700, 800], peso_defecto_g: 700 });
-    const uno = quitarPeso(quitarPeso(f, 600), 700);
+    expect(quitarPeso(f, 700)).toMatchObject({ pesos_g: [300, 400, 500, 600, 800], peso_defecto_g: 600 });
+    expect(quitarPeso(f, 600)).toMatchObject({ pesos_g: [300, 400, 500, 700, 800], peso_defecto_g: 700 });
+    const uno = [300, 400, 500, 600, 700].reduce(quitarPeso, f);
     expect(quitarPeso(uno, 800)).toBe(uno);
   });
 });

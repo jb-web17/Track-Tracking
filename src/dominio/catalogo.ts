@@ -70,10 +70,11 @@ export const PREDEFINIDOS: readonly DatosPredefinido[] = [
   { id: 'pre:altura-carrera-corta', nombre: 'Altura con carrera corta', tipo: 'salto_altura', descanso_s: 150, apoyos_defecto: 5, altura_inicial_cm: 160, paso_cm: 5 },
   { id: 'pre:pertiga', nombre: 'Pértiga', tipo: 'pertiga', descanso_s: 240, apoyos_defecto: 14, altura_inicial_cm: 340, paso_cm: 10 },
   { id: 'pre:pertiga-carrera-corta', nombre: 'Pértiga con carrera corta', tipo: 'pertiga', descanso_s: 240, apoyos_defecto: 8, altura_inicial_cm: 300, paso_cm: 10 },
-  lanz('pre:lanz-peso', 'Lanzamiento de peso', [4000, 5000, 6000, 7260], 6000, 'completo', 250, 120),
-  lanz('pre:disco', 'Disco', [1000, 1500, 1750, 2000], 1750, 'completo', 250, 120),
-  lanz('pre:martillo', 'Martillo', [4000, 5000, 6000, 7260], 6000, 'completo', 250, 120),
-  lanz('pre:jabalina', 'Jabalina', [600, 700, 800], 700, 'completo', 50, 120),
+  // Los pesos son los oficiales de todas las categorías, de sub-12 a máster (anexo A).
+  lanz('pre:lanz-peso', 'Lanzamiento de peso', [2000, 3000, 4000, 5000, 6000, 7260], 6000, 'completo', 250, 120),
+  lanz('pre:disco', 'Disco', [600, 750, 800, 1000, 1500, 1750, 2000], 1750, 'completo', 250, 120),
+  lanz('pre:martillo', 'Martillo', [2000, 3000, 4000, 5000, 6000, 7260], 6000, 'completo', 250, 120),
+  lanz('pre:jabalina', 'Jabalina', [300, 400, 500, 600, 700, 800], 700, 'completo', 50, 120),
   lanz('pre:balon-medicinal-atras', 'Balón medicinal (atrás)', [3000, 4000, 5000, 6000], 4000, 'parado', 500, 90),
 ];
 

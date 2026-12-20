@@ -277,7 +277,12 @@ export function cifraParaCampo(n: number, maxDecimales: number): string {
   return nf({ ...decimales(0, maxDecimales), useGrouping: false }).format(n);
 }
 
-/** Peso de un artefacto escrito en kg, en gramos: «7,26» → 7260 · «0,8» → 800. `null` si no es válido. */
+/**
+ * Peso de un artefacto, en gramos. Se escribe en kg: «7,26» → 7260 · «0,8» → 800.
+ * Un entero de 100 o más son gramos («800» → 800): ningún artefacto pesa 100 kg.
+ * `null` si no es válido.
+ */
 export function leerPesoArtefacto(texto: string): number | null {
-  return leerEnteroEscalado(texto, 3);
+  const gramos = /^\d{3,}$/.test(texto.trim()) ? Number(texto) : 0;
+  return gramos >= 100 ? gramos : leerEnteroEscalado(texto, 3);
 }

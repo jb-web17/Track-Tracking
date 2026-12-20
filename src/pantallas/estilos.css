@@ -1684,10 +1684,16 @@ button:disabled {
 .peso {
   border: 1px solid var(--borde-campo);
   border-radius: 999px;
+  min-height: 36px;
   padding: 6px 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   background: #fff;
+}
+
+.peso-otro {
+  border-style: dashed;
+  color: var(--acento);
 }
 
 .peso-atajo {

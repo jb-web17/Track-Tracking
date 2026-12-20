@@ -158,11 +158,15 @@ export function anadirPeso(f: FormularioEjercicio, peso_g: number): FormularioEj
   return { ...f, pesos_g: [...new Set([...f.pesos_g, peso_g])].sort((a, b) => a - b), peso_defecto_g: peso_g };
 }
 
-/** Quita un peso; el último no se puede quitar. Si era el de partida, pasa a serlo el primero. */
+/** El peso de la lista más parecido a uno que ya no está; a igual distancia, el más ligero. */
+export const pesoMasCercano = (pesos: readonly number[], peso_g: number): number =>
+  pesos.reduce((mejor, p) => (Math.abs(p - peso_g) < Math.abs(mejor - peso_g) ? p : mejor));
+
+/** Quita un peso; el último no se puede quitar. Si era el de partida, pasa a serlo el más cercano. */
 export function quitarPeso(f: FormularioEjercicio, peso_g: number): FormularioEjercicio {
   const pesos_g = f.pesos_g.filter((p) => p !== peso_g);
   if (pesos_g.length === 0) return f;
-  return { ...f, pesos_g, peso_defecto_g: f.peso_defecto_g === peso_g ? pesos_g[0]! : f.peso_defecto_g };
+  return { ...f, pesos_g, peso_defecto_g: f.peso_defecto_g === peso_g ? pesoMasCercano(pesos_g, peso_g) : f.peso_defecto_g };
 }
 
 /** Un peso de artefacto razonable: de 100 g a 30 kg. */

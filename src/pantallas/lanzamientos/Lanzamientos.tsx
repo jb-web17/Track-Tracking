@@ -273,7 +273,7 @@ export function Lanzamientos(p: Props) {
       {hoja?.tipo === 'objetivo' && conIndice && (
         <HojaObjetivoLanz
           ejercicio={conIndice}
-          pesos={listaDePesos(conIndice).pesos}
+          lista={listaDePesos(conIndice)}
           peso_g={comoAhora(hoja.indice).peso_g}
           ultimoDe={(peso_g) => ultimoObjetivoLanz(sesiones, sesion, conIndice.ejercicio_id, peso_g)}
           marcaDe={(peso_g) => marcaDe(conIndice, { peso_g, gesto: comoAhora(hoja.indice).gesto })}

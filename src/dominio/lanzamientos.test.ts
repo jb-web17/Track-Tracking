@@ -121,20 +121,20 @@ describe('los pesos que ofrece un ejercicio (4.2)', () => {
   const peso = de('pre:lanz-peso');
 
   it('uno nuevo entra en orden y sin cambiar el de partida; uno repetido no cambia nada', () => {
-    expect(ofrecerPeso(peso, 6250)).toMatchObject({ pesos_g: [4000, 5000, 6000, 6250, 7260], peso_defecto_g: 6000 });
+    expect(ofrecerPeso(peso, 6250)).toMatchObject({ pesos_g: [2000, 3000, 4000, 5000, 6000, 6250, 7260], peso_defecto_g: 6000 });
     expect(ofrecerPeso(peso, 5000)).toBe(peso);
   });
 
-  it('al quitar el de partida, pasa a serlo el primero; el último no se puede quitar', () => {
-    expect(dejarDeOfrecerPeso(peso, 6000)).toMatchObject({ pesos_g: [4000, 5000, 7260], peso_defecto_g: 4000 });
-    expect(dejarDeOfrecerPeso(peso, 4000)).toMatchObject({ pesos_g: [5000, 6000, 7260], peso_defecto_g: 6000 });
+  it('al quitar el de partida, pasa a serlo el más cercano; el último no se puede quitar', () => {
+    expect(dejarDeOfrecerPeso(peso, 6000)).toMatchObject({ pesos_g: [2000, 3000, 4000, 5000, 7260], peso_defecto_g: 5000 });
+    expect(dejarDeOfrecerPeso(peso, 4000)).toMatchObject({ pesos_g: [2000, 3000, 5000, 6000, 7260], peso_defecto_g: 6000 });
     const solo = { ...peso, pesos_g: [4000], peso_defecto_g: 4000 };
     expect([dejarDeOfrecerPeso(solo, 4000), dejarDeOfrecerPeso(solo, 9999)]).toEqual([solo, solo]);
   });
 
   it('el catálogo de la app no cambia', () => {
     ofrecerPeso(peso, 8000);
-    expect(completarPredefinidos([], 0).find((e) => e.id === 'pre:lanz-peso')!.pesos_g).toEqual([4000, 5000, 6000, 7260]);
+    expect(completarPredefinidos([], 0).find((e) => e.id === 'pre:lanz-peso')!.pesos_g).toEqual([2000, 3000, 4000, 5000, 6000, 7260]);
   });
 });
 

@@ -128,8 +128,10 @@ export function datosDeEjercicio(e: Ejercicio, ejercicios: readonly Ejercicio[])
     }
     case 'carrera':
       return t.datosCarrera;
-    case 'lanzamiento':
-      return t.pesos(t.partes((e.pesos_g ?? []).map(formatearPesoArtefacto)));
+    case 'lanzamiento': {
+      const pesos = e.pesos_g ?? [];
+      return t.pesos(pesos.length, formatearPesoArtefacto(Math.min(...pesos)), formatearPesoArtefacto(Math.max(...pesos)));
+    }
     case 'salto_sin_carrera':
       return es.tiposEjercicio[e.tipo].nombre;
     default:

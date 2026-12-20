@@ -656,7 +656,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
       break;
     case 'marca': {
       const { abrir, debajo } = ruta;
-      pantalla = <Marca datos={datos} enCurso={borrador} hoy={hoy} abrir={abrir} alEscribir={escribirMarca} alVolver={volver} alAcabar={() => atras.volverA(debajo)} />;
+      pantalla = <Marca datos={datos} enCurso={borrador} hoy={hoy} abrir={abrir} alEscribir={escribirMarca} alGuardarEjercicio={(e) => void guardarEjercicio(e)} alVolver={volver} alAcabar={() => atras.volverA(debajo)} />;
       break;
     }
     case 'resumen':

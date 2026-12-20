@@ -63,6 +63,49 @@ describe('de la v3 a la v4', () => {
   });
 });
 
+describe('de la v4 a la v5', () => {
+  const v4 = () => {
+    const r = migrarCopia(ejemploV1(), 4);
+    if (!r.ok) throw new Error(r.error);
+    return r.copia;
+  };
+  const aV5 = (copia: CopiaSinTipo) => {
+    const r = migrarCopia(copia, 5);
+    if (!r.ok) throw new Error(r.error);
+    expect(validarCopia(r.copia)).toEqual([]);
+    return r.copia;
+  };
+
+  it('los lanzamientos predefinidos suman los pesos oficiales que faltaban, como en el catálogo', () => {
+    const antes = v4();
+    const viejos: Record<string, number[]> = { 'pre:lanz-peso': [4000, 5000, 6000, 7260], 'pre:disco': [1000, 1500, 1750, 2000], 'pre:martillo': [4000, 5000, 6000, 7260], 'pre:jabalina': [600, 700, 800] };
+    const lanz = PREDEFINIDOS.filter((p) => p.tipo === 'lanzamiento').map((p) => ({ ...crearPredefinido(p, 0), pesos_g: viejos[p.id] ?? p.pesos_g! }));
+    antes.ejercicios = [...ejercicios(antes).filter((e) => e.tipo !== 'lanzamiento'), ...lanz];
+    const despues = aV5(antes);
+    for (const p of PREDEFINIDOS.filter((x) => x.tipo === 'lanzamiento')) {
+      expect(ejercicio(despues, p.id)).toMatchObject({ pesos_g: p.pesos_g, peso_defecto_g: p.peso_defecto_g, actualizado_en: 0 });
+    }
+  });
+
+  it('respeta lo que hizo el usuario: los pesos que añadió o quitó, y sus propios lanzamientos', () => {
+    const antes = v4();
+    const peso = ejercicio(antes, 'pre:lanz-peso');
+    Object.assign(peso, { pesos_g: [3000, 4000, 6250, 7260], peso_defecto_g: 6250 }); // sin 5 ni 6 kg, y con dos suyos
+    ejercicios(antes).push({ ...peso, id: 'usr:bola', nombre: 'Bola', predefinido: false, pesos_g: [4000], peso_defecto_g: 4000 });
+    const despues = aV5(antes);
+    expect(ejercicio(despues, 'pre:lanz-peso')).toMatchObject({ pesos_g: [2000, 3000, 4000, 6250, 7260], peso_defecto_g: 6250 });
+    expect(ejercicio(despues, 'usr:bola').pesos_g).toEqual([4000]);
+  });
+
+  it('lo demás no cambia. Es igual que pruebas/ejemplo_v5.json', async () => {
+    const antes = v4();
+    const despues = aV5(antes);
+    const sinPesos = (c: CopiaSinTipo) => ({ ...c, ejercicios: ejercicios(c).map(({ pesos_g: _, ...e }) => e) });
+    expect(sinPesos(despues)).toEqual({ ...sinPesos(antes), version_esquema: 5, ajustes: { ...(antes.ajustes as Obj), version_esquema: 5 } });
+    await expect(JSON.stringify(despues, null, 1)).toMatchFileSnapshot('../../pruebas/ejemplo_v5.json');
+  });
+});
+
 function aV2(copia: CopiaSinTipo): CopiaSinTipo {
   const r = migrarCopia(copia, 2);
   if (!r.ok) throw new Error(r.error);

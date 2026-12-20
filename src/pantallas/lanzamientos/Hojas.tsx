@@ -3,12 +3,13 @@
 import { useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { puedeSerTestDistancia } from '../../dominio/distancias';
-import { formatearMarca, formatearPesoArtefacto } from '../../dominio/formato';
+import { pesoMasCercano } from '../../dominio/ejercicios';
+import { formatearMarca } from '../../dominio/formato';
 import type { ObjetivoAnterior } from '../../dominio/intentos';
 import type { ComoSeLanza } from '../../dominio/lanzamientos';
 import { GESTOS, type EjercicioLanz, type Gesto, type SerieLanz } from '../../dominio/tipos';
 import { Opciones } from '../comunes';
-import { OtroPeso, QuitarPesos } from '../ejercicios/pesos';
+import { ElegirPeso, QuitarPesos } from '../ejercicios/pesos';
 import { HojaObjetivoMarca } from '../HojaObjetivoMarca';
 import { AplicarDetras, HojaAnadirIntentos, MenuIntento } from '../intentos';
 import { textoComoLanz, textoPeso } from './logica';
@@ -24,38 +25,20 @@ export interface ListaDePesos {
   alDejarDeOfrecer: (peso_g: number) => void;
 }
 
-/** Un botón por peso. El elegido se ve aunque ya no esté en la lista. */
-function ElegirPeso({ pesos, peso_g, alElegir }: { pesos: readonly number[]; peso_g: number | null; alElegir: (peso_g: number) => void }) {
-  const visibles = peso_g === null ? pesos : [...new Set([...pesos, peso_g])].sort((a, b) => a - b);
-  return (
-    <div class="pesos-fila">
-      {visibles.map((p) => (
-        <button key={p} type="button" class="peso" aria-pressed={p === peso_g} onClick={() => alElegir(p)}>
-          {formatearPesoArtefacto(p)}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function CampoPeso({ lista, peso_g, alElegir }: { lista: ListaDePesos; peso_g: number | null; alElegir: (peso_g: number) => void }) {
   const [abierta, setAbierta] = useState(false);
   return (
     <div class="campo">
       <span class="campo-nombre">{t.peso}</span>
-      <ElegirPeso pesos={lista.pesos} peso_g={peso_g} alElegir={alElegir} />
-      <button type="button" class="enlace-acento" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
-        {abierta ? t.listaHecha : t.cambiarLista}
-      </button>
+      <ElegirPeso pesos={lista.pesos} peso_g={peso_g} alElegir={alElegir} alOfrecer={lista.alOfrecer} />
+      {lista.pesos.length > 1 && (
+        <button type="button" class="enlace-acento" aria-expanded={abierta} onClick={() => setAbierta(!abierta)}>
+          {abierta ? t.listaHecha : t.quitarDeLaLista}
+        </button>
+      )}
       {abierta && (
         <>
           <span class="campo-ayuda">{t.listaNota}</span>
-          <OtroPeso
-            alGuardar={(p) => {
-              lista.alOfrecer(p);
-              alElegir(p);
-            }}
-          />
           <QuitarPesos pesos={lista.pesos} alQuitar={lista.alDejarDeOfrecer} />
         </>
       )}
@@ -88,8 +71,7 @@ export function HojaLanzamientos({ titulo, lista, partida, alAnadir, alCerrar }:
   const alDejarDeOfrecer = (peso_g: number) => {
     lista.alDejarDeOfrecer(peso_g);
     const quedan = lista.pesos.filter((p) => p !== peso_g);
-    const propuesto = quedan.find((p) => p === partida.peso_g) ?? quedan[0];
-    if (peso_g === como.peso_g && propuesto !== undefined) setComo((c) => ({ ...c, peso_g: propuesto }));
+    if (peso_g === como.peso_g && quedan.length > 0) setComo((c) => ({ ...c, peso_g: pesoMasCercano(quedan, partida.peso_g ?? peso_g) }));
   };
   return (
     <HojaAnadirIntentos titulo={titulo} intentos={partida.intentos} alAnadir={(intentos) => alAnadir(intentos, como)} alCerrar={alCerrar}>
@@ -145,7 +127,7 @@ export function HojaLanzamiento({ lista, marca_cm, detras, alCambiar, alAplicar,
 
 interface PropsObjetivo {
   ejercicio: EjercicioLanz;
-  pesos: readonly number[];
+  lista: ListaDePesos;
   /** El peso que se propone si aún no hay objetivo: el de ahora. */
   peso_g: number | null;
   ultimoDe: (peso_g: number | null) => ObjetivoAnterior | null;
@@ -156,7 +138,7 @@ interface PropsObjetivo {
 }
 
 /** El objetivo es de un peso (5.5): primero se elige cuál. */
-export function HojaObjetivoLanz({ ejercicio, pesos, peso_g, ultimoDe, marcaDe, hoy, alGuardar, alCerrar }: PropsObjetivo) {
+export function HojaObjetivoLanz({ ejercicio, lista, peso_g, ultimoDe, marcaDe, hoy, alGuardar, alCerrar }: PropsObjetivo) {
   const [peso, setPeso] = useState(ejercicio.objetivo_peso_g ?? peso_g);
   return (
     <HojaObjetivoMarca
@@ -173,7 +155,7 @@ export function HojaObjetivoLanz({ ejercicio, pesos, peso_g, ultimoDe, marcaDe, 
     >
       <div class="campo">
         <span class="campo-nombre">{t.objetivoPeso}</span>
-        <ElegirPeso pesos={pesos} peso_g={peso} alElegir={setPeso} />
+        <ElegirPeso pesos={lista.pesos} peso_g={peso} alElegir={setPeso} alOfrecer={lista.alOfrecer} />
       </div>
     </HojaObjetivoMarca>
   );

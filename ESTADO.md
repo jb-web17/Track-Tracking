@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23) y el Resumen con desplegables (1.24). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -523,6 +523,21 @@ Pedido por el usuario el 20 dic: la pantalla era una lista demasiado larga de ej
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: abrir y cerrar, cambiar de semana, y abrir un entreno y volver. Falta en el móvil.
 
+### 1.25 Pesos de los lanzamientos (sin publicar y sin probar en pantalla)
+
+Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo añadir uno propio.
+
+- **Pesos oficiales de sub-12 a máster,** ya en la lista: peso y martillo desde 2 kg, disco desde 600 g y jabalina desde 300 g (anexo A del contrato).
+- **«+ Otro peso»,** al final de los pesos, en las tres pantallas donde se elige: el lanzamiento, el objetivo y la marca a mano. Antes estaba escondido en «Cambiar la lista de pesos», y en las otras dos no existía. El peso queda en la lista de ese ejercicio.
+- **Se escribe en kg** (`7,26`) o en gramos (`800`).
+- **«Quitar pesos de la lista»,** en el lanzamiento, para dejar solo los tuyos.
+
+**Datos:** `version_esquema` 5. La migración añade los que faltan una sola vez: los que quites después no vuelven. Copia de ejemplo: `pruebas/ejemplo_v5.json`.
+
+**Por dentro:** `ElegirPeso` (`pantallas/ejercicios/pesos.tsx`) lo comparten las tres pantallas.
+
+**Falta:** probarlo en el navegador, a 390 y 320 de ancho: las tres pantallas, que el peso quede guardado y el paso de datos de la 4 a la 5.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -770,17 +785,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  706 passed (706)`, en unos 10 s. |
+| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  709 passed (709)`, en unos 10 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
-| `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json` y `ejemplo_v4.json`. Solo si una migración cambia a propósito. |
+| `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json` y `ejemplo_v5.json`. Solo si una migración cambia a propósito. |
 | `npm.cmd run excel:ejemplo` | Genera un `.xlsx` por cada copia de `pruebas/`, que quedan fuera de git. |
 | `npm.cmd run build` | Termina con `PWA v2.0.0 … precache 14 entries … files generated` y deja la app en `dist/`. |
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 20 dic 2026:**
-- 706 pruebas en 51 archivos, y **pasan todas**: dominio 434, almacén 68, pantallas 199 y textos 5.
+- 709 pruebas en 51 archivos, y **pasan todas**: dominio 437, almacén 68, pantallas 199 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -961,7 +976,7 @@ dist/                  app compilada (se genera, fuera de git)
 
 **`pruebas/`**
 - **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
-- **`ejemplo_v2.json`**, **`ejemplo_v3.json`** y **`ejemplo_v4.json`:** la misma, ya en los esquemas 2, 3 y 4. Las generan las migraciones; no se editan a mano.
+- **`ejemplo_v2.json`**, **`ejemplo_v3.json`**, **`ejemplo_v4.json`** y **`ejemplo_v5.json`:** la misma, ya en los esquemas 2, 3, 4 y 5. Las generan las migraciones; no se editan a mano.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.

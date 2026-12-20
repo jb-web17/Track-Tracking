@@ -144,11 +144,36 @@ export const migrar_3_a_4: Migracion = (copia) => {
   };
 };
 
+// ---------- 4 → 5 (20 dic 2026) ----------
+
+/** Los pesos oficiales que le faltaban al catálogo de la v4. Fijos: el catálogo puede cambiar después. */
+const PESOS_OFICIALES_V5: Readonly<Record<string, readonly number[]>> = {
+  'pre:lanz-peso': [2000, 3000],
+  'pre:disco': [600, 750, 800],
+  'pre:martillo': [2000, 3000],
+  'pre:jabalina': [300, 400, 500],
+};
+
+/**
+ * Esquema v5 (contrato, 13 y anexo A): los lanzamientos predefinidos ofrecen
+ * también los pesos de las categorías inferiores y de máster. Solo se añaden los
+ * que faltaban: si el usuario había quitado uno de los de antes, sigue quitado.
+ * El peso de partida y los lanzamientos creados por el usuario no cambian.
+ */
+export const migrar_4_a_5: Migracion = (copia) => ({
+  ...copia,
+  ejercicios: cambiarCada(copia.ejercicios, (e) => {
+    const nuevos = PESOS_OFICIALES_V5[String(e.id)];
+    if (!nuevos || !Array.isArray(e.pesos_g)) return e;
+    return { ...e, pesos_g: [...new Set([...(e.pesos_g as number[]), ...nuevos])].sort((a, b) => a - b) };
+  }),
+});
+
 /**
  * `MIGRACIONES[N]` es `migrar_N_a_N+1`. Al subir `version_esquema` se añade aquí
  * la función, su prueba y un archivo de ejemplo de la versión nueva en `pruebas/`.
  */
-export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3, 3: migrar_3_a_4 };
+export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3, 3: migrar_3_a_4, 4: migrar_4_a_5 };
 
 export type ResultadoMigracion = { ok: true; copia: CopiaSinTipo; desde: number } | { ok: false; error: string };
 

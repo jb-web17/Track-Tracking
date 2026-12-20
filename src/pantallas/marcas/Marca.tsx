@@ -5,11 +5,13 @@ import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { rmDe, seccionDeTipo } from '../../dominio/catalogo';
 import { llevaApoyos } from '../../dominio/ejercicios';
-import { formatearEntero, formatearPesoArtefacto } from '../../dominio/formato';
+import { formatearEntero } from '../../dominio/formato';
+import { ofrecerPeso } from '../../dominio/lanzamientos';
 import { aplicarMarca, avisosRM, type CambioDeMarca, type ResultadoMarca } from '../../dominio/marcas';
-import { GESTOS, ORIGENES, SECCIONES, type Datos, type Fecha, type Referencia, type Sesion } from '../../dominio/tipos';
+import { GESTOS, ORIGENES, SECCIONES, type Datos, type Ejercicio, type Fecha, type Referencia, type Sesion } from '../../dominio/tipos';
 import { Ajuste, Opciones, useHojas, verElegido } from '../comunes';
 import { ElegirEjercicio } from '../ejercicios/ElegirEjercicio';
+import { ElegirPeso } from '../ejercicios/pesos';
 import { lineasDeMarca } from '../sesion/edicion';
 import { cifrasDe, textoTiempo } from '../tiempo';
 import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDelFormulario, marcaVacia, moverApoyos, type FormularioMarca } from './formulario';
@@ -32,6 +34,8 @@ interface Props {
   /** La que se corrige, o con qué empieza una nueva. */
   abrir: Referencia | PartidaMarca;
   alEscribir: (cambio: CambioDeMarca) => Promise<ResultadoMarca>;
+  /** Guarda los pesos que ofrece un ejercicio, en el catálogo (4.2). */
+  alGuardarEjercicio: (ejercicio: Ejercicio) => void;
   /** La flecha ‹. */
   alVolver: () => void;
   /** Ya está guardada o borrada: vuelve de una vez a la pantalla de debajo. */
@@ -40,7 +44,7 @@ interface Props {
 
 type HojaMarca = { tipo: 'ejercicio' | 'epley' } | { tipo: 'confirmar' | 'borrar'; lineas: string[] };
 
-export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alVolver, alAcabar }: Props) {
+export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alGuardarEjercicio, alVolver, alAcabar }: Props) {
   const original = 'id' in abrir ? abrir : null;
   const [f, setF] = useState<FormularioMarca>(() => {
     if ('id' in abrir) return formularioDe(abrir, hoy);
@@ -177,16 +181,13 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alVolver, alAcab
             <>
               <div class="campo">
                 <span class="campo-nombre">{t.peso}</span>
-                <div class="pesos-fila">
-                  {/* El que tenía la marca, aunque ya no sea de los habituales del ejercicio. */}
-                  {[...new Set([...(ejercicio.pesos_g ?? []), ...(f.peso_g === null ? [] : [f.peso_g])])]
-                    .sort((a, b) => a - b)
-                    .map((g) => (
-                      <button key={g} class="peso" aria-pressed={g === f.peso_g} onClick={() => poner({ peso_g: g })}>
-                        {formatearPesoArtefacto(g)}
-                      </button>
-                    ))}
-                </div>
+                <ElegirPeso
+                  key={ejercicio.id}
+                  pesos={ejercicio.pesos_g ?? []}
+                  peso_g={f.peso_g}
+                  alElegir={(peso_g) => poner({ peso_g })}
+                  alOfrecer={(peso_g) => alGuardarEjercicio(ofrecerPeso(ejercicio, peso_g))}
+                />
               </div>
               <div class="campo">
                 <span class="campo-nombre">{t.gesto}</span>
