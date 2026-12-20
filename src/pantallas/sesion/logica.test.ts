@@ -47,9 +47,10 @@ describe('pantalla Sesión: tarjetas de sección', () => {
 });
 
 describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
+  const catalogo = completarPredefinidos([], 0);
   const prs = cargarEjemplo().sesiones.flatMap((s) => seriesDeSesion(s).filter((c) => c.serie.pr));
   const descritos = prs.map((c) => {
-    const d = describirPR(c);
+    const d = describirPR(c, catalogo);
     return `${d.ejercicio}: ${plano(d.detalle)}`;
   });
 
@@ -62,10 +63,17 @@ describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
     ]);
   });
 
+  it('multisaltos dice saltos, y pies juntos no dice apoyos', () => {
+    const salto = prs.find((c) => c.seccion === 'horiz')!;
+    const con = (ejercicio_id: string, apoyos: number) =>
+      plano(describirPR({ ...salto, ejercicio: { ...salto.ejercicio, ejercicio_id }, serie: { ...salto.serie, apoyos } } as typeof salto, catalogo).detalle);
+    expect([con('pre:multisaltos', 5), con('pre:pies-juntos', 0)]).toEqual(['6,52 m · 5 saltos · con clavos', '6,52 m · con clavos']);
+  });
+
   it('gimnasio (serie de test): kg × repeticiones', () => {
     const s = cargarEjemplo().sesiones[5]!;
     const sentadilla = seriesDeSesion(s).find((c) => c.seccion === 'gym')!;
-    expect(plano(describirPR(sentadilla).detalle)).toMatch(/^\d+(,\d+)? kg × \d+$/);
+    expect(plano(describirPR(sentadilla, catalogo).detalle)).toMatch(/^\d+(,\d+)? kg × \d+$/);
   });
 });
 

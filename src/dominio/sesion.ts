@@ -1,11 +1,11 @@
 // Terminar un entreno (4.4 y 6): lo pendiente pasa a no realizado y la
 // sesión queda guardada con su hora de fin y su duración.
 import { es } from '../textos/es';
-import { normalizarNombre, rmDe } from './catalogo';
+import { normalizarNombre, rmDe, seccionDeTipo } from './catalogo';
 import { fechaLocal, horaLocal, instanteLocal } from './fechas';
 import { calcularPR, ordenarSesiones } from './pr';
 import { mapearSeries, seriesDeSesion } from './series';
-import type { Ejercicio, EjercicioCarrera, EjercicioGym, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
+import type { Ejercicio, EjercicioCarrera, EjercicioGym, EjercicioHoriz, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
 
 /** Un entreno nuevo, vacío: las secciones se crean al añadir ejercicios (4.4). */
 export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion {
@@ -92,12 +92,17 @@ function ejercicioCarrera(e: Ejercicio): EjercicioCarrera {
   return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, superficie: 'pista', bloques: [] };
 }
 
+/** Un ejercicio de saltos horizontales recién añadido (5.3): sin intentos ni objetivo. */
+function ejercicioHoriz(e: Ejercicio): EjercicioHoriz {
+  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, objetivo_cm: null, series: [] };
+}
+
 /**
  * Añade ejercicios del catálogo al entreno, en ese orden y al final de su
  * sección; si la sección no existe, se crea al final (4.4). El mismo ejercicio
  * puede salir dos veces (4.5), menos el de carrera: solo hay uno, y dentro van
- * todos sus bloques. De momento, solo los de gimnasio y carrera: los demás se
- * añadirán cuando exista la pantalla de su sección. `catalogo`: todos los
+ * todos sus bloques. De momento, solo los de gimnasio, carrera y saltos
+ * horizontales: los demás se añadirán cuando exista la pantalla de su sección. `catalogo`: todos los
  * ejercicios, para saber de qué RM salen los %.
  */
 export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[], catalogo: readonly Ejercicio[]): Sesion {
@@ -106,6 +111,11 @@ export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[
       const nuevo = ejercicioGym(e, catalogo);
       if (!s.secciones.some((x) => x.tipo === 'gym')) return { ...s, secciones: [...s.secciones, { tipo: 'gym', ejercicios: [nuevo] }] };
       return { ...s, secciones: s.secciones.map((x) => (x.tipo === 'gym' ? { ...x, ejercicios: [...x.ejercicios, nuevo] } : x)) };
+    }
+    if (seccionDeTipo(e.tipo) === 'horiz') {
+      const nuevo = ejercicioHoriz(e);
+      if (!s.secciones.some((x) => x.tipo === 'horiz')) return { ...s, secciones: [...s.secciones, { tipo: 'horiz', ejercicios: [nuevo] }] };
+      return { ...s, secciones: s.secciones.map((x) => (x.tipo === 'horiz' ? { ...x, ejercicios: [...x.ejercicios, nuevo] } : x)) };
     }
     if (e.tipo === 'carrera' && !s.secciones.some((x) => x.tipo === 'carrera')) {
       return { ...s, secciones: [...s.secciones, { tipo: 'carrera', ejercicios: [ejercicioCarrera(e)] }] };

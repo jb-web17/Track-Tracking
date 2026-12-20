@@ -5,7 +5,8 @@ import { es, IDIOMA } from '../../textos/es';
 import { formatearFechaMedia, formatearHora, formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo, mayusculaInicial } from '../../dominio/formato';
 import type { SerieEnContexto } from '../../dominio/series';
 import { progresoSeccion, tituloParecido, type TituloUsado } from '../../dominio/sesion';
-import type { Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from '../../dominio/tipos';
+import { textoApoyos } from '../ejercicios/logica';
+import type { Ejercicio, Seccion, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from '../../dominio/tipos';
 
 // ---------- Cabecera del entreno (también en Gimnasio) ----------
 
@@ -42,7 +43,7 @@ export function resumenEjercicios(seccion: Seccion): string {
 }
 
 /** Cómo se enseña un PR en la pantalla final: «Salto de longitud» y «6,52 m · 12 apoyos · con clavos». */
-export function describirPR(ctx: SerieEnContexto): { ejercicio: string; detalle: string } {
+export function describirPR(ctx: SerieEnContexto, ejercicios: readonly Ejercicio[]): { ejercicio: string; detalle: string } {
   const clavos = (c: boolean) => (c ? es.sesion.detalle.conClavos : es.sesion.detalle.sinClavos);
   let partes: string[] = [];
   switch (ctx.seccion) {
@@ -53,7 +54,7 @@ export function describirPR(ctx: SerieEnContexto): { ejercicio: string; detalle:
     }
     case 'horiz': {
       const s = ctx.serie as SerieHoriz;
-      partes = [formatearMarca(s.distancia_cm ?? 0), es.sesion.detalle.apoyos(s.apoyos), clavos(s.clavos)];
+      partes = [formatearMarca(s.distancia_cm ?? 0), ...textoApoyos(ejercicios.find((e) => e.id === ctx.ejercicio.ejercicio_id)?.tipo, s.apoyos), clavos(s.clavos)];
       break;
     }
     case 'vert': {

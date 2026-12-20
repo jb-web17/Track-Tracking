@@ -4,7 +4,7 @@ import { PREDEFINIDOS } from '../../dominio/catalogo';
 import { formatearAlturaValla, formatearDiaMesAnio, formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
 import { leerClave, type AvisoRM, type MejorEnEntreno, type TarjetaMarcas } from '../../dominio/marcas';
 import { SECCIONES, type Ejercicio, type Fecha, type Referencia, type SeccionId } from '../../dominio/tipos';
-import { gruposDeLista, type Filtro } from '../ejercicios/logica';
+import { gruposDeLista, textoApoyos, type Filtro } from '../ejercicios/logica';
 
 const t = es.marcas;
 
@@ -32,10 +32,8 @@ export function describirClave(seccion: SeccionId, clave: string, ejercicios: re
   switch (seccion) {
     case 'gym':
       return { nombre, detalles: [] };
-    case 'horiz': {
-      const apoyos = ejercicio?.tipo === 'multisaltos' ? es.ejercicios.saltos(c.apoyos) : es.sesion.detalle.apoyos(c.apoyos);
-      return { nombre, detalles: [...(ejercicio?.tipo === 'salto_sin_carrera' && c.apoyos === 0 ? [] : [apoyos]), clavos(c.clavos)] };
-    }
+    case 'horiz':
+      return { nombre, detalles: [...textoApoyos(ejercicio?.tipo, c.apoyos), clavos(c.clavos)] };
     case 'vert':
       return { nombre, detalles: [clavos(c.clavos)] };
     case 'lanz':
@@ -87,9 +85,9 @@ export function gruposDeMarcas(tarjetas: readonly TarjetaMarcas[], ejercicios: r
     .filter((g) => g.tarjetas.length > 0);
 }
 
-/** El número de arriba: «RM 125 kg» en gimnasio y «7,48 s» en lo demás. */
+/** El número de arriba: «RM 125 kg» en gimnasio y «7,48 s» en lo demás. Sin marcas guardadas, la mejor de los entrenos. */
 export function textoPrincipal(tarjeta: TarjetaMarcas): string {
-  const valor = textoValor(tarjeta.seccion, tarjeta.principal.valor);
+  const valor = textoValor(tarjeta.seccion, (tarjeta.principal ?? tarjeta.enEntreno!).valor);
   return tarjeta.seccion === 'gym' ? es.gimnasio.rm(valor) : valor;
 }
 
@@ -104,8 +102,8 @@ export function detalleDeMarca(ref: Referencia, hoy: Fecha): string {
   ]);
 }
 
-/** «Mejor en un entreno: 7,42 s · 7 dic». */
-export const textoEnEntreno = (seccion: SeccionId, m: MejorEnEntreno, hoy: Fecha): string => t.enEntreno(textoValor(seccion, m.valor), formatearDiaMesAnio(m.fecha, hoy));
+/** Al lado del valor de la mejor hecha en un entreno: «7 dic · mejor en un entreno». */
+export const textoEnEntreno = (m: MejorEnEntreno, hoy: Fecha): string => t.partes([formatearDiaMesAnio(m.fecha, hoy), t.enEntreno]);
 
 /** Cuántos nombres se dicen antes de «y 3 más». */
 const NOMBRES = 2;

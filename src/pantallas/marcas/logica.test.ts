@@ -29,18 +29,21 @@ describe('la lista de Marcas', () => {
   const marca = (seccion: SeccionId, clave: string): Referencia => ({ ...datosDeDemo().referencias[0]!, id: clave, seccion, clave, serie_id: null });
   const claves = (refs: Referencia[], filtro: Parameters<typeof gruposDeMarcas>[2] = 'todos') => {
     const d = datosDelEjemplo();
-    return gruposDeMarcas(tarjetasDeMarcas({ ...d, referencias: refs }), d.ejercicios, filtro).map((g) => [g.seccion, g.tarjetas.map((x) => x.clave)]);
+    return gruposDeMarcas(tarjetasDeMarcas({ ...d, sesiones: [], referencias: refs }), d.ejercicios, filtro).map((g) => [g.seccion, g.tarjetas.map((x) => x.clave)]);
   };
 
-  it('demo: sentadilla y press en el orden de la lista de ejercicios, y luego 60 m', () => {
+  it('demo: sentadilla y press en el orden de la lista, 60 m con su marca a mano, y lo que solo sale de entrenos', () => {
     const d = datosDeDemo();
     const grupos = gruposDeMarcas(tarjetasDeMarcas(d), d.ejercicios, 'todos');
     expect(grupos.map((g) => [g.seccion, g.tarjetas.map((x) => textoPrincipal(x))])).toEqual([
       ['gym', ['RM 125 kg', 'RM 80 kg']],
-      ['carrera', ['7,48 s']],
+      ['carrera', ['7,48 s', '18,10 s']],
+      ['horiz', ['6,40 m']],
+      ['vert', ['1,70 m']],
+      ['lanz', ['14,02 m']],
     ]);
     expect(gruposDeMarcas(tarjetasDeMarcas(d), d.ejercicios, 'carrera').map((g) => g.seccion)).toEqual(['carrera']);
-    expect(gruposDeMarcas(tarjetasDeMarcas(d), d.ejercicios, 'lanz')).toEqual([]);
+    expect(gruposDeMarcas(tarjetasDeMarcas({ ...d, sesiones: [] }), d.ejercicios, 'lanz')).toEqual([]);
   });
 
   it('carrera, por distancia: sin vallas antes que con vallas, y con clavos antes que sin ellos', () => {
@@ -58,7 +61,7 @@ describe('la lista de Marcas', () => {
     expect(detalleDeMarca({ ...ref, serie_id: null, metodo: 'epley', nota: 'con cinturón' }, HOY)).toBe('9 dic · test · estimada · con cinturón');
     expect(detalleDeMarca({ ...ref, serie_id: null, metodo: 'manual', origen: 'competicion', fecha: '2024-02-14' }, HOY)).toBe('14 feb 2024 · competición');
     expect(detalleDeMarca({ ...ref, serie_id: null, fecha: null }, HOY)).toBe('sin fecha · test');
-    expect(textoEnEntreno('carrera', { valor: 742, fecha: '2026-12-07', serie_id: 'x' }, HOY)).toBe('Mejor en un entreno: 7,42 s · 7 dic');
+    expect(textoEnEntreno({ valor: 742, fecha: '2026-12-07', serie_id: 'x' }, HOY)).toBe('7 dic · mejor en un entreno');
   });
 
   it('a quién da los %: hasta tres nombres, o dos y cuántos más', () => {

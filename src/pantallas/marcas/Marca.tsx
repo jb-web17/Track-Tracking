@@ -79,7 +79,7 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alVolver, alAcab
     if (!marca) return;
     const previa = aplicarMarca(datos, { guardar: marca }, Date.now());
     if (!previa.ok) return setError(previa.error);
-    const lineas = lineasDeMarca(previa.repercusion);
+    const lineas = lineasDeMarca(previa.repercusion, datos);
     if (lineas.length > 0) hojas.abrir({ tipo: 'confirmar', lineas });
     else void escribir({ guardar: marca });
   };
@@ -87,7 +87,7 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alVolver, alAcab
   const pedirBorrar = () => {
     if (!original) return;
     const previa = aplicarMarca(datos, { borrar: original.id }, Date.now());
-    hojas.abrir({ tipo: 'borrar', lineas: previa.ok ? lineasDeMarca(previa.repercusion) : [] });
+    hojas.abrir({ tipo: 'borrar', lineas: previa.ok ? lineasDeMarca(previa.repercusion, datos) : [] });
   };
 
   /** Un campo de texto corto. En el móvil, con el teclado de números que toque. */

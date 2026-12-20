@@ -3,7 +3,7 @@
 // formulario (Marca.tsx); las que vienen de un test, en una hoja.
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
-import { aplicarMarca, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca, type ResultadoMarca, type TarjetaMarcas } from '../../dominio/marcas';
+import { aplicarMarca, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca, type MejorEnEntreno, type ResultadoMarca, type TarjetaMarcas } from '../../dominio/marcas';
 import type { Datos, Fecha, Referencia, Sesion } from '../../dominio/tipos';
 import { COLOR_SECCION, useHojas, verElegido } from '../comunes';
 import { FILTROS, type Filtro } from '../ejercicios/logica';
@@ -64,17 +64,18 @@ export function Marcas({ datos, hoy, filtro, alFiltrar, posicion, alAnadir, alEd
   const guardar = (marca: Referencia) => {
     const previa = aplicarMarca(datos, { guardar: marca }, Date.now());
     if (!previa.ok) return setError(previa.error);
-    const lineas = lineasDeMarca(previa.repercusion);
+    const lineas = lineasDeMarca(previa.repercusion, datos);
     if (lineas.length > 0) hojas.cambiar({ tipo: 'confirmar', marca, lineas });
     else void escribir(marca, { guardar: marca });
   };
 
   const pedirBorrar = (marca: Referencia) => {
     const previa = aplicarMarca(datos, { borrar: marca.id }, Date.now());
-    hojas.cambiar({ tipo: 'borrar', marca, lineas: previa.ok ? lineasDeMarca(previa.repercusion) : [] });
+    hojas.cambiar({ tipo: 'borrar', marca, lineas: previa.ok ? lineasDeMarca(previa.repercusion, datos) : [] });
   };
 
-  const corregir = (marca: Referencia) => {
+  /** Al entreno del que sale una marca, guardada o no, con su serie señalada. */
+  const corregir = (marca: Pick<Referencia, 'serie_id'>) => {
     const origen = serieDeMarca(marca, datos.sesiones);
     if (origen) alCorregir(origen.sesion, origen.ctx.serie.id);
   };
@@ -113,7 +114,7 @@ export function Marcas({ datos, hoy, filtro, alFiltrar, posicion, alAnadir, alEd
               {es.ejercicios.grupo(es.secciones[g.seccion], g.tarjetas.length)}
             </span>
             {g.tarjetas.map((x) => (
-              <Tarjeta key={x.clave} tarjeta={x} datos={datos} hoy={hoy} alTocar={tocar} />
+              <Tarjeta key={x.clave} tarjeta={x} datos={datos} hoy={hoy} alTocar={tocar} alIrAlEntreno={corregir} />
             ))}
           </div>
         ))}
@@ -159,7 +160,16 @@ export function Marcas({ datos, hoy, filtro, alFiltrar, posicion, alAnadir, alEd
   );
 }
 
-function Tarjeta({ tarjeta, datos, hoy, alTocar }: { tarjeta: TarjetaMarcas; datos: Datos; hoy: Fecha; alTocar: (marca: Referencia) => void }) {
+interface PropsTarjeta {
+  tarjeta: TarjetaMarcas;
+  datos: Datos;
+  hoy: Fecha;
+  alTocar: (marca: Referencia) => void;
+  /** Ir a la serie de la que sale la mejor de los entrenos, para corregirla si se apuntó mal. */
+  alIrAlEntreno: (mejor: MejorEnEntreno) => void;
+}
+
+function Tarjeta({ tarjeta, datos, hoy, alTocar, alIrAlEntreno }: PropsTarjeta) {
   const { seccion, clave, marcas, mejorId, enEntreno } = tarjeta;
   const { nombre, detalles } = describirClave(seccion, clave, datos.ejercicios);
   const titulo = tituloDeClave(seccion, clave, datos.ejercicios);
@@ -186,7 +196,19 @@ function Tarjeta({ tarjeta, datos, hoy, alTocar }: { tarjeta: TarjetaMarcas; dat
           </button>
         );
       })}
-      {enEntreno && <span class="marca-pie">{textoEnEntreno(seccion, enEntreno, hoy)}</span>}
+      {enEntreno && (
+        <button
+          class="marca-fila"
+          aria-label={t.irAlEntrenoAria(t.partes([textoValor(seccion, enEntreno.valor), textoEnEntreno(enEntreno, hoy)]))}
+          onClick={() => alIrAlEntreno(enEntreno)}
+        >
+          <span class="marca-valor">{textoValor(seccion, enEntreno.valor)}</span>
+          <span class="marca-detalle">{textoEnEntreno(enEntreno, hoy)}</span>
+          <span class="campo-flecha" aria-hidden="true">
+            ›
+          </span>
+        </button>
+      )}
       {usan && <span class="marca-pie">{usan}</span>}
     </section>
   );

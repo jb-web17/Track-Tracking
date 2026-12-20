@@ -92,9 +92,9 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
     expect(validarDatos({ ...datosIniciales(0), sesiones: [s] })).toEqual([]);
   });
 
-  it('de momento, solo los de gimnasio y carrera: con los demás, el entreno se queda igual', () => {
+  it('de momento, ni saltos verticales ni lanzamientos: con ellos, el entreno se queda igual', () => {
     const s = borradorDel1Dic();
-    expect(anadirEjercicios(s, [de('pre:salto-longitud'), de('pre:disco')], catalogo)).toBe(s);
+    expect(anadirEjercicios(s, [de('pre:salto-altura'), de('pre:disco')], catalogo)).toBe(s);
   });
 });
 

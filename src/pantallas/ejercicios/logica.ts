@@ -4,13 +4,13 @@ import { es, IDIOMA } from '../../textos/es';
 import { normalizarNombre, PREDEFINIDOS, rmDe, seccionDeTipo } from '../../dominio/catalogo';
 import { BLOQUE_DE_GYM, type BloqueGym } from '../../dominio/catalogoGimnasio';
 import { formatearPesoArtefacto } from '../../dominio/formato';
-import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId } from '../../dominio/tipos';
+import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId, type TipoEjercicio } from '../../dominio/tipos';
 
 export type Filtro = 'todos' | SeccionId;
 export const FILTROS: readonly Filtro[] = ['todos', ...SECCIONES];
 
 /** Las secciones cuyos ejercicios ya se pueden añadir a un entreno. Crece con cada pantalla de sección. */
-export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera']);
+export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera', 'horiz']);
 
 export const seAnade = (e: Ejercicio): boolean => SECCIONES_HECHAS.has(seccionDeTipo(e.tipo));
 
@@ -101,6 +101,12 @@ function filasDeFamilias(ejercicios: readonly Ejercicio[], enBloques: boolean, {
       ...(abierta ? variantes.map((ejercicio): Fila => ({ ejercicio, esVariante: true, familia: null, rotulo: null })) : []),
     ];
   });
+}
+
+/** «12 apoyos» o, en multisaltos, «5 saltos». Sin carrera no se dice nada. En una lista, para unirla con lo demás. */
+export function textoApoyos(tipo: TipoEjercicio | undefined, apoyos: number): string[] {
+  if (tipo === 'multisaltos') return [es.ejercicios.saltos(apoyos)];
+  return tipo === 'salto_sin_carrera' && apoyos === 0 ? [] : [es.sesion.detalle.apoyos(apoyos)];
 }
 
 /**

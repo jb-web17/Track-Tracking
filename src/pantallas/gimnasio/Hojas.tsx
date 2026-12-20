@@ -143,9 +143,10 @@ export function HojaPlan({ titulo, partida, transicion, rm, rmDe, alAnadir, alCe
 
 // ---------- Quitar un ejercicio con series hechas ----------
 
-export function HojaQuitar({ nombre, hechas, alQuitar, alCerrar }: { nombre: string; hechas: number; alQuitar: () => void; alCerrar: () => void }) {
+/** También la usa Saltos. */
+export function HojaQuitar({ nombre, sub, alQuitar, alCerrar }: { nombre: string; sub: string; alQuitar: () => void; alCerrar: () => void }) {
   return (
-    <Hoja titulo={t.hojaQuitar.titulo(nombre)} sub={t.hojaQuitar.sub(hechas)} alCerrar={alCerrar} sinCruz>
+    <Hoja titulo={t.hojaQuitar.titulo(nombre)} sub={sub} alCerrar={alCerrar} sinCruz>
       <button class="boton boton-peligro" onClick={alQuitar}>
         {t.hojaQuitar.boton}
       </button>

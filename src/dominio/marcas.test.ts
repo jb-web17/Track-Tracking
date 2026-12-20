@@ -58,15 +58,16 @@ describe('las tarjetas', () => {
   it('una por clave: la sentadilla con su RM vigente y sus dos marcas, la más reciente primero', () => {
     const d = datosDeDemo();
     const s = tarjeta(d, 'pre:sentadilla');
-    expect([s.principal.valor, s.marcas.map((r) => r.valor), s.mejorId]).toEqual([125, [125, 120], null]);
-    expect(tarjetasDeMarcas(d).map((x) => x.clave).sort()).toEqual(['60|1', 'pre:press-banca', 'pre:sentadilla']);
+    expect([s.principal!.valor, s.marcas.map((r) => r.valor), s.mejorId]).toEqual([125, [125, 120], null]);
+    const conMarca = tarjetasDeMarcas(d).filter((x) => x.principal !== null);
+    expect(conMarca.map((x) => x.clave).sort()).toEqual(['60|1', 'pre:press-banca', 'pre:sentadilla']);
   });
 
   it('el RM es el más reciente, aunque no sea el mejor: se dice cuál lo es', () => {
     const d = datosDeDemo();
     d.referencias.push(aMano({ valor: 115, fecha: '2026-12-12' }));
     const s = tarjeta(d, 'pre:sentadilla');
-    expect([s.principal.valor, s.marcas.map((r) => r.valor)]).toEqual([115, [115, 125, 120]]);
+    expect([s.principal!.valor, s.marcas.map((r) => r.valor)]).toEqual([115, [115, 125, 120]]);
     expect(d.referencias.find((r) => r.id === s.mejorId)!.valor).toBe(125);
   });
 
@@ -75,13 +76,26 @@ describe('las tarjetas', () => {
     expect(tarjeta(d, '60|1')).toMatchObject({ principal: { valor: 748 }, mejorId: null, enEntreno: { valor: 742, fecha: '2026-12-07' } });
     d.referencias.push(aMano({ seccion: 'carrera', clave: '60|1', valor: 760, fecha: '2026-12-12' }));
     const s = tarjeta(d, '60|1');
-    expect([s.principal.valor, s.marcas.map((r) => r.valor)]).toEqual([748, [760, 748]]);
+    expect([s.principal!.valor, s.marcas.map((r) => r.valor)]).toEqual([748, [760, 748]]);
   });
 
   it('si la mejor del entreno ya es una de las marcas, no se repite', () => {
     const d = datosDeDemo();
     d.referencias.push(aMano({ seccion: 'carrera', clave: '60|1', valor: 742, metodo: 'real', serie_id: tarjeta(d, '60|1').enEntreno!.serie_id, fecha: '2026-12-07' }));
     expect(tarjeta(d, '60|1').enEntreno).toBeNull();
+  });
+
+  it('sin ninguna marca guardada también sale lo mejor de los entrenos, con la serie de la que viene', () => {
+    const d = datosDelEjemplo();
+    const ocho = tarjeta(d, 'pre:salto-longitud|8|0');
+    expect(ocho).toMatchObject({ seccion: 'horiz', principal: null, marcas: [], enEntreno: { valor: 618, fecha: '2026-12-01' } });
+    expect(serieDeMarca(ocho.enEntreno!, d.sesiones)).toMatchObject({ sesion: { fecha: '2026-12-01' }, ctx: { serie: { distancia_cm: 618 } } });
+    expect(tarjeta(d, '150|1')).toMatchObject({ seccion: 'carrera', principal: null, enEntreno: { valor: 1790, fecha: '2026-11-28' } });
+    // En gimnasio solo cuentan los tests.
+    expect(tarjetasDeMarcas(d).filter((x) => x.seccion === 'gym').every((x) => x.principal !== null && x.enEntreno === null)).toBe(true);
+    // Al guardar una a mano, pasa a ser una tarjeta con las dos.
+    d.referencias.push(aMano({ seccion: 'horiz', clave: 'pre:salto-longitud|8|0', valor: 630, fecha: '2026-06-01' }));
+    expect(tarjeta(d, 'pre:salto-longitud|8|0')).toMatchObject({ principal: { valor: 630 }, enEntreno: { valor: 618 } });
   });
 
   it('las marcas sin fecha van al final', () => {

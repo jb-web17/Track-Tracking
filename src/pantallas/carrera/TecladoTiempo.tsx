@@ -1,17 +1,8 @@
-// El teclado de Carrera: solo cifras, que entran por la derecha. Lo que hace cada
-// tecla está en tiempo.ts. Va al pie de la pantalla (el tiempo de una serie) o
-// dentro de una hoja (un objetivo).
+// El teclado de Carrera: el de cifras, con el aviso de lo que no es un tiempo.
 import { es } from '../../textos/es';
-import { centesimasDe, type TeclaTiempo } from '../tiempo';
+import { TecladoCifras } from '../TecladoCifras';
+import { centesimasDe, type TeclaCifra } from '../tiempo';
 import { noEsTiempo } from './logica';
-
-const t = es.carrera.teclado;
-
-const FILAS: readonly (readonly TeclaTiempo[])[] = [
-  ['1', '2', '3'],
-  ['4', '5', '6'],
-  ['7', '8', '9'],
-];
 
 interface Props {
   cifras: string;
@@ -21,38 +12,17 @@ interface Props {
   nota: string;
   /** Con lo escrito vacío también se puede aceptar: en un objetivo, es no tenerlo. */
   admiteVacio?: boolean;
-  alPulsar: (tecla: TeclaTiempo) => void;
+  alPulsar: (tecla: TeclaCifra) => void;
   alAceptar: () => void;
   alCerrar: () => void;
 }
 
-export function TecladoTiempo({ cifras, contexto, nota, admiteVacio, alPulsar, alAceptar, alCerrar }: Props) {
-  const tecla = (d: TeclaTiempo) => (
-    <button key={d} class={d === '0' ? 'cero' : undefined} onClick={() => alPulsar(d)}>
-      {d}
-    </button>
-  );
+export function TecladoTiempo({ cifras, nota, admiteVacio, ...resto }: Props) {
   return (
-    <div class="teclado">
-      <div class="teclado-contexto">
-        <strong>{contexto}</strong>
-        <span role="status">{noEsTiempo(cifras) ? t.noEsTiempo : nota}</span>
-      </div>
-      <div class="teclado-teclas teclado-tiempo">
-        {FILAS[0]!.map(tecla)}
-        <button class="especial" aria-label={t.cerrar} onClick={alCerrar}>
-          ▾
-        </button>
-        {FILAS[1]!.map(tecla)}
-        <button class="especial" aria-label={t.borrar} onClick={() => alPulsar('borrar')}>
-          ⌫
-        </button>
-        {FILAS[2]!.map(tecla)}
-        <button class="avanzar" aria-label={t.aceptar} disabled={cifras === '' ? !admiteVacio : centesimasDe(cifras) === null} onClick={alAceptar}>
-          ✓
-        </button>
-        {tecla('0')}
-      </div>
-    </div>
+    <TecladoCifras
+      {...resto}
+      nota={noEsTiempo(cifras) ? es.carrera.teclado.noEsTiempo : nota}
+      puedeAceptar={cifras === '' ? Boolean(admiteVacio) : centesimasDe(cifras) !== null}
+    />
   );
 }

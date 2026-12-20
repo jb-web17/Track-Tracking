@@ -1,4 +1,4 @@
-import { centesimasDe, cifrasDe, cifrasDeTiempo, pulsarTiempo, textoTiempo, type TeclaTiempo } from './tiempo';
+import { centesimasDe, cifrasDe, cifrasDeTiempo, pulsarTiempo, textoTiempo, type TeclaCifra } from './tiempo';
 
 /** Escribe tecla a tecla en un campo que siempre enseña `textoTiempo`. «<» borra la última. */
 function escribir(teclas: string): string {
@@ -29,7 +29,7 @@ describe('escribir un tiempo con cifras', () => {
 });
 
 describe('el teclado de Carrera', () => {
-  const pulsar = (cifras: string, estreno: boolean, ...teclas: TeclaTiempo[]) => teclas.reduce(pulsarTiempo, { cifras, estreno }).cifras;
+  const pulsar = (cifras: string, estreno: boolean, ...teclas: TeclaCifra[]) => teclas.reduce(pulsarTiempo, { cifras, estreno }).cifras;
 
   it('la primera cifra sustituye lo que había; las siguientes se añaden', () => {
     expect(pulsar('', true, '7', '4', '2')).toBe('742');

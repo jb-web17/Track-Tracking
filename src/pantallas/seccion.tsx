@@ -112,6 +112,8 @@ export function ElegirRpe({ rpe, hecha, alElegir }: { rpe: number | null; hecha:
 }
 
 interface PropsFinal {
+  /** En saltos son intentos, no series. */
+  textos?: Record<'insertar' | 'noRealizada' | 'pendiente' | 'eliminar' | 'listo', string>;
   estado: string;
   alInsertar: () => void;
   alDejar: (estado: 'pendiente' | 'no_realizada') => void;
@@ -120,8 +122,7 @@ interface PropsFinal {
 }
 
 /** El final del menú de una serie: insertar, «No realizada», «Dejar pendiente», eliminar y «Listo». */
-export function FinalMenuSerie({ estado, alInsertar, alDejar, alEliminar, alCerrar }: PropsFinal) {
-  const t = es.gimnasio.hojaSerie;
+export function FinalMenuSerie({ textos: t = es.gimnasio.hojaSerie, estado, alInsertar, alDejar, alEliminar, alCerrar }: PropsFinal) {
   return (
     <>
       <button class="enlace-acento" onClick={alInsertar}>

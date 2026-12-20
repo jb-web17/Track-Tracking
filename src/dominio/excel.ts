@@ -14,6 +14,7 @@ import { ejercicioDeClave, seriesDeSesion, type SerieEnContexto } from './series
 import type {
   Datos,
   EjercicioCarrera,
+  EjercicioHoriz,
   Fecha,
   Referencia,
   SeccionId,
@@ -206,6 +207,7 @@ const COLUMNAS_HORIZ: DefColumna<FilaSerie<SerieHoriz>>[] = [
   test(),
   pr(),
   { titulo: c.marca, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.distancia_cm, 100) },
+  { titulo: c.objetivoSalto, formato: FORMATOS.dosDecimales, valor: (f) => entre((f.s.ejercicio as EjercicioHoriz).objetivo_cm, 100) },
   { titulo: c.apoyos, formato: FORMATOS.entero, valor: (f) => f.serie.apoyos },
   clavos(),
   nota(),

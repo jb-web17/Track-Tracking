@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio y de carrera: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14) y Carrera (1.15). Faltan saltos horizontales, lanzamientos, saltos verticales y el Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio, de carrera y de saltos horizontales: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15) y Saltos horizontales (1.16). Faltan lanzamientos, saltos verticales y el Resumen.
 
 ---
 
@@ -253,7 +253,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **La lista:**
 - Buscador, filtros por sección y, en gimnasio, familias que se despliegan. El buscador encuentra las variantes aunque su familia esté cerrada.
-- Se marcan uno o varios y se añaden juntos, en el orden en que se marcaron. De momento, **solo los de gimnasio**; los demás se ven, pero sin círculo.
+- Se marcan uno o varios y se añaden juntos, en el orden en que se marcaron. De momento, **los de gimnasio, carrera y saltos horizontales**; los demás se ven, pero sin círculo.
 - Uno que ya está en el entreno avisa, pero deja añadirlo otra vez.
 - En gimnasio salen las 49 bases en el orden del anexo A; los ejercicios tuyos, detrás y por nombre.
 - Cada bloque lleva su rótulo (20 dic): «Tren inferior», «Olímpicos y derivados»… y «Tuyos». No se guardan en los datos y no salen al buscar. Están también en las hojas para elegir un ejercicio.
@@ -307,7 +307,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **La lista:**
 - Una tarjeta por cada cosa que se compara entre sí: «60 m con clavos» y «60 m vallas» son dos.
 - En gimnasio manda el RM más reciente, el que da los pesos. Si otro es mejor, lleva la etiqueta «Mejor». En lo demás manda la mejor marca.
-- Dice de qué otros ejercicios da los % y, en carrera, saltos y lanzamientos, la mejor hecha en un entreno.
+- Dice de qué otros ejercicios da los %.
+- **La mejor hecha en un entreno** (20 dic), en todo menos gimnasio: sale con su fecha, aunque no hayas guardado ninguna marca de esa distancia o ese salto. Al tocarla se abre ese entreno con la serie señalada, para corregirla si se apuntó mal, y al acabar vuelve a Marcas. No se guarda: se calcula cada vez. De saltos verticales y lanzamientos abre el entreno, pero la serie no se puede cambiar hasta que tengan pantalla.
 
 **Nueva marca y editar:**
 - Cada sección pide solo lo que distingue la marca. La fecha no puede ser futura, y hay «No la recuerdo».
@@ -352,6 +353,35 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba. Falta en el móvil.
 
+### 1.16 Saltos horizontales (sin publicar)
+
+**Cómo se llega:** «Iniciar entreno» → «Saltos» abre la lista con los horizontales (los verticales aún no se añaden). También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
+
+**Cada ejercicio:**
+- Al añadirlo se abre solo «+ Intentos»: cuántos, apoyos (nº de saltos en multisaltos; nada en pies juntos) y calzado. Si son varios, uno detrás de otro.
+- Arriba, tu PR con los apoyos y el calzado del próximo intento, el objetivo y el descanso.
+- El **objetivo** vale para todos sus intentos y lo pones tú. Ofrece el último y tu mejor marca, pero no rellena nada.
+- Al pie, mejor, media y nulos **por cada combinación** de apoyos y calzado: no se mezclan.
+
+**Cada intento:**
+- **Tocar la distancia** abre el teclado: `645` es 6,45 m. ✓ la guarda, cierra el teclado y empieza el descanso.
+- **«Nulo»** lo marca de un toque y también empieza el descanso. «Deshacer» lo deja pendiente. Corregir no reinicia el descanso.
+- **«✎ Editar»** (o el número) abre el menú: apoyos, calzado, aplicarlos a los pendientes de detrás, comentario, test, nulo, insertar, «No realizado» y eliminar.
+- **Colores** según el objetivo: verde si llega, ámbar hasta un 3 % por debajo y rojo más abajo. Sin objetivo, o si es un test, sin color.
+- Si la semana anterior fue con otros apoyos u otro calzado, lo dice debajo: no son comparables.
+
+**Tests:** solo un intento válido. Al terminar, la app propone guardar la marca.
+
+**Excel:** columna nueva «Objetivo (m)» en la hoja de saltos horizontales.
+
+**Arreglado de paso:** un PR de multisaltos decía «5 apoyos» en vez de «5 saltos», y uno de pies juntos, «0 apoyos».
+
+**Lo común con Carrera:** el teclado de cifras está ahora en `pantallas/TecladoCifras.tsx`.
+
+**Pruebas:** `horizontales.test.ts` (dominio), `distancia.test.ts` y `saltos/logica.test.ts` (pantallas), y casos nuevos en `marcas.test.ts`, `marcasDeTest.test.ts`, `sesion.test.ts`, los del Excel y los de `marcas/`, `sesion/` y `ejercicios/`.
+
+**Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: añadir tres ejercicios, el menú, el objetivo, los tres colores, nulo y deshacer, test, terminar con PR y marca guardada, y corregir una marca desde Marcas. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -377,8 +407,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas:** hecha (apartado 1.14). Carrera usará su forma de escribir un tiempo (`pantallas/tiempo.ts`).
 4. **Carrera:** hecha (apartado 1.15).
-5. **Saltos horizontales** (`Saltos.dc.html`), el bloque siguiente. **Propuesta escrita el 20 dic, sin construir:** `PROPUESTA_SALTOS.md`. Espera la respuesta del usuario a sus 4 preguntas (tests, colores, qué abre «Saltos» en Inicio y la columna del objetivo en el Excel). Al terminar el bloque, se borra.
-6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
+5. **Saltos horizontales:** hecho (apartado 1.16). Las 4 respuestas del usuario (20 dic) están en el contrato, decisión 17.
+6. **Lanzamientos** (`Lanzamientos.dc.html`), el bloque siguiente: sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
 8. **Resumen semanal** (`Resumen.dc.html`).
    - El cálculo ya está hecho y probado; falta la pantalla.
@@ -490,7 +520,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, salvo una: la hoja «+ Series» que se abre sola con un ejercicio recién añadido. Si haces el gesto antes de tocar nada en ella, Chrome puede llevarte a Sesión en vez de dejarte en Gimnasio. No se pierde nada. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** Saltos (horizontales y verticales), Lanzamientos y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
+- **Pantallas sin hacer:** Saltos verticales, Lanzamientos y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
 - **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
 - **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
@@ -576,7 +606,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  42 passed (42)` y `Tests  575 passed (575)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  45 passed (45)` y `Tests  611 passed (611)`, en menos de 10 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -586,7 +616,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 20 dic 2026:**
-- 575 pruebas en 42 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 159 y textos 5.
+- 611 pruebas en 45 archivos, y **pasan todas**: dominio 373, almacén 64, pantallas 169 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -725,7 +755,6 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
-PROPUESTA_SALTOS.md    propuesta de Saltos horizontales, pendiente de respuesta
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
@@ -771,6 +800,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
   - `carrera.ts`: bloques, objetivos, tiempos, colores y resumen de carrera;
+  - `horizontales.ts`: intentos, nulos, objetivo, colores y resumen de los saltos horizontales;
   - `marcas.ts`: las tarjetas de Marcas, guardar o borrar una marca con lo que cambia fuera, y los avisos de un RM;
   - `marcasDeTest.ts`: los tests que crean su marca al guardar;
   - `temporizador.ts`: el descanso entre series;
@@ -807,7 +837,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
   - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
   - `seccion.tsx`: lo que comparten las pantallas de sección: la cabecera, el RPE y el final del menú de una serie, y que la serie que toca quede a la vista;
-  - `tiempo.ts`: escribir un tiempo solo con cifras, sin interfaz;
+  - `TecladoCifras.tsx`: el teclado de solo cifras, para tiempos y distancias;
+  - `tiempo.ts` y `distancia.ts`: escribir un tiempo o una distancia solo con cifras, sin interfaz;
   - `descanso.tsx`: la barra de descanso, la vibración y la pantalla encendida, para todas las secciones;
   - `estilos.css`.
 - **`inicio/`:** `Inicio.tsx`, `calendario.ts` (las filas del calendario) y `deslizar.ts` (si un movimiento del dedo cambia de mes), los dos sin interfaz.
@@ -824,8 +855,12 @@ dist/                  app compilada (se genera, fuera de git)
 - **`carrera/`:**
   - `Carrera.tsx`: la pantalla, los bloques y cada serie;
   - `Hojas.tsx` y `campos.tsx`: «Nuevo bloque», «+ Serie», el menú de la serie y los objetivos, y los campos que comparten;
-  - `TecladoTiempo.tsx`: el teclado de tiempos;
+  - `TecladoTiempo.tsx`: el teclado de cifras, con el aviso de lo que no es un tiempo;
   - `logica.ts`: lo que dice cada serie y los objetivos escritos, sin interfaz.
+- **`saltos/`** (horizontales):
+  - `Saltos.tsx`: la pantalla, los ejercicios y cada intento;
+  - `Hojas.tsx`: «+ Intentos», el objetivo y el menú del intento;
+  - `logica.ts`: lo que dice cada intento y el resumen, sin interfaz.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
   - `Marca.tsx`: «Nueva marca» y «Editar marca»;

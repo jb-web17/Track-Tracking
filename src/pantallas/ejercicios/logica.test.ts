@@ -190,9 +190,9 @@ describe('línea de datos de cada ejercicio', () => {
     expect(linea(lista, 'pre:jabalina')).toBe('Pesos: 600 g · 700 g · 800 g');
   });
 
-  it('de momento solo se añaden los de gimnasio y el de carrera', () => {
-    expect(catalogo().filter(seAnade)).toHaveLength(108);
-    expect(seAnade(de(catalogo(), 'pre:salto-longitud'))).toBe(false);
+  it('de momento se añaden los de gimnasio, el de carrera y los cuatro de saltos horizontales', () => {
+    expect(catalogo().filter(seAnade)).toHaveLength(112);
+    expect(['pre:multisaltos', 'pre:salto-altura', 'pre:disco'].map((id) => seAnade(de(catalogo(), id)))).toEqual([true, false, false]);
   });
 
   it('los de gimnasio se pueden repetir en el entreno; el de carrera, no', () => {

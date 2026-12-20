@@ -97,6 +97,11 @@ export function formatearDiferenciaTiempo(cs: number): string {
   return nf({ ...unidad('second', 2), signDisplay: 'exceptZero' }).format(cs / 100);
 }
 
+/** Centímetros de más o de menos: «+7 cm», «-12 cm». */
+export function formatearDiferenciaMarca(cm: number): string {
+  return nf({ ...unidad('centimeter', 0), signDisplay: 'exceptZero' }).format(cm);
+}
+
 /** Fracción de 0 a 1 → «63 %». */
 export function formatearPorcentaje(fraccion: number): string {
   return nf({ style: 'percent', maximumFractionDigits: 0 }).format(fraccion);

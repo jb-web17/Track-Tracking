@@ -38,18 +38,23 @@ export function cifrasDeTiempo(cs: number): string {
   return minutos > 0 ? `${minutos}${segundos.padStart(4, '0')}` : segundos;
 }
 
-// ---------- El teclado propio de Carrera ----------
+// ---------- El teclado de cifras (TecladoCifras.tsx) ----------
 
-export type TeclaTiempo = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'borrar';
+/** Las cifras escritas sin confirmar de cada serie, por su `id`. */
+export type Cifras = Readonly<Record<string, string>>;
 
-export interface CasillaTiempo {
+export type TeclaCifra = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | 'borrar';
+
+export interface Casilla {
   cifras: string;
   /** Se acaba de entrar en la casilla: la primera cifra sustituye lo que hay. */
   estreno: boolean;
 }
 
-/** Pulsar una tecla. A partir de seis cifras, la tecla no hace nada. */
-export function pulsarTiempo({ cifras, estreno }: CasillaTiempo, tecla: TeclaTiempo): CasillaTiempo {
+/** Pulsar una tecla. Con `max` cifras ya escritas, no hace nada. */
+export function pulsarCifras({ cifras, estreno }: Casilla, tecla: TeclaCifra, max: number): Casilla {
   if (tecla === 'borrar') return { cifras: cifras.slice(0, -1), estreno: false };
-  return { cifras: cifrasDe((estreno ? '' : cifras) + tecla), estreno: false };
+  return { cifras: cifrasDe((estreno ? '' : cifras) + tecla).slice(0, max), estreno: false };
 }
+
+export const pulsarTiempo = (casilla: Casilla, tecla: TeclaCifra): Casilla => pulsarCifras(casilla, tecla, MAX_CIFRAS);

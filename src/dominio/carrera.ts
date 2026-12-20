@@ -2,7 +2,7 @@
 // poner objetivos, apuntar tiempos (5.2 y 6), y los cálculos que enseña (8). Las
 // funciones que cambian el entreno devuelven uno nuevo o, si no hay nada que
 // cambiar, el mismo.
-import { ordenarSesiones } from './pr';
+import { anterioresA } from './pr';
 import { claveCarrera } from './series';
 import { anadirEjercicios } from './sesion';
 import type { BloqueCarrera, Ejercicio, EjercicioCarrera, Fecha, Seccion, SerieCarrera, Sesion, Vallas } from './tipos';
@@ -166,12 +166,6 @@ export function ultimoObjetivo(sesiones: readonly Sesion[], sesion: Sesion, grup
     if (objetivos.length > 0) return { objetivo_cs: objetivos.at(-1)!, fecha: s.fecha };
   }
   return null;
-}
-
-/** Los entrenos guardados anteriores a uno, el más reciente primero. */
-function anterioresA(sesiones: readonly Sesion[], sesion: Sesion): Sesion[] {
-  const orden = ordenarSesiones([...sesiones.filter((s) => s.estado === 'guardada' && s.id !== sesion.id), sesion]);
-  return orden.slice(0, orden.indexOf(sesion)).reverse();
 }
 
 export type Color = 'verde' | 'ambar' | 'rojo';

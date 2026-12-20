@@ -15,8 +15,8 @@ export const nombreMarca = (ref: Referencia, datos: Pick<Datos, 'ejercicios'>): 
 /** El valor de una marca con su unidad: «125 kg», «7,45 s», «6,52 m». */
 export const valorMarca = (ref: Referencia): string => textoValor(ref.seccion, ref.valor);
 
-function lineaPR(p: CambioPR): string {
-  const { ejercicio, detalle } = describirPR(p.serie);
+function lineaPR(p: CambioPR, datos: Pick<Datos, 'ejercicios'>): string {
+  const { ejercicio, detalle } = describirPR(p.serie, datos.ejercicios);
   const fecha = formatearDiaMes(p.sesion.fecha);
   return p.esPR ? es.edicion.prGana(ejercicio, fecha, detalle) : es.edicion.prPierde(ejercicio, fecha, detalle);
 }
@@ -47,12 +47,12 @@ export function lineasRepercusion(r: Repercusion, datos: Pick<Datos, 'ejercicios
     if (afectados.length === 0) continue;
     lineas.push(es.edicion.marcaNueva(nombreMarca(marca, datos), valorMarca(marca), formatearDiaMes(marca.fecha!)), ...lineasRM(afectados));
   }
-  for (const p of r.prs) lineas.push(lineaPR(p));
+  for (const p of r.prs) lineas.push(lineaPR(p, datos));
   return lineas;
 }
 
 /** Lo mismo al guardar o borrar una marca en Marcas. */
-export const lineasDeMarca = (r: RepercusionMarca): string[] => [...lineasRM(r.afectados), ...r.prs.map(lineaPR)];
+export const lineasDeMarca = (r: RepercusionMarca, datos: Pick<Datos, 'ejercicios'>): string[] => [...lineasRM(r.afectados), ...r.prs.map((p) => lineaPR(p, datos))];
 
 /** La línea de la pantalla final si se creó la semana sola (4.3). */
 export function lineaSemanaNueva(semana: SemanaCarga | null): string | null {

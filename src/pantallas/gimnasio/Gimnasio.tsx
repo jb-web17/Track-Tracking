@@ -380,7 +380,7 @@ export function Gimnasio(p: Props) {
       {hoja?.tipo === 'quitar' && enQuitar && (
         <HojaQuitar
           nombre={enQuitar.nombre}
-          hechas={enQuitar.series.filter((s) => s.estado === 'hecha').length}
+          sub={t.hojaQuitar.sub(enQuitar.series.filter((s) => s.estado === 'hecha').length)}
           alQuitar={() => {
             alCambiar((s) => quitarEjercicio(s, hoja.indice));
             cerrar();

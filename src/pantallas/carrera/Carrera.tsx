@@ -51,15 +51,12 @@ import { seriesDeSesion } from '../../dominio/series';
 import type { BloqueCarrera, Datos, SerieCarrera, Sesion } from '../../dominio/tipos';
 import { Contador, useHojas } from '../comunes';
 import { CabeceraSeccion, useSerieALaVista } from '../seccion';
-import { centesimasDe, cifrasDeTiempo, pulsarTiempo, textoTiempo } from '../tiempo';
+import { centesimasDe, cifrasDeTiempo, pulsarTiempo, textoTiempo, type Cifras } from '../tiempo';
 import { HojaAnadirSerie, HojaBloque, HojaEliminarBloque, HojaObjetivo, HojaSerieCarrera } from './Hojas';
 import { diferenciaConMarca, diferenciaConObjetivo, nombreDe, textoIntensidad, textoObjetivos, textoResumen, textoVallas, tituloDeSerie } from './logica';
 import { TecladoTiempo } from './TecladoTiempo';
 
 const t = es.carrera;
-
-/** Las cifras escritas sin confirmar de cada serie, por su `id`. */
-export type Tiempos = Readonly<Record<string, string>>;
 
 interface Props {
   sesion: Sesion;
@@ -68,7 +65,7 @@ interface Props {
   datos: Datos;
   ahora: number;
   /** Vive en App, para que ir a otra pantalla y volver no lo borre. */
-  tiempos: Tiempos;
+  tiempos: Cifras;
   alEscribir: (serieId: string, cifras: string) => void;
   /** Al entrar se abre «Nuevo bloque»: aún no hay ninguno. */
   nuevoBloque: boolean;

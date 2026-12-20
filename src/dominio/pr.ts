@@ -12,6 +12,12 @@ export function ordenarSesiones(sesiones: readonly Sesion[]): Sesion[] {
   );
 }
 
+/** Los entrenos guardados anteriores a uno, el más reciente primero. Sirve también para uno en curso. */
+export function anterioresA(sesiones: readonly Sesion[], sesion: Sesion): Sesion[] {
+  const orden = ordenarSesiones([...sesiones.filter((s) => s.estado === 'guardada' && s.id !== sesion.id), sesion]);
+  return orden.slice(0, orden.indexOf(sesion)).reverse();
+}
+
 const claveCompleta = (seccion: SeccionId, clave: string) => `${seccion}#${clave}`;
 
 /** La mejor serie de cada clave en una sesión (regla 3). */
@@ -41,8 +47,10 @@ function referenciasAnteriores(referencias: readonly Referencia[], sesion: Sesio
   return referencias.filter((r) => !(r.serie_id !== null && suyas.has(r.serie_id)) && esReferenciaAnterior(r, sesion, inicios));
 }
 
+type Comparable = Pick<Marca, 'seccion' | 'clave' | 'mejorEs'>;
+
 /** La mejor marca anterior de la clave de `m` (regla 2): de otras sesiones o de las referencias. */
-function mejorAnterior(m: Marca, historial: ReadonlyMap<string, number>, refs: readonly Referencia[]): number | null {
+function mejorAnterior(m: Comparable, historial: ReadonlyMap<string, number>, refs: readonly Referencia[]): number | null {
   let mejor = historial.get(claveCompleta(m.seccion, m.clave)) ?? null;
   for (const r of refs) {
     if (r.seccion === m.seccion && r.clave === m.clave && (mejor === null || esMejor(r.valor, mejor, m.mejorEs))) mejor = r.valor;
@@ -51,17 +59,22 @@ function mejorAnterior(m: Marca, historial: ReadonlyMap<string, number>, refs: r
 }
 
 /**
- * Para cada serie de una sesión, la mejor marca anterior de su clave: la misma
- * con la que se compara el PR (8). Sirve también para un entreno en curso.
+ * La mejor marca de cualquier clave anterior a una sesión: la misma con la que
+ * se compara el PR (8). Sirve también para un entreno en curso.
  */
-export function marcasAnteriores(sesiones: readonly Sesion[], referencias: readonly Referencia[], sesion: Sesion): (ctx: SerieEnContexto) => number | null {
-  const orden = ordenarSesiones([...sesiones.filter((s) => s.estado === 'guardada' && s.id !== sesion.id), sesion]);
+export function mejoresAnteriores(sesiones: readonly Sesion[], referencias: readonly Referencia[], sesion: Sesion): (m: Comparable) => number | null {
   const historial = new Map<string, number>();
-  for (const s of orden.slice(0, orden.indexOf(sesion))) anotar(historial, mejoresDe(seriesDeSesion(s)));
+  for (const s of anterioresA(sesiones, sesion)) anotar(historial, mejoresDe(seriesDeSesion(s)));
   const refs = referenciasAnteriores(referencias, sesion, seriesDeSesion(sesion), iniciosPorSerie(sesiones));
+  return (m) => mejorAnterior(m, historial, refs);
+}
+
+/** Lo mismo para una serie hecha de esa sesión; `null` también si la serie no da ninguna marca. */
+export function marcasAnteriores(sesiones: readonly Sesion[], referencias: readonly Referencia[], sesion: Sesion): (ctx: SerieEnContexto) => number | null {
+  const mejor = mejoresAnteriores(sesiones, referencias, sesion);
   return (ctx) => {
     const m = marcaDeSerie(ctx);
-    return m && mejorAnterior(m, historial, refs);
+    return m && mejor(m);
   };
 }
 

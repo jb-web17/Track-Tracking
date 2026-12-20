@@ -3004,6 +3004,141 @@ button:disabled {
   background: var(--verde-claro);
 }
 
+/* ---------- Saltos horizontales ---------- */
+
+/* Más ancha que en Gimnasio: cabe debajo con qué apoyos o calzado fue. */
+.serie-anterior.salto-anterior {
+  width: 78px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.salto-anterior small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: normal;
+  color: var(--apagado);
+}
+
+.salto-distancia {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.salto .casilla {
+  height: 40px;
+  font-size: 16px;
+}
+
+.salto-nulo {
+  flex-shrink: 0;
+  min-width: 64px;
+  height: 40px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 9px;
+  padding: 0 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f5e5a;
+  background: #fff;
+}
+
+.salto .serie-debajo > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.salto.verde .casilla,
+.salto.verde .serie-debajo > span:first-child {
+  color: var(--acento-oscuro);
+}
+
+.salto.verde .serie-numero {
+  color: #fff;
+  background: var(--acento-oscuro);
+}
+
+.salto.ambar {
+  border-color: var(--ambar-borde);
+}
+
+.salto.ambar .casilla,
+.salto.ambar .serie-debajo > span:first-child {
+  color: #854f0b;
+}
+
+.salto.ambar .serie-numero {
+  color: #fff;
+  background: #854f0b;
+}
+
+.salto.rojo {
+  border-color: #f0c9c9;
+}
+
+.salto.rojo .casilla,
+.salto.rojo .serie-debajo > span:first-child {
+  color: var(--rojo);
+}
+
+.salto.rojo .serie-numero {
+  color: #fff;
+  background: var(--rojo);
+}
+
+.salto.nulo,
+.salto.no-realizada {
+  background: var(--fondo);
+}
+
+.salto.nulo .casilla,
+.salto.no-realizada .casilla {
+  font-size: 13px;
+  color: #888780;
+  background: transparent;
+}
+
+.ejercicio-datos .salto-con-objetivo {
+  color: var(--texto);
+}
+
+.salto-pie {
+  align-items: flex-start;
+}
+
+.salto-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.salto-resumen span,
+.salto-resumen strong {
+  display: block;
+}
+
+.salto-resumen strong {
+  color: var(--texto);
+}
+
+.salto-objetivo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.salto-objetivo .casilla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 44px;
+  font-size: 18px;
+}
+
 /* Dentro de una hoja, el teclado es una tarjeta más. */
 .hoja .teclado {
   border: 1px solid var(--borde);

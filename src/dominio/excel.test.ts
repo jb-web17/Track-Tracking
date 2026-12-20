@@ -218,7 +218,7 @@ describe('Excel: hojas de series', () => {
   it('saltos y lanzamientos: marcas y alturas en metros, peso del artefacto en kg', () => {
     const { horiz, vert, lanz } = libro();
     expect(filas(vert).find((x) => x.Estado === 'Salvado' && x.PR === 'Sí')).toMatchObject({ 'Altura (m)': 1.85, Apoyos: 9, Clavos: 'Sí' });
-    expect(filas(horiz).find((x) => x.PR === 'Sí')).toMatchObject({ 'Marca (m)': 6.52, Apoyos: 12, Clavos: 'Sí' });
+    expect(filas(horiz).find((x) => x.PR === 'Sí')).toMatchObject({ 'Marca (m)': 6.52, 'Objetivo (m)': null, Apoyos: 12, Clavos: 'Sí' });
     expect(filas(horiz).find((x) => x.Estado === 'Nulo')).toMatchObject({ 'Marca (m)': null });
     expect(filas(lanz).find((x) => x.PR === 'Sí')).toMatchObject({ Ejercicio: 'Lanzamiento de peso', 'Marca (m)': 14.81, 'Peso artefacto (kg)': 6, Gesto: 'Completo' });
   });

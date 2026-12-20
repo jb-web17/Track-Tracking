@@ -320,10 +320,72 @@ export const es = {
     anadido: {
       titulo: '✓ Añadido al entreno',
       seccion: (seccion: string) => `Sección: ${seccion}`,
-      volver: 'Volver a la sesión',
-      /** Si la lista se abrió desde Gimnasio. */
-      volverAGimnasio: 'Volver a Gimnasio',
+      /** Según desde dónde se abrió la lista. */
+      volverA: { sesion: 'Volver a la sesión', gimnasio: 'Volver a Gimnasio', saltos: 'Volver a Saltos' },
       seguir: 'Seguir añadiendo',
+    },
+  },
+
+  /** Pantalla Saltos horizontales: los intentos de cada ejercicio. */
+  saltos: {
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    intentos: 'Intentos',
+    nulosCifra: 'Nulos',
+    bannerTest: 'Apunta la distancia y, en el menú del intento («✎ Editar»), márcalo como test. Al terminar eliges qué marca se guarda.',
+    anadirSalto: '+ Añadir salto',
+    // La tarjeta del ejercicio
+    pr: (marca: string, como: string) => `PR ${marca} · ${como}`,
+    descansoAria: (tiempo: string) => `Descanso entre intentos: ${tiempo}. Toca para cambiarlo en este entreno`,
+    sinIntentos: 'Aún no tiene intentos.',
+    masIntentos: '+ Intentos',
+    columnas: { numero: 'Nº', distancia: 'Distancia (m)' },
+    mejor: (marca: string) => `mejor ${marca}`,
+    media: (marca: string) => `media ${marca}`,
+    nulos: (n: number) => cuenta(n, 'nulo', 'nulos'),
+    quitarSub: (n: number) =>
+      reglasPlural.select(n) === 'one' ? 'Se borra de este entreno, con el intento que ya has hecho.' : `Se borra de este entreno, con los ${numero.format(n)} intentos que ya has hecho.`,
+    // Cada intento
+    nada: '–',
+    nulo: 'nulo',
+    noRealizado: 'No realizado',
+    apoyosCorto: (n: number) => `${numero.format(n)} ap.`,
+    enElObjetivo: 'en el objetivo',
+    deshacer: 'Deshacer',
+    editar: '✎ Editar',
+    intento: (n: number) => `Intento ${numero.format(n)}`,
+    menuAria: (ejercicio: string, n: number) => `Opciones del intento ${numero.format(n)} de ${ejercicio}`,
+    distanciaAria: (n: number, distancia: string) => `Distancia del intento ${numero.format(n)}: ${distancia}`,
+    nuloAria: (n: number) => `Marcar nulo el intento ${numero.format(n)}`,
+    deshacerAria: (n: number) => `Dejar pendiente otra vez el intento ${numero.format(n)}`,
+    teclado: { ayuda: 'Solo las cifras: 645 es 6,45 m' },
+    // Hojas
+    anadirIntentos: (n: number) => `Añadir ${cuenta(n, 'intento', 'intentos')}`,
+    hojaIntentos: {
+      titulo: (nombre: string) => `Intentos de ${nombre}`,
+      tras: (nombre: string, n: number) => `Insertar en ${nombre} · tras el intento ${numero.format(n)}`,
+    },
+    hojaObjetivo: {
+      titulo: (nombre: string) => `Objetivo de ${nombre}`,
+      sub: 'Vale para todos sus intentos. Lo pones tú: la app no lo calcula.',
+      contexto: 'Distancia (m)',
+      tuMarca: (marca: string) => `Tu mejor marca: ${marca}`,
+      quitar: 'Quitar objetivo',
+    },
+    hojaIntento: {
+      titulo: (nombre: string, n: number, total: number) => `${nombre} · Intento ${numero.format(n)} de ${numero.format(total)}`,
+      aplicar: (que: string, n: number) => `${que}, también en ${reglasPlural.select(n) === 'one' ? 'el pendiente de detrás' : `los ${numero.format(n)} pendientes de detrás`}`,
+      marca: (como: string, marca: string) => `Tu mejor marca con ${como}: ${marca}.`,
+      sinMarca: (como: string) => `Aún no tienes marca con ${como}. Cada combinación tiene sus propios PR.`,
+      comentario: 'Comentario',
+      comentarioEjemplo: 'Ej.: pisé la tabla',
+      testPendiente: 'Solo un intento válido puede ser test',
+      esTest: '✓ Marcado como test',
+      marcarNulo: 'Marcar nulo',
+      insertar: '+ Insertar intento debajo',
+      noRealizada: 'No realizado',
+      pendiente: 'Dejar pendiente',
+      eliminar: 'Eliminar intento',
+      listo: 'Listo',
     },
   },
 
@@ -553,7 +615,8 @@ export const es = {
     estimada: 'estimada',
     deUnEntreno: 'de un entreno',
     mejor: 'Mejor',
-    enEntreno: (valor: string, fecha: string) => `Mejor en un entreno: ${valor} · ${fecha}`,
+    enEntreno: 'mejor en un entreno',
+    irAlEntrenoAria: (marca: string) => `${marca}. Toca para abrir ese entreno`,
     /** `mas`: cuántos quedan sin decir. */
     daLosPct: (nombres: readonly string[], mas: number) =>
       `Da los % de: ${mas > 0 ? `${nombres.join(', ')} y ${numero.format(mas)} más` : lista.format(nombres)}.`,
@@ -1020,6 +1083,7 @@ export const es = {
       distancia: 'Distancia (m)',
       tiempo: 'Tiempo (s)',
       objetivo: 'Objetivo (s)',
+      objetivoSalto: 'Objetivo (m)',
       ritmo: 'Ritmo (s/km)',
       intensidad: 'Intensidad (%)',
       vallas: 'Vallas (nº)',

@@ -6,6 +6,7 @@ import { alternarTest, ejerciciosGym } from './gimnasio';
 import { alternarTestCarrera, cambiarCalzado, seriesCarrera } from './carrera';
 import { aplicarEdicion } from './edicion';
 import { eleccionesDePartida, marcasDeTests, seEstima, testsSinMarca } from './marcasDeTest';
+import { alternarTestSalto, cambiarComoSeSalta, dejarIntento, ejerciciosHoriz } from './horizontales';
 import type { Sesion } from './tipos';
 
 const S1 = 'ser_c2216b02-fc24-1d0b-c9d4-88b1cfbf3360';
@@ -87,7 +88,7 @@ describe('los tests de carrera', () => {
   it('propone el tiempo, sin nada que estimar', () => {
     const { datos, id, sesion } = entreno();
     const tests = testsSinMarca(sesion, datos.referencias);
-    expect(tests).toEqual([{ seccion: 'carrera', serie_id: id, clave: '60|1', distancia_m: 60, clavos: true, tiempo_cs: 742 }]);
+    expect(tests).toEqual([{ seccion: 'carrera', serie_id: id, clave: '60|1', valor: 742 }]);
     expect(eleccionesDePartida(tests)).toEqual({ [id]: 'real' });
   });
 
@@ -101,5 +102,41 @@ describe('los tests de carrera', () => {
     const otra = aplicarEdicion(r.datos, cambiarCalzado(r.sesion!, id, false), AHORA);
     if (!otra.ok) throw new Error(otra.error);
     expect(marca(otra.datos)).toMatchObject({ clave: '60|0', valor: 742, serie_id: id });
+  });
+
+  it('con vallas no se propone', () => {
+    const { datos, id, sesion } = entreno();
+    Object.assign(seriesCarrera(sesion).find((s) => s.id === id)!, { vallas: { n: 5, altura_mm: 914, separacion_cm: 914 } });
+    expect(testsSinMarca(sesion, datos.referencias)).toEqual([]);
+  });
+});
+
+describe('tests de saltos horizontales: el 6,52 m del 1 dic', () => {
+  const entreno = () => {
+    const datos = datosDelEjemplo();
+    const sesion = datos.sesiones.find((s) => s.fecha === '2026-12-01')!;
+    const id = ejerciciosHoriz(sesion)[0]!.series[0]!.id;
+    return { datos, id, sesion: alternarTestSalto(sesion, id) };
+  };
+
+  it('propone la distancia, sin nada que estimar', () => {
+    const { datos, id, sesion } = entreno();
+    const tests = testsSinMarca(sesion, datos.referencias);
+    expect(tests).toEqual([{ seccion: 'horiz', serie_id: id, clave: 'pre:salto-longitud|12|1', valor: 652 }]);
+    expect(eleccionesDePartida(tests)).toEqual({ [id]: 'real' });
+  });
+
+  it('la marca sigue a su intento: cambia de clave con los apoyos y, si pasa a nulo, se queda suelta', () => {
+    const { datos, id, sesion } = entreno();
+    const bien = (r: ReturnType<typeof aplicarEdicion>) => {
+      if (!r.ok) throw new Error(r.error);
+      return { sesion: r.sesion!, datos: r.datos, marca: r.datos.referencias.find((x) => x.id === 'ref_nueva') };
+    };
+    const a = bien(aplicarEdicion(datos, sesion, AHORA, { [id]: 'real' }, () => 'ref_nueva'));
+    expect(a.marca).toMatchObject({ seccion: 'horiz', clave: 'pre:salto-longitud|12|1', valor: 652, metodo: 'real', reps_test: null, serie_id: id, origen: 'test', fecha: '2026-12-01' });
+    const b = bien(aplicarEdicion(a.datos, cambiarComoSeSalta(a.sesion, id, { apoyos: 14 }), AHORA));
+    expect(b.marca).toMatchObject({ clave: 'pre:salto-longitud|14|1', serie_id: id });
+    const c = bien(aplicarEdicion(b.datos, dejarIntento(b.sesion, id, 'nulo'), AHORA));
+    expect(c.marca).toMatchObject({ clave: 'pre:salto-longitud|14|1', valor: 652, serie_id: null });
   });
 });

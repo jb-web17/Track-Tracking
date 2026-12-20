@@ -64,6 +64,7 @@ export function claveDe(seccion: SeccionId, c: CamposClave): string | null {
 export interface MejorEnEntreno {
   valor: number;
   fecha: Fecha;
+  /** De qué serie sale, para ir a corregirla. */
   serie_id: string;
 }
 
@@ -71,8 +72,8 @@ export interface MejorEnEntreno {
 export interface TarjetaMarcas {
   seccion: SeccionId;
   clave: string;
-  /** La que se enseña arriba: en gimnasio, el RM vigente; en lo demás, la mejor. */
-  principal: Referencia;
+  /** La que se enseña arriba: en gimnasio, el RM vigente; en lo demás, la mejor. `null`: aún no hay ninguna guardada, solo `enEntreno`. */
+  principal: Referencia | null;
   /** Todas, la más reciente primero y las que no tienen fecha al final. */
   marcas: Referencia[];
   /** Solo en gimnasio: el `id` del mejor RM, si no es el vigente. Con ese se comparan los PR. */
@@ -104,7 +105,10 @@ function mejoresEnEntrenos(sesiones: readonly Sesion[]): Map<string, MejorEnEntr
   return mejores;
 }
 
-/** Una tarjeta por clave, sin ordenar: el orden lo pone la pantalla. */
+/**
+ * Una tarjeta por clave, sin ordenar: el orden lo pone la pantalla. También de
+ * las claves que solo se han hecho en un entreno, sin ninguna marca guardada (4.6).
+ */
 export function tarjetasDeMarcas(datos: Pick<Datos, 'referencias' | 'sesiones' | 'ejercicios'>): TarjetaMarcas[] {
   const inicios = iniciosPorSerie(datos.sesiones);
   const enEntrenos = mejoresEnEntrenos(datos.sesiones);
@@ -113,7 +117,12 @@ export function tarjetasDeMarcas(datos: Pick<Datos, 'referencias' | 'sesiones' |
     const k = `${r.seccion}#${r.clave}`;
     porClave.set(k, [...(porClave.get(k) ?? []), r]);
   }
-  return [...porClave].map(([k, refs]) => {
+  const soloEnEntreno = [...enEntrenos].flatMap(([k, enEntreno]): TarjetaMarcas[] => {
+    if (porClave.has(k)) return [];
+    const [seccion, clave] = [k.slice(0, k.indexOf('#')) as SeccionId, k.slice(k.indexOf('#') + 1)];
+    return [{ seccion, clave, principal: null, marcas: [], mejorId: null, enEntreno, usan: [] }];
+  });
+  const conMarca = [...porClave].map(([k, refs]): TarjetaMarcas => {
     const { seccion, clave } = refs[0]!;
     const deGym = seccion === 'gym';
     const mejor = mejorDe(refs);
@@ -129,6 +138,7 @@ export function tarjetasDeMarcas(datos: Pick<Datos, 'referencias' | 'sesiones' |
       usan: deGym ? datos.ejercicios.filter((e) => e.tipo_gym === 'carga' && !e.archivado && e.id !== clave && rmDe(e, datos.ejercicios) === clave) : [],
     };
   });
+  return [...conMarca, ...soloEnEntreno];
 }
 
 /** La más reciente primero; del mismo día, la principal y luego la última que se escribió. Sin fecha, al final. */
@@ -142,7 +152,7 @@ function porFecha(refs: readonly Referencia[], principal: Referencia): Referenci
 // ---------- La marca de un test ----------
 
 /** El entreno y la serie de los que viene una marca, o `null` si se escribió a mano o está suelta. */
-export function serieDeMarca(ref: Referencia, sesiones: readonly Sesion[]): { sesion: Sesion; ctx: SerieEnContexto } | null {
+export function serieDeMarca(ref: Pick<Referencia, 'serie_id'>, sesiones: readonly Sesion[]): { sesion: Sesion; ctx: SerieEnContexto } | null {
   if (ref.serie_id === null) return null;
   for (const sesion of sesiones) {
     const ctx = seriesDeSesion(sesion).find((c) => c.serie.id === ref.serie_id);

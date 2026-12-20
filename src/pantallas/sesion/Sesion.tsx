@@ -304,6 +304,7 @@ export function Sesion(props: Props) {
 
       {hoja?.tipo === 'tests' && (
         <HojaTests
+          ejercicios={datos.ejercicios}
           tests={hoja.tests}
           boton={ocupado ? es.sesion.guardandoEntreno : edicion ? es.edicion.guardarCambios : es.sesion.guardar}
           ocupado={ocupado}
@@ -735,7 +736,7 @@ function PantallaFin({ fin, datos, volverA, alVolver }: { fin: Fin; datos: Datos
   const conSemana = semanaDeFecha(datos.semanas, sesion.fecha) !== null;
   const lista = seriesDeSesion(sesion)
     .filter((c) => prs.includes(c.serie.id))
-    .map((c) => ({ id: c.serie.id, ...describirPR(c) }));
+    .map((c) => ({ id: c.serie.id, ...describirPR(c, datos.ejercicios) }));
   let sub: string;
   if (fin.modo === 'editado') sub = es.edicion.fin.sub(sesion.titulo, formatearFechaMedia(sesion.fecha));
   else sub = conSemana ? es.sesion.fin.subGuardado(sesion.titulo, duracion) : es.sesion.fin.subSinSemana(sesion.titulo, duracion);
