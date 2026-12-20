@@ -22,6 +22,7 @@ import {
   colorDe,
   dejarSerieCarrera,
   descansoTras,
+  deshacerSerieCarrera,
   distanciasUsadas,
   distanciaTotal,
   elegirRpeCarrera,
@@ -29,6 +30,7 @@ import {
   eliminarSerieCarrera,
   grupoDe,
   insertarSeriesCarrera,
+  marcarHechaSinTiempo,
   moverRecuperacion,
   moverVallas,
   objetivosDeBloque,
@@ -230,6 +232,18 @@ describe('cifras y resumen (8)', () => {
     s = cambiarCalzado(s, id(s, 1, 2), false);
     expect(resumenCarrera(s).map((l) => [l.clave, l.series, l.media_cs])).toEqual([['60|1', 6, 753], ['150|1', 2, 1815], ['150|0', 1, 1875], ['300|1', 1, 3810]]);
   });
+
+  it('una serie hecha sin tiempo suma series y metros, pero no entra en la media ni da marca', () => {
+    let s = marcarHechaSinTiempo(del30nov(), id(del30nov(), 1, 2));
+    expect(distanciaTotal(s)).toBe(1110);
+    expect(resumenCarrera(s)[1]).toMatchObject({ clave: '150|1', series: 3, sinTiempo: 1, media_cs: 1815 });
+    s = marcarHechaSinTiempo(s, id(s, 2, 0));
+    expect(resumenCarrera(s)[2]).toMatchObject({ clave: '300|1', series: 1, sinTiempo: 1, media_cs: null });
+    const ctx = seriesDeSesion(s).find((c) => c.serie.id === id(s, 2, 0))!;
+    expect(marcaDeSerie(ctx)).toBeNull();
+    const d = datosDelEjemplo();
+    expect(validarDatos({ ...d, sesiones: d.sesiones.map((x) => (x.id === s.id ? s : x)) })).toEqual([]);
+  });
 });
 
 describe('bloques', () => {
@@ -322,6 +336,29 @@ describe('series', () => {
     }
     expect(apuntarTiempo(s, x, 0)).toBe(s);
     esValida(conRpe);
+  });
+
+  it('hecha sin tiempo: deja de ser test y no lleva color; después se le puede apuntar', () => {
+    const s = cambiarObjetivo(sinHacer(), id(sinHacer(), 0, 0), 750);
+    const x = id(s, 0, 0);
+    const hecha = marcarHechaSinTiempo(s, x);
+    expect(serie(hecha, x)).toMatchObject({ estado: 'hecha', tiempo_cs: null, objetivo_cs: 750 });
+    expect(colorDe(serie(hecha, x))).toBeNull();
+    expect(puedeSerTestCarrera(serie(hecha, x))).toBe(false);
+    expect(siguientePendienteCarrera(hecha)).toBe(id(s, 0, 1));
+    expect(serie(apuntarTiempo(hecha, x, 745), x)).toMatchObject({ estado: 'hecha', tiempo_cs: 745 });
+    const test = alternarTestCarrera(apuntarTiempo(s, x, 745), x);
+    expect(serie(marcarHechaSinTiempo(test, x), x)).toMatchObject({ tiempo_cs: null, es_test: false });
+  });
+
+  it('deshacer la deja pendiente; si era un test, al apuntarla otra vez lo sigue siendo', () => {
+    const s = sinHacer();
+    const x = id(s, 0, 0);
+    const test = alternarTestCarrera(elegirRpeCarrera(apuntarTiempo(s, x, 745), x, 8), x);
+    const pendiente = deshacerSerieCarrera(test, x);
+    expect(serie(pendiente, x)).toMatchObject({ estado: 'pendiente', tiempo_cs: null, rpe: null, es_test: true });
+    expect(serie(apuntarTiempo(pendiente, x, 740), x)).toMatchObject({ tiempo_cs: 740, es_test: true });
+    expect(serie(deshacerSerieCarrera(marcarHechaSinTiempo(s, x), x), x)).toEqual(serie(s, x));
   });
 
   it('la siguiente pendiente puede estar en otro bloque', () => {

@@ -5,7 +5,7 @@ import { lunesDe } from './fechas';
 import { ordenarSesiones } from './pr';
 import { epley, iniciosPorSerie, referenciaVigente, type InicioPorSerie } from './referencias';
 import { claveHoriz, claveLanz, claveVert, marcaDeSerie, seriesDeSesion, type EjercicioEnSesion } from './series';
-import type { Datos, EjercicioGym, Fecha, SeccionId, SemanaCarga, Serie, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Fecha, SeccionId, SemanaCarga, Serie, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
 import { SECCIONES } from './tipos';
 
 export type Juicio = 'mejor' | 'peor' | 'igual' | null;
@@ -143,10 +143,11 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
           break;
         }
         case 'carrera': {
+          const s = ctx.serie as SerieCarrera;
+          if (s.estado !== 'hecha') break;
+          sumar('carrera', s.distancia_m ?? 0); // también los metros de las que no tienen tiempo (8)
           const m = marcaDeSerie(ctx);
-          if (!m) break;
-          sumar('carrera', (ctx.serie as { distancia_m: number }).distancia_m);
-          agregado('carrera', m.clave, null).valores.push(m.valor);
+          if (m) agregado('carrera', m.clave, null).valores.push(m.valor);
           break;
         }
         case 'horiz':
@@ -234,8 +235,9 @@ export function resumenSemanal(datos: Datos, fechaInicio: Fecha): ResumenSemanal
 
   const secciones: ResumenSeccion[] = [];
   for (const seccion of SECCIONES) {
-    const mapa = actual.porSeccion.get(seccion);
-    if (!mapa || mapa.size === 0) continue;
+    // Con todas las series de carrera sin tiempo no hay filas, pero sí metros.
+    if (!actual.contexto.has(seccion)) continue;
+    const mapa = actual.porSeccion.get(seccion) ?? new Map<string, Agregado>();
     const filas: FilaResumen[] = [];
     for (const a of mapa.values()) {
       const p = previo?.porSeccion.get(seccion)?.get(a.clave) ?? null;

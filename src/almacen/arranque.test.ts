@@ -111,6 +111,7 @@ describe('migrar al abrir (sección 13)', () => {
       delete e.rm_propio;
       Object.assign(e, { rol: 'principal', rm_de_id: null, base_id: null });
     }
+    datos.ajustes.version_esquema = 2;
     await almacen.reemplazarDatos(datos, AHORA);
     const r = await arrancar(almacen, AHORA);
     if (!r.ok) throw new Error(r.error);

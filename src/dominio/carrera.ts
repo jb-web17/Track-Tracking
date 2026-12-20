@@ -320,6 +320,14 @@ export function apuntarTiempo(sesion: Sesion, serieId: string, tiempo_cs: number
   return cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', tiempo_cs }));
 }
 
+/** Hecha sin apuntar el tiempo (6): suma su serie y sus metros, pero no da ninguna marca, así que no puede ser un test. */
+export const marcarHechaSinTiempo = (sesion: Sesion, serieId: string): Sesion =>
+  cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', tiempo_cs: null, es_test: false }));
+
+/** Devuelve una serie hecha a `pendiente`, para corregirla. Como en gimnasio, sigue siendo un test si lo era. */
+export const deshacerSerieCarrera = (sesion: Sesion, serieId: string): Sesion =>
+  cambiarSerie(sesion, serieId, (s) => (s.estado === 'hecha' ? { ...s, estado: 'pendiente', tiempo_cs: null, rpe: null } : s));
+
 /** «No realizada» y «Dejar pendiente»: la serie se queda sin datos y deja de ser test. Su objetivo se queda. */
 export const dejarSerieCarrera = (sesion: Sesion, serieId: string, estado: 'pendiente' | 'no_realizada'): Sesion =>
   cambiarSerie(sesion, serieId, (s) => ({ ...s, estado, tiempo_cs: null, rpe: null, es_test: false }));
@@ -328,7 +336,7 @@ export const dejarSerieCarrera = (sesion: Sesion, serieId: string, estado: 'pend
 export const elegirRpeCarrera = (sesion: Sesion, serieId: string, rpe: number): Sesion =>
   cambiarSerie(sesion, serieId, (s) => (s.estado === 'hecha' ? { ...s, rpe: s.rpe === rpe ? null : rpe } : s));
 
-/** Un test es una serie hecha y sin vallas (7, regla 6). */
+/** Un test es una serie hecha, con su tiempo y sin vallas (7, regla 6). */
 export const puedeSerTestCarrera = (s: SerieCarrera): boolean => s.estado === 'hecha' && s.vallas === null && s.distancia_m !== null && (s.tiempo_cs ?? 0) > 0;
 
 export const alternarTestCarrera = (sesion: Sesion, serieId: string): Sesion =>
@@ -377,8 +385,11 @@ export function distanciaTotal(sesion: Sesion): number {
 
 export interface LineaResumen extends Pick<SerieCarrera, 'distancia_m' | 'clavos' | 'vallas'> {
   clave: string;
+  /** Las hechas, también las que no tienen el tiempo apuntado. */
   series: number;
-  media_cs: number;
+  sinTiempo: number;
+  /** De las que tienen tiempo; `null` si ninguna lo tiene. */
+  media_cs: number | null;
   /** Cuántas tienen objetivo, sin contar los tests, y cuántas de ellas salen verdes. */
   conObjetivo: number;
   enObjetivo: number;
@@ -389,14 +400,15 @@ export function resumenCarrera(sesion: Sesion): LineaResumen[] {
   const grupos = new Map<string, SerieCarrera[]>();
   for (const s of seriesCarrera(sesion)) {
     const clave = claveCarrera(s);
-    if (s.estado === 'hecha' && s.tiempo_cs !== null && clave !== null) grupos.set(clave, [...(grupos.get(clave) ?? []), s]);
+    if (s.estado === 'hecha' && clave !== null) grupos.set(clave, [...(grupos.get(clave) ?? []), s]);
   }
   return [...grupos]
     .map(([clave, series]) => {
       const { distancia_m, clavos, vallas } = series[0]!;
       const colores = series.map(colorDe).filter((c) => c !== null);
-      const media_cs = Math.round(series.reduce((suma, s) => suma + (s.tiempo_cs ?? 0), 0) / series.length);
-      return { clave, distancia_m, clavos, vallas, series: series.length, media_cs, conObjetivo: colores.length, enObjetivo: colores.filter((c) => c === 'verde').length };
+      const tiempos = series.flatMap((s) => s.tiempo_cs ?? []);
+      const media_cs = tiempos.length === 0 ? null : Math.round(tiempos.reduce((suma, cs) => suma + cs, 0) / tiempos.length);
+      return { clave, distancia_m, clavos, vallas, series: series.length, sinTiempo: series.length - tiempos.length, media_cs, conObjetivo: colores.length, enObjetivo: colores.filter((c) => c === 'verde').length };
     })
     .sort((a, b) => (a.distancia_m ?? 0) - (b.distancia_m ?? 0) || Number(a.vallas !== null) - Number(b.vallas !== null));
 }

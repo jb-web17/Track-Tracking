@@ -98,6 +98,23 @@ describe('Resumen: semana 2 (Carga 2) frente a semana 1 (Carga 1)', () => {
     expect(ctx.lanz!.valor).toBe(12);
   });
 
+  it('una serie de carrera sin tiempo suma sus metros, pero no entra en la comparación', () => {
+    const copia = cargarEjemplo();
+    const de30nov = copia.sesiones.find((s) => s.fecha === '2026-11-30')!.secciones.find((s) => s.tipo === 'carrera')!;
+    const series = de30nov.ejercicios.flatMap((e) => e.bloques.flatMap((b) => b.series)).filter((s) => s.estado === 'hecha');
+    const la742 = series.find((s) => s.tiempo_cs === 742)!;
+    Object.assign(la742, { tiempo_cs: null, es_test: false, pr: false });
+    let nuevo = resumenSemanal(copia, '2026-11-30')!;
+    const carrera = () => nuevo.secciones.find((s) => s.seccion === 'carrera')!;
+    expect(carrera().contexto.valor).toBe(1110);
+    expect(fila(nuevo, '60|1').n).toBe(fila(r, '60|1').n - 1);
+    expect(fila(nuevo, '60|1').mejor.valor).toBeGreaterThan(742);
+
+    for (const s of series) Object.assign(s, { tiempo_cs: null, es_test: false, pr: false });
+    nuevo = resumenSemanal(copia, '2026-11-30')!;
+    expect(carrera()).toEqual({ seccion: 'carrera', contexto: { valor: 1110, anterior: 1360, diferencia: -250, juicio: null }, filas: [] });
+  });
+
   it('cabecera: entrenos, tiempo y RPE medio', () => {
     expect(r.entrenos).toEqual({ valor: 2, anterior: 4, diferencia: -2, juicio: null });
     expect(r.tiempo_s.valor).toBe(8220);

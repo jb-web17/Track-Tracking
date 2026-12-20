@@ -2,7 +2,7 @@
 // Unidades base (sección 2): tiempos en centésimas (_cs), marcas en cm (_cm),
 // pesos de artefacto en gramos (_g), recuperaciones y descansos en segundos (_s).
 
-export const VERSION_ESQUEMA = 2;
+export const VERSION_ESQUEMA = 3;
 export const FORMATO_COPIA = 'entreno-atletismo';
 
 /** Fecha local sin zona horaria, `AAAA-MM-DD`. */

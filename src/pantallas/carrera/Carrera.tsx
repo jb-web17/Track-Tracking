@@ -24,6 +24,7 @@ import {
   colorDe,
   dejarSerieCarrera,
   descansoTras,
+  deshacerSerieCarrera,
   distanciasUsadas,
   distanciaTotal,
   elegirRpeCarrera,
@@ -31,6 +32,7 @@ import {
   eliminarSerieCarrera,
   grupoDe,
   insertarSeriesCarrera,
+  marcarHechaSinTiempo,
   moverRecuperacionBloque,
   moverRecuperacionSerie,
   pendientesDetrasDe,
@@ -74,6 +76,8 @@ type HojaCarrera =
   | { tipo: 'objetivo' | 'eliminar'; bloqueId: string };
 
 const nuevoId = () => crypto.randomUUID();
+/** El tiempo de una serie hecha, como se escribe. Vacío si no lo tiene. */
+const cifrasDe = ({ tiempo_cs }: SerieCarrera): string => (tiempo_cs === null ? '' : cifrasDeTiempo(tiempo_cs));
 
 export function Carrera(p: Props) {
   const { sesion, datos, tiempos, alCambiar, alEscribir } = p;
@@ -104,21 +108,31 @@ export function Carrera(p: Props) {
     if (p.nuevoBloque && bloques.length === 0) ver({ tipo: 'bloque' });
   }, []);
 
-  // ---------- Apuntar un tiempo ----------
+  // ---------- Hacer las series ----------
 
   const tocarTiempo = (serie: SerieCarrera) => {
     // Una hecha se corrige desde su tiempo; en una pendiente sigue lo que hubiera escrito.
-    if (serie.estado === 'hecha') alEscribir(serie.id, cifrasDeTiempo(serie.tiempo_cs ?? 0));
+    if (serie.estado === 'hecha') alEscribir(serie.id, cifrasDe(serie));
     ver({ tipo: 'teclado', serieId: serie.id, estreno: true });
   };
 
-  const apuntar = (serie: SerieCarrera) => {
-    const cs = centesimasDe(tiempos[serie.id] ?? '');
-    if (cs === null) return;
-    alCambiar((s) => apuntarTiempo(s, serie.id, cs));
+  /** Con el tiempo escrito o, si no hay nada escrito, hecha sin tiempo. */
+  const confirmar = (serie: SerieCarrera) => {
+    const cifras = tiempos[serie.id] ?? '';
+    const cs = centesimasDe(cifras);
+    if (cs === null && cifras !== '') return ver({ tipo: 'teclado', serieId: serie.id, estreno: false }); // lo escrito no es un tiempo
+    alCambiar((s) => (cs === null ? marcarHechaSinTiempo(s, serie.id) : apuntarTiempo(s, serie.id, cs)));
     alEscribir(serie.id, '');
     if (serie.estado !== 'hecha') p.alDescansar(descansoTras(sesion, serie.id)); // corregir no reinicia el descanso
-    cerrar();
+    if (foco?.serieId === serie.id) cerrar();
+  };
+
+  /** El ✓ de cada serie, como en Gimnasio: otro toque la deja pendiente, con su tiempo escrito para corregirlo. */
+  const tocarCheck = (serie: SerieCarrera) => {
+    if (serie.estado === 'pendiente') return confirmar(serie);
+    if (serie.estado === 'no_realizada') return alCambiar((s) => dejarSerieCarrera(s, serie.id, 'pendiente'));
+    alEscribir(serie.id, cifrasDe(serie));
+    alCambiar((s) => deshacerSerieCarrera(s, serie.id));
   };
 
   const pedirEliminar = (bloque: BloqueCarrera) => {
@@ -196,6 +210,7 @@ export function Carrera(p: Props) {
                   recuperacion={j < b.series.length - 1 ? s.recuperacion_s : null}
                   alAbrirMenu={() => ver({ tipo: 'serie', serieId: s.id })}
                   alTocarTiempo={() => tocarTiempo(s)}
+                  alPulsarCheck={() => tocarCheck(s)}
                 />
               ))}
 
@@ -240,13 +255,17 @@ export function Carrera(p: Props) {
         <TecladoTiempo
           cifras={tiempos[foco.serieId] ?? ''}
           contexto={t.partes([tituloDeSerie(enTeclado.indiceBloque, enTeclado.posicion, enTeclado.bloque.series.length), nombreDe(enTeclado.serie)])}
-          nota={enTeclado.serie.objetivo_cs === null ? t.teclado.ayuda : t.conObjetivo(formatearTiempo(enTeclado.serie.objetivo_cs))}
+          nota={t.partes([
+            enTeclado.serie.objetivo_cs === null ? t.teclado.ayuda : t.conObjetivo(formatearTiempo(enTeclado.serie.objetivo_cs)),
+            ...((tiempos[foco.serieId] ?? '') === '' ? [t.teclado.vacio] : []),
+          ])}
+          admiteVacio
           alPulsar={(tecla) => {
             const casilla = pulsarTiempo({ cifras: tiempos[foco.serieId] ?? '', estreno: foco.estreno }, tecla);
             alEscribir(foco.serieId, casilla.cifras);
             hojas.cambiar({ ...foco, estreno: casilla.estreno });
           }}
-          alAceptar={() => apuntar(enTeclado.serie)}
+          alAceptar={() => confirmar(enTeclado.serie)}
           alCerrar={cerrar}
         />
       ) : (
@@ -362,24 +381,26 @@ interface PropsFila {
   recuperacion: number | null;
   alAbrirMenu: () => void;
   alTocarTiempo: () => void;
+  alPulsarCheck: () => void;
 }
 
-function Fila({ serie, numero, marca, escrito, foco, siguiente, senalada, recuperacion, alAbrirMenu, alTocarTiempo }: PropsFila) {
+function Fila({ serie, numero, marca, escrito, foco, siguiente, senalada, recuperacion, alAbrirMenu, alTocarTiempo, alPulsarCheck }: PropsFila) {
   const { estado, vallas, objetivo_cs } = serie;
   const hecha = estado === 'hecha';
   const color = colorDe(serie);
   const clases = ['serie', 'carrera-serie'];
-  if (color) clases.push(color);
+  if (hecha) clases.push(color ?? 'hecha');
   if (estado === 'no_realizada') clases.push('no-realizada');
   if (siguiente) clases.push('siguiente');
   if (senalada) clases.push('senalada');
 
-  const icono = hecha ? '✓' : estado === 'no_realizada' ? '×' : siguiente ? '▶' : '';
   const sinConfirmar = foco || (!hecha && escrito !== '');
   let tiempo: string = t.nada;
   if (sinConfirmar) tiempo = textoTiempo(escrito) || t.nada;
-  else if (hecha) tiempo = formatearTiempo(serie.tiempo_cs ?? 0);
+  else if (hecha) tiempo = serie.tiempo_cs === null ? t.sinTiempo : formatearTiempo(serie.tiempo_cs);
   else if (estado === 'no_realizada') tiempo = es.estados.no_realizada;
+  const sinCifras = !sinConfirmar && serie.tiempo_cs === null && estado !== 'pendiente';
+  const check = hecha ? es.gimnasio.deshacerAria(numero) : estado === 'no_realizada' ? es.gimnasio.recuperarAria(numero) : t.confirmarAria(numero, escrito !== '');
 
   const conMarca = diferenciaConMarca(serie, marca);
   const debajo = sinConfirmar && !foco ? t.sinConfirmar : (diferenciaConObjetivo(serie) ?? (siguiente ? t.siguiente : null));
@@ -387,10 +408,12 @@ function Fila({ serie, numero, marca, escrito, foco, siguiente, senalada, recupe
   return (
     <>
       <div class={clases.join(' ')} data-serie={serie.id}>
-        <button class="carrera-que" aria-label={t.menuAria(numero, nombreDe(serie))} onClick={alAbrirMenu}>
+        <button class="carrera-check" aria-label={check} aria-pressed={hecha} onClick={alPulsarCheck}>
           <span class="carrera-icono" aria-hidden="true">
-            {icono}
+            {estado === 'no_realizada' ? '×' : '✓'}
           </span>
+        </button>
+        <button class="carrera-que" aria-label={t.menuAria(numero, nombreDe(serie))} onClick={alAbrirMenu}>
           <span class="carrera-textos">
             <span class="carrera-distancia">
               {formatearMetros(serie.distancia_m ?? 0)}
@@ -405,7 +428,7 @@ function Fila({ serie, numero, marca, escrito, foco, siguiente, senalada, recupe
           </span>
         </button>
         <button class={`carrera-tiempo${foco ? ' foco' : ''}`} aria-label={t.tiempoAria(numero, tiempo)} onClick={alTocarTiempo}>
-          <span class={estado === 'no_realizada' && !sinConfirmar ? 'carrera-no' : 'carrera-valor'}>{tiempo}</span>
+          <span class={sinCifras ? 'carrera-no' : 'carrera-valor'}>{tiempo}</span>
           {debajo && <span class="carrera-diferencia">{debajo}</span>}
         </button>
       </div>

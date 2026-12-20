@@ -400,7 +400,6 @@ function validarSerieCarrera(r: Revisor, s: Obj, ruta: string) {
       r.campo(s.vallas, `${ruta}.vallas`, 'separacion_cm', esEnteroPositivo, esp.cm);
     }
   }
-  if (s.estado === 'hecha' && !esEnteroPositivo(s.tiempo_cs)) r.error(`${ruta}.tiempo_cs`, msj.hechaSinTiempo);
 }
 
 function validarSerieHoriz(r: Revisor, s: Obj, ruta: string) {

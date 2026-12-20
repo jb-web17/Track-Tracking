@@ -51,11 +51,13 @@ describe('errores que la validación detecta', () => {
     expect(r).toContain('sesiones[1].secciones[1].ejercicios[0].series[0].distancia_cm');
   });
 
-  it('una serie de carrera hecha sin tiempo', () => {
+  it('una serie de carrera hecha puede no tener tiempo, pero un tiempo de 0 no vale', () => {
     const copia = cargarEjemplo();
     const sec = copia.sesiones[0]!.secciones[0]!;
     if (sec.tipo !== 'carrera') throw new Error('se esperaba carrera');
     sec.ejercicios[0]!.bloques[0]!.series[0]!.tiempo_cs = null;
+    expect(validarCopia(copia)).toEqual([]);
+    sec.ejercicios[0]!.bloques[0]!.series[0]!.tiempo_cs = 0;
     expect(rutas(validarCopia(copia))).toContain('sesiones[0].secciones[0].ejercicios[0].bloques[0].series[0].tiempo_cs');
   });
 

@@ -120,6 +120,16 @@ describe('Excel: hojas de series', () => {
     expect(libro(datos).carrera.filas).toHaveLength(21);
   });
 
+  it('una serie de carrera hecha sin tiempo sale con el tiempo y el ritmo en blanco', () => {
+    const datos = datosDelEjemplo();
+    const sec = datos.sesiones[0]!.secciones[0]!;
+    if (sec.tipo !== 'carrera') throw new Error('la primera sección del ejemplo es carrera');
+    sec.ejercicios[0]!.bloques[0]!.series[0]!.tiempo_cs = null;
+    const { carrera } = libro(datos);
+    expect(carrera.filas).toHaveLength(22);
+    expect(filas(carrera)[0]).toMatchObject({ 'Tiempo (s)': null, 'Ritmo (s/km)': null, 'Distancia (m)': 60 });
+  });
+
   it('cada fila lleva la fecha y el título de su sesión', () => {
     const { hojas } = libro();
     for (const h of hojas.slice(1, 6)) {

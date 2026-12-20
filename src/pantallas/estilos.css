@@ -2741,6 +2741,41 @@ button:disabled {
   background: var(--gris-chip);
 }
 
+/* En Carrera, el icono es el ✓ de la serie y se toca aparte. */
+.carrera-check {
+  flex-shrink: 0;
+  width: 48px;
+  min-height: 52px;
+  margin-right: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: none;
+}
+
+.carrera-check + .carrera-que {
+  padding-left: 0;
+}
+
+.carrera-check .carrera-icono {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.carrera-check[aria-pressed='false'] .carrera-icono {
+  border: 1px solid var(--borde-fuerte);
+  color: #b4b2a9;
+  background: #fff;
+}
+
+.carrera-serie.hecha .carrera-check .carrera-icono {
+  color: #fff;
+  background: #5f5e5a;
+}
+
 .carrera-textos {
   min-width: 0;
   display: flex;
@@ -2852,6 +2887,7 @@ button:disabled {
 }
 
 .carrera-serie.siguiente .carrera-icono {
+  border-color: var(--acento);
   color: var(--acento);
   background: var(--verde-claro);
 }

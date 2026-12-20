@@ -1,7 +1,7 @@
 // Los textos de Carrera con el entreno del 30 nov de ejemplo_v1.json: 6 × 60 m,
 // 3 × 150 m y 300 m, con clavos. Los objetivos y las vallas, que el archivo no
 // trae, se ponen en la propia prueba.
-import { bloquesDe, cambiarVallas, grupoDe, ponerObjetivos, resumenCarrera } from '../../dominio/carrera';
+import { bloquesDe, cambiarVallas, grupoDe, marcarHechaSinTiempo, ponerObjetivos, resumenCarrera } from '../../dominio/carrera';
 import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import type { SerieCarrera, Vallas } from '../../dominio/tipos';
 import { diferenciaConMarca, diferenciaConObjetivo, leerObjetivos, noEsTiempo, nombreDe, textoObjetivos, textoResumen, textoTramo, textoUltimo, tituloDeSerie } from './logica';
@@ -52,6 +52,13 @@ describe('lo que dice cada serie y cada bloque', () => {
     const nombres = resumenCarrera(s).map((l) => plano(textoResumen(l).nombre));
     expect(nombres).toContain('150 m · vallas 5 × 91,4 cm · clavos');
     expect(resumenCarrera(s).map((l) => plano(textoResumen(l).detalle)).some((d) => /^2 series · media .+ · en objetivo \d de 2$/.test(d!))).toBe(true);
+  });
+
+  it('el resumen dice cuántas no tienen tiempo, y sin ninguno no hay media', () => {
+    const [, de150, de300] = bloquesDe(del30nov());
+    const s = marcarHechaSinTiempo(marcarHechaSinTiempo(del30nov(), de150!.series[2]!.id), de300!.series[0]!.id);
+    const detalles = resumenCarrera(s).map((l) => plano(textoResumen(l).detalle));
+    expect(detalles.slice(1)).toEqual(['3 series · 1 sin tiempo · media 18,15 s', '1 serie · 1 sin tiempo']);
   });
 
   it('«Último»: el tiempo y el día', () => {

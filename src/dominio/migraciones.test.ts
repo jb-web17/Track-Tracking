@@ -17,6 +17,17 @@ const ejercicio = (copia: CopiaSinTipo, id: string) => ejercicios(copia).find((e
 const deSeccion = (copia: CopiaSinTipo, tipo: string) =>
   (copia.sesiones as Obj[]).flatMap((s) => (s.secciones as Obj[]).filter((sec) => sec.tipo === tipo).flatMap((sec) => sec.ejercicios as Obj[]));
 
+describe('de la v2 a la v3', () => {
+  it('los datos no cambian: solo sube la versión. Es igual que pruebas/ejemplo_v3.json', async () => {
+    const v2 = aV2(ejemploV1());
+    const r = migrarCopia(v2, 3);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.copia).toEqual({ ...v2, version_esquema: 3, ajustes: { ...(v2.ajustes as Obj), version_esquema: 3 } });
+    expect(validarCopia(r.copia)).toEqual([]);
+    await expect(JSON.stringify(r.copia, null, 1)).toMatchFileSnapshot('../../pruebas/ejemplo_v3.json');
+  });
+});
+
 function aV2(copia: CopiaSinTipo): CopiaSinTipo {
   const r = migrarCopia(copia, 2);
   if (!r.ok) throw new Error(r.error);

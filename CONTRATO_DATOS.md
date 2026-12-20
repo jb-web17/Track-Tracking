@@ -1,6 +1,6 @@
 # Contrato de datos · App de entrenamiento de atletismo
 
-**Versión del contrato:** 2 (`version_esquema = 2`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
+**Versión del contrato:** 3 (`version_esquema = 3`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
 
 > **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
 
@@ -71,7 +71,7 @@ Todas llevan además `id`, `creado_en` y `actualizado_en`.
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `version_esquema` | entero | Ahora `2`. Sube con cualquier cambio de estructura (sección 13). |
+| `version_esquema` | entero | Ahora `3`. Sube con cualquier cambio de estructura (sección 13). |
 | `nombre_atleta` | texto o `null` | Solo para la cabecera de la copia de seguridad. |
 | `objetivo` | objeto o `null` | `{ prueba: "100 m", distancia_m: 100, inicio_cs: 1180, meta_cs: 1110, fecha_limite: "2027-06-30" }`. «Ahora» se calcula con la mejor marca de esa distancia. |
 | `tipos_semana` | lista de textos | Por defecto `["Carga 1","Carga 2","Carga 3","Descarga"]`. |
@@ -247,7 +247,7 @@ Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada
 | Campo de la serie | Notas |
 |---|---|
 | `distancia_m` | La escribe el usuario; no hay lista fija. |
-| `tiempo_cs` | `null` hasta hacerla. |
+| `tiempo_cs` | `null` hasta hacerla. En una serie `hecha`, `null` es «hecha sin apuntar el tiempo» (6). |
 | `objetivo_cs` | Lo pone el usuario, si quiere. `null`: la serie no tiene objetivo. La app no lo calcula nunca. |
 | `recuperacion_s` | 0–1200. |
 | `rpe` | Entero 1–10 o `null`. Opcional. No sale en el boceto de Carrera; está en el menú de la serie, como en gimnasio. |
@@ -256,7 +256,7 @@ Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada
 
 **Objetivo.** Se pone en el bloque, uno por distancia («las de 150 m, a 21,00 s») y, con vallas, uno por distancia y vallas («las de 60 m vallas, a 9,10 s»), y se guarda en el `objetivo_cs` de cada serie: el bloque no tiene campo propio. Se puede cambiar en una sola serie. Como vive en la serie, ponerle hoy otro objetivo a un bloque no cambia los entrenos pasados.
 
-**Color de una serie hecha.** Solo si tiene objetivo y no es un test, y en los dos sentidos: ir mucho más rápido también es salirse. Un test se corre a tope: no lleva color, y su resultado es el PR.
+**Color de una serie hecha.** Solo si tiene objetivo y tiempo y no es un test, y en los dos sentidos: ir mucho más rápido también es salirse. Un test se corre a tope: no lleva color, y su resultado es el PR.
 
 | Diferencia con el objetivo | Color | Con 21,00 s |
 |---|---|---|
@@ -353,8 +353,9 @@ El campo se llama **`estado` en todas las series** (en el boceto cada pantalla l
 Reglas:
 
 - **Al guardar el entreno**, todo lo `pendiente` pasa a `no_realizada` (la app avisa antes de hacerlo).
-- `nulo` exige `distancia_cm: null`. `hecha` y `salvado` exigen su valor: `tiempo_cs > 0` en carrera, `distancia_cm > 0` en saltos y lanzamientos, `altura_cm > 0` en verticales, y en gimnasio `reps ≥ 1` con `kg ≥ 0` (o `kg = null` en transición).
+- `nulo` exige `distancia_cm: null`. `hecha` y `salvado` exigen su valor, salvo en carrera: `distancia_cm > 0` en saltos y lanzamientos, `altura_cm > 0` en verticales, y en gimnasio `reps ≥ 1` con `kg ≥ 0` (o `kg = null` en transición).
 - Lo `no_realizada` no cuenta en ningún cálculo: ni volumen, ni medias, ni PR, ni comparaciones.
+- **En carrera, una serie puede estar `hecha` sin tiempo** (`tiempo_cs: null`): cuenta como serie hecha y suma sus metros, pero no da ninguna marca. No entra en medias, PR ni comparaciones (en el Resumen, sus metros van en el contexto en gris), y no puede ser un test. Se le puede apuntar el tiempo después.
 - `pasado` (altura que el atleta decide no saltar) no cuenta como intento.
 
 ---
@@ -390,7 +391,7 @@ Todos usan solo series `hecha` o `salvado`.
 
 - **Volumen de gimnasio:** suma de `reps × kg` (sin ejercicios de transición). Con mancuernas cuenta el peso de una, que es lo que se guarda (5.1).
 - **Intensidad media (gimnasio):** media de `kg / RM × 100` de las series que tienen `Referencia` vigente en la fecha de su sesión (sección 4.6). El RM es el del ejercicio de `rm_de_id` (4.5). Si ninguna la tiene: `null` y la pantalla muestra «—».
-- **Distancia total de carrera:** suma de `distancia_m`.
+- **Distancia total de carrera:** suma de `distancia_m`, también de las series sin tiempo.
 - **Diferencia con tu mejor marca (carrera):** `tiempo_cs` menos la mejor marca anterior a esa sesión con la misma clave, que es la misma con la que se compara el PR (7, regla 2). Sin marca anterior no se enseña. Es información: no da color.
 - **Mejor y media de una serie comparable:** mejor = mínimo (tiempos) o máximo (marcas); media = media aritmética de las series de esa clave. Con una sola serie, mejor y media coinciden. **La media se muestra siempre.**
 - **Media de saltos y lanzamientos:** solo sobre intentos válidos (los `nulo` no entran, pero se cuentan aparte) y de la misma clave: 12 apoyos con clavos y 8 sin ellos no se mezclan.
@@ -496,7 +497,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 
 `Fecha · Sesión (título) · Ejercicio · Orden · Test · PR · Reps previstas · Reps · Peso (kg) · RPE · Nota`
 
-**Hoja `Carrera`** (sin `Ejercicio`: en carrera solo existe «Series y rodajes»; sin `Estado`: en carrera solo sale `hecha`):
+**Hoja `Carrera`** (sin `Ejercicio`: en carrera solo existe «Series y rodajes»; sin `Estado`: en carrera solo sale `hecha`; una serie sin tiempo lleva `Tiempo (s)` y `Ritmo (s/km)` en blanco):
 
 `Fecha · Sesión (título) · Bloque · Orden · Test · PR · Distancia (m) · Tiempo (s) · Objetivo (s) · Ritmo (s/km) · Intensidad (%) · Recuperación (s) · Superficie · Clavos · Vallas (nº) · Vallas altura (cm) · Vallas separación (m) · RPE · Nota`
 
@@ -539,7 +540,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 - `recuperacion_s` y `recuperacion_bloque_s` están entre 0 y 1200.
 - `estado` pertenece a los valores de su sección (sección 6).
 - En `gym`, `pr = true` exige `es_test = true`.
-- `estado = "hecha"` o `"salvado"` implica valor presente; `"nulo"` implica `distancia_cm = null`.
+- `estado = "hecha"` o `"salvado"` implica valor presente, salvo el tiempo en carrera (6); `"nulo"` implica `distancia_cm = null`.
 - Una sesión `guardada` no tiene series `pendiente`, y tiene `titulo` no vacío y `fin_ms`.
 - Una `Referencia` no tiene campo `ejercicio_id`: el ejercicio va dentro de su `clave`. En una referencia de **gimnasio**, la `clave` es un `ejercicio_id` que debe existir en el catálogo. En saltos y lanzamientos, la primera parte de la clave (`ejercicio_id|…`) también debe existir. `serie_id` es `null` o apunta a una serie que existe.
 - `SemanaCarga.fecha_inicio` es lunes y no se repite.
@@ -572,6 +573,8 @@ Reglas para que sea cómodo en una hoja de cálculo:
 Las series de carrera no cambian: un `objetivo_cs: null`, que antes quería decir «calcúlalo», ahora es «sin objetivo».
 
 El esquema 2 tuvo un borrador, nunca publicado, con `rol` y `rm_de_id` en el catálogo. Si la app encuentra datos así, les pasa esta misma migración; las sesiones conservan su `rm_de_id`.
+
+**De la 2 a la 3:** los datos no cambian, solo sube la versión. Una serie de carrera `hecha` puede tener `tiempo_cs: null`, que en la 2 no valía. Con la versión subida, una app anterior dice que hay que actualizarla en vez de dar la copia por mala.
 
 ---
 
@@ -711,6 +714,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Lanzamientos, decisión 19: con qué peso y gesto se empieza, colores y lista de pesos (5.5); tests marcados por el usuario (4.4 y 4.6) y «Objetivo (m)» en el Excel (11.3). Los datos no cambian. |
 | 2 | 2026-12-20 | Pantalla Resumen, decisión 13: filas sin flecha hasta la v1.1, semanas sin tipo y diferencias con las cifras que se ven (9). Los datos no cambian. |
 | 2 | 2026-12-20 | Archivar, recuperar y borrar ejercicios propios (4.2 y decisión 12). El campo `archivado` ya existía: los datos no cambian. |
+| **3** | 2026-12-20 | **Sube `version_esquema` a 3.** Una serie de carrera puede estar `hecha` sin tiempo (5.2, 6, 8, 11.3 y 12), pedido por el usuario. La migración no toca los datos (13). |
 
 ---
 

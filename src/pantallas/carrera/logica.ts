@@ -54,7 +54,7 @@ export const textoUltimo = (u: ObjetivoUsado, hoy: string): string => t.ultimo(f
 export function textoResumen(l: LineaResumen): { nombre: string; detalle: string } {
   return {
     nombre: t.partes([formatearMetros(l.distancia_m ?? 0), ...(l.vallas ? [textoVallas(l.vallas)] : []), l.clavos ? t.clavos : t.zapatillas]),
-    detalle: t.partes([es.carrera.series(l.series), t.media(formatearTiempo(l.media_cs)), ...(l.conObjetivo > 0 ? [t.enObjetivo(l.enObjetivo, l.conObjetivo)] : [])]),
+    detalle: t.partes([es.carrera.series(l.series), ...(l.sinTiempo > 0 ? [t.variasSinTiempo(l.sinTiempo)] : []), ...(l.media_cs !== null ? [t.media(formatearTiempo(l.media_cs))] : []), ...(l.conObjetivo > 0 ? [t.enObjetivo(l.enObjetivo, l.conObjetivo)] : [])]),
   };
 }
 

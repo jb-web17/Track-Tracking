@@ -681,6 +681,11 @@ export const es = {
     rec: (tiempo: string) => `↓ rec ${tiempo}`,
     siguiente: 'siguiente',
     sinConfirmar: 'sin confirmar',
+    /** Una serie marcada como hecha sin apuntar su tiempo. */
+    sinTiempo: 'sin tiempo',
+    variasSinTiempo: (n: number) => `${numero.format(n)} sin tiempo`,
+    /** El ✓ de cada serie. `conTiempo`: ya tiene cifras escritas. */
+    confirmarAria: (n: number, conTiempo: boolean) => (conTiempo ? `Confirmar la serie ${numero.format(n)}` : `Marcar como hecha, sin tiempo, la serie ${numero.format(n)}`),
     conMarca: (diferencia: string) => `${diferencia} de tu mejor marca`,
     igualMarca: 'igual que tu mejor marca',
     menuAria: (n: number, distancia: string) => `Opciones de la serie ${numero.format(n)}: ${distancia}`,
@@ -696,6 +701,8 @@ export const es = {
     teclado: {
       objetivo: (distancia: string) => `Objetivo de ${distancia}`,
       ayuda: 'Solo las cifras: 742 es 7,42 s',
+      /** Con la casilla vacía, detrás de la ayuda o del objetivo. */
+      vacio: 'Sin tiempo, pulsa ✓',
       noEsTiempo: 'Los segundos no pueden pasar de 59',
       cerrar: 'Cerrar el teclado',
       borrar: 'Borrar',
@@ -1055,7 +1062,6 @@ export const es = {
     hechaSinReps: 'una serie hecha necesita al menos 1 repetición',
     hechaSinKg: 'una serie hecha necesita los kg (0 = peso corporal)',
     prGymSinTest: 'en gimnasio solo puede ser PR una serie de test',
-    hechaSinTiempo: 'una serie hecha necesita su tiempo',
     salvadoSinAltura: 'una altura salvada necesita su altura',
     validoSinMarca: 'un intento válido necesita su marca',
     nuloConMarca: 'un nulo no tiene marca (debe ser null)',

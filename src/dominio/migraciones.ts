@@ -101,11 +101,22 @@ export function esBorradorDeV2(datos: { ejercicios?: unknown; ajustes?: unknown 
   return objetosDe(datos.ejercicios).some((e) => 'rol' in e) || (esObjeto(datos.ajustes) && 'objetivos_distancia_cs' in datos.ajustes);
 }
 
+// ---------- 2 → 3 (20 dic 2026) ----------
+
+/**
+ * Esquema v3 (contrato, 5.2, 6 y 13): una serie de carrera puede estar `hecha`
+ * con `tiempo_cs: null`, que es «hecha sin apuntar el tiempo». Antes, un `null`
+ * solo podía ser una serie sin hacer. Los datos de la v2 ya valen tal cual: solo
+ * sube la versión, para que una app anterior diga que hay que actualizarla en
+ * vez de dar por mala la copia.
+ */
+export const migrar_2_a_3: Migracion = (copia) => copia;
+
 /**
  * `MIGRACIONES[N]` es `migrar_N_a_N+1`. Al subir `version_esquema` se añade aquí
  * la función, su prueba y un archivo de ejemplo de la versión nueva en `pruebas/`.
  */
-export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2 };
+export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3 };
 
 export type ResultadoMigracion = { ok: true; copia: CopiaSinTipo; desde: number } | { ok: false; error: string };
 

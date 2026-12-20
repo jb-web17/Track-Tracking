@@ -229,7 +229,7 @@ export function HojaSerieCarrera(p: PropsSerie) {
   const otrasVallas = p.siguientes.filter((s) => grupoDe({ distancia_m: 0, vallas: s.vallas }) !== grupoDe({ distancia_m: 0, vallas: serie.vallas })).length;
 
   let test: string = es.gimnasio.hojaSerie.marcarTest;
-  if (!hecha) test = t.hojaSerie.testPendiente;
+  if (!hecha || serie.tiempo_cs === null) test = t.hojaSerie.testPendiente;
   else if (serie.es_test) test = es.gimnasio.hojaSerie.esTest;
   else if (serie.vallas) test = t.hojaSerie.testConVallas;
 
