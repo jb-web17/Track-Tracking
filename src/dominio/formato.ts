@@ -63,9 +63,9 @@ export function formatearDiferenciaKg(kg: number): string {
   return nf({ ...unidad('kilogram', 0, 2), signDisplay: 'exceptZero' }).format(kg);
 }
 
-/** Un entero con su signo: «+1», «-2». */
-export function formatearDiferencia(n: number): string {
-  return nf({ maximumFractionDigits: 0, signDisplay: 'exceptZero' }).format(n);
+/** Un número con su signo: «+1», «-2»; con decimales, «+1,2». */
+export function formatearDiferencia(n: number, maxDecimales = 0): string {
+  return nf({ maximumFractionDigits: maxDecimales, signDisplay: 'exceptZero' }).format(n);
 }
 
 /** Segundos → «2:30». */
@@ -118,6 +118,11 @@ export function formatearPorcentaje(fraccion: number): string {
   return nf({ style: 'percent', maximumFractionDigits: 0 }).format(fraccion);
 }
 
+/** Una fracción con su signo: -0,22 → «-22 %». */
+export function formatearDiferenciaPorcentaje(fraccion: number): string {
+  return nf({ style: 'percent', maximumFractionDigits: 0, signDisplay: 'exceptZero' }).format(fraccion);
+}
+
 /** Minutos de entreno → «45 min», «1 h» o «1 h 12 min». */
 export function formatearMinutos(minutos: number): string {
   const h = Math.floor(minutos / 60);
@@ -132,13 +137,18 @@ export function formatearMinutos(minutos: number): string {
 
 const formateadoresFecha = new Map<string, Intl.DateTimeFormat>();
 
-/** Formatea una fecha `AAAA-MM-DD` en el idioma de la app. Se lee en UTC para que la zona horaria no cambie el día. */
-function fechaCon(fecha: string, opciones: Intl.DateTimeFormatOptions): string {
+function formateadorFecha(opciones: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   const clave = JSON.stringify(opciones);
   let f = formateadoresFecha.get(clave);
   if (!f) formateadoresFecha.set(clave, (f = new Intl.DateTimeFormat(IDIOMA, { ...opciones, timeZone: 'UTC' })));
-  return f.format(new Date(`${fecha}T00:00:00Z`));
+  return f;
 }
+
+/** `AAAA-MM-DD` se lee y se formatea en UTC para que la zona horaria no cambie el día. */
+const enUTC = (fecha: string): Date => new Date(`${fecha}T00:00:00Z`);
+
+/** Formatea una fecha `AAAA-MM-DD` en el idioma de la app. */
+const fechaCon = (fecha: string, opciones: Intl.DateTimeFormatOptions): string => formateadorFecha(opciones).format(enUTC(fecha));
 
 /** Primera letra en mayúscula, para un texto que abre una línea: «miércoles» → «Miércoles». */
 export function mayusculaInicial(texto: string): string {
@@ -163,6 +173,11 @@ export function formatearFechaCorta(fecha: string): string {
 /** «30 jun». */
 export function formatearDiaMes(fecha: string): string {
   return fechaCon(fecha, { day: 'numeric', month: 'short' });
+}
+
+/** «23–29 nov», «30 nov – 6 dic»; entre dos años, con el año. */
+export function formatearRangoDias(desde: string, hasta: string): string {
+  return formateadorFecha({ day: 'numeric', month: 'short' }).formatRange(enUTC(desde), enUTC(hasta));
 }
 
 /** «30 jun» o, si no es de este año, «30 jun 2024». */

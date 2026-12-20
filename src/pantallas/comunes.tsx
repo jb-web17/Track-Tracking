@@ -1,6 +1,5 @@
 // Piezas que comparten varias pantallas: el «atrás», la hoja que sube desde
-// abajo, el contador − valor +, la barra de navegación, el reloj y la pantalla
-// provisional.
+// abajo, el contador − valor +, la barra de navegación y el reloj.
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { es } from '../textos/es';
@@ -192,22 +191,5 @@ export function Navegacion({ actual, alElegir }: { actual: Pestana; alElegir: (p
         </button>
       ))}
     </nav>
-  );
-}
-
-/** Hueco para una pantalla que aún no está hecha. Se quita al construirla. */
-export function Provisional({ titulo, alVolver }: { titulo: string; alVolver?: () => void }) {
-  return (
-    <div class="pantalla">
-      <div class="centro">
-        <span class="fin-titulo">{es.provisional.titulo}</span>
-        <span class="fin-sub">{es.provisional.texto(titulo)}</span>
-        {alVolver && (
-          <button class="boton boton-borde" onClick={alVolver}>
-            {es.provisional.volver}
-          </button>
-        )}
-      </div>
-    </div>
   );
 }

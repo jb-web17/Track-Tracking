@@ -4,6 +4,7 @@ import {
   formatearCifraKg,
   formatearDia,
   formatearDiaMes,
+  formatearRangoDias,
   formatearDiferencia,
   formatearDiferenciaKg,
   formatearDiferenciaTiempo,
@@ -127,6 +128,8 @@ describe('formatos de las pantallas Inicio y Sesión', () => {
     expect(formatearFechaMedia('2026-12-02')).toBe('miércoles, 2 dic');
     expect(formatearFechaCorta('2026-12-02')).toBe('mié, 2 dic');
     expect(formatearDiaMes('2027-06-30')).toBe('30 jun');
+    expect(formatearRangoDias('2026-11-23', '2026-11-29')).toBe('23–29 nov');
+    expect(plano(formatearRangoDias('2026-11-30', '2026-12-06'))).toBe('30 nov – 6 dic');
     expect(formatearMesAnio('2026-12-13')).toBe('diciembre de 2026');
     expect(formatearDia('2026-12-02')).toBe('2');
     expect(diasDeLaSemana()).toEqual(['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']);

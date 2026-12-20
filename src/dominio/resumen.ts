@@ -84,6 +84,10 @@ export function sesionesDeSemana(sesiones: readonly Sesion[], fechaInicio: Fecha
   return ordenarSesiones(sesiones.filter((s) => s.estado === 'guardada' && lunesDe(s.fecha) === fechaInicio));
 }
 
+/** Los lunes de las semanas con entrenos guardados, en orden. También los de las que aún no tienen tipo, que no entran en el Resumen (4.3). */
+export const semanasConEntrenos = (sesiones: readonly Sesion[]): Fecha[] =>
+  [...new Set(sesiones.flatMap((s) => (s.estado === 'guardada' ? [lunesDe(s.fecha)] : [])))].sort();
+
 /** La semana de carga inmediatamente anterior a `fechaInicio` que tiene entrenos guardados (9.1). */
 export function semanaAnteriorConEntrenos(datos: Pick<Datos, 'semanas' | 'sesiones'>, fechaInicio: Fecha): SemanaCarga | null {
   const anteriores = datos.semanas.filter((s) => s.fecha_inicio < fechaInicio).sort((a, b) => (a.fecha_inicio < b.fecha_inicio ? 1 : -1));

@@ -35,13 +35,6 @@ export const es = {
     mas: (que: string) => `Más: ${que}`,
   },
 
-  /** Pantallas que aún no están construidas (se quitan cuando llegue cada bloque). */
-  provisional: {
-    titulo: 'En construcción',
-    texto: (pantalla: string) => `${pantalla}: esta pantalla llega en un próximo bloque.`,
-    volver: 'Volver',
-  },
-
   inicio: {
     semanaNueva: 'Ha empezado una semana nueva',
     sugerencia: (tipo: string) => `Sugerencia: ${tipo}. ¿La aplicas?`,
@@ -195,6 +188,52 @@ export const es = {
       kgPorReps: (kg: string, reps: number) => `${kg} × ${numero.format(reps)}`,
       partes: (partes: readonly string[]) => partes.join(' · '),
     },
+  },
+
+  /** Pantalla Resumen (9). */
+  resumen: {
+    sub: 'Cada semana de carga, comparada con la anterior',
+    semanaAnterior: 'Semana anterior',
+    semanaSiguiente: 'Semana siguiente',
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    sinDefinir: 'Sin definir',
+    enCurso: 'En curso',
+    completa: 'Completa',
+    frente: (semana: string, anterior: string, fechas: string) => `${semana} vs ${anterior} (${fechas})`,
+    primera: 'Primera semana: solo tus mejores marcas',
+    entrenos: 'Entrenos',
+    tiempo: 'Tiempo',
+    rpe: 'RPE medio',
+    rpeDe: (rpe: string) => `RPE ${rpe}`,
+    prs: (n: number) => `PR de la semana · ${numero.format(n)}`,
+    /** El nombre de las dos columnas de cada sección. */
+    columnas: {
+      gym: ['Mejor serie', 'Intensidad media'],
+      carrera: ['Mejor', 'Media de las series'],
+      horiz: ['Mejor marca', 'Media de válidos'],
+      vert: ['Mejor altura', 'Alturas salvadas'],
+      lanz: ['Mejor marca', 'Media de válidos'],
+    },
+    nuevo: 'Nuevo',
+    antes: (valor: string) => `antes ${valor}`,
+    igual: 'igual',
+    sinDato: '—',
+    /** La diferencia es del 1RM estimado de la serie, no de sus kg. */
+    deRM: (diferencia: string) => `${diferencia} de 1RM`,
+    delRM: (porcentaje: string) => `${porcentaje} del RM`,
+    puntos: (diferencia: string, n: number) => `${diferencia} ${reglasPlural.select(n) === 'one' ? 'punto' : 'puntos'}`,
+    volumen: (kg: string) => `Volumen ${kg}`,
+    conCambio: (texto: string, cambio: string) => `${texto} (${cambio})`,
+    series: (n: number) => cuenta(n, 'serie', 'series'),
+    intentos: (n: number) => cuenta(n, 'intento', 'intentos'),
+    validos: (n: number) => cuenta(n, 'válido', 'válidos'),
+    entrenosDeLaSemana: 'Entrenos de la semana',
+    definir: 'Esta semana no tiene tipo',
+    definirSub: 'Sin tipo (Carga 1, Descarga…) no entra en el Resumen, porque la app no sabe con qué compararla. Elígelo en el calendario del Inicio.',
+    definirBoton: 'Elegir el tipo en Inicio',
+    vacio: 'Aún no hay entrenos guardados',
+    vacioSub: 'Cuando guardes entrenos de dos semanas, aquí verás una comparada con la otra.',
+    nota: 'Solo se comparan series iguales: mismo ejercicio o distancia, calzado, apoyos, peso y gesto. «Nuevo»: no lo hiciste la semana anterior. El volumen, la distancia, la intensidad y los intentos van en gris: dan contexto, no son mejor ni peor. La mejor serie de gimnasio es la de mayor 1RM estimado.',
   },
 
   /** Editar, añadir a posteriori y borrar entrenos (4.4.1). */

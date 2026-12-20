@@ -24,7 +24,7 @@ import { anadirEjercicios, crearBorrador, crearBorradorAPosteriori, esAPosterior
 import { arrancarDescanso, type Descanso } from '../dominio/temporizador';
 import type { Datos, Ejercicio, Fecha, Referencia, SeccionId, Sesion } from '../dominio/tipos';
 import { Atras, type Capa } from './atras';
-import { AtrasContexto, Navegacion, Provisional, useAhora, useAtras, type Pestana } from './comunes';
+import { AtrasContexto, Navegacion, useAhora, useAtras, type Pestana } from './comunes';
 import { BarraDescanso, OpcionPantalla, puedeSeguirEncendida, usePantallaEncendida, useVibrarAlAcabar } from './descanso';
 import { Ejercicios } from './ejercicios/Ejercicios';
 import type { Filtro, FiltroLista } from './ejercicios/logica';
@@ -34,6 +34,7 @@ import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Lanzamientos } from './lanzamientos/Lanzamientos';
 import { Marca, type PartidaMarca } from './marcas/Marca';
 import { Marcas } from './marcas/Marcas';
+import { Resumen } from './resumen/Resumen';
 import { Saltos } from './saltos/Saltos';
 import type { PropsConLista } from './seccion';
 import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
@@ -160,6 +161,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   // De Marcas: el filtro y cuánto se ha bajado en la lista. Al abrir una marca y volver, siguen igual.
   const [filtroMarcas, setFiltroMarcas] = useState<Filtro>('todos');
   const posicionMarcas = useRef(0);
+  // La semana que enseña el Resumen (su lunes) y cuánto se ha bajado. `null`: la última con entrenos.
+  const [semanaResumen, setSemanaResumen] = useState<Fecha | null>(null);
+  const posicionResumen = useRef(0);
 
   // Del entreno en curso, sin guardarse: el descanso entre series y la pantalla encendida (4.4).
   const [descanso, setDescanso] = useState<Descanso | null>(null);
@@ -382,6 +386,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
       olvidarEntreno();
       setDatos(r.datos);
       ponerBorrador(null); // con el primer entreno guardado, terminarEntreno pide la persistencia
+      setSemanaResumen(null);
+      posicionResumen.current = 0;
     }
     return r;
   };
@@ -613,7 +619,21 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     }
     case 'resumen':
       pestana = 'resumen';
-      pantalla = <Provisional titulo={es.navegacion.resumen} />;
+      pantalla = (
+        <Resumen
+          datos={datos}
+          hoy={hoy}
+          semana={semanaResumen}
+          alElegirSemana={setSemanaResumen}
+          posicion={posicionResumen}
+          alAbrirEntreno={(s) => abrirEdicion(s, { nombre: 'resumen' })}
+          alDefinirSemana={(lunes) => {
+            setDiaElegido(lunes);
+            setMesCalendario(primeroDelMes(lunes));
+            atras.atras(); // como la pestaña Inicio
+          }}
+        />
+      );
       break;
     case 'sesion':
       pantalla = (

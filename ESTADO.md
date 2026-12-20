@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). Falta el Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También está el Resumen semanal (1.19). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -39,7 +39,7 @@ Cada bloque lleva sus commits (hash y nombre) y lo que se puede ver o probar.
   - el test de sentadilla de 125 kg;
   - 6,40 m en longitud, 1,70 m en altura y 14,02 m en peso.
 
-El Resumen semanal ya está calculado y probado aquí, aunque todavía no tiene pantalla.
+El Resumen semanal se calcula aquí; su pantalla está en el apartado 1.19.
 
 ### 1.3 Almacén (IndexedDB)
 
@@ -104,7 +104,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
   - el contador «Esta semana: N entrenos».
 - **Lista del día elegido:** cada entreno con su título y su hora. Un entreno en curso sale marcado «En curso» y se continúa tocándolo.
 - **Tarjeta del objetivo** (por ejemplo, 100 m).
-- **Barra inferior:** Inicio, Marcas (apartado 1.14) y Resumen, que dice «En construcción».
+- **Barra inferior:** Inicio, Marcas (apartado 1.14) y Resumen (1.19).
 
 **Sesión:**
 - **Durante el entreno:**
@@ -426,6 +426,25 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: disco y peso en el mismo entreno, un peso nuevo y quitarlo, el objetivo, los colores, otro peso y gesto, un nulo, un test, terminar con 2 PR y abrir un lanzamiento desde Marcas. Falta en el móvil.
 
+### 1.19 Resumen semanal (sin publicar)
+
+**Cómo se llega:** pestaña «Resumen». Se abre en la última semana con entrenos; ‹ y › cambian de semana.
+
+**Qué enseña,** de arriba abajo:
+- con qué semana se compara: «Carga 2 vs Carga 1 (23–29 nov)», y si la semana está en curso o completa;
+- entrenos, tiempo y RPE medio, con su cambio en gris;
+- los PR de la semana;
+- **una tarjeta por sección,** con una fila por cada serie comparable: lo mejor, la media, la diferencia y lo de antes. Verde si mejora y ámbar si empeora, nunca rojo. «Nuevo» si la semana anterior no lo hiciste;
+- los entrenos de la semana: al tocar uno se abre para editarlo, como en Inicio. Al volver, el Resumen sigue donde estaba.
+
+**Una semana sin tipo** (Carga 1, Descarga…) no se compara: lo dice y lleva al calendario del Inicio para elegirlo.
+
+**Por dentro:** `pantallas/resumen/`. El cálculo ya existía (`dominio/resumen.ts`). Ya no queda ninguna pantalla «En construcción».
+
+**Pruebas:** `resumen/logica.test.ts` y casos nuevos en `resumen.test.ts` y `formato.test.ts`.
+
+**Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: las dos semanas, las flechas, abrir un entreno y volver, y la semana sin tipo. Las cifras son las de referencia: 60 m −0,06 s y sentadilla 105,0 → 110,8. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -453,10 +472,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 5. **Saltos horizontales:** hecho (apartado 1.16). Las 4 respuestas del usuario (20 dic) están en el contrato, decisión 17.
 6. **Saltos verticales:** hecho (apartado 1.17). Las respuestas del usuario (20 dic) están en el contrato, decisión 18.
 7. **Lanzamientos:** hecho (apartado 1.18). Lo que decidí sin preguntar está en el contrato, decisión 19: **falta que el usuario lo revise.**
-8. **Resumen semanal** (`Resumen.dc.html`), el bloque siguiente.
-   - El cálculo ya está hecho y probado; falta la pantalla.
-   - Antes hay que decidir la 13 (las flechas de las filas).
-   - El boceto compara carrera solo por distancia y gimnasio solo por kg. Manda el contrato (sección 9).
+8. **Resumen semanal:** hecho (apartado 1.19).
 
 **Antes de cerrar la v1:**
 - **Archivar ejercicios propios** (19 dic). Hoy un ejercicio creado por error se queda en la lista. Renombrar también queda para después.
@@ -562,6 +578,11 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **El objetivo se propone con el peso del próximo intento.** Al elegir otro peso, cambian «Último» y «Tu mejor marca».
     - **«Tu mejor marca» del objetivo** es la de ese peso con el gesto del próximo intento.
     - **Si quitas de la lista el peso elegido** al añadir intentos, vuelve el propuesto. En un intento ya apuntado, no cambia.
+22. **Resumen** (para que lo revise el usuario):
+    - **Sin flechas en las filas** hasta la v1.1 (decisión 13 del contrato).
+    - **«vs semana 1» del boceto** solo sale una vez, arriba, y no en cada fila. La etiqueta de la fila queda para lo que es «Nuevo».
+    - **Las semanas no llevan número** («Semana 2 · Carga 2» en el boceto): el contrato no define cuál es. Llevan su tipo y sus fechas.
+    - **Al guardar un entreno,** el Resumen vuelve a la última semana.
 
 ---
 
@@ -573,7 +594,6 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, salvo una: la hoja «+ Series» que se abre sola con un ejercicio recién añadido. Si haces el gesto antes de tocar nada en ella, Chrome puede llevarte a Sesión en vez de dejarte en Gimnasio. No se pierde nada. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** el Resumen dice «En construcción».
 - **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
 - **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
@@ -627,11 +647,10 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 - **11. Títulos casi iguales:** la app avisa con la normalización del boceto (minúsculas, sin acentos ni signos) y solo cambia el título si pulsas «Usar» (15 dic). Falta decidir cuánto parecido basta.
 - **12. Lista, crear ejercicio y Gimnasio:** cerrada el 19 dic (contrato, sección 16).
-- **13. Filas del Resumen:** el detalle de cada fila llega en v1.1. La idea es ocultar las flechas hasta entonces. Hay que decidirlo antes de hacer la pantalla.
+- **13. Filas del Resumen:** cerrada el 20 dic. Van sin flecha hasta que llegue su detalle, en la v1.1.
 - **14. Pila técnica:** cerrada. Aprobada el 12 dic; el contrato lo recoge desde el 14 dic.
 - **15. Publicación:** cerrada el 15 dic: GitHub Pages, repositorio público y la dirección de GitHub de momento. Publicada el 16 dic en https://jb-web17.github.io/Track-Tracking/ (apartado 1.10). Dominio propio pendiente, antes de compartir la app (sección 2).
 - **16. Carrera:** cerrada el 19 dic (contrato, sección 16).
-- **Pendiente de diseño:** el boceto del Resumen, que compara de otra manera que el contrato.
 
 ### Sin comprobar
 
@@ -756,6 +775,11 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 2. «+ Objetivo» → `1480` → ✓. Apunta `1495` en el intento 1: verde, «+15 cm». Con `1440`, el 2 sale ámbar.
 3. «✎ Editar» del 3 → 5 kg y «Parado». Apúntale `1600`: sin color, y con su propia línea en el resumen.
 4. Termina: «¡PR! Lanzamiento de peso · 14,95 m · 6 kg · completo».
+
+**Resumen, con `ejemplo_v1.json` importada:**
+1. «Resumen»: sale Carga 2 frente a Carga 1. En 60 m, 7,42 s y «-0,06 s» en verde; en 150 m, «+0,10 s» en ámbar; 300 m, «Nuevo».
+2. ‹ lleva a Carga 1, la primera: sin diferencias.
+3. Baja y toca «Pierna + saltos»: se abre para editar. «Atrás» vuelve al mismo sitio del Resumen.
 
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
@@ -897,7 +921,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **General:**
   - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición, el descanso en marcha y el arranque del «atrás»;
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
-  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
+  - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación y el reloj;
   - `seccion.tsx`: lo que comparten las pantallas de sección: la cabecera, el RPE y el final del menú de una serie, y que la serie que toca quede a la vista;
   - `intentos.tsx`: lo que comparten saltos y lanzamientos: la fila de un intento, «+ Intentos» y el menú;
   - `HojaObjetivoMarca.tsx`: el objetivo de un ejercicio de saltos o de lanzamientos;
@@ -932,6 +956,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `Hojas.tsx`: la marca de un test, estimar el RM y las confirmaciones;
   - `formulario.ts`: de lo escrito a la marca que se guarda, sin interfaz;
   - `logica.ts`: nombres, orden y frases, sin interfaz.
+- **`resumen/`:** `Resumen.tsx`, la pantalla, y `logica.ts`, lo que dice cada cifra, sin interfaz.
 - **`ejercicios/`:**
   - `Ejercicios.tsx`: lo que comparten la lista y «Nuevo ejercicio» (lo marcado, el filtro, el formulario) y la hoja «Añadido al entreno»;
   - `Lista.tsx` y `NuevoEjercicio.tsx`: las dos vistas;

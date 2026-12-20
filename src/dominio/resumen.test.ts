@@ -1,6 +1,6 @@
 import { cargarEjemplo } from './ayuda-pruebas';
 import { formatearDecimal } from './formato';
-import { resumenSemanal, semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior, type FilaResumen, type ResumenSemanal } from './resumen';
+import { resumenSemanal, semanaAnteriorConEntrenos, semanasConEntrenos, seriesDeLaSemanaAnterior, type FilaResumen, type ResumenSemanal } from './resumen';
 import type { EjercicioGym, SerieGym, SerieHoriz, SerieLanz, SerieVert } from './tipos';
 
 function fila(r: ResumenSemanal, clave: string): FilaResumen {
@@ -122,6 +122,14 @@ describe('Resumen: primera semana', () => {
 
   it('una semana que no existe no tiene Resumen', () => {
     expect(resumenSemanal(cargarEjemplo(), '2026-12-07')).toBeNull();
+  });
+
+  it('las semanas con entrenos guardados, también las que no tienen tipo', () => {
+    const copia = cargarEjemplo();
+    expect(semanasConEntrenos(copia.sesiones)).toEqual(['2026-11-23', '2026-11-30']);
+    const otra = { ...copia.sesiones[0]!, id: 'ses_otra', fecha: '2026-12-20' };
+    expect(semanasConEntrenos([otra, ...copia.sesiones])).toEqual(['2026-11-23', '2026-11-30', '2026-12-14']);
+    expect(semanasConEntrenos([{ ...otra, estado: 'borrador' }])).toEqual([]);
   });
 
   it('salta las semanas anteriores sin entrenos guardados', () => {

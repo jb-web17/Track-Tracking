@@ -408,7 +408,8 @@ Todos usan solo series `hecha` o `salvado`.
 4. En la primera semana todo sale como «Mejores marcas», sin diferencias.
 5. **Volumen, distancia, intensidad media y número de intentos son contexto**: se muestran en gris y nunca como mejor o peor, porque una semana de carga distinta los cambia a propósito.
 6. Color de la diferencia en el Resumen: verde si mejora, ámbar si empeora (nunca rojo), gris si no hay juicio. Mejor = menos tiempo, o más marca/altura/aciertos.
-7. Solo cuentan sesiones `guardada` cuya semana existe (sección 4.3).
+7. Solo cuentan sesiones `guardada` cuya semana existe (sección 4.3). Una semana con entrenos pero sin tipo se ve en el Resumen con sus entrenos y un botón para elegir el tipo en Inicio; no se compara.
+8. Las diferencias se calculan con las cifras redondeadas que se enseñan: 7,53 s frente a 7,57 s es −0,04 s. La de gimnasio es la del 1RM estimado y lo dice («+5,8 kg de 1RM»), porque la serie se enseña como `kg × reps`.
 
 ### Columna «anterior» dentro de una sesión
 
@@ -632,7 +633,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 9. **Editar una sesión guardada** (incluida la fecha) y **añadir entrenos a posteriori:** entran en la v1, decidido por el usuario el 2026-12-13 (4.4.1).
 10. **Borrar una sesión:** en la v1, con confirmación, recalculando PR (4.4.1).
 
-**Pendientes de diseño:** la pantalla mínima de marcas no está en el boceto: se construyó el 2026-12-19 a partir de una propuesta aprobada por el usuario. El boceto del Resumen aún compara carrera solo por distancia y gimnasio por kg. Mientras tanto, manda este contrato.
+**Pendientes de diseño:** la pantalla mínima de marcas no está en el boceto: se construyó el 2026-12-19 a partir de una propuesta aprobada por el usuario. El boceto del Resumen compara carrera solo por distancia y gimnasio por kg: la pantalla sigue este contrato (9).
 
 **Aplazadas por el usuario (se deciden después de la v1; la 12, la 14 y la 15 ya están cerradas):** las propuestas de abajo son solo ideas, no decisiones. Hasta que el usuario las cierre, en la v1 **se construye lo que el boceto ya dibuja y nada más** (más lo cerrado arriba). Si una pantalla necesita una de estas decisiones y no está en el boceto, pregunta.
 
@@ -643,7 +644,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
     - **Renombrar y archivar ejercicios:** después de la lista. Archivar los propios, antes de cerrar la v1.
-13. **Filas del Resumen.** En el boceto llevan a un detalle que llega en v1.1. Idea: ocultar las flechas hasta entonces.
+13. **Filas del Resumen: cerrada** el 2026-12-20. Llevan a un detalle que llega en v1.1; hasta entonces van sin flecha y no se tocan. Los entrenos de la semana sí: se abren en modo edición, como en Inicio.
 14. **Pila de interfaz: cerrada.** Preact + TypeScript + Vite, aprobada el 2026-12-12; el Excel, con `write-excel-file` (2026-12-13). Detalle en `CLAUDE.md`.
 15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15: repositorio público y, de momento, la dirección de GitHub (`https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`). Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
     - **Objetivo a largo plazo:** publicar en Google Play como Trusted Web Activity (TWA), empaquetada con Bubblewrap.
@@ -708,6 +709,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Saltos horizontales, decisión 17: tests marcados por el usuario (4.4 y 4.6), color frente al objetivo (5.3), media por clave (8), columna «anterior» que avisa si no es comparable (9) y «Objetivo (m)» en el Excel (11.3). Marcas enseña la mejor de los entrenos con su fecha y un enlace a su serie (4.6). Los datos no cambian. |
 | 2 | 2026-12-20 | Saltos verticales, decisión 18: con qué se empieza y qué intento toca, que no se guarda hasta que se toca (5.4); tests marcados por el usuario (4.4 y 4.6); una sola línea de la semana anterior (9) y «Objetivo (m)» en el Excel (11.3). Las pértigas se añaden y se quitan al elegirlas (4.1). Los datos no cambian. |
 | 2 | 2026-12-20 | Lanzamientos, decisión 19: con qué peso y gesto se empieza, colores y lista de pesos (5.5); tests marcados por el usuario (4.4 y 4.6) y «Objetivo (m)» en el Excel (11.3). Los datos no cambian. |
+| 2 | 2026-12-20 | Pantalla Resumen, decisión 13: filas sin flecha hasta la v1.1, semanas sin tipo y diferencias con las cifras que se ven (9). Los datos no cambian. |
 
 ---
 
