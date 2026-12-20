@@ -2,7 +2,8 @@
 import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { ejerciciosHoriz, resumenSaltos } from '../../dominio/horizontales';
 import type { SerieHoriz } from '../../dominio/tipos';
-import { diferenciaConObjetivo, textoAnteriorSalto, textoComo, textoIntento, textoResumenSaltos, textoUltimoObjetivo } from './logica';
+import { textoUltimoObjetivo } from '../HojaObjetivoMarca';
+import { diferenciaConObjetivo, textoAnteriorSalto, textoComo, textoIntento, textoResumenSaltos } from './logica';
 
 // Intl separa número y unidad con un espacio especial: aquí se compara como espacio normal.
 const plano = (t: string | null) => t?.replace(/\s/g, ' ') ?? null;

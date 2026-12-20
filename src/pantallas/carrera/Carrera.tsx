@@ -5,7 +5,6 @@
 //
 // El teclado y cada hoja ocupan la misma y única entrada del historial, como en
 // Gimnasio: «atrás» cierra lo que se vea (atras.ts).
-import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
 import {
@@ -48,9 +47,9 @@ import { fechaLocal } from '../../dominio/fechas';
 import { formatearDistancia, formatearDuracion, formatearMetros, formatearTiempo } from '../../dominio/formato';
 import { marcasAnteriores } from '../../dominio/pr';
 import { seriesDeSesion } from '../../dominio/series';
-import type { BloqueCarrera, Datos, SerieCarrera, Sesion } from '../../dominio/tipos';
+import type { BloqueCarrera, SerieCarrera } from '../../dominio/tipos';
 import { Contador, useHojas } from '../comunes';
-import { CabeceraSeccion, useSerieALaVista } from '../seccion';
+import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsSeccion } from '../seccion';
 import { centesimasDe, cifrasDeTiempo, pulsarTiempo, textoTiempo, type Cifras } from '../tiempo';
 import { HojaAnadirSerie, HojaBloque, HojaEliminarBloque, HojaObjetivo, HojaSerieCarrera } from './Hojas';
 import { diferenciaConMarca, diferenciaConObjetivo, nombreDe, textoIntensidad, textoObjetivos, textoResumen, textoVallas, tituloDeSerie } from './logica';
@@ -58,27 +57,12 @@ import { TecladoTiempo } from './TecladoTiempo';
 
 const t = es.carrera;
 
-interface Props {
-  sesion: Sesion;
-  /** Es la copia de trabajo de un entreno guardado (4.4.1). */
-  editando: boolean;
-  datos: Datos;
-  ahora: number;
+interface Props extends PropsSeccion {
   /** Vive en App, para que ir a otra pantalla y volver no lo borre. */
   tiempos: Cifras;
   alEscribir: (serieId: string, cifras: string) => void;
   /** Al entrar se abre «Nuevo bloque»: aún no hay ninguno. */
   nuevoBloque: boolean;
-  alCambiar: (cambio: (s: Sesion) => Sesion) => void;
-  /** Se ha apuntado una serie: empieza su descanso (0: no hay). */
-  alDescansar: (segundos: number) => void;
-  /** La serie que se viene a corregir desde Marcas: sale señalada y a la vista. */
-  serieSenalada: string | null;
-  alTerminar: () => void;
-  /** La barra de descanso, si está en marcha. */
-  descanso: ComponentChildren;
-  /** «Mantener la pantalla encendida», si se puede. */
-  opciones: ComponentChildren;
 }
 
 type HojaCarrera =
@@ -170,11 +154,7 @@ export function Carrera(p: Props) {
       </CabeceraSeccion>
 
       <div class="desplazable gimnasio-lista" ref={lista}>
-        {sesion.es_dia_test && (
-          <div class="banner-test">
-            <strong>{es.sesion.bannerTestNegrita}</strong> {t.bannerTest}
-          </div>
-        )}
+        {sesion.es_dia_test && <BannerTest texto={t.bannerTest} />}
 
         {bloques.map((b, i) => {
           const objetivos = textoObjetivos(b);
@@ -235,12 +215,7 @@ export function Carrera(p: Props) {
           );
         })}
 
-        {bloques.length === 0 && (
-          <div class="vacia">
-            <span class="vacia-titulo">{t.vacio}</span>
-            <span class="vacia-texto">{t.vacioSub}</span>
-          </div>
-        )}
+        {bloques.length === 0 && <Vacia titulo={t.vacio} texto={t.vacioSub} />}
 
         {resumen.length > 0 && (
           <div class="carrera-resumen">
@@ -275,14 +250,7 @@ export function Carrera(p: Props) {
           alCerrar={cerrar}
         />
       ) : (
-        <div class="pie">
-          <button class="boton boton-borde" onClick={() => ver({ tipo: 'bloque' })}>
-            {t.anadirBloque}
-          </button>
-          <button class="boton boton-acento" onClick={p.alTerminar}>
-            {p.editando ? es.edicion.terminarEdicion : es.sesion.terminar}
-          </button>
-        </div>
+        <PieSeccion anadir={t.anadirBloque} alAnadir={() => ver({ tipo: 'bloque' })} editando={p.editando} alTerminar={p.alTerminar} />
       )}
 
       {hoja?.tipo === 'bloque' && (

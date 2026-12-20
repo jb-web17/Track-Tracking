@@ -15,6 +15,7 @@ import type {
   Datos,
   EjercicioCarrera,
   EjercicioHoriz,
+  EjercicioVert,
   Fecha,
   Referencia,
   SeccionId,
@@ -58,7 +59,7 @@ export const FORMATOS = {
   entero: '0',
   unDecimal: '0.0',
   dosDecimales: '0.00',
-  /** Kilos de gimnasio: 100,0 · 97,5 · 97,25. */
+  /** Kilos de gimnasio, y el agarre de pértiga: 100,0 · 97,5 · 97,25. */
   kg: '0.0#',
 } as const;
 
@@ -221,10 +222,11 @@ const COLUMNAS_VERT: DefColumna<FilaSerie<SerieVert>>[] = [
   test(),
   pr(),
   { titulo: c.altura, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.altura_cm, 100) },
+  { titulo: c.objetivoSalto, formato: FORMATOS.dosDecimales, valor: (f) => entre((f.s.ejercicio as EjercicioVert).objetivo_cm, 100) },
   { titulo: c.apoyos, formato: FORMATOS.entero, valor: (f) => f.serie.apoyos },
   clavos(),
   { titulo: c.pertiga, formato: null, valor: (f) => f.serie.pertiga ?? null },
-  { titulo: c.agarre, formato: FORMATOS.entero, valor: (f) => f.serie.agarre ?? null },
+  { titulo: c.agarre, formato: FORMATOS.kg, valor: (f) => f.serie.agarre ?? null },
   nota(),
 ];
 

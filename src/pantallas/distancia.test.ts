@@ -1,7 +1,7 @@
-import { centimetrosDe, pulsarDistancia, textoDistancia } from './distancia';
+import { centimetrosDe, MAX_CIFRAS_ALTURA, pulsarDistancia, textoDistancia } from './distancia';
 import type { TeclaCifra } from './tiempo';
 
-const pulsar = (cifras: string, estreno: boolean, ...teclas: TeclaCifra[]) => teclas.reduce(pulsarDistancia, { cifras, estreno }).cifras;
+const pulsar = (cifras: string, estreno: boolean, ...teclas: TeclaCifra[]) => teclas.reduce((c, t) => pulsarDistancia(c, t), { cifras, estreno }).cifras;
 
 describe('escribir una distancia con cifras', () => {
   it('entran por la derecha', () => {
@@ -17,5 +17,9 @@ describe('escribir una distancia con cifras', () => {
     expect(pulsar('', true, '1', '4', '8', '0', '5')).toBe('1480');
     expect(pulsar('645', true, 'borrar', '1')).toBe('641');
     expect(pulsar('', true, '0', '6')).toBe('6');
+  });
+
+  it('una altura, con tres cifras como mucho', () => {
+    expect(pulsarDistancia({ cifras: '185', estreno: false }, '0', MAX_CIFRAS_ALTURA).cifras).toBe('185');
   });
 });

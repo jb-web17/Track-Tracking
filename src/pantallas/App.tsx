@@ -15,13 +15,11 @@ import { guardarEjercicioNuevo } from '../almacen/ejercicios';
 import { borrarEntreno, cambiarMarca, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoEscritura, type ResultadoTerminarEntreno } from '../almacen/entreno';
 import { aplicarEdicion, borrarSesion, hayCambios, type ResultadoEdicion } from '../dominio/edicion';
 import { seccionDeTipo } from '../dominio/catalogo';
-import { buscarSerieCarrera } from '../dominio/carrera';
-import { buscarSerie, ejerciciosGym } from '../dominio/gimnasio';
-import { buscarIntento, ejerciciosHoriz } from '../dominio/horizontales';
 import type { CambioDeMarca, ResultadoMarca } from '../dominio/marcas';
 import type { EleccionesTest } from '../dominio/marcasDeTest';
 import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
 import { semanaConTipo } from '../dominio/semanas';
+import { seriesDeSesion } from '../dominio/series';
 import { anadirEjercicios, crearBorrador, crearBorradorAPosteriori, esAPosteriori } from '../dominio/sesion';
 import { arrancarDescanso, type Descanso } from '../dominio/temporizador';
 import type { Datos, Ejercicio, Fecha, Referencia, SeccionId, Sesion } from '../dominio/tipos';
@@ -29,16 +27,18 @@ import { Atras, type Capa } from './atras';
 import { AtrasContexto, Navegacion, Provisional, useAhora, useAtras, type Pestana } from './comunes';
 import { BarraDescanso, OpcionPantalla, puedeSeguirEncendida, usePantallaEncendida, useVibrarAlAcabar } from './descanso';
 import { Ejercicios } from './ejercicios/Ejercicios';
-import type { Filtro } from './ejercicios/logica';
+import { SECCIONES_HECHAS, type Filtro, type FiltroLista } from './ejercicios/logica';
 import { Carrera } from './carrera/Carrera';
 import { Gimnasio, type Escritos } from './gimnasio/Gimnasio';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Marca, type PartidaMarca } from './marcas/Marca';
 import { Marcas } from './marcas/Marcas';
 import { Saltos } from './saltos/Saltos';
+import type { PropsConLista } from './seccion';
 import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
 import type { Cifras } from './tiempo';
+import { Verticales } from './verticales/Verticales';
 import { entornoNavegador, entregarArchivo, puedeCompartirArchivos, type Entrega } from './datos/entregar';
 
 const TIPO_JSON = 'application/json';
@@ -109,22 +109,18 @@ type Ruta =
   | { nombre: Pestana }
   /** `editar`: modo edición de un entreno guardado (4.4.1). `soloTerminar`: «Terminar entreno», abierto desde una sección. */
   | { nombre: Entreno; soloTerminar?: boolean }
-  /** `serie`: la que se viene a corregir desde Marcas, que sale señalada. */
-  | { nombre: 'gimnasio'; entreno: Entreno; serie?: string }
-  /** `nuevoBloque`: se abre «Nuevo bloque» al entrar, si no hay ninguno. */
-  | { nombre: 'carrera'; entreno: Entreno; serie?: string; nuevoBloque?: boolean }
-  | { nombre: 'saltos'; entreno: Entreno; serie?: string }
+  /** `serie`: la que se viene a corregir desde Marcas, que sale señalada. `nuevoBloque`: en Carrera, se abre «Nuevo bloque» al entrar, si no hay ninguno. */
+  | { nombre: 'seccion'; seccion: SeccionId; entreno: Entreno; serie?: string; nuevoBloque?: boolean }
   /** Nueva marca o corregir una. `debajo`: la pantalla desde la que se abrió (Marcas o Gimnasio). */
   | { nombre: 'marca'; abrir: Referencia | PartidaMarca; debajo: Capa | null }
   | { nombre: 'datos' }
-  /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió. */
-  | { nombre: 'ejercicios'; filtro: Filtro; entreno: Entreno; debajo: Capa | null; desde: 'gimnasio' | 'saltos' | null }
+  /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió; `desde`: la sección, si fue una. */
+  | { nombre: 'ejercicios'; filtro: FiltroLista; entreno: Entreno; debajo: Capa | null; desde: SeccionId | null }
   /** Una pantalla aún sin construir; al volver se regresa a `volverA`. */
   | { nombre: 'provisional'; titulo: string; volverA: Entreno };
 
-/** En Gimnasio y Saltos, la posición del primer ejercicio recién añadido, para abrir solo su «+ Series» o «+ Intentos». `null`: ninguno. */
-type NuevosDesde = Readonly<Record<'gym' | 'horiz', number | null>>;
-const SIN_NUEVOS: NuevosDesde = { gym: null, horiz: null };
+/** En cada sección, la posición del primer ejercicio recién añadido, para abrir sola la hoja con la que se empieza. */
+type NuevosDesde = Readonly<Partial<Record<SeccionId, number>>>;
 
 /** El entreno guardado que se edita y su copia de trabajo, que no se autoguarda (4.4.1). */
 interface Edicion {
@@ -175,7 +171,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const [escritos, setEscritos] = useState<Escritos>({});
   const [cifras, setCifras] = useState<Cifras>({});
   const escribirCifras = (serieId: string, nuevas: string) => setCifras((x) => ({ ...x, [serieId]: nuevas }));
-  const nuevosDesde = useRef<NuevosDesde>(SIN_NUEVOS);
+  const nuevosDesde = useRef<NuevosDesde>({});
 
   /** Lo que no se guarda de un entreno se olvida al guardarlo, al descartarlo o al importar. */
   const olvidarEntreno = () => {
@@ -183,7 +179,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setEncendida(false);
     setEscritos({});
     setCifras({});
-    nuevosDesde.current = SIN_NUEVOS;
+    nuevosDesde.current = {};
   };
 
   /** Abre una pantalla con su entrada en el historial; «atrás» vuelve a `anterior`. Desde una hoja, ocupa la entrada de la hoja. */
@@ -252,8 +248,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
 
   /**
    * «Iniciar entreno». Con «Gimnasio» y «Saltos» sigue hasta la lista de ejercicios y con «Carrera», hasta
-   * «Nuevo bloque»; con «Lanzamientos», cuando exista su pantalla. De los saltos se abren los horizontales:
-   * los verticales aún no se pueden añadir.
+   * «Nuevo bloque»; con «Lanzamientos», cuando exista su pantalla.
    */
   const iniciar = (opcion: OpcionInicio) => {
     if (!borradorRef.current) {
@@ -266,8 +261,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     }
     abrirPantalla({ nombre: 'sesion' });
     if (opcion === 'gym') abrirLista('gym', 'sesion');
-    if (opcion === 'saltos') abrirLista('horiz', 'sesion');
-    if (opcion === 'carrera') abrirPantalla({ nombre: 'carrera', entreno: 'sesion', nuevoBloque: true }, { nombre: 'sesion' });
+    if (opcion === 'saltos') abrirLista('saltos', 'sesion');
+    if (opcion === 'carrera') abrirPantalla({ nombre: 'seccion', seccion: 'carrera', entreno: 'sesion', nuevoBloque: true }, { nombre: 'sesion' });
   };
 
   /** «Añadir entreno este día» (4.4.1): un borrador con esa fecha y esa hora. Solo si no hay otro en curso. */
@@ -344,9 +339,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   /** «Corregir en el entreno»: lo abre en edición y, si su sección ya tiene pantalla, en su serie. «Atrás» desde el entreno vuelve a Marcas. */
   const corregirEnEntreno = (sesion: Sesion, serie: string) => {
     abrirEdicion(sesion, { nombre: 'marcas' });
-    if (buscarSerie(sesion, serie)) abrirPantalla({ nombre: 'gimnasio', entreno: 'editar', serie }, { nombre: 'editar' });
-    else if (buscarSerieCarrera(sesion, serie)) abrirPantalla({ nombre: 'carrera', entreno: 'editar', serie }, { nombre: 'editar' });
-    else if (buscarIntento(sesion, serie)) abrirPantalla({ nombre: 'saltos', entreno: 'editar', serie }, { nombre: 'editar' });
+    const seccion = seriesDeSesion(sesion).find((c) => c.serie.id === serie)?.seccion;
+    if (seccion && SECCIONES_HECHAS.has(seccion)) abrirPantalla({ nombre: 'seccion', seccion, entreno: 'editar', serie }, { nombre: 'editar' });
   };
 
   // ---------- Lista de ejercicios ----------
@@ -354,16 +348,16 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const cambiarEdicion = (cambio: (s: Sesion) => Sesion) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e));
   const cambiarEntreno: Record<Entreno, (cambio: (s: Sesion) => Sesion) => void> = { sesion: cambiarBorrador, editar: cambiarEdicion };
 
-  const abrirLista = (filtro: Filtro, entreno: Entreno, desde: 'gimnasio' | 'saltos' | null = null) =>
-    abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba, desde }, desde ? { nombre: desde, entreno } : { nombre: entreno });
+  const abrirLista = (filtro: FiltroLista, entreno: Entreno, desde: SeccionId | null = null) =>
+    abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba, desde }, desde ? { nombre: 'seccion', seccion: desde, entreno } : { nombre: entreno });
 
   const anadirAlEntreno = (entreno: Entreno, sesion: Sesion, nuevos: Ejercicio[]) => {
-    const { gym, horiz } = nuevosDesde.current;
-    const hay = (seccion: SeccionId) => nuevos.some((e) => seccionDeTipo(e.tipo) === seccion);
-    nuevosDesde.current = {
-      gym: gym ?? (hay('gym') ? ejerciciosGym(sesion).length : null),
-      horiz: horiz ?? (hay('horiz') ? ejerciciosHoriz(sesion).length : null),
-    };
+    const primeros = nuevos.map((e): NuevosDesde => {
+      const seccion = seccionDeTipo(e.tipo);
+      return { [seccion]: sesion.secciones.find((s) => s.tipo === seccion)?.ejercicios.length ?? 0 };
+    });
+    // Si en una sección ya había alguno nuevo sin ver, se empieza por él.
+    nuevosDesde.current = Object.assign({}, ...primeros, nuevosDesde.current);
     cambiarEntreno[entreno]((s) => anadirEjercicios(s, nuevos, datos.ejercicios));
   };
 
@@ -408,6 +402,14 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     const semana = semanaConTipo(datos.semanas, datos.ciclos, lunes, tipo, t);
     await almacen.guardar('semanas', [semana], t);
     setDatos((d) => ({ ...d, semanas: [...d.semanas.filter((s) => s.id !== semana.id), semana] }));
+  };
+
+  /** La lista de pértigas del usuario (4.1). Los intentos ya apuntados llevan su propio texto: no cambian. */
+  const guardarPertigas = async (pertigas: string[]) => {
+    const t = Date.now();
+    const ajustes = { ...datos.ajustes, pertigas, actualizado_en: t };
+    setDatos((d) => ({ ...d, ajustes }));
+    await almacen.aplicarCambios({ ajustes }, t);
   };
 
   /**
@@ -481,14 +483,12 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setRuta({ nombre: p });
   };
   const volver = () => atras.atras();
-  /** Tocar la tarjeta de una sección. Saltos verticales y Lanzamientos aún no tienen pantalla. */
-  const abrirSeccion = (tipo: SeccionId, entreno: Entreno) => {
-    let r: Ruta = { nombre: 'provisional', titulo: es.secciones[tipo], volverA: entreno };
-    if (tipo === 'gym') r = { nombre: 'gimnasio', entreno };
-    if (tipo === 'carrera') r = { nombre: 'carrera', entreno };
-    if (tipo === 'horiz') r = { nombre: 'saltos', entreno };
-    abrirPantalla(r, { nombre: entreno });
-  };
+  /** Tocar la tarjeta de una sección. Lanzamientos aún no tiene pantalla. */
+  const abrirSeccion = (seccion: SeccionId, entreno: Entreno) =>
+    abrirPantalla(
+      SECCIONES_HECHAS.has(seccion) ? { nombre: 'seccion', seccion, entreno } : { nombre: 'provisional', titulo: es.secciones[seccion], volverA: entreno },
+      { nombre: entreno },
+    );
   const descansar = (segundos: number) => {
     if (enDirecto) setDescanso(arrancarDescanso(segundos, Date.now()));
   };
@@ -497,6 +497,51 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
   const enDirecto = borrador !== null && !esAPosteriori(borrador);
   const barraDescanso = enDirecto && descanso ? <BarraDescanso descanso={descanso} alCambiar={setDescanso} /> : null;
   const opcionPantalla = enDirecto && puedeSeguirEncendida() ? <OpcionPantalla activa={encendida} alCambiar={setEncendida} /> : null;
+
+  /** La pantalla de una sección, del entreno en curso o del que se edita. */
+  const pantallaDeSeccion = ({ seccion, entreno, serie, nuevoBloque }: Extract<Ruta, { nombre: 'seccion' }>) => {
+    const editando = entreno === 'editar';
+    const sesion = editando ? edicion?.copia : borrador;
+    if (!sesion) return null;
+    const aqui: Ruta = { nombre: 'seccion', seccion, entreno };
+    const comun: PropsConLista = {
+      sesion,
+      editando,
+      datos,
+      ahora,
+      alCambiar: cambiarEntreno[entreno],
+      alDescansar: (segundos) => !editando && descansar(segundos),
+      serieSenalada: serie ?? null,
+      alTerminar: () => abrirPantalla({ nombre: entreno, soloTerminar: true }, aqui),
+      descanso: editando ? null : barraDescanso,
+      opciones: editando ? null : opcionPantalla,
+      nuevosDesde: nuevosDesde.current[seccion] ?? null,
+      alVerNuevos: () => {
+        const { [seccion]: _, ...resto } = nuevosDesde.current;
+        nuevosDesde.current = resto;
+      },
+      alAnadirEjercicio: () => abrirLista(seccion, entreno, seccion),
+    };
+    switch (seccion) {
+      case 'gym':
+        return (
+          <Gimnasio
+            {...comun}
+            escritos={escritos}
+            alEscribir={(serieId, escrito) => setEscritos((e) => ({ ...e, [serieId]: escrito }))}
+            alEscribirRM={(ejercicio_id) => abrirMarca({ seccion: 'gym', ejercicio_id, fecha: sesion.fecha }, aqui)}
+          />
+        );
+      case 'carrera':
+        return <Carrera {...comun} tiempos={cifras} alEscribir={escribirCifras} nuevoBloque={nuevoBloque ?? false} />;
+      case 'horiz':
+        return <Saltos {...comun} cifras={cifras} alEscribir={escribirCifras} />;
+      case 'vert':
+        return <Verticales {...comun} alGuardarPertigas={(pertigas) => void guardarPertigas(pertigas)} />;
+      default:
+        return null;
+    }
+  };
 
   let pantalla;
   let pestana: Pestana | null = null;
@@ -604,84 +649,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
         />
       );
       break;
-    case 'gimnasio': {
-      const { entreno } = ruta;
-      const editando = entreno === 'editar';
-      const sesion = editando ? edicion?.copia : borrador;
-      pantalla = sesion && (
-        <Gimnasio
-          sesion={sesion}
-          editando={editando}
-          datos={datos}
-          ahora={ahora}
-          escritos={escritos}
-          alEscribir={(serieId, escrito) => setEscritos((e) => ({ ...e, [serieId]: escrito }))}
-          nuevosDesde={nuevosDesde.current.gym}
-          alVerNuevos={() => {
-            nuevosDesde.current = { ...nuevosDesde.current, gym: null };
-          }}
-          alCambiar={cambiarEntreno[entreno]}
-          alDescansar={(segundos) => !editando && descansar(segundos)}
-          alAnadirEjercicio={() => abrirLista('gym', entreno, 'gimnasio')}
-          alEscribirRM={(ejercicio_id) => abrirMarca({ seccion: 'gym', ejercicio_id, fecha: sesion.fecha }, { nombre: 'gimnasio', entreno })}
-          serieSenalada={ruta.serie ?? null}
-          alTerminar={() => abrirPantalla({ nombre: entreno, soloTerminar: true }, { nombre: 'gimnasio', entreno })}
-          descanso={editando ? null : barraDescanso}
-          opciones={editando ? null : opcionPantalla}
-        />
-      );
+    case 'seccion':
+      pantalla = pantallaDeSeccion(ruta);
       break;
-    }
-    case 'carrera': {
-      const { entreno } = ruta;
-      const editando = entreno === 'editar';
-      const sesion = editando ? edicion?.copia : borrador;
-      pantalla = sesion && (
-        <Carrera
-          sesion={sesion}
-          editando={editando}
-          datos={datos}
-          ahora={ahora}
-          tiempos={cifras}
-          alEscribir={escribirCifras}
-          nuevoBloque={ruta.nuevoBloque ?? false}
-          alCambiar={cambiarEntreno[entreno]}
-          alDescansar={(segundos) => !editando && descansar(segundos)}
-          serieSenalada={ruta.serie ?? null}
-          alTerminar={() => abrirPantalla({ nombre: entreno, soloTerminar: true }, { nombre: 'carrera', entreno })}
-          descanso={editando ? null : barraDescanso}
-          opciones={editando ? null : opcionPantalla}
-        />
-      );
-      break;
-    }
-    case 'saltos': {
-      const { entreno } = ruta;
-      const editando = entreno === 'editar';
-      const sesion = editando ? edicion?.copia : borrador;
-      pantalla = sesion && (
-        <Saltos
-          sesion={sesion}
-          editando={editando}
-          datos={datos}
-          ahora={ahora}
-          cifras={cifras}
-          alEscribir={escribirCifras}
-          nuevosDesde={nuevosDesde.current.horiz}
-          alVerNuevos={() => {
-            nuevosDesde.current = { ...nuevosDesde.current, horiz: null };
-          }}
-          alCambiar={cambiarEntreno[entreno]}
-          alDescansar={(segundos) => !editando && descansar(segundos)}
-          alAnadirEjercicio={() => abrirLista('horiz', entreno, 'saltos')}
-          serieSenalada={ruta.serie ?? null}
-          alTerminar={() => abrirPantalla({ nombre: entreno, soloTerminar: true }, { nombre: 'saltos', entreno })}
-          descanso={editando ? null : barraDescanso}
-          opciones={editando ? null : opcionPantalla}
-        />
-      );
-      break;
-    }
     case 'ejercicios': {
       const { entreno, filtro, debajo, desde } = ruta;
       const sesion = entreno === 'editar' ? edicion?.copia : borrador;

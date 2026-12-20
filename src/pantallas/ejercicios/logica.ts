@@ -9,8 +9,14 @@ import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId, type TipoEj
 export type Filtro = 'todos' | SeccionId;
 export const FILTROS: readonly Filtro[] = ['todos', ...SECCIONES];
 
+/** `saltos`: los horizontales y los verticales, al venir de «Saltos» en Inicio. No tiene botón propio: salen pulsados los de los dos. */
+export type FiltroLista = Filtro | 'saltos';
+
+export const enFiltro = (filtro: FiltroLista, seccion: SeccionId): boolean =>
+  filtro === 'todos' || filtro === seccion || (filtro === 'saltos' && (seccion === 'horiz' || seccion === 'vert'));
+
 /** Las secciones cuyos ejercicios ya se pueden añadir a un entreno. Crece con cada pantalla de sección. */
-export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera', 'horiz']);
+export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera', 'horiz', 'vert']);
 
 export const seAnade = (e: Ejercicio): boolean => SECCIONES_HECHAS.has(seccionDeTipo(e.tipo));
 
@@ -38,7 +44,7 @@ export interface Grupo {
 }
 
 export interface Vista {
-  filtro: Filtro;
+  filtro: FiltroLista;
   busqueda: string;
   /** Los `id` de las bases con la familia desplegada, o `'todas'`. */
   abiertas: ReadonlySet<string> | 'todas';
@@ -72,7 +78,7 @@ export function coincide(e: Ejercicio, busqueda: string): boolean {
 export function gruposDeLista(ejercicios: readonly Ejercicio[], vista: Vista): Grupo[] {
   const buscando = normalizarNombre(vista.busqueda) !== '';
   const visibles = ejercicios.filter((e) => !e.archivado && coincide(e, vista.busqueda));
-  return SECCIONES.filter((s) => vista.filtro === 'todos' || vista.filtro === s)
+  return SECCIONES.filter((s) => enFiltro(vista.filtro, s))
     .map((seccion) => {
       const suyos = visibles.filter((e) => seccionDeTipo(e.tipo) === seccion);
       const enBloques = seccion === 'gym' && !buscando;

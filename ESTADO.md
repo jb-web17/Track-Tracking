@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio, de carrera y de saltos horizontales: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15) y Saltos horizontales (1.16). Faltan lanzamientos, saltos verticales y el Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio, de carrera y de saltos: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16) y Saltos verticales (1.17). Faltan lanzamientos y el Resumen.
 
 ---
 
@@ -355,7 +355,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.16 Saltos horizontales (sin publicar)
 
-**Cómo se llega:** «Iniciar entreno» → «Saltos» abre la lista con los horizontales (los verticales aún no se añaden). También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
+**Cómo se llega:** «Iniciar entreno» → «Saltos» abre la lista con los horizontales y los verticales. También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
 
 **Cada ejercicio:**
 - Al añadirlo se abre solo «+ Intentos»: cuántos, apoyos (nº de saltos en multisaltos; nada en pies juntos) y calzado. Si son varios, uno detrás de otro.
@@ -381,6 +381,32 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Pruebas:** `horizontales.test.ts` (dominio), `distancia.test.ts` y `saltos/logica.test.ts` (pantallas), y casos nuevos en `marcas.test.ts`, `marcasDeTest.test.ts`, `sesion.test.ts`, los del Excel y los de `marcas/`, `sesion/` y `ejercicios/`.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: añadir tres ejercicios, el menú, el objetivo, los tres colores, nulo y deshacer, test, terminar con PR y marca guardada, y corregir una marca desde Marcas. Falta en el móvil.
+
+### 1.17 Saltos verticales, con pértiga (sin publicar)
+
+**Cómo se llega:** «Iniciar entreno» → «Saltos», «+ Añadir ejercicio» o la tarjeta «Saltos verticales» de Sesión.
+
+**Empezar un ejercicio:** al añadirlo se abre solo «Empezar».
+- **La altura inicial depende del ejercicio y de los apoyos:** es donde empezaste la última vez con esa carrera. Si cambias los apoyos, cambia la propuesta. Si nunca lo has hecho así, usa la de la lista, y lo dice.
+- Lo que sube el listón (2, 3, 5 o 10 cm), el calzado y, en pértiga, la pértiga y el agarre en puños, de medio en medio.
+
+**Cada intento** se apunta de un toque, como en una competición: **O** salvado, **X** fallo, **–** paso. Tocar el mismo otra vez lo deja pendiente.
+- **El intento siguiente sale solo:** tras O o –, el listón sube; tras X, se repite. Si corriges un resultado, cambia con él.
+- **Tras 3 fallos seguidos** en una altura, avisa de que se acaba; «+ Intento» sigue.
+- **Tocar la altura** abre el teclado: `185` es 1,85 m.
+- **«✎ Editar»:** altura, apoyos, calzado, pértiga, agarre, comentario, test, insertar, no realizado y eliminar.
+
+**En la tarjeta:** tu PR con ese calzado, el objetivo, lo que sube el listón, el descanso, una línea con la semana anterior («Carga 2: mejor 1,85 m en 14 intentos») y tus alturas en notación («1,80 m XO · 1,85 m XXX»).
+
+**Las pértigas** se añaden y se quitan al elegirlas. Quitar una de la lista no cambia los entrenos que ya la llevan.
+
+**Excel:** columna nueva «Objetivo (m)» en la hoja de saltos verticales.
+
+**Por dentro:** lo que comparten saltos y lanzamientos está en `dominio/intentos.ts` y `pantallas/HojaObjetivoMarca.tsx`. `App.tsx` abre todas las secciones por el mismo camino.
+
+**Pruebas:** `verticales.test.ts` (dominio), `verticales/logica.test.ts` (pantallas), y casos nuevos en `sesion.test.ts`, `ejercicios/logica.test.ts` y los del Excel.
+
+**Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: altura y pértiga en el mismo entreno, la propuesta al cambiar los apoyos, una pértiga nueva, O, X, – y corregir, 3 fallos, el teclado, el objetivo, un test, terminar con PR y abrir un salto desde Marcas. Falta en el móvil.
 
 ---
 
@@ -408,8 +434,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 3. **Pantalla mínima de Marcas:** hecha (apartado 1.14). Carrera usará su forma de escribir un tiempo (`pantallas/tiempo.ts`).
 4. **Carrera:** hecha (apartado 1.15).
 5. **Saltos horizontales:** hecho (apartado 1.16). Las 4 respuestas del usuario (20 dic) están en el contrato, decisión 17.
-6. **Lanzamientos** (`Lanzamientos.dc.html`), el bloque siguiente: sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
-7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
+6. **Saltos verticales:** hecho (apartado 1.17). Las respuestas del usuario (20 dic) están en el contrato, decisión 18.
+7. **Lanzamientos** (`Lanzamientos.dc.html`), el bloque siguiente: sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 8. **Resumen semanal** (`Resumen.dc.html`).
    - El cálculo ya está hecho y probado; falta la pantalla.
    - Antes hay que decidir la 13 (las flechas de las filas).
@@ -509,6 +535,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Una distancia escrita y sin añadir** también entra al pulsar «Crear bloque».
     - **La distancia de una serie** se cambia al salir del campo o al cerrar el menú, no con cada cifra: al escribir 150 pasaría por 1 y por 15, y cada cambio quita el objetivo.
     - **Un tiempo a medias** se queda en la serie, con «sin confirmar», aunque vayas a otra pantalla. Al cerrar la app se pierde, como en Gimnasio.
+20. **Saltos verticales,** lo que añadí yo a lo aprobado:
+    - **El descanso** empieza con O y con X, no con –: pasar una altura no cansa. Corregir no lo reinicia.
+    - **Cambiar el listón** en el teclado se apunta según escribes; ✓ solo cierra. Así, pulsar O con el teclado abierto guarda la altura que ves.
+    - **Primer agarre:** si no hay ninguno apuntado, el primer + pone 14 puños.
+    - **Con dos ejercicios en marcha,** el intento siguiente solo sale en el último en el que has saltado. En el otro, «+ Intento».
+    - **«Fusionar» una copia** no junta las listas de pértigas: se queda la del móvil, como el resto de los ajustes. «Reemplazar todo» sí trae la de la copia.
 
 ---
 

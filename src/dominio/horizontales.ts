@@ -3,10 +3,10 @@
 // funciones que cambian el entreno devuelven uno nuevo o, si no hay nada que
 // cambiar, el mismo.
 import { MAX_APOYOS } from './ejercicios';
-import { DESCANSOS_S } from './gimnasio';
+import { intentosDe } from './intentos';
 import { anterioresA } from './pr';
 import { claveHoriz } from './series';
-import type { EjercicioHoriz, Fecha, Seccion, SerieHoriz, Sesion, TipoEjercicio } from './tipos';
+import type { EjercicioHoriz, SerieHoriz, Sesion, TipoEjercicio } from './tipos';
 
 /** Cuántos intentos se añaden de una vez. */
 export const LIMITE_INTENTOS = { min: 1, max: 12 } as const;
@@ -24,73 +24,30 @@ const entre = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 export const moverApoyos = (apoyos: number, pasos: number, tipo: TipoEjercicio): number => entre(apoyos + pasos, tipo === 'multisaltos' ? 2 : 1, MAX_APOYOS);
 export const moverIntentos = (n: number, pasos: number): number => entre(n + pasos, LIMITE_INTENTOS.min, LIMITE_INTENTOS.max);
 
-// ---------- Leer y cambiar la sección ----------
+const horiz = intentosDe('horiz');
 
-export function ejerciciosHoriz(sesion: Sesion): EjercicioHoriz[] {
-  return sesion.secciones.find((s) => s.tipo === 'horiz')?.ejercicios ?? [];
-}
-
-/** Cambia los ejercicios de la sección. Sin ninguno, desaparece (4.4). */
-function cambiarEjercicios(sesion: Sesion, cambio: (ejercicios: EjercicioHoriz[]) => EjercicioHoriz[]): Sesion {
-  return {
-    ...sesion,
-    secciones: sesion.secciones.flatMap((s): Seccion[] => {
-      if (s.tipo !== 'horiz') return [s];
-      const ejercicios = cambio(s.ejercicios);
-      return ejercicios.length > 0 ? [{ ...s, ejercicios }] : [];
-    }),
-  };
-}
-
-function cambiarEjercicio(sesion: Sesion, indice: number, cambio: (e: EjercicioHoriz) => EjercicioHoriz): Sesion {
-  if (!ejerciciosHoriz(sesion)[indice]) return sesion;
-  return cambiarEjercicios(sesion, (ejs) => ejs.map((e, i) => (i === indice ? cambio(e) : e)));
-}
-
-/** Dónde está un intento: su ejercicio, la posición de los dos y él mismo. `null` si ya no está. */
-export function buscarIntento(sesion: Sesion, serieId: string): { ejercicio: EjercicioHoriz; indice: number; serie: SerieHoriz; posicion: number } | null {
-  for (const [indice, ejercicio] of ejerciciosHoriz(sesion).entries()) {
-    const posicion = ejercicio.series.findIndex((s) => s.id === serieId);
-    if (posicion >= 0) return { ejercicio, indice, serie: ejercicio.series[posicion]!, posicion };
-  }
-  return null;
-}
-
-/** Cambia los intentos del ejercicio que tiene ese. `cambio` recibe todos y la posición de él. */
-function cambiarSeries(sesion: Sesion, serieId: string, cambio: (series: SerieHoriz[], i: number) => SerieHoriz[]): Sesion {
-  const donde = buscarIntento(sesion, serieId);
-  return donde ? cambiarEjercicio(sesion, donde.indice, (e) => ({ ...e, series: cambio(e.series, donde.posicion) })) : sesion;
-}
-
-const cambiarSerie = (sesion: Sesion, serieId: string, cambio: (s: SerieHoriz) => SerieHoriz): Sesion =>
-  cambiarSeries(sesion, serieId, (series, i) => series.map((s, j) => (j === i ? cambio(s) : s)));
-
-// ---------- Ejercicios ----------
-
-export function quitarSalto(sesion: Sesion, indice: number): Sesion {
-  return ejerciciosHoriz(sesion)[indice] ? cambiarEjercicios(sesion, (ejs) => ejs.filter((_, i) => i !== indice)) : sesion;
-}
-
-/** El descanso siguiente de la lista; después del más largo, el primero. Solo cambia este entreno, no el catálogo. */
-export function cambiarDescansoSalto(sesion: Sesion, indice: number): Sesion {
-  return cambiarEjercicio(sesion, indice, (e) => ({ ...e, descanso_s: DESCANSOS_S.find((d) => d > e.descanso_s) ?? DESCANSOS_S[0] }));
-}
+export const ejerciciosHoriz = horiz.ejercicios;
+export const buscarIntento = horiz.buscar;
+export const quitarSalto = horiz.quitarEjercicio;
+export const cambiarDescansoSalto = horiz.cambiarDescanso;
+export const siguienteSinIntentos = horiz.siguienteVacio;
+export const comentarIntento = horiz.comentar;
+export const eliminarIntento = horiz.eliminar;
+export const aplicarADetras = horiz.aplicarADetras;
+export const pendientesDetrasDeIntento = horiz.pendientesDetras;
+export const siguienteIntento = horiz.siguiente;
+export const ultimoObjetivoSalto = horiz.ultimoObjetivo;
 
 /** Pone el objetivo del ejercicio, o lo quita con `null`. */
-export const ponerObjetivoSalto = (sesion: Sesion, indice: number, objetivo_cm: number | null): Sesion => cambiarEjercicio(sesion, indice, (e) => ({ ...e, objetivo_cm }));
-
-/** El primer ejercicio sin intentos a partir de una posición, o `null`: a los recién añadidos hay que ponérselos. */
-export function siguienteSinIntentos(sesion: Sesion, desde = 0): number | null {
-  const i = ejerciciosHoriz(sesion).findIndex((e, j) => j >= desde && e.series.length === 0);
-  return i < 0 ? null : i;
-}
+export const ponerObjetivoSalto = (sesion: Sesion, indice: number, objetivo_cm: number | null): Sesion =>
+  horiz.cambiarEjercicio(sesion, indice, (e) => ({ ...e, objetivo_cm }));
 
 // ---------- Añadir intentos ----------
 
 /** Inserta un intento pendiente por cada `id`, a partir de la posición `en`. */
 export function insertarIntentos(sesion: Sesion, indice: number, en: number, { apoyos, clavos }: ComoSeSalta, ids: readonly string[]): Sesion {
   const nuevos = ids.map((id): SerieHoriz => ({ id, estado: 'pendiente', es_test: false, nota: null, pr: false, apoyos, distancia_cm: null, clavos }));
-  return cambiarEjercicio(sesion, indice, (e) => ({ ...e, series: [...e.series.slice(0, en), ...nuevos, ...e.series.slice(en)] }));
+  return horiz.insertar(sesion, indice, en, nuevos);
 }
 
 /**
@@ -107,60 +64,25 @@ export function partidaDeIntentos(sesiones: readonly Sesion[], sesion: Sesion, i
   return { intentos: INTENTOS_DE_PARTIDA, apoyos: apoyos_defecto, clavos: anterior?.clavos ?? false };
 }
 
-export interface ObjetivoDeSalto {
-  objetivo_cm: number;
-  fecha: Fecha;
-}
-
-/** «Último»: el objetivo que se le puso a ese ejercicio la última vez, en un entreno anterior. */
-export function ultimoObjetivoSalto(sesiones: readonly Sesion[], sesion: Sesion, ejercicioId: string): ObjetivoDeSalto | null {
-  for (const s of anterioresA(sesiones, sesion)) {
-    const objetivos = ejerciciosHoriz(s).flatMap((e) => (e.ejercicio_id === ejercicioId && e.objetivo_cm !== null ? [e.objetivo_cm] : []));
-    if (objetivos.length > 0) return { objetivo_cm: objetivos.at(-1)!, fecha: s.fecha };
-  }
-  return null;
-}
-
 // ---------- Los intentos ----------
 
 /** Apunta o corrige la distancia: el intento pasa a `hecha`, también si era nulo. Una de 0 no hace nada. */
 export function apuntarDistancia(sesion: Sesion, serieId: string, distancia_cm: number): Sesion {
   if (distancia_cm <= 0) return sesion;
-  return cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', distancia_cm }));
+  return horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', distancia_cm }));
 }
 
 /** Los demás estados: el intento se queda sin distancia y deja de ser test. Los apoyos, el calzado y el comentario se quedan. */
 export const dejarIntento = (sesion: Sesion, serieId: string, estado: Exclude<SerieHoriz['estado'], 'hecha'>): Sesion =>
-  cambiarSerie(sesion, serieId, (s) => ({ ...s, estado, distancia_cm: null, es_test: false }));
+  horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, estado, distancia_cm: null, es_test: false }));
 
-export const cambiarComoSeSalta = (sesion: Sesion, serieId: string, cambio: Partial<ComoSeSalta>): Sesion => cambiarSerie(sesion, serieId, (s) => ({ ...s, ...cambio }));
-
-/** El comentario de un intento; vacío, no hay. */
-export const comentarIntento = (sesion: Sesion, serieId: string, texto: string): Sesion => cambiarSerie(sesion, serieId, (s) => ({ ...s, nota: texto === '' ? null : texto }));
-
-/** Los pendientes que vienen detrás en su mismo ejercicio. */
-export function pendientesDetrasDeIntento(sesion: Sesion, serieId: string): SerieHoriz[] {
-  const donde = buscarIntento(sesion, serieId);
-  return donde ? donde.ejercicio.series.slice(donde.posicion + 1).filter((s) => s.estado === 'pendiente') : [];
-}
-
-/** «También en los pendientes de detrás»: sus apoyos o su calzado. Los hechos no se tocan: cambiaría la clave de sus marcas. */
-export function aplicarADetras(sesion: Sesion, serieId: string, que: keyof ComoSeSalta): Sesion {
-  return cambiarSeries(sesion, serieId, (series, i) => series.map((s, j) => (j > i && s.estado === 'pendiente' ? { ...s, [que]: series[i]![que] } : s)));
-}
-
-export const eliminarIntento = (sesion: Sesion, serieId: string): Sesion => cambiarSeries(sesion, serieId, (series, i) => series.filter((_, j) => j !== i));
+export const cambiarComoSeSalta = (sesion: Sesion, serieId: string, cambio: Partial<ComoSeSalta>): Sesion => horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, ...cambio }));
 
 /** Un test es un intento válido: un nulo no tiene marca que guardar (4.4). */
 export const puedeSerTestSalto = (s: SerieHoriz): boolean => s.estado === 'hecha' && (s.distancia_cm ?? 0) > 0;
 
 export const alternarTestSalto = (sesion: Sesion, serieId: string): Sesion =>
-  cambiarSerie(sesion, serieId, (s) => (s.es_test || puedeSerTestSalto(s) ? { ...s, es_test: !s.es_test } : s));
-
-export const siguienteIntento = (sesion: Sesion): string | null =>
-  ejerciciosHoriz(sesion)
-    .flatMap((e) => e.series)
-    .find((s) => s.estado === 'pendiente')?.id ?? null;
+  horiz.cambiarSerie(sesion, serieId, (s) => (s.es_test || puedeSerTestSalto(s) ? { ...s, es_test: !s.es_test } : s));
 
 // ---------- Cálculos (5.3 y 8) ----------
 

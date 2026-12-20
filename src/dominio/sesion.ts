@@ -5,7 +5,7 @@ import { normalizarNombre, rmDe, seccionDeTipo } from './catalogo';
 import { fechaLocal, horaLocal, instanteLocal } from './fechas';
 import { calcularPR, ordenarSesiones } from './pr';
 import { mapearSeries, seriesDeSesion } from './series';
-import type { Ejercicio, EjercicioCarrera, EjercicioGym, EjercicioHoriz, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
+import type { Ejercicio, Fecha, Instante, Referencia, Seccion, Sesion } from './tipos';
 
 /** Un entreno nuevo, vacío: las secciones se crean al añadir ejercicios (4.4). */
 export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion {
@@ -82,45 +82,39 @@ export function cambiarDuracion(sesion: Sesion, duracion_s: number | null): Sesi
   return { ...sesion, duracion_s, fin_ms: sesion.inicio_ms + (duracion_s ?? 0) * 1000 };
 }
 
-/** Un ejercicio de gimnasio recién añadido (4.5): sin series, con el descanso que tiene hoy en el catálogo y de qué RM salen hoy sus %. */
-function ejercicioGym(e: Ejercicio, catalogo: readonly Ejercicio[]): EjercicioGym {
-  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, rm_de_id: rmDe(e, catalogo), series: [] };
-}
-
-/** «Series y rodajes» recién añadido: sin bloques y en pista (5.2). */
-function ejercicioCarrera(e: Ejercicio): EjercicioCarrera {
-  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, superficie: 'pista', bloques: [] };
-}
-
-/** Un ejercicio de saltos horizontales recién añadido (5.3): sin intentos ni objetivo. */
-function ejercicioHoriz(e: Ejercicio): EjercicioHoriz {
-  return { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s, objetivo_cm: null, series: [] };
+/**
+ * Una sección con solo un ejercicio recién añadido (4.5): sin series, con el
+ * descanso que tiene hoy en el catálogo y, en gimnasio, de qué RM salen hoy sus %.
+ */
+function seccionCon(e: Ejercicio, catalogo: readonly Ejercicio[]): Seccion {
+  const comun = { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s };
+  switch (seccionDeTipo(e.tipo)) {
+    case 'gym':
+      return { tipo: 'gym', ejercicios: [{ ...comun, rm_de_id: rmDe(e, catalogo), series: [] }] };
+    case 'carrera':
+      return { tipo: 'carrera', ejercicios: [{ ...comun, superficie: 'pista', bloques: [] }] };
+    case 'horiz':
+      return { tipo: 'horiz', ejercicios: [{ ...comun, objetivo_cm: null, series: [] }] };
+    case 'vert':
+      return { tipo: 'vert', ejercicios: [{ ...comun, objetivo_cm: null, paso_cm: e.paso_cm ?? 5, series: [] }] };
+    case 'lanz':
+      return { tipo: 'lanz', ejercicios: [{ ...comun, objetivo_cm: null, objetivo_peso_g: null, series: [] }] };
+  }
 }
 
 /**
  * Añade ejercicios del catálogo al entreno, en ese orden y al final de su
  * sección; si la sección no existe, se crea al final (4.4). El mismo ejercicio
  * puede salir dos veces (4.5), menos el de carrera: solo hay uno, y dentro van
- * todos sus bloques. De momento, solo los de gimnasio, carrera y saltos
- * horizontales: los demás se añadirán cuando exista la pantalla de su sección. `catalogo`: todos los
- * ejercicios, para saber de qué RM salen los %.
+ * todos sus bloques. `catalogo`: todos los ejercicios, para saber de qué RM
+ * salen los %.
  */
 export function anadirEjercicios(sesion: Sesion, ejercicios: readonly Ejercicio[], catalogo: readonly Ejercicio[]): Sesion {
   return ejercicios.reduce((s, e): Sesion => {
-    if (e.tipo === 'gym') {
-      const nuevo = ejercicioGym(e, catalogo);
-      if (!s.secciones.some((x) => x.tipo === 'gym')) return { ...s, secciones: [...s.secciones, { tipo: 'gym', ejercicios: [nuevo] }] };
-      return { ...s, secciones: s.secciones.map((x) => (x.tipo === 'gym' ? { ...x, ejercicios: [...x.ejercicios, nuevo] } : x)) };
-    }
-    if (seccionDeTipo(e.tipo) === 'horiz') {
-      const nuevo = ejercicioHoriz(e);
-      if (!s.secciones.some((x) => x.tipo === 'horiz')) return { ...s, secciones: [...s.secciones, { tipo: 'horiz', ejercicios: [nuevo] }] };
-      return { ...s, secciones: s.secciones.map((x) => (x.tipo === 'horiz' ? { ...x, ejercicios: [...x.ejercicios, nuevo] } : x)) };
-    }
-    if (e.tipo === 'carrera' && !s.secciones.some((x) => x.tipo === 'carrera')) {
-      return { ...s, secciones: [...s.secciones, { tipo: 'carrera', ejercicios: [ejercicioCarrera(e)] }] };
-    }
-    return s;
+    const nueva = seccionCon(e, catalogo);
+    if (!s.secciones.some((x) => x.tipo === nueva.tipo)) return { ...s, secciones: [...s.secciones, nueva] };
+    if (nueva.tipo === 'carrera') return s;
+    return { ...s, secciones: s.secciones.map((x) => (x.tipo === nueva.tipo ? ({ ...x, ejercicios: [...x.ejercicios, ...nueva.ejercicios] } as Seccion) : x)) };
   }, sesion);
 }
 

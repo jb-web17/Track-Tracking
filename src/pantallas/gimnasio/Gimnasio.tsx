@@ -4,7 +4,6 @@
 //
 // El teclado y cada hoja ocupan la misma y única entrada del historial: «atrás»
 // cierra lo que se vea, y pasar de una cosa a otra no añade entradas (atras.ts).
-import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { lunesDe } from '../../dominio/fechas';
@@ -34,9 +33,9 @@ import {
 import { pesoPlaneado } from '../../dominio/referencias';
 import { semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior } from '../../dominio/resumen';
 import { progresoSeccion } from '../../dominio/sesion';
-import type { Datos, EjercicioGym, SerieGym, Sesion } from '../../dominio/tipos';
+import type { EjercicioGym, SerieGym } from '../../dominio/tipos';
 import { useHojas } from '../comunes';
-import { CabeceraSeccion, useSerieALaVista } from '../seccion';
+import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsConLista } from '../seccion';
 import { HojaPlan, HojaQuitar, HojaSerie } from './Hojas';
 import { alConfirmar, NADA_ESCRITO, textoAnterior, textoHecha, textoPie, textoPlan, textoRM, textoTest, visible, type Escrito } from './logica';
 import { escribir, pulsar, valorDe, type Campo, type Tecla } from './teclado';
@@ -47,32 +46,12 @@ const t = es.gimnasio;
 /** Lo escrito sin confirmar de cada serie, por su `id`. */
 export type Escritos = Readonly<Record<string, Escrito>>;
 
-interface Props {
-  sesion: Sesion;
-  /** Es la copia de trabajo de un entreno guardado (4.4.1). */
-  editando: boolean;
-  datos: Datos;
-  ahora: number;
+interface Props extends PropsConLista {
   /** Vive en App, para que ir a la lista de ejercicios y volver no lo borre. */
   escritos: Escritos;
   alEscribir: (serieId: string, escrito: Escrito) => void;
-  /** La posición del primer ejercicio recién añadido: al entrar se abre su «+ Series». `null`: no hay ninguno nuevo. */
-  nuevosDesde: number | null;
-  /** Ya se ha abierto: si la hoja se cierra, no insiste. */
-  alVerNuevos: () => void;
-  alCambiar: (cambio: (s: Sesion) => Sesion) => void;
-  /** Se ha confirmado una serie: empieza el descanso de su ejercicio. */
-  alDescansar: (segundos: number) => void;
-  alAnadirEjercicio: () => void;
   /** «Escribir RM», donde pone «sin RM»: abre una marca nueva de ese ejercicio. */
   alEscribirRM: (ejercicioId: string) => void;
-  /** La serie que se viene a corregir desde Marcas: sale señalada y a la vista. */
-  serieSenalada: string | null;
-  alTerminar: () => void;
-  /** La barra de descanso, si está en marcha. */
-  descanso: ComponentChildren;
-  /** «Mantener la pantalla encendida», si se puede. */
-  opciones: ComponentChildren;
 }
 
 type HojaGym =
@@ -224,11 +203,7 @@ export function Gimnasio(p: Props) {
       />
 
       <div class="desplazable gimnasio-lista" ref={lista}>
-        {sesion.es_dia_test && (
-          <div class="banner-test">
-            <strong>{es.sesion.bannerTestNegrita}</strong> {t.bannerTest}
-          </div>
-        )}
+        {sesion.es_dia_test && <BannerTest texto={t.bannerTest} />}
 
         {ejercicios.map((e, i) => {
           const { modalidad, transicion, rm } = ficha(e);
@@ -295,12 +270,7 @@ export function Gimnasio(p: Props) {
           );
         })}
 
-        {ejercicios.length === 0 && (
-          <div class="vacia">
-            <span class="vacia-titulo">{t.vacio}</span>
-            <span class="vacia-texto">{t.vacioSub}</span>
-          </div>
-        )}
+        {ejercicios.length === 0 && <Vacia />}
 
         {sesion.es_dia_test && (
           <div class="tests-hoy">
@@ -324,14 +294,7 @@ export function Gimnasio(p: Props) {
       {enTeclado ? (
         teclado()
       ) : (
-        <div class="pie">
-          <button class="boton boton-borde" onClick={p.alAnadirEjercicio}>
-            {es.sesion.anadirEjercicio}
-          </button>
-          <button class="boton boton-acento" onClick={p.alTerminar}>
-            {p.editando ? es.edicion.terminarEdicion : es.sesion.terminar}
-          </button>
-        </div>
+        <PieSeccion anadir={es.sesion.anadirEjercicio} alAnadir={p.alAnadirEjercicio} editando={p.editando} alTerminar={p.alTerminar} />
       )}
 
       {enMenu && (

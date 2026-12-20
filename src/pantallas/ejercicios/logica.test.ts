@@ -61,6 +61,12 @@ describe('lista de ejercicios: grupos y orden', () => {
   });
 });
 
+describe('lista de ejercicios: «Saltos», desde Inicio', () => {
+  it('salen los horizontales y los verticales, y nada más', () => {
+    expect(gruposDeLista(catalogo(), { ...VISTA, filtro: 'saltos' }).map((g) => g.seccion)).toEqual(['horiz', 'vert']);
+  });
+});
+
 describe('lista de ejercicios: rótulos de gimnasio', () => {
   const rotulos = (lista: readonly Ejercicio[], vista: Partial<Vista> = {}) =>
     gruposDeLista(lista, { ...VISTA, ...vista }).flatMap((g) => g.filas.flatMap((f) => (f.rotulo ? [[f.rotulo, f.ejercicio.nombre]] : [])));
@@ -190,9 +196,9 @@ describe('línea de datos de cada ejercicio', () => {
     expect(linea(lista, 'pre:jabalina')).toBe('Pesos: 600 g · 700 g · 800 g');
   });
 
-  it('de momento se añaden los de gimnasio, el de carrera y los cuatro de saltos horizontales', () => {
-    expect(catalogo().filter(seAnade)).toHaveLength(112);
-    expect(['pre:multisaltos', 'pre:salto-altura', 'pre:disco'].map((id) => seAnade(de(catalogo(), id)))).toEqual([true, false, false]);
+  it('de momento se añaden todos menos los de lanzamientos', () => {
+    expect(catalogo().filter(seAnade)).toHaveLength(116);
+    expect(['pre:multisaltos', 'pre:salto-altura', 'pre:disco'].map((id) => seAnade(de(catalogo(), id)))).toEqual([true, true, false]);
   });
 
   it('los de gimnasio se pueden repetir en el entreno; el de carrera, no', () => {

@@ -1,6 +1,6 @@
-// Lo que comparten las pantallas de sección (Gimnasio, Carrera…): la cabecera
-// con sus cifras, que la serie que toca quede a la vista, y el final del menú de
-// una serie.
+// Lo que comparten las pantallas de sección (Gimnasio, Carrera…): lo que reciben,
+// la cabecera con sus cifras, el pie, que la serie que toca quede a la vista, y
+// el final del menú de una serie.
 import type { ComponentChildren, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { es } from '../textos/es';
@@ -11,6 +11,75 @@ import type { Datos, SeccionId, Sesion } from '../dominio/tipos';
 import { Cifra, useAtras } from './comunes';
 import { colorTipoSemana } from './inicio/calendario';
 import { cuando, minutosDe } from './sesion/logica';
+
+/** Lo que recibe la pantalla de cualquier sección. */
+export interface PropsSeccion {
+  sesion: Sesion;
+  /** Es la copia de trabajo de un entreno guardado (4.4.1). */
+  editando: boolean;
+  datos: Datos;
+  ahora: number;
+  alCambiar: (cambio: (s: Sesion) => Sesion) => void;
+  /** Se acaba de hacer una serie o un intento: empieza su descanso (0: no hay). */
+  alDescansar: (segundos: number) => void;
+  /** La serie que se viene a corregir desde Marcas: sale señalada y a la vista. */
+  serieSenalada: string | null;
+  alTerminar: () => void;
+  /** La barra de descanso, si está en marcha. */
+  descanso: ComponentChildren;
+  /** «Mantener la pantalla encendida», si se puede. */
+  opciones: ComponentChildren;
+}
+
+/** Lo que reciben las que añaden ejercicios desde la lista: todas menos Carrera. */
+export interface PropsConLista extends PropsSeccion {
+  /** La posición del primer ejercicio recién añadido: al entrar se abre la hoja con la que se empieza. `null`: no hay ninguno nuevo. */
+  nuevosDesde: number | null;
+  /** Ya se ha abierto: si la hoja se cierra, no insiste. */
+  alVerNuevos: () => void;
+  alAnadirEjercicio: () => void;
+}
+
+/** En un día de test, cómo se marca un test en esa sección. */
+export function BannerTest({ texto }: { texto: string }) {
+  return (
+    <div class="banner-test">
+      <strong>{es.sesion.bannerTestNegrita}</strong> {texto}
+    </div>
+  );
+}
+
+/** La sección, vacía. */
+export function Vacia({ titulo = es.gimnasio.vacio, texto = es.gimnasio.vacioSub }: { titulo?: string; texto?: string }) {
+  return (
+    <div class="vacia">
+      <span class="vacia-titulo">{titulo}</span>
+      <span class="vacia-texto">{texto}</span>
+    </div>
+  );
+}
+
+interface PropsPie {
+  /** «+ Añadir salto». */
+  anadir: string;
+  alAnadir: () => void;
+  editando: boolean;
+  alTerminar: () => void;
+}
+
+/** Los dos botones de abajo: añadir y terminar. */
+export function PieSeccion({ anadir, alAnadir, editando, alTerminar }: PropsPie) {
+  return (
+    <div class="pie">
+      <button class="boton boton-borde" onClick={alAnadir}>
+        {anadir}
+      </button>
+      <button class="boton boton-acento" onClick={alTerminar}>
+        {editando ? es.edicion.terminarEdicion : es.sesion.terminar}
+      </button>
+    </div>
+  );
+}
 
 interface PropsCabecera {
   tipo: SeccionId;
@@ -117,7 +186,8 @@ interface PropsFinal {
   estado: string;
   alInsertar: () => void;
   alDejar: (estado: 'pendiente' | 'no_realizada') => void;
-  alEliminar: () => void;
+  /** `null`: la serie aún no está guardada y no hay nada que eliminar. */
+  alEliminar: (() => void) | null;
   alCerrar: () => void;
 }
 
@@ -135,9 +205,11 @@ export function FinalMenuSerie({ textos: t = es.gimnasio.hojaSerie, estado, alIn
         <button class="boton-texto" disabled={estado === 'pendiente'} onClick={() => alDejar('pendiente')}>
           {t.pendiente}
         </button>
-        <button class="boton-texto peligro" onClick={alEliminar}>
-          {t.eliminar}
-        </button>
+        {alEliminar && (
+          <button class="boton-texto peligro" onClick={alEliminar}>
+            {t.eliminar}
+          </button>
+        )}
       </div>
       <button class="boton boton-acento" onClick={alCerrar}>
         {t.listo}

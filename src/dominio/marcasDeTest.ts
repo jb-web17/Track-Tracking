@@ -1,9 +1,9 @@
-// Los tests de gimnasio, carrera y saltos horizontales que crean su marca al terminar el entreno
+// Los tests que crean su marca al terminar el entreno
 // o al guardar una edición (4.6), sin interfaz.
 import { puedeSerTest } from './gimnasio';
 import { valorDesdeTest } from './referencias';
 import { marcaDeSerie, seriesDeSesion } from './series';
-import type { Instante, Referencia, SerieGym, Sesion } from './tipos';
+import type { Instante, Referencia, SeccionId, SerieGym, Sesion } from './tipos';
 
 export interface TestGym {
   seccion: 'gym';
@@ -16,10 +16,10 @@ export interface TestGym {
 
 /** Donde la marca es lo hecho, sin nada que estimar. */
 export interface TestMedido {
-  seccion: 'carrera' | 'horiz';
+  seccion: Exclude<SeccionId, 'gym'>;
   serie_id: string;
   clave: string;
-  /** Centésimas en carrera y cm en saltos. */
+  /** Centésimas en carrera y cm en saltos y lanzamientos. */
   valor: number;
 }
 
@@ -38,18 +38,17 @@ export function testsSinMarca(sesion: Sesion, referencias: readonly Referencia[]
   return seriesDeSesion(sesion).flatMap((ctx): TestSinMarca[] => {
     const { seccion, serie, ejercicio } = ctx;
     if (!serie.es_test || conMarca.has(serie.id)) return [];
-    if (seccion === 'carrera' || seccion === 'horiz') {
+    if (seccion !== 'gym') {
       const m = marcaDeSerie(ctx);
       return m && !m.conVallas ? [{ seccion, serie_id: serie.id, clave: m.clave, valor: m.valor }] : []; // con vallas, nunca (7, regla 6)
     }
-    if (seccion !== 'gym') return [];
     const { reps, kg } = serie as SerieGym;
     if (!puedeSerTest(serie as SerieGym) || reps === null || kg === null) return [];
     return [{ seccion, serie_id: serie.id, ejercicio_id: ejercicio.ejercicio_id, nombre: ejercicio.nombre, reps, kg }];
   });
 }
 
-/** Con 1 repetición no hay nada que estimar: la marca son los kg (4.6). En carrera y en saltos, nunca: la marca es lo hecho. */
+/** Con 1 repetición no hay nada que estimar: la marca son los kg (4.6). En lo demás, nunca: la marca es lo hecho. */
 export const seEstima = (test: Pick<TestGym, 'reps'> | TestMedido): boolean => 'reps' in test && test.reps > 1;
 
 /** Lo que sale marcado de partida: la estimada, si la hay. */

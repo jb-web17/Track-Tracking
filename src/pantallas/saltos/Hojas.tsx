@@ -1,17 +1,14 @@
-// Las hojas de Saltos horizontales (boceto/Saltos.dc.html): «Añadir intentos»,
-// el objetivo del ejercicio y el menú de un intento.
+// Las hojas de Saltos horizontales (boceto/Saltos.dc.html): «Añadir intentos» y
+// el menú de un intento.
 import { useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { formatearEntero, formatearMarca } from '../../dominio/formato';
-import { moverApoyos, moverIntentos, puedeSerTestSalto, type ComoSeSalta, type ObjetivoDeSalto } from '../../dominio/horizontales';
+import { moverApoyos, moverIntentos, puedeSerTestSalto, type ComoSeSalta } from '../../dominio/horizontales';
 import type { SerieHoriz, TipoEjercicio } from '../../dominio/tipos';
 import { CampoCalzado } from '../carrera/campos';
 import { Contador, Hoja } from '../comunes';
-import { centimetrosDe, pulsarDistancia, textoDistancia } from '../distancia';
 import { FinalMenuSerie } from '../seccion';
-import { TecladoCifras } from '../TecladoCifras';
-import type { Casilla } from '../tiempo';
-import { textoComo, textoUltimoObjetivo } from './logica';
+import { textoComo } from './logica';
 
 const t = es.saltos;
 
@@ -51,53 +48,6 @@ export function HojaIntentos({ titulo, tipo, partida, alAnadir, alCerrar }: Prop
       <button class="boton boton-acento" onClick={() => alAnadir(intentos, como)}>
         {t.anadirIntentos(intentos)}
       </button>
-    </Hoja>
-  );
-}
-
-// ---------- Objetivo del ejercicio ----------
-
-interface PropsObjetivo {
-  nombre: string;
-  objetivo_cm: number | null;
-  ultimo: ObjetivoDeSalto | null;
-  /** La mejor marca anterior con los apoyos y el calzado de los próximos intentos. */
-  marca_cm: number | null;
-  hoy: string;
-  alGuardar: (objetivo_cm: number | null) => void;
-  alCerrar: () => void;
-}
-
-export function HojaObjetivoSalto({ nombre, objetivo_cm, ultimo, marca_cm, hoy, alGuardar, alCerrar }: PropsObjetivo) {
-  const [casilla, setCasilla] = useState<Casilla>({ cifras: objetivo_cm === null ? '' : String(objetivo_cm), estreno: true });
-  const traer = (cm: number) => setCasilla({ cifras: String(cm), estreno: true });
-  const texto = textoDistancia(casilla.cifras);
-  return (
-    <Hoja titulo={t.hojaObjetivo.titulo(nombre)} sub={t.hojaObjetivo.sub} alCerrar={alCerrar}>
-      <div class="salto-objetivo">
-        <span class={`casilla foco${texto ? ' escrita' : ''}`} role="status" aria-label={t.hojaObjetivo.titulo(nombre)}>
-          {texto || t.nada}
-        </span>
-        {objetivo_cm !== null && (
-          <button class="boton-texto peligro" onClick={() => alGuardar(null)}>
-            {t.hojaObjetivo.quitar}
-          </button>
-        )}
-      </div>
-      {(ultimo || marca_cm !== null) && (
-        <div class="atajos">
-          {ultimo && <button onClick={() => traer(ultimo.objetivo_cm)}>{textoUltimoObjetivo(ultimo, hoy)}</button>}
-          {marca_cm !== null && <button onClick={() => traer(marca_cm)}>{t.hojaObjetivo.tuMarca(formatearMarca(marca_cm))}</button>}
-        </div>
-      )}
-      <TecladoCifras
-        contexto={t.hojaObjetivo.contexto}
-        nota={t.teclado.ayuda}
-        puedeAceptar={centimetrosDe(casilla.cifras) !== null}
-        alPulsar={(tecla) => setCasilla((c) => pulsarDistancia(c, tecla))}
-        alAceptar={() => alGuardar(centimetrosDe(casilla.cifras))}
-        alCerrar={alCerrar}
-      />
     </Hoja>
   );
 }

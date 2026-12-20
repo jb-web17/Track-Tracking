@@ -9,24 +9,25 @@ import { es } from '../../textos/es';
 import type { ResultadoEscritura } from '../../almacen/entreno';
 import { seccionDeTipo } from '../../dominio/catalogo';
 import { cambiarNombre, crearEjercicio, FORMULARIO_VACIO, type FormularioEjercicio } from '../../dominio/ejercicios';
-import type { Ejercicio, Sesion } from '../../dominio/tipos';
+import type { Ejercicio, SeccionId, Sesion } from '../../dominio/tipos';
 import type { Capa } from '../atras';
 import { Hoja, useAtras, useHojas } from '../comunes';
 import { Lista, type EstadoLista, type Posicion } from './Lista';
-import { seAnade, seMarca, type Filtro } from './logica';
+import { enFiltro, seAnade, seMarca, type FiltroLista } from './logica';
 import { NuevoEjercicio } from './NuevoEjercicio';
 
 interface Props {
   ejercicios: readonly Ejercicio[];
   /** El entreno en curso o la copia de trabajo del que se edita. */
   sesion: Sesion;
-  filtroInicial: Filtro;
+  filtroInicial: FiltroLista;
   alAnadir: (ejercicios: Ejercicio[]) => void;
   /** Guarda el ejercicio nuevo en el catálogo. */
   alCrear: (ejercicio: Ejercicio) => Promise<ResultadoEscritura>;
-  /** «Volver a la sesión», «Volver a Gimnasio» o «Volver a Saltos», según desde dónde se abrió: quita de una vez la hoja y la lista. */
+  /** «Volver a la sesión» o «Volver a Gimnasio», según desde dónde se abrió: quita de una vez la hoja y la lista. */
   alVolverAlEntreno: () => void;
-  desde: 'gimnasio' | 'saltos' | null;
+  /** La sección desde la que se abrió; `null`, desde la sesión. */
+  desde: SeccionId | null;
 }
 
 export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrear, alVolverAlEntreno, desde }: Props) {
@@ -62,7 +63,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
   /** Deja la lista con ese ejercicio a la vista y, si se puede añadir, marcado; y vuelve a ella. */
   const volverCon = (e: Ejercicio, aviso: string) => {
     setLista((l) => ({
-      filtro: l.filtro === 'todos' || l.filtro === seccionDeTipo(e.tipo) ? l.filtro : 'todos',
+      filtro: enFiltro(l.filtro, seccionDeTipo(e.tipo)) ? l.filtro : 'todos',
       busqueda: '',
       abiertas: e.base_id === null ? l.abiertas : new Set([...l.abiertas, e.base_id]),
       marcados: seMarca(e, enSesion.has(e.id)) && !l.marcados.includes(e.id) ? [...l.marcados, e.id] : l.marcados,
@@ -136,7 +137,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
             ))}
           </div>
           <button class="boton boton-acento" onClick={alVolverAlEntreno}>
-            {es.ejercicios.anadido.volverA[desde ?? 'sesion']}
+            {es.ejercicios.anadido.volverA(desde && es.secciones[desde])}
           </button>
           <button class="boton boton-borde" onClick={anadidos.cerrar}>
             {es.ejercicios.anadido.seguir}

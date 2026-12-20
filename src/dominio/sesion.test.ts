@@ -92,9 +92,13 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
     expect(validarDatos({ ...datosIniciales(0), sesiones: [s] })).toEqual([]);
   });
 
-  it('de momento, ni saltos verticales ni lanzamientos: con ellos, el entreno se queda igual', () => {
-    const s = borradorDel1Dic();
-    expect(anadirEjercicios(s, [de('pre:salto-altura'), de('pre:disco')], catalogo)).toBe(s);
+  it('los saltos y los lanzamientos entran vacíos, cada uno en su sección', () => {
+    const s = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-20'), [de('pre:disco'), de('pre:salto-altura'), de('pre:salto-longitud')], catalogo);
+    expect(s.secciones).toEqual([
+      { tipo: 'lanz', ejercicios: [{ ejercicio_id: 'pre:disco', nombre: 'Disco', descanso_s: 120, objetivo_cm: null, objetivo_peso_g: null, series: [] }] },
+      { tipo: 'vert', ejercicios: [{ ejercicio_id: 'pre:salto-altura', nombre: 'Salto de altura', descanso_s: 180, objetivo_cm: null, paso_cm: 5, series: [] }] },
+      { tipo: 'horiz', ejercicios: [{ ejercicio_id: 'pre:salto-longitud', nombre: 'Salto de longitud', descanso_s: 180, objetivo_cm: null, series: [] }] },
+    ]);
   });
 });
 

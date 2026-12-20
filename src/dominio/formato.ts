@@ -3,6 +3,7 @@
 // con el idioma de la app, nunca escritos a mano.
 import { IDIOMA } from '../textos/es';
 import { diasEntre, sumarDias } from './fechas';
+import type { Ajustes } from './tipos';
 
 const formateadores = new Map<string, Intl.NumberFormat>();
 
@@ -52,6 +53,11 @@ export function formatearCifraKg(kg: number): string {
   return nf(decimales(0, 2)).format(kg);
 }
 
+/** El agarre de pértiga, en la unidad de los ajustes: «14,5 puños», «400 cm». */
+export function formatearAgarre(agarre: number, unidad: Ajustes['unidad_agarre']): string {
+  return `${nf(decimales(0, 2)).format(agarre)} ${unidad}`;
+}
+
 /** Kilos de más o de menos: «+2,5 kg», «-2,5 kg». */
 export function formatearDiferenciaKg(kg: number): string {
   return nf({ ...unidad('kilogram', 0, 2), signDisplay: 'exceptZero' }).format(kg);
@@ -80,6 +86,11 @@ export function formatearViento(dms: number): string {
 /** Número entero: 12500 → «12.500». */
 export function formatearEntero(n: number): string {
   return nf({ maximumFractionDigits: 0 }).format(n);
+}
+
+/** Centímetros, tal cual: lo que sube el listón, «5 cm». */
+export function formatearCentimetros(cm: number): string {
+  return nf(unidad('centimeter', 0)).format(cm);
 }
 
 /** Metros de carrera → «60 m». */

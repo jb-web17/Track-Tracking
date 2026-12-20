@@ -5,10 +5,10 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { Ejercicio } from '../../dominio/tipos';
 import { Buscador } from './Buscador';
-import { datosDeEjercicio, FILTROS, gruposDeLista, seMarca, SECCIONES_HECHAS, type Fila, type Filtro } from './logica';
+import { datosDeEjercicio, enFiltro, FILTROS, gruposDeLista, seMarca, SECCIONES_HECHAS, type Fila, type FiltroLista } from './logica';
 
 export interface EstadoLista {
-  filtro: Filtro;
+  filtro: FiltroLista;
   busqueda: string;
   /** Las bases con la familia desplegada. */
   abiertas: ReadonlySet<string>;
@@ -82,7 +82,7 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
         <Buscador valor={busqueda} alCambiar={(b) => filtrar({ busqueda: b })} />
         <div class="filtros" role="group" aria-label={t.filtrosAria}>
           {FILTROS.map((f) => (
-            <button key={f} aria-pressed={f === filtro} onClick={() => filtrar({ filtro: f })}>
+            <button key={f} aria-pressed={f === 'todos' || filtro === 'todos' ? f === filtro : enFiltro(filtro, f)} onClick={() => filtrar({ filtro: f })}>
               {f === 'todos' ? t.todos : es.secciones[f]}
             </button>
           ))}
@@ -116,7 +116,7 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
         ))}
         {grupos.length === 0 && (
           <div class="lista-vacia">
-            <span class="vacia-texto">{texto === '' ? t.seccionVacia : t.sinResultados(texto, filtro === 'todos' ? null : es.secciones[filtro])}</span>
+            <span class="vacia-texto">{texto === '' ? t.seccionVacia : t.sinResultados(texto, filtro === 'todos' ? null : filtro === 'saltos' ? t.saltosTodos : es.secciones[filtro])}</span>
             {texto !== '' && (
               <button class="boton-usar" onClick={() => alCrearCon(texto)}>
                 {t.crearCon(texto)}

@@ -3108,6 +3108,97 @@ button:disabled {
   align-items: flex-start;
 }
 
+/* ---------- Saltos verticales ---------- */
+
+.vert-altura {
+  flex-shrink: 0;
+  width: 84px;
+  text-align: center;
+}
+
+.vert-resultados {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.serie-columnas .vert-resultados {
+  justify-content: center;
+}
+
+/* O, X y –: los tres botones con los que se apunta un intento. */
+.serie-fila .vert-resultados button {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  padding: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #5f5e5a;
+  background: #fff;
+}
+
+.serie-fila .vert-resultados button[aria-pressed='true'] {
+  border-color: #5f5e5a;
+  color: #fff;
+  background: #5f5e5a;
+}
+
+.serie-fila .vert-resultados .salvado[aria-pressed='true'] {
+  border-color: var(--acento-oscuro);
+  background: var(--acento-oscuro);
+}
+
+.serie-fila .vert-resultados .fallo[aria-pressed='true'] {
+  border-color: var(--rojo);
+  background: var(--rojo);
+}
+
+/* Como se apunta en una competición: «1,75 m XO · 1,80 m XXO». */
+.vert-notacion {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.vert-fin {
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ambar-texto);
+  background: var(--ambar-fondo);
+}
+
+.campo-altura {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.campo-altura button {
+  flex: 1;
+  height: 40px;
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fff;
+}
+
+.campo-altura span {
+  flex-shrink: 0;
+  min-width: 88px;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .salto-resumen {
   display: flex;
   flex-direction: column;

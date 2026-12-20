@@ -5,7 +5,6 @@
 //
 // El teclado y cada hoja ocupan la misma y única entrada del historial, como en
 // Gimnasio: «atrás» cierra lo que se vea (atras.ts).
-import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { fechaLocal, lunesDe } from '../../dominio/fechas';
@@ -37,42 +36,23 @@ import { mejoresAnteriores } from '../../dominio/pr';
 import { semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior } from '../../dominio/resumen';
 import { claveHoriz } from '../../dominio/series';
 import { progresoSeccion } from '../../dominio/sesion';
-import type { Datos, EjercicioHoriz, SerieHoriz, Sesion, TipoEjercicio } from '../../dominio/tipos';
+import type { EjercicioHoriz, SerieHoriz, TipoEjercicio } from '../../dominio/tipos';
 import { useHojas } from '../comunes';
 import { centimetrosDe, pulsarDistancia, textoDistancia } from '../distancia';
 import { HojaQuitar } from '../gimnasio/Hojas';
-import { CabeceraSeccion, useSerieALaVista } from '../seccion';
+import { HojaObjetivoMarca } from '../HojaObjetivoMarca';
+import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsConLista } from '../seccion';
 import { TecladoCifras } from '../TecladoCifras';
 import type { Cifras } from '../tiempo';
-import { HojaIntento, HojaIntentos, HojaObjetivoSalto } from './Hojas';
+import { HojaIntento, HojaIntentos } from './Hojas';
 import { textoAnteriorSalto, textoComo, textoIntento, textoResumenSaltos } from './logica';
 
 const t = es.saltos;
 
-interface Props {
-  sesion: Sesion;
-  /** Es la copia de trabajo de un entreno guardado (4.4.1). */
-  editando: boolean;
-  datos: Datos;
-  ahora: number;
+interface Props extends PropsConLista {
   /** Lo escrito sin confirmar. Vive en App, para que ir a otra pantalla y volver no lo borre. */
   cifras: Cifras;
   alEscribir: (serieId: string, cifras: string) => void;
-  /** La posición del primer ejercicio recién añadido: al entrar se abre su «+ Intentos». `null`: no hay ninguno nuevo. */
-  nuevosDesde: number | null;
-  /** Ya se ha abierto: si la hoja se cierra, no insiste. */
-  alVerNuevos: () => void;
-  alCambiar: (cambio: (s: Sesion) => Sesion) => void;
-  /** Se ha apuntado un intento, válido o nulo: empieza el descanso de su ejercicio. */
-  alDescansar: (segundos: number) => void;
-  alAnadirEjercicio: () => void;
-  /** El intento que se viene a corregir desde Marcas: sale señalado y a la vista. */
-  serieSenalada: string | null;
-  alTerminar: () => void;
-  /** La barra de descanso, si está en marcha. */
-  descanso: ComponentChildren;
-  /** «Mantener la pantalla encendida», si se puede. */
-  opciones: ComponentChildren;
 }
 
 type HojaSaltos =
@@ -182,11 +162,7 @@ export function Saltos(p: Props) {
       />
 
       <div class="desplazable gimnasio-lista" ref={lista}>
-        {sesion.es_dia_test && (
-          <div class="banner-test">
-            <strong>{es.sesion.bannerTestNegrita}</strong> {t.bannerTest}
-          </div>
-        )}
+        {sesion.es_dia_test && <BannerTest texto={t.bannerTest} />}
 
         {ejercicios.map((e, i) => {
           const tipo = tipoDe(e);
@@ -258,12 +234,7 @@ export function Saltos(p: Props) {
           );
         })}
 
-        {ejercicios.length === 0 && (
-          <div class="vacia">
-            <span class="vacia-titulo">{es.gimnasio.vacio}</span>
-            <span class="vacia-texto">{es.gimnasio.vacioSub}</span>
-          </div>
-        )}
+        {ejercicios.length === 0 && <Vacia />}
 
         {p.opciones}
       </div>
@@ -283,14 +254,7 @@ export function Saltos(p: Props) {
           alCerrar={cerrar}
         />
       ) : (
-        <div class="pie">
-          <button class="boton boton-borde" onClick={p.alAnadirEjercicio}>
-            {t.anadirSalto}
-          </button>
-          <button class="boton boton-acento" onClick={p.alTerminar}>
-            {p.editando ? es.edicion.terminarEdicion : es.sesion.terminar}
-          </button>
-        </div>
+        <PieSeccion anadir={t.anadirSalto} alAnadir={p.alAnadirEjercicio} editando={p.editando} alTerminar={p.alTerminar} />
       )}
 
       {hoja?.tipo === 'anadir' && conIndice && (
@@ -311,8 +275,10 @@ export function Saltos(p: Props) {
       )}
 
       {hoja?.tipo === 'objetivo' && conIndice && (
-        <HojaObjetivoSalto
+        <HojaObjetivoMarca
           nombre={conIndice.nombre}
+          contexto={t.columnas.distancia}
+          ayuda={t.teclado.ayuda}
           objetivo_cm={conIndice.objetivo_cm}
           ultimo={ultimoObjetivoSalto(sesiones, sesion, conIndice.ejercicio_id)}
           marca_cm={marcaDe(conIndice, comoAhora(hoja.indice))}

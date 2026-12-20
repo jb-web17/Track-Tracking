@@ -289,6 +289,8 @@ export const es = {
     },
     /** En las secciones cuya pantalla aún no existe: sus ejercicios se ven, pero no se marcan. */
     aunNoSeAnaden: 'Aún no se pueden añadir: llegan con su pantalla, en un próximo bloque.',
+    /** El filtro con el que se llega desde «Saltos», en Inicio. */
+    saltosTodos: 'Saltos',
     partes: (partes: readonly string[]) => partes.join(' · '),
     porcentajeDe: (nombre: string) => `% de ${nombre}`,
     datosCarrera: 'Bloques por distancia, tiempos y recuperaciones',
@@ -321,9 +323,18 @@ export const es = {
       titulo: '✓ Añadido al entreno',
       seccion: (seccion: string) => `Sección: ${seccion}`,
       /** Según desde dónde se abrió la lista. */
-      volverA: { sesion: 'Volver a la sesión', gimnasio: 'Volver a Gimnasio', saltos: 'Volver a Saltos' },
+      volverA: (seccion: string | null) => `Volver a ${seccion ?? 'la sesión'}`,
       seguir: 'Seguir añadiendo',
     },
+  },
+
+  /** La hoja del objetivo, en saltos y lanzamientos. */
+  objetivoMarca: {
+    titulo: (nombre: string) => `Objetivo de ${nombre}`,
+    sub: 'Vale para todos sus intentos. Lo pones tú: la app no lo calcula.',
+    tuMarca: (marca: string) => `Tu mejor marca: ${marca}`,
+    quitar: 'Quitar objetivo',
+    nada: '–',
   },
 
   /** Pantalla Saltos horizontales: los intentos de cada ejercicio. */
@@ -364,13 +375,6 @@ export const es = {
       titulo: (nombre: string) => `Intentos de ${nombre}`,
       tras: (nombre: string, n: number) => `Insertar en ${nombre} · tras el intento ${numero.format(n)}`,
     },
-    hojaObjetivo: {
-      titulo: (nombre: string) => `Objetivo de ${nombre}`,
-      sub: 'Vale para todos sus intentos. Lo pones tú: la app no lo calcula.',
-      contexto: 'Distancia (m)',
-      tuMarca: (marca: string) => `Tu mejor marca: ${marca}`,
-      quitar: 'Quitar objetivo',
-    },
     hojaIntento: {
       titulo: (nombre: string, n: number, total: number) => `${nombre} · Intento ${numero.format(n)} de ${numero.format(total)}`,
       aplicar: (que: string, n: number) => `${que}, también en ${reglasPlural.select(n) === 'one' ? 'el pendiente de detrás' : `los ${numero.format(n)} pendientes de detrás`}`,
@@ -381,6 +385,79 @@ export const es = {
       testPendiente: 'Solo un intento válido puede ser test',
       esTest: '✓ Marcado como test',
       marcarNulo: 'Marcar nulo',
+      insertar: '+ Insertar intento debajo',
+      noRealizada: 'No realizado',
+      pendiente: 'Dejar pendiente',
+      eliminar: 'Eliminar intento',
+      listo: 'Listo',
+    },
+  },
+
+  /** Pantalla Saltos verticales: las alturas de cada ejercicio. */
+  verticales: {
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    intentos: 'Intentos',
+    fallosCifra: 'Fallos',
+    bannerTest: 'En el menú de un intento salvado («✎ Editar»), márcalo como test. Al terminar eliges qué marca se guarda.',
+    anadirSalto: '+ Añadir salto',
+    /** Como en una competición: O, salvado; X, fallo; –, altura que no se salta. */
+    simbolos: { salvado: 'O', fallo: 'X', pasado: '–' },
+    // La tarjeta del ejercicio
+    sube: (cm: string) => `Sube ${cm}`,
+    subeAria: (cm: string) => `El listón sube ${cm} cada vez. Toca para cambiarlo`,
+    sinEmpezar: 'Sin empezar.',
+    empezar: 'Empezar',
+    masIntento: '+ Intento',
+    columnas: { numero: 'Nº', altura: 'Altura (m)', resultado: 'Salvado · fallo · paso' },
+    grupo: (altura: string, resultados: string) => `${altura} ${resultados}`,
+    mejor: (marca: string) => `mejor ${marca}`,
+    ninguna: 'ninguna altura salvada',
+    enIntentos: (que: string, n: number) => `${que} en ${cuenta(n, 'intento', 'intentos')}`,
+    anterior: (semana: string, que: string) => `${semana}: ${que}`,
+    fallos: (n: number) => cuenta(n, 'fallo', 'fallos'),
+    fin: (altura: string) => `3 fallos seguidos en ${altura}: fin de alturas. Para seguir, «+ Intento», y baja el listón si quieres.`,
+    // Cada intento
+    objetivo: '✓ objetivo',
+    noRealizado: 'no realizado',
+    editar: '✎ Editar',
+    menuAria: (ejercicio: string, n: number) => `Opciones del intento ${numero.format(n)} de ${ejercicio}`,
+    alturaAria: (n: number, altura: string) => `Altura del intento ${numero.format(n)}: ${altura}`,
+    resultadoAria: {
+      salvado: (n: number) => `Intento ${numero.format(n)}: salvado`,
+      fallo: (n: number) => `Intento ${numero.format(n)}: fallo`,
+      pasado: (n: number) => `Intento ${numero.format(n)}: paso, no salto esta altura`,
+    },
+    intento: (n: number) => `Intento ${numero.format(n)}`,
+    ayuda: 'Solo las cifras: 185 es 1,85 m',
+    // Hojas
+    altura: 'Altura',
+    alturaInicial: 'Altura inicial',
+    moverAltura: (nombre: string, cm: string, mas: boolean) => `${nombre}: ${cm} ${mas ? 'más' : 'menos'}`,
+    paso: 'El listón sube',
+    pertiga: 'Pértiga',
+    sinPertiga: 'Sin pértiga',
+    ningunaPertiga: 'Aún no tienes ninguna en tu lista.',
+    nuevaPertiga: '+ Nueva pértiga',
+    pertigaEjemplo: 'Ej.: 4,40 m · 140 lb',
+    guardarPertiga: 'Guardar',
+    quitarPertiga: 'Quitar de la lista',
+    agarre: 'Agarre',
+    sinAgarre: '–',
+    hojaEmpezar: {
+      titulo: (nombre: string) => `Empezar ${nombre}`,
+      ultima: (apoyos: string, altura: string, fecha: string) => `Es donde empezaste la última vez con ${apoyos}: ${altura}, el ${fecha}.`,
+      delCatalogo: (apoyos: string) => `Aún no lo has hecho con ${apoyos}: es la altura de partida de la lista.`,
+      empezar: (altura: string) => `Empezar en ${altura}`,
+    },
+    hojaIntento: {
+      titulo: (nombre: string, n: number, total: number) => `${nombre} · Intento ${numero.format(n)} de ${numero.format(total)}`,
+      aplicar: (que: string, n: number) => `${que}, también en ${reglasPlural.select(n) === 'one' ? 'el pendiente de detrás' : `los ${numero.format(n)} pendientes de detrás`}`,
+      marca: (como: string, marca: string) => `Tu mejor marca con ${como}: ${marca}.`,
+      sinMarca: (como: string) => `Aún no tienes marca con ${como}. Con clavos y en zapatillas, cada una tiene sus PR.`,
+      comentario: 'Comentario',
+      comentarioEjemplo: 'Ej.: rocé el listón con los talones',
+      testPendiente: 'Solo una altura salvada puede ser test',
+      esTest: '✓ Marcado como test',
       insertar: '+ Insertar intento debajo',
       noRealizada: 'No realizado',
       pendiente: 'Dejar pendiente',

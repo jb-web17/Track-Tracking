@@ -1,7 +1,7 @@
 // Lo que Saltos horizontales dice con palabras, sin interfaz.
 import { es } from '../../textos/es';
-import { formatearDecimal, formatearDiaMesAnio, formatearDiferenciaMarca, formatearMarca } from '../../dominio/formato';
-import type { ComoSeSalta, ObjetivoDeSalto, ResumenSaltos } from '../../dominio/horizontales';
+import { formatearDecimal, formatearDiferenciaMarca, formatearMarca } from '../../dominio/formato';
+import type { ComoSeSalta, ResumenSaltos } from '../../dominio/horizontales';
 import type { SerieHoriz, TipoEjercicio } from '../../dominio/tipos';
 import { textoApoyos } from '../ejercicios/logica';
 
@@ -50,6 +50,3 @@ export function textoResumenSaltos(r: ResumenSaltos, tipo: TipoEjercicio): { com
     ]),
   };
 }
-
-/** «Último: 6,40 m · 2 dic». */
-export const textoUltimoObjetivo = (u: ObjetivoDeSalto, hoy: string): string => es.carrera.ultimo(formatearMarca(u.objetivo_cm), formatearDiaMesAnio(u.fecha, hoy));
