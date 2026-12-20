@@ -60,8 +60,8 @@ describe('el archivo .xlsx', () => {
 
   it('primera fila fija y filtros activados en las siete hojas', () => {
     // Columnas × (filas + cabecera): Sesiones 9 × 6, Gimnasio 11 × 20, Carrera 18 × 22,
-    // Saltos horizontales 12 × 20, Saltos verticales 14 × 25, Lanzamientos 11 × 20, Marcas 17 × 3.
-    const rangos = ['A1:I7', 'A1:K21', 'A1:S23', 'A1:L21', 'A1:N26', 'A1:K21', 'A1:Q4'];
+    // Saltos horizontales 12 × 20, Saltos verticales 14 × 25, Lanzamientos 12 × 20, Marcas 17 × 3.
+    const rangos = ['A1:I7', 'A1:K21', 'A1:S23', 'A1:L21', 'A1:N26', 'A1:L21', 'A1:Q4'];
     rangos.forEach((rango, i) => {
       const panel = /<pane\b[^>]*>/.exec(hoja(i + 1))?.[0] ?? '';
       expect(panel, `hoja ${i + 1}`).toMatch(/ySplit="1"/);
@@ -106,7 +106,7 @@ describe('el archivo .xlsx', () => {
     const datos = datosDelEjemplo();
     for (const s of datos.sesiones) s.secciones = s.secciones.filter((x) => x.tipo !== 'lanz');
     const sinLanz = await leerZip(await escribirXlsx(hojasExcel(datos)));
-    expect(hoja(6, sinLanz)).toContain('<autoFilter ref="A1:K1"/>');
+    expect(hoja(6, sinLanz)).toContain('<autoFilter ref="A1:L1"/>');
     expect(hoja(6, sinLanz).match(/<row\b/g)).toHaveLength(1);
   });
 

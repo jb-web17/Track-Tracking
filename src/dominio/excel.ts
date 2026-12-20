@@ -8,6 +8,7 @@
 // - Una hoja por tema: Sesiones, una por sección y Marcas.
 import { es } from '../textos/es';
 import { serieHojaDeCalculo, temporadaDe } from './fechas';
+import { objetivoDeLanz } from './lanzamientos';
 import { ordenarSesiones } from './pr';
 import { semanaDeFecha } from './resumen';
 import { ejercicioDeClave, seriesDeSesion, type SerieEnContexto } from './series';
@@ -15,6 +16,7 @@ import type {
   Datos,
   EjercicioCarrera,
   EjercicioHoriz,
+  EjercicioLanz,
   EjercicioVert,
   Fecha,
   Referencia,
@@ -238,6 +240,8 @@ const COLUMNAS_LANZ: DefColumna<FilaSerie<SerieLanz>>[] = [
   test(),
   pr(),
   { titulo: c.marca, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.distancia_cm, 100) },
+  // Solo en los lanzamientos del peso para el que se puso (5.5).
+  { titulo: c.objetivoSalto, formato: FORMATOS.dosDecimales, valor: (f) => entre(objetivoDeLanz(f.s.ejercicio as EjercicioLanz, f.serie), 100) },
   { titulo: c.pesoArtefacto, formato: FORMATOS.dosDecimales, valor: (f) => entre(f.serie.peso_g, 1000) },
   { titulo: c.gesto, formato: null, valor: (f) => es.gestos[f.serie.gesto] },
   nota(),

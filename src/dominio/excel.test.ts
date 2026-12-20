@@ -2,6 +2,7 @@ import contrato from '../../CONTRATO_DATOS.md?raw';
 import { datosDelEjemplo } from './ayuda-pruebas';
 import { anchoColumna, hojasExcel, nombreArchivoExcel, sombreadoPorSesion, type Celda, type HojaExcel } from './excel';
 import { serieHojaDeCalculo } from './fechas';
+import { ejerciciosLanz } from './lanzamientos';
 import { seriesDeSesion } from './series';
 import type { Datos, SerieCarrera } from './tipos';
 
@@ -215,12 +216,21 @@ describe('Excel: hojas de series', () => {
     });
   });
 
+  it('lanzamientos: el objetivo, solo en los de su peso', () => {
+    const copia = datosDelEjemplo();
+    const peso = ejerciciosLanz(copia.sesiones.find((s) => s.fecha === '2026-11-30')!)[0]!;
+    Object.assign(peso, { objetivo_cm: 1500, objetivo_peso_g: 6000 });
+    peso.series[0]!.peso_g = 5000;
+    const objetivos = filas(libro(copia).lanz).map((f) => f['Objetivo (m)']);
+    expect(objetivos.filter((o) => o === 15)).toHaveLength(peso.series.length - 1);
+  });
+
   it('saltos y lanzamientos: marcas y alturas en metros, peso del artefacto en kg', () => {
     const { horiz, vert, lanz } = libro();
     expect(filas(vert).find((x) => x.Estado === 'Salvado' && x.PR === 'Sí')).toMatchObject({ 'Altura (m)': 1.85, 'Objetivo (m)': null, Apoyos: 9, Clavos: 'Sí', Pértiga: null, Agarre: null });
     expect(filas(horiz).find((x) => x.PR === 'Sí')).toMatchObject({ 'Marca (m)': 6.52, 'Objetivo (m)': null, Apoyos: 12, Clavos: 'Sí' });
     expect(filas(horiz).find((x) => x.Estado === 'Nulo')).toMatchObject({ 'Marca (m)': null });
-    expect(filas(lanz).find((x) => x.PR === 'Sí')).toMatchObject({ Ejercicio: 'Lanzamiento de peso', 'Marca (m)': 14.81, 'Peso artefacto (kg)': 6, Gesto: 'Completo' });
+    expect(filas(lanz).find((x) => x.PR === 'Sí')).toMatchObject({ Ejercicio: 'Lanzamiento de peso', 'Marca (m)': 14.81, 'Objetivo (m)': null, 'Peso artefacto (kg)': 6, Gesto: 'Completo' });
   });
 
   it('el ejercicio sale con el nombre que tenía en la sesión; en Marcas, con el actual', () => {

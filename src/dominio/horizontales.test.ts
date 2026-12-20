@@ -4,6 +4,7 @@
 // que falta se cambia en la propia prueba.
 import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
 import { completarPredefinidos } from './catalogo';
+import { colorDeDistancia, moverIntentos, puedeSerTestDistancia } from './distancias';
 import {
   alternarTestSalto,
   aplicarADetras,
@@ -11,18 +12,15 @@ import {
   buscarIntento,
   cambiarComoSeSalta,
   cambiarDescansoSalto,
-  colorDeSalto,
   comentarIntento,
   dejarIntento,
   ejerciciosHoriz,
   eliminarIntento,
   insertarIntentos,
   moverApoyos,
-  moverIntentos,
   partidaDeIntentos,
   pendientesDetrasDeIntento,
   ponerObjetivoSalto,
-  puedeSerTestSalto,
   quitarSalto,
   resumenSaltos,
   siguienteIntento,
@@ -123,7 +121,7 @@ describe('los intentos', () => {
 
   it('un nulo o un pendiente no puede ser test', () => {
     const nulo = ejerciciosHoriz(dic1())[0]!.series.find((s) => s.estado === 'nulo')!;
-    expect(puedeSerTestSalto(nulo)).toBe(false);
+    expect(puedeSerTestDistancia(nulo)).toBe(false);
     expect(serie(alternarTestSalto(dic1(), nulo.id), nulo.id).es_test).toBe(false);
   });
 
@@ -155,7 +153,7 @@ describe('los intentos', () => {
 
 describe('objetivo y color (5.3)', () => {
   const color = (distancia_cm: number, cambio: Partial<SerieHoriz> = {}) =>
-    colorDeSalto({ id: 'x', estado: 'hecha', es_test: false, nota: null, pr: false, apoyos: 12, clavos: true, distancia_cm, ...cambio }, 645);
+    colorDeDistancia({ id: 'x', estado: 'hecha', es_test: false, nota: null, pr: false, apoyos: 12, clavos: true, distancia_cm, ...cambio }, 645);
 
   it('con 6,45 m: verde si llega o se pasa, ámbar hasta 6,26 y rojo debajo', () => {
     expect([700, 652, 645, 644, 626, 625, 500].map((d) => color(d))).toEqual(['verde', 'verde', 'verde', 'ambar', 'ambar', 'rojo', 'rojo']);
@@ -163,11 +161,11 @@ describe('objetivo y color (5.3)', () => {
 
   it('los válidos del 1 dic con 12 apoyos: uno verde y cinco ámbar', () => {
     const e = ejerciciosHoriz(ponerObjetivoSalto(dic1(), 0, 645))[0]!;
-    expect(e.series.map((s) => colorDeSalto(s, e.objetivo_cm))).toEqual(['verde', 'ambar', null, 'ambar', 'ambar', 'ambar', 'ambar']);
+    expect(e.series.map((s) => colorDeDistancia(s, e.objetivo_cm))).toEqual(['verde', 'ambar', null, 'ambar', 'ambar', 'ambar', 'ambar']);
   });
 
   it('sin objetivo, en un test o en un nulo no hay color', () => {
-    expect(ejerciciosHoriz(nov24())[0]!.series.map((s) => colorDeSalto(s, null)).filter((c) => c !== null)).toEqual([]);
+    expect(ejerciciosHoriz(nov24())[0]!.series.map((s) => colorDeDistancia(s, null)).filter((c) => c !== null)).toEqual([]);
     expect([color(700, { es_test: true }), color(0, { estado: 'nulo', distancia_cm: null })]).toEqual([null, null]);
   });
 

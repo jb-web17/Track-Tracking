@@ -5,7 +5,8 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { Ejercicio } from '../../dominio/tipos';
 import { Buscador } from './Buscador';
-import { datosDeEjercicio, enFiltro, FILTROS, gruposDeLista, seMarca, SECCIONES_HECHAS, type Fila, type FiltroLista } from './logica';
+import { verElegido } from '../comunes';
+import { datosDeEjercicio, enFiltro, FILTROS, gruposDeLista, seMarca, type Fila, type FiltroLista } from './logica';
 
 export interface EstadoLista {
   filtro: FiltroLista;
@@ -80,7 +81,7 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
 
       <div class="lista-filtros">
         <Buscador valor={busqueda} alCambiar={(b) => filtrar({ busqueda: b })} />
-        <div class="filtros" role="group" aria-label={t.filtrosAria}>
+        <div class="filtros" ref={verElegido} role="group" aria-label={t.filtrosAria}>
           {FILTROS.map((f) => (
             <button key={f} aria-pressed={f === 'todos' || filtro === 'todos' ? f === filtro : enFiltro(filtro, f)} onClick={() => filtrar({ filtro: f })}>
               {f === 'todos' ? t.todos : es.secciones[f]}
@@ -98,7 +99,6 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
         {grupos.map((g) => (
           <div key={g.seccion} class="lista-grupo">
             <span class="titulillo">{t.grupo(es.secciones[g.seccion], g.total)}</span>
-            {!SECCIONES_HECHAS.has(g.seccion) && <span class="campo-ayuda">{t.aunNoSeAnaden}</span>}
             {g.filas.map((fila) => (
               <Fragment key={fila.ejercicio.id}>
                 {fila.rotulo && <span class="lista-rotulo">{t.rotulos[fila.rotulo]}</span>}

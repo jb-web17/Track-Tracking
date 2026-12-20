@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de gimnasio, de carrera y de saltos: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16) y Saltos verticales (1.17). Faltan lanzamientos y el Resumen.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). Falta el Resumen.
 
 ---
 
@@ -408,6 +408,24 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: altura y pértiga en el mismo entreno, la propuesta al cambiar los apoyos, una pértiga nueva, O, X, – y corregir, 3 fallos, el teclado, el objetivo, un test, terminar con PR y abrir un salto desde Marcas. Falta en el móvil.
 
+### 1.18 Lanzamientos (sin publicar)
+
+**Cómo se llega:** «Iniciar entreno» → «Lanzamientos», «+ Añadir ejercicio» o la tarjeta «Lanzamientos» de Sesión. Con esto, los ejercicios de todas las secciones se pueden añadir.
+
+**Se apunta como en saltos horizontales:** `1480` es 14,80 m, y «Nulo» al lado. Lo propio de los lanzamientos:
+- **Cada intento lleva su peso y su gesto** (completo o parado). «+ Intentos» propone los de la última vez. En «✎ Editar» se cambian, también en los pendientes de detrás.
+- **Cada peso y cada gesto tienen su PR** y su línea en el resumen: «6 kg · completo: mejor 14,95 m · media 14,68 m».
+- **El objetivo es de un peso:** «Objetivo 14,80 m con 6 kg». Con otro peso no hay color ni diferencia.
+- **La lista de pesos** se cambia al elegir el peso («Cambiar la lista de pesos»). Vale para ese ejercicio en todos los entrenos. Quitar un peso no cambia lo ya apuntado.
+
+**Excel:** columna nueva «Objetivo (m)» en la hoja Lanzamientos, solo en los intentos con el peso del objetivo.
+
+**Por dentro:** lo común a los intentos con distancia está en `dominio/distancias.ts` y `pantallas/intentos.tsx`. Ya no hay secciones «En construcción».
+
+**Pruebas:** `lanzamientos.test.ts` (dominio), `lanzamientos/logica.test.ts` (pantallas) y un caso nuevo del Excel.
+
+**Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: disco y peso en el mismo entreno, un peso nuevo y quitarlo, el objetivo, los colores, otro peso y gesto, un nulo, un test, terminar con 2 PR y abrir un lanzamiento desde Marcas. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -429,14 +447,13 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Los bloques de la v1:**
 
 1. **Lista de ejercicios y crear ejercicio:** hecho (apartado 1.12). Es la puerta de todas las secciones.
-   - Al construir cada sección, sus ejercicios pasan a poder añadirse (`SECCIONES_HECHAS`, en `pantallas/ejercicios/logica.ts`), y su opción de «¿Con qué empiezas?» abre la lista con su filtro.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas:** hecha (apartado 1.14). Carrera usará su forma de escribir un tiempo (`pantallas/tiempo.ts`).
 4. **Carrera:** hecha (apartado 1.15).
 5. **Saltos horizontales:** hecho (apartado 1.16). Las 4 respuestas del usuario (20 dic) están en el contrato, decisión 17.
 6. **Saltos verticales:** hecho (apartado 1.17). Las respuestas del usuario (20 dic) están en el contrato, decisión 18.
-7. **Lanzamientos** (`Lanzamientos.dc.html`), el bloque siguiente: sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
-8. **Resumen semanal** (`Resumen.dc.html`).
+7. **Lanzamientos:** hecho (apartado 1.18). Lo que decidí sin preguntar está en el contrato, decisión 19: **falta que el usuario lo revise.**
+8. **Resumen semanal** (`Resumen.dc.html`), el bloque siguiente.
    - El cálculo ya está hecho y probado; falta la pantalla.
    - Antes hay que decidir la 13 (las flechas de las filas).
    - El boceto compara carrera solo por distancia y gimnasio solo por kg. Manda el contrato (sección 9).
@@ -541,6 +558,10 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Primer agarre:** si no hay ninguno apuntado, el primer + pone 14 puños.
     - **Con dos ejercicios en marcha,** el intento siguiente solo sale en el último en el que has saltado. En el otro, «+ Intento».
     - **«Fusionar» una copia** no junta las listas de pértigas: se queda la del móvil, como el resto de los ajustes. «Reemplazar todo» sí trae la de la copia.
+21. **Lanzamientos** (el contrato, decisión 19, tiene lo importante; esto son detalles):
+    - **El objetivo se propone con el peso del próximo intento.** Al elegir otro peso, cambian «Último» y «Tu mejor marca».
+    - **«Tu mejor marca» del objetivo** es la de ese peso con el gesto del próximo intento.
+    - **Si quitas de la lista el peso elegido** al añadir intentos, vuelve el propuesto. En un intento ya apuntado, no cambia.
 
 ---
 
@@ -552,7 +573,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, salvo una: la hoja «+ Series» que se abre sola con un ejercicio recién añadido. Si haces el gesto antes de tocar nada en ella, Chrome puede llevarte a Sesión en vez de dejarte en Gimnasio. No se pierde nada. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** Saltos verticales, Lanzamientos y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
+- **Pantallas sin hacer:** el Resumen dice «En construcción».
 - **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
 - **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
@@ -617,6 +638,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Deslizar el calendario en un móvil real:** en el ordenador solo he simulado el dedo (sección 5).
 - **Gimnasio en un móvil real:** la vibración, la pantalla encendida, la vuelta tras un minuto bloqueado y el gesto «atrás» con el teclado y las hojas (sección 5, «Gimnasio»).
 - **Carrera en un móvil real:** si se apunta bien un tiempo con el dedo cansado y al sol, y el gesto «atrás» con el teclado y las hojas (sección 5, «Carrera»).
+- **Saltos y Lanzamientos en un móvil real:** el teclado de distancias, O, X y – con el dedo, y el gesto «atrás» con las hojas.
 - **Marcas en un móvil real:** el teclado de números en los kg y en el tiempo, y el gesto «atrás» desde «Corregir en el entreno» (sección 5, «Marcas»).
 - **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
@@ -729,6 +751,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 6. Activa «Día de test», corrige la serie 1 a `735` y márcala como test en su menú. Al terminar sale «Guardar tus tests en Marcas» y, después, «¡PR! … 7,35 s · 60 m».
 7. En Marcas, toca el 7,35 «de un entreno» → «Corregir en el entreno»: se abre Carrera con la serie señalada en morado.
 
+**Lanzamientos, con `ejemplo_v1.json` importada:**
+1. «Iniciar entreno» → «Lanzamientos» → «Lanzamiento de peso» → «Añadir» → «Volver a la sesión» → toca «Lanzamientos». Se abre «+ Intentos» con 3 de 6 kg, completo.
+2. «+ Objetivo» → `1480` → ✓. Apunta `1495` en el intento 1: verde, «+15 cm». Con `1440`, el 2 sale ámbar.
+3. «✎ Editar» del 3 → 5 kg y «Parado». Apúntale `1600`: sin color, y con su propia línea en el resumen.
+4. Termina: «¡PR! Lanzamiento de peso · 14,95 m · 6 kg · completo».
+
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
 *Preparar el móvil (una vez):*
@@ -832,7 +860,9 @@ dist/                  app compilada (se genera, fuera de git)
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
   - `carrera.ts`: bloques, objetivos, tiempos, colores y resumen de carrera;
-  - `horizontales.ts`: intentos, nulos, objetivo, colores y resumen de los saltos horizontales;
+  - `intentos.ts`: lo común a los intentos de saltos y lanzamientos (añadir, insertar, comentar, eliminar, el siguiente);
+  - `distancias.ts`: lo común a los que se miden por distancia: apuntar, nulos, tests, colores y resumen;
+  - `horizontales.ts`, `verticales.ts` y `lanzamientos.ts`: lo propio de cada sección;
   - `marcas.ts`: las tarjetas de Marcas, guardar o borrar una marca con lo que cambia fuera, y los avisos de un RM;
   - `marcasDeTest.ts`: los tests que crean su marca al guardar;
   - `temporizador.ts`: el descanso entre series;
@@ -869,6 +899,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
   - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación, el reloj y la pantalla «En construcción»;
   - `seccion.tsx`: lo que comparten las pantallas de sección: la cabecera, el RPE y el final del menú de una serie, y que la serie que toca quede a la vista;
+  - `intentos.tsx`: lo que comparten saltos y lanzamientos: la fila de un intento, «+ Intentos» y el menú;
+  - `HojaObjetivoMarca.tsx`: el objetivo de un ejercicio de saltos o de lanzamientos;
   - `TecladoCifras.tsx`: el teclado de solo cifras, para tiempos y distancias;
   - `tiempo.ts` y `distancia.ts`: escribir un tiempo o una distancia solo con cifras, sin interfaz;
   - `descanso.tsx`: la barra de descanso, la vibración y la pantalla encendida, para todas las secciones;
@@ -891,8 +923,9 @@ dist/                  app compilada (se genera, fuera de git)
   - `logica.ts`: lo que dice cada serie y los objetivos escritos, sin interfaz.
 - **`saltos/`** (horizontales):
   - `Saltos.tsx`: la pantalla, los ejercicios y cada intento;
-  - `Hojas.tsx`: «+ Intentos», el objetivo y el menú del intento;
+  - `Hojas.tsx`: «+ Intentos» y el menú del intento;
   - `logica.ts`: lo que dice cada intento y el resumen, sin interfaz.
+- **`verticales/`** y **`lanzamientos/`:** los mismos tres archivos, cada uno con lo suyo.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
   - `Marca.tsx`: «Nueva marca» y «Editar marca»;
@@ -904,6 +937,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `Lista.tsx` y `NuevoEjercicio.tsx`: las dos vistas;
   - `ElegirEjercicio.tsx`: la hoja para elegir uno («Partir de…» y «% sobre el RM de»);
   - `Buscador.tsx`: el campo de búsqueda;
+  - `pesos.tsx`: añadir y quitar pesos de un lanzamiento, también desde Lanzamientos;
   - `logica.ts`: grupos, familias, búsqueda y línea de datos de cada fila, sin interfaz.
 - **`datos/`:**
   - `TusDatos.tsx`;

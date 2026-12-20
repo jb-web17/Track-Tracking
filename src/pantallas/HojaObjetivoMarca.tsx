@@ -14,6 +14,8 @@ const t = es.objetivoMarca;
 
 interface Props {
   nombre: string;
+  /** Para qué intentos vale; sin decirlo, para todos los del ejercicio. */
+  sub?: string;
   /** Qué se escribe: «Distancia (m)» o «Altura (m)». */
   contexto: string;
   /** Cómo se escribe: «Solo las cifras: 645 es 6,45 m». */
@@ -33,12 +35,12 @@ interface Props {
 /** «Último: 6,40 m · 2 dic». */
 export const textoUltimoObjetivo = (u: ObjetivoAnterior, hoy: string): string => es.carrera.ultimo(formatearMarca(u.objetivo_cm), formatearDiaMesAnio(u.fecha, hoy));
 
-export function HojaObjetivoMarca({ nombre, contexto, ayuda, maxCifras = MAX_CIFRAS_DISTANCIA, objetivo_cm, ultimo, marca_cm, hoy, children, alGuardar, alCerrar }: Props) {
+export function HojaObjetivoMarca({ nombre, sub = t.sub, contexto, ayuda, maxCifras = MAX_CIFRAS_DISTANCIA, objetivo_cm, ultimo, marca_cm, hoy, children, alGuardar, alCerrar }: Props) {
   const [casilla, setCasilla] = useState<Casilla>({ cifras: objetivo_cm === null ? '' : String(objetivo_cm), estreno: true });
   const traer = (cm: number) => setCasilla({ cifras: String(cm), estreno: true });
   const texto = textoDistancia(casilla.cifras);
   return (
-    <Hoja titulo={t.titulo(nombre)} sub={t.sub} alCerrar={alCerrar}>
+    <Hoja titulo={t.titulo(nombre)} sub={sub} alCerrar={alCerrar}>
       {children}
       <div class="salto-objetivo">
         <span class={`casilla foco${texto ? ' escrita' : ''}`} role="status" aria-label={t.titulo(nombre)}>

@@ -1,30 +1,22 @@
 // Lo que la pantalla de Saltos horizontales hace con el entreno, sin interfaz:
-// añadir intentos, apuntarlos (5.3 y 6), y los cálculos que enseña (8). Las
-// funciones que cambian el entreno devuelven uno nuevo o, si no hay nada que
-// cambiar, el mismo.
+// añadir intentos, con qué apoyos y calzado, y el resumen de cada combinación.
+// Apuntar la distancia, los nulos y el color (5.3) están en distancias.ts, con
+// lo de lanzamientos. Las funciones que cambian el entreno devuelven uno nuevo
+// o, si no hay nada que cambiar, el mismo.
+import { INTENTOS_DE_PARTIDA, intentosConDistancia, LIMITE_INTENTOS, resumenPorClave, type ResumenDistancias } from './distancias';
 import { MAX_APOYOS } from './ejercicios';
-import { intentosDe } from './intentos';
 import { anterioresA } from './pr';
 import { claveHoriz } from './series';
 import type { EjercicioHoriz, SerieHoriz, Sesion, TipoEjercicio } from './tipos';
 
-/** Cuántos intentos se añaden de una vez. */
-export const LIMITE_INTENTOS = { min: 1, max: 12 } as const;
-/** Los que propone un ejercicio recién añadido. */
-export const INTENTOS_DE_PARTIDA = 3;
-/** Hasta cuánto por debajo del objetivo es ámbar, en % (5.3). */
-const MARGEN_AMBAR = 3;
-
 /** Lo que distingue las marcas de un mismo ejercicio (7). */
 export type ComoSeSalta = Pick<SerieHoriz, 'apoyos' | 'clavos'>;
 
-const entre = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-
 /** − y + en los apoyos: de 1 a 60; en multisaltos son saltos, y hacen falta 2. */
-export const moverApoyos = (apoyos: number, pasos: number, tipo: TipoEjercicio): number => entre(apoyos + pasos, tipo === 'multisaltos' ? 2 : 1, MAX_APOYOS);
-export const moverIntentos = (n: number, pasos: number): number => entre(n + pasos, LIMITE_INTENTOS.min, LIMITE_INTENTOS.max);
+export const moverApoyos = (apoyos: number, pasos: number, tipo: TipoEjercicio): number =>
+  Math.min(MAX_APOYOS, Math.max(tipo === 'multisaltos' ? 2 : 1, apoyos + pasos));
 
-const horiz = intentosDe('horiz');
+const horiz = intentosConDistancia('horiz');
 
 export const ejerciciosHoriz = horiz.ejercicios;
 export const buscarIntento = horiz.buscar;
@@ -37,6 +29,11 @@ export const aplicarADetras = horiz.aplicarADetras;
 export const pendientesDetrasDeIntento = horiz.pendientesDetras;
 export const siguienteIntento = horiz.siguiente;
 export const ultimoObjetivoSalto = horiz.ultimoObjetivo;
+export const apuntarDistancia = horiz.apuntar;
+export const dejarIntento = horiz.dejar;
+export const alternarTestSalto = horiz.alternarTest;
+
+export const cambiarComoSeSalta = (sesion: Sesion, serieId: string, cambio: Partial<ComoSeSalta>): Sesion => horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, ...cambio }));
 
 /** Pone el objetivo del ejercicio, o lo quita con `null`. */
 export const ponerObjetivoSalto = (sesion: Sesion, indice: number, objetivo_cm: number | null): Sesion =>
@@ -64,69 +61,10 @@ export function partidaDeIntentos(sesiones: readonly Sesion[], sesion: Sesion, i
   return { intentos: INTENTOS_DE_PARTIDA, apoyos: apoyos_defecto, clavos: anterior?.clavos ?? false };
 }
 
-// ---------- Los intentos ----------
+// ---------- Cálculos (8) ----------
 
-/** Apunta o corrige la distancia: el intento pasa a `hecha`, también si era nulo. Una de 0 no hace nada. */
-export function apuntarDistancia(sesion: Sesion, serieId: string, distancia_cm: number): Sesion {
-  if (distancia_cm <= 0) return sesion;
-  return horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', distancia_cm }));
-}
+export type ResumenSaltos = ComoSeSalta & Omit<ResumenDistancias<SerieHoriz>, 'primero'>;
 
-/** Los demás estados: el intento se queda sin distancia y deja de ser test. Los apoyos, el calzado y el comentario se quedan. */
-export const dejarIntento = (sesion: Sesion, serieId: string, estado: Exclude<SerieHoriz['estado'], 'hecha'>): Sesion =>
-  horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, estado, distancia_cm: null, es_test: false }));
-
-export const cambiarComoSeSalta = (sesion: Sesion, serieId: string, cambio: Partial<ComoSeSalta>): Sesion => horiz.cambiarSerie(sesion, serieId, (s) => ({ ...s, ...cambio }));
-
-/** Un test es un intento válido: un nulo no tiene marca que guardar (4.4). */
-export const puedeSerTestSalto = (s: SerieHoriz): boolean => s.estado === 'hecha' && (s.distancia_cm ?? 0) > 0;
-
-export const alternarTestSalto = (sesion: Sesion, serieId: string): Sesion =>
-  horiz.cambiarSerie(sesion, serieId, (s) => (s.es_test || puedeSerTestSalto(s) ? { ...s, es_test: !s.es_test } : s));
-
-// ---------- Cálculos (5.3 y 8) ----------
-
-/**
- * El color de un intento frente al objetivo: verde si llega o se pasa, ámbar
- * hasta un 3 % por debajo y rojo más abajo. `null` sin objetivo, sin distancia
- * o si es un test.
- */
-export function colorDeSalto({ estado, distancia_cm, es_test }: SerieHoriz, objetivo_cm: number | null): 'verde' | 'ambar' | 'rojo' | null {
-  if (estado !== 'hecha' || distancia_cm === null || objetivo_cm === null || es_test) return null;
-  const falta = objetivo_cm - distancia_cm;
-  if (falta <= 0) return 'verde';
-  return falta * 100 <= MARGEN_AMBAR * objetivo_cm ? 'ambar' : 'rojo';
-}
-
-export interface ResumenSaltos extends ComoSeSalta {
-  clave: string;
-  /** `null` si todos son nulos. */
-  mejor_cm: number | null;
-  media_cm: number | null;
-  validos: number;
-  nulos: number;
-}
-
-/** Una línea por cada combinación de apoyos y calzado, en el orden en que se saltó: solo se comparan entre sí (7). */
-export function resumenSaltos(ejercicio: EjercicioHoriz): ResumenSaltos[] {
-  const grupos = new Map<string, SerieHoriz[]>();
-  for (const s of ejercicio.series) {
-    if (s.estado !== 'hecha' && s.estado !== 'nulo') continue;
-    const clave = claveHoriz(ejercicio.ejercicio_id, s);
-    grupos.set(clave, [...(grupos.get(clave) ?? []), s]);
-  }
-  return [...grupos].map(([clave, series]) => {
-    const { apoyos, clavos } = series[0]!;
-    const marcas = series.flatMap((s) => (s.estado === 'hecha' && s.distancia_cm !== null ? [s.distancia_cm] : []));
-    const hay = marcas.length > 0;
-    return {
-      clave,
-      apoyos,
-      clavos,
-      mejor_cm: hay ? Math.max(...marcas) : null,
-      media_cm: hay ? Math.round(marcas.reduce((a, b) => a + b, 0) / marcas.length) : null,
-      validos: marcas.length,
-      nulos: series.length - marcas.length,
-    };
-  });
-}
+/** Una línea por cada combinación de apoyos y calzado. */
+export const resumenSaltos = (ejercicio: EjercicioHoriz): ResumenSaltos[] =>
+  resumenPorClave(ejercicio.series, (s) => claveHoriz(ejercicio.ejercicio_id, s)).map(({ primero: { apoyos, clavos }, ...r }) => ({ ...r, apoyos, clavos }));

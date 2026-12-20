@@ -18,7 +18,7 @@ import {
 } from '../../dominio/verticales';
 import { Atajos, CampoCalzado } from '../carrera/campos';
 import { Contador, Hoja } from '../comunes';
-import { FinalMenuSerie } from '../seccion';
+import { AplicarDetras, MenuIntento } from '../intentos';
 import { textoCalzado, textoPartida } from './logica';
 
 const t = es.verticales;
@@ -213,57 +213,29 @@ interface PropsIntento {
   alCerrar: () => void;
 }
 
-export function HojaIntentoVert(p: PropsIntento) {
-  const { serie, pertiga } = p;
-  const salvado = serie.estado === 'salvado';
-  /** «Con clavos, también en los 3 pendientes de detrás», si alguno lo tiene distinto. */
-  const aplicar = (que: keyof ComoSeSaltaVert, texto: string) =>
-    p.detras.some((s) => s[que] !== serie[que]) && (
-      <button class="plan-siguientes" onClick={() => p.alAplicar(que)}>
-        {t.hojaIntento.aplicar(texto, p.detras.length)}
-      </button>
-    );
+export function HojaIntentoVert({ paso_cm, pertiga, marca_cm, detras, alCambiarAltura, alCambiar, alAplicar, ...p }: PropsIntento) {
+  const { serie } = p;
   const calzado = textoCalzado(serie.clavos);
+  const aplicar = (que: keyof ComoSeSaltaVert, texto: string) => <AplicarDetras serie={serie} detras={detras} que={que} texto={texto} alAplicar={() => alAplicar(que)} />;
   return (
-    <Hoja titulo={p.titulo} alCerrar={p.alCerrar}>
-      <CampoAltura nombre={t.altura} altura_cm={serie.altura_cm ?? 0} grande={Math.max(5, p.paso_cm)} alCambiar={p.alCambiarAltura} />
+    <MenuIntento {...p} comentarioEjemplo={t.hojaIntento.comentarioEjemplo} puedeSerTest={puedeSerTestVert(serie)} testPendiente={t.hojaIntento.testPendiente}>
+      <CampoAltura nombre={t.altura} altura_cm={serie.altura_cm ?? 0} grande={Math.max(5, paso_cm)} alCambiar={alCambiarAltura} />
       {pertiga && (
         <div class="plan-serie">
-          <CamposPertiga {...pertiga} pertiga={serie.pertiga} agarre={serie.agarre} alCambiar={p.alCambiar} />
+          <CamposPertiga {...pertiga} pertiga={serie.pertiga} agarre={serie.agarre} alCambiar={alCambiar} />
           {aplicar('pertiga', serie.pertiga ?? t.sinPertiga)}
           {aplicar('agarre', serie.agarre === null ? t.agarre : formatearAgarre(serie.agarre, pertiga.unidad))}
         </div>
       )}
       <div class="plan-serie">
-        <CampoApoyos apoyos={serie.apoyos} alCambiar={(apoyos) => p.alCambiar({ apoyos })} />
+        <CampoApoyos apoyos={serie.apoyos} alCambiar={(apoyos) => alCambiar({ apoyos })} />
         {aplicar('apoyos', es.sesion.detalle.apoyos(serie.apoyos))}
       </div>
       <div class="plan-serie">
-        <CampoCalzado clavos={serie.clavos} alCambiar={(clavos) => p.alCambiar({ clavos })} />
+        <CampoCalzado clavos={serie.clavos} alCambiar={(clavos) => alCambiar({ clavos })} />
         {aplicar('clavos', es.marcas.calzados[serie.clavos ? 'clavos' : 'zapatillas'])}
       </div>
-      <span class="plan-nota">{p.marca_cm === null ? t.hojaIntento.sinMarca(calzado) : t.hojaIntento.marca(calzado, formatearMarca(p.marca_cm))}</span>
-
-      <label class="campo">
-        <span class="campo-nombre">
-          {t.hojaIntento.comentario} <span class="campo-opcional">{es.sesion.opcional}</span>
-        </span>
-        <input
-          class="entrada"
-          autocomplete="off"
-          placeholder={t.hojaIntento.comentarioEjemplo}
-          value={serie.nota ?? ''}
-          onInput={(e) => p.alComentar((e.target as HTMLInputElement).value)}
-        />
-      </label>
-
-      {(p.diaTest || serie.es_test) && (
-        <button class="boton-test" aria-pressed={salvado && serie.es_test} disabled={!serie.es_test && !puedeSerTestVert(serie)} onClick={p.alAlternarTest}>
-          {!salvado ? t.hojaIntento.testPendiente : serie.es_test ? t.hojaIntento.esTest : es.gimnasio.hojaSerie.marcarTest}
-        </button>
-      )}
-
-      <FinalMenuSerie textos={t.hojaIntento} estado={serie.estado} alInsertar={p.alInsertar} alDejar={p.alDejar} alEliminar={p.alEliminar} alCerrar={p.alCerrar} />
-    </Hoja>
+      <span class="plan-nota">{marca_cm === null ? t.hojaIntento.sinMarca(calzado) : es.saltos.hojaIntento.marca(calzado, formatearMarca(marca_cm))}</span>
+    </MenuIntento>
   );
 }

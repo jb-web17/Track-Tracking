@@ -126,7 +126,7 @@ Campos según el tipo:
 | `estado` | `"borrador"` o `"guardada"` | Solo puede haber **un borrador**. |
 | `inicio_ms`, `fin_ms` | enteros | `fin_ms` es `null` mientras es borrador. |
 | `duracion_s` | entero o `null` | Se calcula y se guarda al terminar (`fin − inicio`). En un entreno añadido a posteriori la escribe el usuario y puede quedar en `null` (4.4.1). |
-| `es_dia_test` | booleano | Etiqueta de la sesión. En gimnasio, en carrera y en los saltos, con la etiqueta activa, el usuario marca cada test **después de confirmar la serie**; las series nacen con `es_test = false`, porque las de calentamiento no son test. En carrera, una serie con vallas no se puede marcar (7, regla 6); en saltos, un nulo, un fallo o una altura pasada, tampoco. En lanzamientos se decide al construir su pantalla. **Para PR y Marcas solo cuenta el `es_test` de cada serie.** |
+| `es_dia_test` | booleano | Etiqueta de la sesión. En todas las secciones, con la etiqueta activa, el usuario marca cada test **después de confirmar la serie**; las series nacen con `es_test = false`, porque las de calentamiento no son test. En carrera, una serie con vallas no se puede marcar (7, regla 6); en saltos y lanzamientos, un nulo, un fallo o una altura pasada, tampoco. **Para PR y Marcas solo cuenta el `es_test` de cada serie.** |
 | `comentario` | texto | Libre. |
 | `rpe` | entero 1–10 o `null` | RPE de la sesión, opcional. |
 | `secciones` | lista ordenada | El orden de la lista es el orden en que las añadió el usuario. Cada elemento: `{ tipo, ejercicios: [EjercicioEnSesion] }`. Una sección solo existe si tiene algún ejercicio. |
@@ -178,7 +178,7 @@ Una `Referencia` es un valor con el que la app **compara** (el PR y la diferenci
 
 **Marcas previas (a mano).** El usuario puede escribir su mejor marca actual de cualquier clave (por ejemplo, 7,48 s en 60 m con clavos) en una pantalla de marcas, y editarla o borrarla. Esa marca **cuenta como la mejor hasta que un registro la mejore**; es la «marca anterior» para el PR (sección 7), pero **nunca se marca como PR** ella misma. Si no dice otra cosa, se registra como `entreno`. También se escriben a mano las marcas **con vallas**: hasta la v1.2 es la única forma de apuntar una de competición.
 
-El PR de gimnasio **sale del test** (sección 7). **Al terminar el entreno** (o al guardar los cambios de una edición), por cada serie de gimnasio `hecha` con `es_test = true` que aún no tenga su `Referencia`, la app propone crearla: si hizo más de 1 repetición, el usuario elige `real` o `epley`, con `epley` marcada de partida. Se escribe en la misma transacción que el entreno y los `pr`. Si no la crea, esa serie no cuenta para el PR. En carrera es igual, sin nada que estimar: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado, con `metodo: "real"` y `reps_test: null`. Y en saltos horizontales, la de ese ejercicio, esos apoyos y ese calzado, con el `valor` en cm; en verticales, la de ese ejercicio y ese calzado, con la altura salvada.
+El PR de gimnasio **sale del test** (sección 7). **Al terminar el entreno** (o al guardar los cambios de una edición), por cada serie de gimnasio `hecha` con `es_test = true` que aún no tenga su `Referencia`, la app propone crearla: si hizo más de 1 repetición, el usuario elige `real` o `epley`, con `epley` marcada de partida. Se escribe en la misma transacción que el entreno y los `pr`. Si no la crea, esa serie no cuenta para el PR. En carrera es igual, sin nada que estimar: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado, con `metodo: "real"` y `reps_test: null`. Y en saltos horizontales, la de ese ejercicio, esos apoyos y ese calzado, con el `valor` en cm; en verticales, la de ese ejercicio y ese calzado, con la altura salvada; en lanzamientos, la de ese ejercicio, ese peso y ese gesto.
 
 **Referencia vigente.** Todo cálculo que use una referencia (peso planeado e intensidad media, en gimnasio) usa la **vigente para esa sesión**: la más reciente de las que cuentan para ella.
 
@@ -198,7 +198,7 @@ Otro ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de d
 
 **Referencias que vienen de una serie (`serie_id`).** Siguen a su serie:
 
-- Si se edita la serie y sigue siendo un test válido (`es_test`, `hecha`, con valor), la referencia se recalcula con su mismo `metodo` (gimnasio: `real` = kg, `epley` = Epley de kg y reps redondeado a 0,25; carrera: el tiempo; saltos horizontales: la distancia; saltos verticales: la altura) y toma la clave de la serie: si cambias la distancia que se corre, los apoyos o el calzado, cambia su clave.
+- Si se edita la serie y sigue siendo un test válido (`es_test`, `hecha`, con valor), la referencia se recalcula con su mismo `metodo` (gimnasio: `real` = kg, `epley` = Epley de kg y reps redondeado a 0,25; carrera: el tiempo; saltos horizontales y lanzamientos: la distancia; saltos verticales: la altura) y toma la clave de la serie: si cambias la distancia que se corre, los apoyos, el calzado, el peso o el gesto, cambia su clave.
 - Su `fecha` es siempre la de su sesión: si mueves la sesión de día, la referencia se mueve con ella.
 - Si la serie deja de existir (se borra la serie, su ejercicio o la sesión) o deja de ser un test válido, la referencia **pierde el enlace** (`serie_id: null`) y se queda como **marca suelta**, con su valor, fecha, origen y método. La app lo dice al guardar (por ejemplo: «Tu marca de sentadilla de 125 kg ya no viene de ningún entreno. Sigue en Marcas, donde puedes corregirla o borrarla.»). Así un cambio nunca se lleva una marca sin avisar.
 - Una marca suelta **no es una marca escrita a mano**: conserva su `metodo` (`real` o `epley`), así que perder su serie no la hace contar en el entreno del que salió. Pasa a `manual` si el usuario la corrige.
@@ -313,7 +313,11 @@ El intento que toca **no se guarda hasta que el usuario lo toca**: se calcula co
 | `gesto` | `"completo"` o `"parado"`, también por intento. |
 | `distancia_cm` | `null` si es nulo o pendiente. |
 
-Estructura del ejercicio: `objetivo_cm` y `objetivo_peso_g`. **El objetivo solo vale para ese peso**; con otro peso no se compara.
+Estructura del ejercicio: `objetivo_cm` y `objetivo_peso_g`, que la app pone y quita a la vez. **El objetivo solo vale para ese peso**; con otro peso no se compara. Lo pone el usuario, si quiere, y los colores son los de saltos horizontales (5.3).
+
+**Con qué se empieza.** La app propone el peso y el gesto con los que se empezó la última vez ese ejercicio; si nunca se ha hecho, los del catálogo. Dentro de un ejercicio se pueden mezclar: en una pirámide de pesos, cada lanzamiento lleva el suyo.
+
+**La lista de pesos** (`pesos_g`, 4.2) se amplía y se recorta al elegir el peso de un lanzamiento, y se guarda en el ejercicio del catálogo. Quitar uno no cambia los lanzamientos ya apuntados. El último no se puede quitar.
 
 ### Ejemplo: una serie de cada tipo
 
@@ -505,7 +509,7 @@ Reglas para que sea cómodo en una hoja de cálculo:
 
 **Hoja `Lanzamientos`**:
 
-`Fecha · Sesión (título) · Ejercicio · Orden · Estado · Test · PR · Marca (m) · Peso artefacto (kg) · Gesto · Nota`
+`Fecha · Sesión (título) · Ejercicio · Orden · Estado · Test · PR · Marca (m) · Objetivo (m) · Peso artefacto (kg) · Gesto · Nota`. El objetivo sale solo en los lanzamientos del peso para el que se puso (5.5).
 
 - `Orden`: posición de la serie dentro de su sección en esa sesión (1, 2, 3…), así que en cada hoja vuelve a empezar en 1 con cada sesión. Si un ejercicio se repite en la sesión, sus series siguen contando y no se confunden con las del primero. Cuenta también las series que no salen (pendientes o no realizadas): si la tercera no se hizo, se ve 1, 2, 4. `Bloque`: número del bloque de carrera (1, 2…).
 - Sin columna `Origen` en las hojas de series: `Test` ya dice si la serie es de test o de entreno (sección 7, punto 4).
@@ -635,7 +639,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 11. **Títulos casi iguales.** El boceto avisa de títulos parecidos (minúsculas, sin acentos ni signos). Falta decidir cuánto parecido basta; mientras tanto, usa la normalización del boceto.
 12. **Lista, crear ejercicio y Gimnasio: cerrada** por el usuario el 2026-12-19. Como el boceto, y además:
     - **Lista:** buscador y filtros por sección ya en la v1, sin filtros de tren superior o inferior. La de gimnasio va por familias desplegables, y el buscador encuentra las variantes aunque su familia esté cerrada. Los predefinidos van en el orden del anexo A y los propios, detrás y por nombre.
-    - **Añadir:** de momento, solo ejercicios de gimnasio, de saltos y «Series y rodajes» (crear, de cualquier tipo). El de carrera entra una sola vez por entreno: dentro van todos sus bloques. Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
+    - **Añadir:** ejercicios de todas las secciones. El de carrera entra una sola vez por entreno: dentro van todos sus bloques. Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
     - **Renombrar y archivar ejercicios:** después de la lista. Archivar los propios, antes de cerrar la v1.
@@ -667,6 +671,11 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Altura inicial:** la de la última vez con ese ejercicio y esos apoyos (5.4).
     - **Tests y Excel:** como en saltos horizontales. Los tests importan menos aquí: solo se ven en un día de test.
     - **Límites de la pantalla:** de 0,30 a 9,99 m; el listón sube 2, 3, 5 o 10 cm.
+19. **Lanzamientos: construida el 2026-12-20 sin preguntar cada detalle,** porque el usuario pidió los bloques seguidos. Sigue lo aprobado en saltos horizontales (17). **Por revisar con él:**
+    - **Colores:** los de saltos horizontales, con el margen ámbar del 3 %. El boceto ponía el 1 %.
+    - **El objetivo** no distingue el gesto: vale para ese peso, completo o parado.
+    - **El peso se elige de la lista del ejercicio** o se escribe otro. Sin los botones − y + del boceto, para no acabar con un peso que no existe (6,25 kg) y que tendría sus propios PR. `paso_g` (4.2) no se usa en la v1.
+    - **Los lanzamientos de balón que se miden por distancia** siguen a la espera de que el usuario diga cuáles y con qué pesos. Hoy está el «Balón medicinal (atrás)».
 
 ---
 
@@ -698,6 +707,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Rótulos de bloque en la lista de gimnasio, pedidos por el usuario (anexo A). Los datos no cambian. |
 | 2 | 2026-12-20 | Saltos horizontales, decisión 17: tests marcados por el usuario (4.4 y 4.6), color frente al objetivo (5.3), media por clave (8), columna «anterior» que avisa si no es comparable (9) y «Objetivo (m)» en el Excel (11.3). Marcas enseña la mejor de los entrenos con su fecha y un enlace a su serie (4.6). Los datos no cambian. |
 | 2 | 2026-12-20 | Saltos verticales, decisión 18: con qué se empieza y qué intento toca, que no se guarda hasta que se toca (5.4); tests marcados por el usuario (4.4 y 4.6); una sola línea de la semana anterior (9) y «Objetivo (m)» en el Excel (11.3). Las pértigas se añaden y se quitan al elegirlas (4.1). Los datos no cambian. |
+| 2 | 2026-12-20 | Lanzamientos, decisión 19: con qué peso y gesto se empieza, colores y lista de pesos (5.5); tests marcados por el usuario (4.4 y 4.6) y «Objetivo (m)» en el Excel (11.3). Los datos no cambian. |
 
 ---
 

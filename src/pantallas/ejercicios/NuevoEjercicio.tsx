@@ -1,7 +1,7 @@
 // «Nuevo ejercicio» (boceto/Ejercicio.dc.html): el nombre, con aviso si ya hay
 // uno igual o parecido, el tipo y los ajustes de ese tipo (contrato, 4.2). El
 // formulario lo guarda Ejercicios.tsx: volver a la lista no lo borra.
-import { useMemo, useState } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { seccionDeTipo } from '../../dominio/catalogo';
 import {
@@ -12,7 +12,6 @@ import {
   cambiarNombre,
   elegirArtefacto,
   elegirTipo,
-  esPesoValido,
   loQueFalta,
   moverApoyos,
   moverDescanso,
@@ -22,10 +21,11 @@ import {
   type FormularioEjercicio,
   type TipoCreable,
 } from '../../dominio/ejercicios';
-import { formatearDuracion, formatearEntero, formatearPesoArtefacto, leerPesoArtefacto } from '../../dominio/formato';
+import { formatearDuracion, formatearEntero, formatearPesoArtefacto } from '../../dominio/formato';
 import { GESTOS, MODALIDADES, SECCIONES, TIPOS_EJERCICIO, TIPOS_GYM, type Ejercicio } from '../../dominio/tipos';
 import { Ajuste, Opciones, useHojas } from '../comunes';
 import { ElegirEjercicio } from './ElegirEjercicio';
+import { OtroPeso, QuitarPesos } from './pesos';
 
 const esCreable = (tipo: string): tipo is TipoCreable => tipo !== 'carrera';
 
@@ -54,7 +54,6 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
   const hojas = useHojas<'copiar'>();
   const parecido = useMemo(() => buscarParecido(f.nombre, ejercicios, f.copiado_de), [f.nombre, f.copiado_de, ejercicios]);
   const falta = loQueFalta(f, parecido);
-  const deGimnasio = f.tipo === null || f.tipo === 'gym';
   const transicion = f.tipo_gym === 'transicion';
   /** La base de la que colgará, si se ha partido de otro ejercicio. */
   const base = ejercicios.find((e) => e.id === baseDe(f.copiado_de));
@@ -71,7 +70,7 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
           </button>
           <div class="sesion-cabecera-textos">
             <div class="sesion-titulo">{t.titulo}</div>
-            <div class="sesion-sub">{deGimnasio ? t.sub : t.subSinMarcar}</div>
+            <div class="sesion-sub">{t.sub}</div>
           </div>
         </div>
 
@@ -201,7 +200,7 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
             falta && <span class="pista">{t.falta[falta]}</span>
           )}
           <button class="boton boton-acento" disabled={falta !== null || ocupado} onClick={alCrear}>
-            {ocupado ? t.creando : deGimnasio ? t.crearYMarcar : t.crear}
+            {ocupado ? t.creando : t.crearYMarcar}
           </button>
         </div>
       </div>
@@ -225,16 +224,6 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
 /** Los pesos de un lanzamiento: los habituales, otros que se escriben, el de partida y el gesto. */
 function PesosDelArtefacto({ f, alCambiar }: Pick<Props, 'alCambiar'> & { f: FormularioEjercicio }) {
   const t = es.nuevoEjercicio;
-  const [texto, setTexto] = useState('');
-  const [mal, setMal] = useState(false);
-  const guardar = () => {
-    if (texto.trim() === '') return setMal(false);
-    const peso = leerPesoArtefacto(texto.trim());
-    if (!esPesoValido(peso)) return setMal(true);
-    alCambiar((x) => anadirPeso(x, peso));
-    setTexto('');
-    setMal(false);
-  };
   return (
     <div class="tarjeta pesos">
       <span class="campo-nombre">{t.pesos}</span>
@@ -253,49 +242,9 @@ function PesosDelArtefacto({ f, alCambiar }: Pick<Props, 'alCambiar'> & { f: For
           </button>
         ))}
       </div>
-      <form
-        class="titulo-nuevo-fila"
-        onSubmit={(e) => {
-          e.preventDefault();
-          guardar();
-        }}
-      >
-        {/* Al salir del campo también entra: así no se pierde si se toca «Crear ejercicio» sin pulsar «+ Guardar». */}
-        <input
-          class={`entrada${mal ? ' aviso' : ''}`}
-          value={texto}
-          inputMode="decimal"
-          autocomplete="off"
-          placeholder={t.otroPeso}
-          aria-label={t.otroPesoAria}
-          onInput={(e) => {
-            setTexto((e.target as HTMLInputElement).value);
-            setMal(false);
-          }}
-          onBlur={guardar}
-        />
-        <button class="boton-guardar-peso" type="submit">
-          {t.guardarPeso}
-        </button>
-      </form>
-      {mal && (
-        <span class="error-texto" role="alert">
-          {t.otroPesoMal}
-        </span>
-      )}
-      {/* El último no se puede quitar: un lanzamiento tiene al menos un peso (4.2). */}
-      {f.pesos_g.length > 1 && (
-        <>
-          <span class="campo-ayuda">{t.quitarPesoNota}</span>
-          <div class="pesos-fila">
-            {f.pesos_g.map((p) => (
-              <button key={p} class="peso peso-quitar" aria-label={t.quitarPesoAria(formatearPesoArtefacto(p))} onClick={() => alCambiar((x) => quitarPeso(x, p))}>
-                {t.quitarPeso(formatearPesoArtefacto(p))}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+      <OtroPeso alGuardar={(peso) => alCambiar((x) => anadirPeso(x, peso))} />
+      {f.pesos_g.length > 1 && <span class="campo-ayuda">{t.quitarPesoNota}</span>}
+      <QuitarPesos pesos={f.pesos_g} alQuitar={(peso) => alCambiar((x) => quitarPeso(x, peso))} />
       <span class="campo-nombre">{t.gesto}</span>
       <Opciones valores={GESTOS} textos={es.gestos} valor={f.gesto_defecto} alElegir={(gesto_defecto) => alCambiar((x) => ({ ...x, gesto_defecto }))} />
     </div>

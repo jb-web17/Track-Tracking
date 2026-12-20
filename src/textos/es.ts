@@ -288,7 +288,6 @@ export const es = {
       tuyos: 'Tuyos',
     },
     /** En las secciones cuya pantalla aún no existe: sus ejercicios se ven, pero no se marcan. */
-    aunNoSeAnaden: 'Aún no se pueden añadir: llegan con su pantalla, en un próximo bloque.',
     /** El filtro con el que se llega desde «Saltos», en Inicio. */
     saltosTodos: 'Saltos',
     partes: (partes: readonly string[]) => partes.join(' · '),
@@ -316,7 +315,6 @@ export const es = {
     anadir: (n: number) => `Añadir ${cuenta(n, 'ejercicio', 'ejercicios')} al entreno`,
     ningunoMarcado: 'Marca uno o más ejercicios',
     creadoYMarcado: (nombre: string) => `«${nombre}» creado: ya está en tu lista y marcado para añadirlo al entreno.`,
-    creado: (nombre: string) => `«${nombre}» creado: ya está en tu lista.`,
     marcado: (nombre: string) => `«${nombre}» queda marcado para añadirlo al entreno.`,
     yaEnLista: (nombre: string) => `«${nombre}» ya está en tu lista.`,
     anadido: {
@@ -450,20 +448,28 @@ export const es = {
       empezar: (altura: string) => `Empezar en ${altura}`,
     },
     hojaIntento: {
-      titulo: (nombre: string, n: number, total: number) => `${nombre} · Intento ${numero.format(n)} de ${numero.format(total)}`,
-      aplicar: (que: string, n: number) => `${que}, también en ${reglasPlural.select(n) === 'one' ? 'el pendiente de detrás' : `los ${numero.format(n)} pendientes de detrás`}`,
-      marca: (como: string, marca: string) => `Tu mejor marca con ${como}: ${marca}.`,
       sinMarca: (como: string) => `Aún no tienes marca con ${como}. Con clavos y en zapatillas, cada una tiene sus PR.`,
-      comentario: 'Comentario',
       comentarioEjemplo: 'Ej.: rocé el listón con los talones',
       testPendiente: 'Solo una altura salvada puede ser test',
-      esTest: '✓ Marcado como test',
-      insertar: '+ Insertar intento debajo',
-      noRealizada: 'No realizado',
-      pendiente: 'Dejar pendiente',
-      eliminar: 'Eliminar intento',
-      listo: 'Listo',
     },
+  },
+
+  /** Pantalla Lanzamientos. Lo que es igual que en Saltos horizontales usa los textos de `saltos`. */
+  lanzamientos: {
+    lanzamientos: 'Lanzamientos',
+    anadir: '+ Añadir lanzamiento',
+    ayuda: 'Solo las cifras: 1480 es 14,80 m',
+    /** El objetivo es de un peso (5.5). */
+    objetivo: (marca: string, peso: string) => `Objetivo ${marca} con ${peso}`,
+    objetivoSub: 'Solo cuenta para los lanzamientos con este peso. Lo pones tú: la app no lo calcula.',
+    objetivoPeso: 'Con qué peso',
+    peso: 'Peso del artefacto',
+    cambiarLista: 'Cambiar la lista de pesos',
+    listaHecha: 'Cerrar la lista',
+    listaNota: 'Son los pesos de este ejercicio. Quitar uno no cambia los lanzamientos ya apuntados.',
+    gesto: 'Gesto',
+    gestoNota: 'Completo es tu gesto de competición; parado, sin desplazamiento ni giro. Cada peso y cada gesto tienen sus PR.',
+    comentarioEjemplo: 'Ej.: solté tarde',
   },
 
   /** Pantalla Gimnasio: las series de cada ejercicio. */
@@ -798,7 +804,6 @@ export const es = {
   nuevoEjercicio: {
     titulo: 'Nuevo ejercicio',
     sub: 'Se guarda en tu lista y queda marcado para añadirlo al entreno.',
-    subSinMarcar: 'Se guarda en tu lista. Podrás añadirlo a un entreno cuando llegue su pantalla.',
     volver: 'Volver a la lista',
     copiar: {
       boton: '⧉ Partir de un ejercicio existente (variantes)',
@@ -857,7 +862,6 @@ export const es = {
     descanso: 'Descanso por defecto',
     descansoNota: 'Es el que arranca el temporizador.',
     crearYMarcar: 'Crear y marcar para la sesión',
-    crear: 'Crear ejercicio',
     creando: 'Guardando…',
     falta: {
       nombre: 'Escribe un nombre.',

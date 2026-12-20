@@ -329,7 +329,7 @@ export function Verticales(p: Props) {
       {enMenu && (
         <HojaIntentoVert
           key={enMenu.serie.id}
-          titulo={t.hojaIntento.titulo(enMenu.ejercicio.nombre, enMenu.posicion + 1, enMenu.ejercicio.series.length)}
+          titulo={es.saltos.hojaIntento.titulo(enMenu.ejercicio.nombre, enMenu.posicion + 1, enMenu.ejercicio.series.length)}
           serie={enMenu.serie}
           paso_cm={enMenu.ejercicio.paso_cm}
           pertiga={datosPertiga(enMenu.ejercicio)}

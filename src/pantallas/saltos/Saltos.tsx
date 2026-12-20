@@ -7,8 +7,9 @@
 // Gimnasio: «atrás» cierra lo que se vea (atras.ts).
 import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
+import { colorDeDistancia } from '../../dominio/distancias';
 import { fechaLocal, lunesDe } from '../../dominio/fechas';
-import { formatearDecimal, formatearDuracion, formatearEntero, formatearMarca } from '../../dominio/formato';
+import { formatearDuracion, formatearEntero, formatearMarca } from '../../dominio/formato';
 import {
   alternarTestSalto,
   aplicarADetras,
@@ -16,7 +17,6 @@ import {
   buscarIntento,
   cambiarComoSeSalta,
   cambiarDescansoSalto,
-  colorDeSalto,
   comentarIntento,
   dejarIntento,
   ejerciciosHoriz,
@@ -38,9 +38,10 @@ import { claveHoriz } from '../../dominio/series';
 import { progresoSeccion } from '../../dominio/sesion';
 import type { EjercicioHoriz, SerieHoriz, TipoEjercicio } from '../../dominio/tipos';
 import { useHojas } from '../comunes';
-import { centimetrosDe, pulsarDistancia, textoDistancia } from '../distancia';
+import { centimetrosDe, pulsarDistancia } from '../distancia';
 import { HojaQuitar } from '../gimnasio/Hojas';
 import { HojaObjetivoMarca } from '../HojaObjetivoMarca';
+import { ColumnasDistancia, FilaDistancia, ResumenIntentos } from '../intentos';
 import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsConLista } from '../seccion';
 import { TecladoCifras } from '../TecladoCifras';
 import type { Cifras } from '../tiempo';
@@ -189,20 +190,16 @@ export function Saltos(p: Props) {
               {e.series.length === 0 ? (
                 <span class="ejercicio-vacio">{t.sinIntentos}</span>
               ) : (
-                <div class="serie-columnas" aria-hidden="true">
-                  <span class="serie-numero">{t.columnas.numero}</span>
-                  <span class="serie-anterior salto-anterior">{semanaAnterior}</span>
-                  <span class="salto-distancia">{t.columnas.distancia}</span>
-                </div>
+                <ColumnasDistancia anterior={semanaAnterior} />
               )}
 
               {e.series.map((s, j) => (
-                <Fila
+                <FilaDistancia
                   key={s.id}
                   serie={s}
                   numero={j + 1}
                   ejercicio={e.nombre}
-                  color={colorDeSalto(s, e.objetivo_cm)}
+                  color={colorDeDistancia(s, e.objetivo_cm)}
                   debajo={textoIntento(s, tipo, e.objetivo_cm)}
                   anterior={textoAnteriorSalto(anteriores[i]?.[j], s)}
                   escrito={cifras[s.id] ?? ''}
@@ -218,17 +215,7 @@ export function Saltos(p: Props) {
 
               <div class="ejercicio-pie salto-pie">
                 <button onClick={() => verAnadir(i, false)}>{t.masIntentos}</button>
-                <div class="salto-resumen">
-                  {resumenSaltos(e).map((r) => {
-                    const texto = textoResumenSaltos(r, tipo);
-                    return (
-                      <span key={r.clave}>
-                        <strong>{texto.como}</strong>
-                        {texto.detalle}
-                      </span>
-                    );
-                  })}
-                </div>
+                <ResumenIntentos lineas={resumenSaltos(e).map((r) => textoResumenSaltos(r, tipo))} />
               </div>
             </section>
           );
@@ -332,81 +319,6 @@ export function Saltos(p: Props) {
           alCerrar={cerrar}
         />
       )}
-    </div>
-  );
-}
-
-// ---------- Un intento ----------
-
-interface PropsFila {
-  serie: SerieHoriz;
-  numero: number;
-  ejercicio: string;
-  color: ReturnType<typeof colorDeSalto>;
-  /** «12 apoyos · clavos · -7 cm». */
-  debajo: string;
-  anterior: ReturnType<typeof textoAnteriorSalto>;
-  /** Las cifras escritas sin confirmar. */
-  escrito: string;
-  foco: boolean;
-  /** Es el próximo por hacer. */
-  siguiente: boolean;
-  senalada: boolean;
-  alAbrirMenu: () => void;
-  alTocarDistancia: () => void;
-  alMarcarNulo: () => void;
-  alDeshacerNulo: () => void;
-}
-
-function Fila({ serie, numero, ejercicio, color, debajo, anterior, escrito, foco, siguiente, senalada, alAbrirMenu, alTocarDistancia, alMarcarNulo, alDeshacerNulo }: PropsFila) {
-  const { estado } = serie;
-  const hecha = estado === 'hecha';
-  const clases = ['serie', 'salto'];
-  if (hecha) clases.push(color ?? 'hecha');
-  if (estado === 'nulo') clases.push('nulo');
-  if (estado === 'no_realizada') clases.push('no-realizada');
-  if (siguiente) clases.push('siguiente');
-  if (senalada) clases.push('senalada');
-
-  const sinConfirmar = foco || (!hecha && escrito !== '');
-  let distancia: string = t.nada;
-  if (sinConfirmar) distancia = textoDistancia(escrito) || t.nada;
-  else if (hecha) distancia = formatearDecimal((serie.distancia_cm ?? 0) / 100, 2);
-  else if (estado === 'nulo') distancia = es.estados.nulo;
-  else if (estado === 'no_realizada') distancia = t.noRealizado;
-  const conCifras = hecha || (sinConfirmar && escrito !== '');
-
-  return (
-    <div class={clases.join(' ')} data-serie={serie.id}>
-      <div class="serie-fila">
-        <button class="serie-numero" aria-label={t.menuAria(ejercicio, numero)} onClick={alAbrirMenu}>
-          {formatearEntero(numero)}
-        </button>
-        <span class="serie-anterior salto-anterior">
-          {anterior.valor}
-          {anterior.nota && <small>{anterior.nota}</small>}
-        </span>
-        <button class={`casilla salto-distancia${foco ? ' foco' : ''}${conCifras ? ' escrita' : ''}`} aria-label={t.distanciaAria(numero, distancia)} onClick={alTocarDistancia}>
-          {distancia}
-        </button>
-        {estado === 'pendiente' && (
-          <button class="salto-nulo" aria-label={t.nuloAria(numero)} onClick={alMarcarNulo}>
-            {es.estados.nulo}
-          </button>
-        )}
-        {estado === 'nulo' && (
-          <button class="salto-nulo" aria-label={t.deshacerAria(numero)} onClick={alDeshacerNulo}>
-            {t.deshacer}
-          </button>
-        )}
-      </div>
-      <div class="serie-debajo">
-        <span>{sinConfirmar && !foco ? es.carrera.sinConfirmar : debajo}</span>
-        {serie.es_test && hecha && <span class="serie-test">{es.gimnasio.test}</span>}
-        <button aria-label={t.menuAria(ejercicio, numero)} onClick={alAbrirMenu}>
-          {t.editar}
-        </button>
-      </div>
     </div>
   );
 }

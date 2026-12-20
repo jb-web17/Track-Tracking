@@ -13,7 +13,7 @@ import type { Ejercicio, SeccionId, Sesion } from '../../dominio/tipos';
 import type { Capa } from '../atras';
 import { Hoja, useAtras, useHojas } from '../comunes';
 import { Lista, type EstadoLista, type Posicion } from './Lista';
-import { enFiltro, seAnade, seMarca, type FiltroLista } from './logica';
+import { enFiltro, seMarca, type FiltroLista } from './logica';
 import { NuevoEjercicio } from './NuevoEjercicio';
 
 interface Props {
@@ -60,7 +60,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
     atras.abrir(capaNuevo.current);
   };
 
-  /** Deja la lista con ese ejercicio a la vista y, si se puede añadir, marcado; y vuelve a ella. */
+  /** Deja la lista con ese ejercicio a la vista y marcado, si se puede, y vuelve a ella. */
   const volverCon = (e: Ejercicio, aviso: string) => {
     setLista((l) => ({
       filtro: enFiltro(l.filtro, seccionDeTipo(e.tipo)) ? l.filtro : 'todos',
@@ -82,7 +82,7 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
     const r = await alCrear(nuevo);
     setOcupado(false);
     if (!r.ok) return setError(r.error);
-    volverCon(nuevo, seAnade(nuevo) ? es.ejercicios.creadoYMarcado(nuevo.nombre) : es.ejercicios.creado(nuevo.nombre));
+    volverCon(nuevo, es.ejercicios.creadoYMarcado(nuevo.nombre));
   };
 
   const anadir = () => {

@@ -2,7 +2,7 @@ import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { completarPredefinidos } from '../../dominio/catalogo';
 import { BLOQUE_DE_GYM } from '../../dominio/catalogoGimnasio';
 import type { Ejercicio } from '../../dominio/tipos';
-import { datosDeEjercicio, gruposDeLista, seAnade, seMarca, type Vista } from './logica';
+import { datosDeEjercicio, gruposDeLista, seMarca, type Vista } from './logica';
 
 /** El catálogo del ejemplo con los predefinidos que le faltan, como al importarlo. */
 const catalogo = (): Ejercicio[] => completarPredefinidos(datosDelEjemplo().ejercicios, 0);
@@ -196,13 +196,8 @@ describe('línea de datos de cada ejercicio', () => {
     expect(linea(lista, 'pre:jabalina')).toBe('Pesos: 600 g · 700 g · 800 g');
   });
 
-  it('de momento se añaden todos menos los de lanzamientos', () => {
-    expect(catalogo().filter(seAnade)).toHaveLength(116);
-    expect(['pre:multisaltos', 'pre:salto-altura', 'pre:disco'].map((id) => seAnade(de(catalogo(), id)))).toEqual([true, true, false]);
-  });
-
-  it('los de gimnasio se pueden repetir en el entreno; el de carrera, no', () => {
-    expect([false, true].map((enSesion) => seMarca(de(catalogo(), 'pre:sentadilla'), enSesion))).toEqual([true, true]);
+  it('todos se pueden añadir y repetir en el entreno, menos el de carrera, que entra una vez', () => {
+    expect(catalogo().filter((e) => !seMarca(e, true)).map((e) => e.id)).toEqual(['pre:series-rodajes']);
     expect([false, true].map((enSesion) => seMarca(de(catalogo(), 'pre:series-rodajes'), enSesion))).toEqual([true, false]);
   });
 });

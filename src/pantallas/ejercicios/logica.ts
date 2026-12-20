@@ -15,13 +15,8 @@ export type FiltroLista = Filtro | 'saltos';
 export const enFiltro = (filtro: FiltroLista, seccion: SeccionId): boolean =>
   filtro === 'todos' || filtro === seccion || (filtro === 'saltos' && (seccion === 'horiz' || seccion === 'vert'));
 
-/** Las secciones cuyos ejercicios ya se pueden añadir a un entreno. Crece con cada pantalla de sección. */
-export const SECCIONES_HECHAS: ReadonlySet<SeccionId> = new Set(['gym', 'carrera', 'horiz', 'vert']);
-
-export const seAnade = (e: Ejercicio): boolean => SECCIONES_HECHAS.has(seccionDeTipo(e.tipo));
-
 /** El de carrera entra una sola vez en cada entreno: dentro van todos sus bloques. Los demás se pueden repetir. */
-export const seMarca = (e: Ejercicio, enSesion: boolean): boolean => seAnade(e) && !(e.tipo === 'carrera' && enSesion);
+export const seMarca = (e: Ejercicio, enSesion: boolean): boolean => !(e.tipo === 'carrera' && enSesion);
 
 export interface Fila {
   ejercicio: Ejercicio;
