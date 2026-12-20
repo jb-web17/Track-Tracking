@@ -37,13 +37,17 @@ interface Props {
   /** «+ Crear «texto»»: el formulario, con ese nombre. */
   alCrearCon: (nombre: string) => void;
   alAnadir: () => void;
+  /** «⋯» en un ejercicio creado por el usuario: archivarlo o borrarlo. */
+  alAbrirOpciones: (ejercicio: Ejercicio) => void;
+  alVerArchivados: () => void;
 }
 
-export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVolver, alCrearNuevo, alCrearCon, alAnadir }: Props) {
+export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVolver, alCrearNuevo, alCrearCon, alAnadir, alAbrirOpciones, alVerArchivados }: Props) {
   const t = es.ejercicios;
   const { filtro, busqueda, abiertas, marcados, aviso } = estado;
   const caja = useRef<HTMLDivElement>(null);
   const texto = busqueda.trim();
+  const archivados = ejercicios.filter((e) => e.archivado).length;
   const grupos = useMemo(() => gruposDeLista(ejercicios, { filtro, busqueda, abiertas, marcados }), [ejercicios, filtro, busqueda, abiertas, marcados]);
 
   useLayoutEffect(() => {
@@ -109,6 +113,7 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
                   enSesion={enSesion.has(fila.ejercicio.id)}
                   alMarcar={() => marcar(fila.ejercicio.id)}
                   alDesplegar={() => desplegar(fila.ejercicio.id)}
+                  alAbrirOpciones={() => alAbrirOpciones(fila.ejercicio)}
                 />
               </Fragment>
             ))}
@@ -123,6 +128,11 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
               </button>
             )}
           </div>
+        )}
+        {archivados > 0 && texto === '' && (
+          <button class="lista-archivados" onClick={alVerArchivados}>
+            {t.archivados.boton(archivados)}
+          </button>
         )}
       </div>
 
@@ -145,10 +155,11 @@ interface PropsFila {
   enSesion: boolean;
   alMarcar: () => void;
   alDesplegar: () => void;
+  alAbrirOpciones: () => void;
 }
 
 /** Un ejercicio. Tocar la fila lo marca; la parte derecha de una base con variantes las despliega. */
-function FilaEjercicio({ fila, datos, marcado, enSesion, alMarcar, alDesplegar }: PropsFila) {
+function FilaEjercicio({ fila, datos, marcado, enSesion, alMarcar, alDesplegar, alAbrirOpciones }: PropsFila) {
   const t = es.ejercicios;
   const { ejercicio: e, esVariante, familia } = fila;
   const textos = (
@@ -172,6 +183,11 @@ function FilaEjercicio({ fila, datos, marcado, enSesion, alMarcar, alDesplegar }
         </button>
       ) : (
         <div class="fila-cuerpo">{textos}</div>
+      )}
+      {!e.predefinido && (
+        <button class="fila-opciones" aria-label={t.quitar.opcionesAria(e.nombre)} onClick={alAbrirOpciones}>
+          ⋯
+        </button>
       )}
       {familia && (
         <button

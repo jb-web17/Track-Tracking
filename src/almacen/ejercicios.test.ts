@@ -1,9 +1,11 @@
 import { datosDelEjemplo } from '../dominio/ayuda-pruebas';
+import { completarPredefinidos } from '../dominio/catalogo';
 import { cambiarNombre, crearEjercicio, elegirTipo, FORMULARIO_VACIO } from '../dominio/ejercicios';
+import { anadirEjercicios, crearBorrador } from '../dominio/sesion';
 import type { Ejercicio } from '../dominio/tipos';
 import { es } from '../textos/es';
 import { abrirAlmacenDePrueba } from './ayuda-pruebas';
-import { guardarEjercicioNuevo } from './ejercicios';
+import { borrarEjercicio, guardarEjercicioNuevo } from './ejercicios';
 
 const AHORA = 1796300000000;
 const nuevo = (nombre: string, id = 'usr:nuevo'): Ejercicio => crearEjercicio(elegirTipo(cambiarNombre(FORMULARIO_VACIO, nombre), 'gym'), id, AHORA)!;
@@ -35,5 +37,37 @@ describe('guardar un ejercicio creado por el usuario', () => {
   it('en un dispositivo sin datos no escribe nada', async () => {
     const almacen = await abrirAlmacenDePrueba();
     expect(await guardarEjercicioNuevo(almacen, nuevo('Comba'), AHORA)).toEqual({ ok: false, error: es.guardar.sinDatos });
+  });
+});
+
+describe('borrar un ejercicio creado por error', () => {
+  it('se va del todo y su nombre queda libre', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
+    const antes = await almacen.cargarDatos();
+    await guardarEjercicioNuevo(almacen, nuevo('Comba'), AHORA);
+    const r = await borrarEjercicio(almacen, 'usr:nuevo', [], AHORA);
+    expect(r).toMatchObject({ ok: true });
+    expect(await almacen.cargarDatos()).toEqual(antes);
+    expect(r.ok && r.datos).toEqual(antes);
+    expect((await guardarEjercicioNuevo(almacen, nuevo('Comba', 'usr:dos'), AHORA)).ok).toBe(true);
+  });
+
+  it('si otra pestaña lo acaba de poner en el entreno en curso, no', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);
+    await guardarEjercicioNuevo(almacen, nuevo('Comba'), AHORA);
+    const enCurso = anadirEjercicios(crearBorrador('ses_nueva', AHORA, '2026-12-08'), [nuevo('Comba')], datosDelEjemplo().ejercicios);
+    await almacen.guardarBorradorSiSigueEnCurso(enCurso, AHORA);
+    expect(await borrarEjercicio(almacen, 'usr:nuevo', [], AHORA)).toEqual({ ok: false, error: es.guardar.ejercicioUsado });
+  });
+
+  it('uno usado o predefinido, no: lo dice y no cambia nada', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const ejemplo = datosDelEjemplo();
+    await almacen.reemplazarDatos({ ...ejemplo, ejercicios: completarPredefinidos(ejemplo.ejercicios, AHORA) }, AHORA);
+    const antes = await almacen.cargarDatos();
+    for (const id of ['pre:sentadilla', 'pre:martillo']) expect(await borrarEjercicio(almacen, id, [], AHORA)).toEqual({ ok: false, error: es.guardar.ejercicioUsado });
+    expect(await almacen.cargarDatos()).toEqual(antes);
   });
 });

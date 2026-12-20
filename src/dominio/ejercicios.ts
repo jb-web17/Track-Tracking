@@ -2,7 +2,8 @@
 // de cada tipo, lo que falta por rellenar y el registro que se guarda en el
 // catálogo. Sin interfaz: la pantalla es pantallas/ejercicios/NuevoEjercicio.tsx.
 import { normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
-import type { Ejercicio, Gesto, Instante, Modalidad, TipoEjercicio, TipoGym } from './tipos';
+import { ejercicioDeClave } from './series';
+import type { Datos, Ejercicio, Gesto, Instante, Modalidad, Sesion, TipoEjercicio, TipoGym } from './tipos';
 
 // ---------- Nombres parecidos ----------
 
@@ -240,4 +241,19 @@ export function crearEjercicio(f: FormularioEjercicio, id: string, ahora: Instan
     default:
       return comun;
   }
+}
+
+// ---------- Quitar de la lista uno propio ----------
+
+/**
+ * Si algo depende de ese ejercicio: un entreno (como ejercicio o como RM del que
+ * salen los %), una marca o una variante suya. Uno usado solo se archiva; uno
+ * que no, se puede borrar. `abiertos`: el entreno en curso y el que se edita.
+ */
+export function seHaUsado(id: string, { ejercicios, referencias, sesiones }: Pick<Datos, 'ejercicios' | 'referencias' | 'sesiones'>, abiertos: readonly Sesion[] = []): boolean {
+  return (
+    ejercicios.some((e) => e.base_id === id) ||
+    referencias.some((r) => ejercicioDeClave(r.seccion, r.clave) === id) ||
+    [...sesiones, ...abiertos].some((s) => s.secciones.some((x) => x.ejercicios.some((e) => e.ejercicio_id === id || ('rm_de_id' in e && e.rm_de_id === id))))
+  );
 }

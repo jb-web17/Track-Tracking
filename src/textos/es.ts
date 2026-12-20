@@ -326,7 +326,6 @@ export const es = {
       multilanzamientos: 'Multilanzamientos',
       tuyos: 'Tuyos',
     },
-    /** En las secciones cuya pantalla aún no existe: sus ejercicios se ven, pero no se marcan. */
     /** El filtro con el que se llega desde «Saltos», en Inicio. */
     saltosTodos: 'Saltos',
     partes: (partes: readonly string[]) => partes.join(' · '),
@@ -356,6 +355,25 @@ export const es = {
     creadoYMarcado: (nombre: string) => `«${nombre}» creado: ya está en tu lista y marcado para añadirlo al entreno.`,
     marcado: (nombre: string) => `«${nombre}» queda marcado para añadirlo al entreno.`,
     yaEnLista: (nombre: string) => `«${nombre}» ya está en tu lista.`,
+    /** Quitar de la lista un ejercicio creado por el usuario. */
+    quitar: {
+      opcionesAria: (nombre: string) => `Opciones de ${nombre}`,
+      usado: 'Al archivarlo deja de salir en la lista. Tus entrenos y tus marcas con él no cambian, y puedes recuperarlo en «Archivados», al final de la lista.',
+      archivar: 'Archivar',
+      sinUsar: 'Nunca lo has usado, así que se puede borrar del todo. No se puede deshacer, pero puedes volver a crearlo con el mismo nombre.',
+      borrar: 'Borrar ejercicio',
+      archivado: (nombre: string) => `«${nombre}» archivado. Está en «Archivados», al final de la lista.`,
+      borrado: (nombre: string) => `«${nombre}» borrado.`,
+      error: 'No se ha podido cambiar la lista. Vuelve a intentarlo.',
+    },
+    archivados: {
+      boton: (n: number) => `Archivados · ${numero.format(n)}`,
+      titulo: 'Ejercicios archivados',
+      sub: 'No salen en la lista, pero siguen en tus entrenos y tus marcas.',
+      recuperar: 'Recuperar',
+      recuperarAria: (nombre: string) => `Recuperar ${nombre}`,
+      recuperado: (nombre: string) => `«${nombre}» vuelve a estar en tu lista.`,
+    },
     anadido: {
       titulo: '✓ Añadido al entreno',
       seccion: (seccion: string) => `Sección: ${seccion}`,
@@ -855,6 +873,7 @@ export const es = {
     nombre: '1 · Nombre',
     nombreEjemplo: 'Ej.: Longitud con plataforma 10 cm',
     igual: (nombre: string) => `Ya existe «${nombre}». Elige otro nombre para la variante, por ejemplo añadiendo qué la distingue.`,
+    igualArchivado: (nombre: string) => `Ya existe «${nombre}», pero está archivado. Recupéralo o elige otro nombre.`,
     parecido: (nombre: string) =>
       `Ya tienes uno parecido: «${nombre}». Si es el mismo, úsalo y tus marcas siguen juntas. Si es una variante (otra plataforma, otro peso), créalo aparte: sus marcas no se mezclarán.`,
     usar: (nombre: string) => `Usar «${nombre}»`,
@@ -1168,6 +1187,7 @@ export const es = {
     sesionNoValida: 'La sesión tiene datos no válidos.',
     marcaNoValida: 'La marca tiene datos no válidos.',
     ejercicioNoValido: 'No se puede guardar este ejercicio: puede que ya exista otro con ese nombre.',
+    ejercicioUsado: 'Este ejercicio ya se ha usado: no se puede borrar, solo archivar.',
   },
 
   /** Exportación a Excel (contrato, 11.3): nombres de hoja y cabeceras. */

@@ -11,10 +11,11 @@ import { crearAutoguardado } from '../almacen/autoguardado';
 import { generarCopia, importarCopia, necesitaAvisoCopia, nombreArchivoCopiaAutomatica } from '../almacen/copias';
 import { exportarExcel } from '../almacen/exportarExcel';
 import { abiertaInstalada, pedirPersistencia } from '../almacen/persistencia';
-import { guardarEjercicioNuevo } from '../almacen/ejercicios';
+import { borrarEjercicio, guardarEjercicioNuevo } from '../almacen/ejercicios';
 import { borrarEntreno, cambiarMarca, guardarBorrador, guardarEdicion, terminarEntreno, type ResultadoEscritura, type ResultadoTerminarEntreno } from '../almacen/entreno';
 import { aplicarEdicion, borrarSesion, hayCambios, type ResultadoEdicion } from '../dominio/edicion';
 import { seccionDeTipo } from '../dominio/catalogo';
+import { seHaUsado } from '../dominio/ejercicios';
 import type { CambioDeMarca, ResultadoMarca } from '../dominio/marcas';
 import type { EleccionesTest } from '../dominio/marcasDeTest';
 import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
@@ -418,12 +419,22 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     await almacen.aplicarCambios({ ajustes }, t);
   };
 
-  /** Un ejercicio del catálogo cambiado desde un entreno: los pesos que ofrece (4.2). */
+  /** El entreno en curso y el que se edita: lo que aún no está en `datos`. */
+  const abiertos = [borrador, edicion?.copia].filter((s): s is Sesion => s != null);
+
+  const borrarDelCatalogo = async (id: string): Promise<ResultadoEscritura> => {
+    const r = await borrarEjercicio(almacen, id, abiertos, Date.now());
+    if (r.ok) setDatos((d) => ({ ...d, ejercicios: r.datos.ejercicios }));
+    return r;
+  };
+
+  /** Un cambio en un ejercicio del catálogo: los pesos que ofrece o si está archivado (4.2). */
   const guardarEjercicio = async (ejercicio: Ejercicio) => {
     const t = Date.now();
     const cambiado = { ...ejercicio, actualizado_en: t };
-    setDatos((d) => ({ ...d, ejercicios: d.ejercicios.map((e) => (e.id === cambiado.id ? cambiado : e)) }));
+    // Primero se guarda: si falla, la pantalla no enseña un cambio que no está.
     await almacen.aplicarCambios({ guardar: { ejercicios: [cambiado] } }, t);
+    setDatos((d) => ({ ...d, ejercicios: d.ejercicios.map((e) => (e.id === cambiado.id ? cambiado : e)) }));
   };
 
   /**
@@ -686,6 +697,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           filtroInicial={filtro}
           alAnadir={(nuevos) => anadirAlEntreno(entreno, sesion, nuevos)}
           alCrear={crearEjercicio}
+          alArchivar={(e, archivado) => guardarEjercicio({ ...e, archivado })}
+          seUsa={(id) => seHaUsado(id, datos, abiertos)}
+          alBorrar={borrarDelCatalogo}
           alVolverAlEntreno={() => atras.volverA(debajo)}
           desde={desde}
         />

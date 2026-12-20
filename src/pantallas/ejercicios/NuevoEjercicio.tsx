@@ -46,10 +46,12 @@ interface Props {
   alVolver: () => void;
   /** «Usar «X»»: el parecido que ya existe, en vez de crear otro. */
   alUsar: (ejercicio: Ejercicio) => void;
+  /** El nombre es el de uno archivado: lo devuelve a la lista. */
+  alRecuperar: (ejercicio: Ejercicio) => void;
   alCrear: () => void;
 }
 
-export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error, alVolver, alUsar, alCrear }: Props) {
+export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error, alVolver, alUsar, alRecuperar, alCrear }: Props) {
   const t = es.nuevoEjercicio;
   const hojas = useHojas<'copiar'>();
   const parecido = useMemo(() => buscarParecido(f.nombre, ejercicios, f.copiado_de), [f.nombre, f.copiado_de, ejercicios]);
@@ -109,7 +111,14 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
             />
             {parecido?.grado === 'igual' && (
               <div class="aviso-nombre mal" role="status">
-                {t.igual(parecido.ejercicio.nombre)}
+                {parecido.ejercicio.archivado ? t.igualArchivado(parecido.ejercicio.nombre) : t.igual(parecido.ejercicio.nombre)}
+                {parecido.ejercicio.archivado && (
+                  <div class="aviso-nombre-botones">
+                    <button class="boton-borde" onClick={() => alRecuperar(parecido.ejercicio)}>
+                      {es.ejercicios.archivados.recuperarAria(parecido.ejercicio.nombre)}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
             {parecido?.grado === 'parecido' && !f.es_otro && (

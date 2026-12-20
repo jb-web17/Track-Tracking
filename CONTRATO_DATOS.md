@@ -88,7 +88,7 @@ Todas llevan además `id`, `creado_en` y `actualizado_en`.
 | `seccion` | enumerado | **Derivado** del tipo, no se guarda: `gym→gym`, `carrera→carrera`, `salto_carrera/salto_sin_carrera/multisaltos→horiz`, `salto_altura/pertiga→vert`, `lanzamiento→lanz`. |
 | `descanso_s` | entero | Descanso sugerido. En gimnasio, el de cada predefinido está en el anexo A: `180` en los multiarticulares con barra y `120` en los demás. Al crear uno, `120` de partida. |
 | `predefinido` | booleano | `true` si viene con la app. Los predefinidos no se borran, se archivan. |
-| `archivado` | booleano | Oculto en la lista, pero el historial lo conserva. |
+| `archivado` | booleano | Oculto en la lista, pero el historial lo conserva. Su nombre sigue ocupado. El usuario archiva y recupera los que ha creado; uno que nunca se ha usado (ni en un entreno, ni en una marca, ni como base) se borra del todo. |
 | `base_id` | id o `null` | Si es una variante («Salto de longitud con plataforma 10 cm»), el `id` de la **base de su familia**. **Cada variante es un ejercicio distinto**, con sus propios PR. |
 
 Campos según el tipo:
@@ -643,7 +643,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Añadir:** ejercicios de todas las secciones. El de carrera entra una sola vez por entreno: dentro van todos sus bloques. Si ya está en el entreno, avisa pero deja. El recién añadido entra vacío y se abre sola la hoja «+ Series».
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
-    - **Renombrar y archivar ejercicios:** después de la lista. Archivar los propios, antes de cerrar la v1.
+    - **Archivar ejercicios:** los propios, hecho el 2026-12-20 (4.2). **Renombrar,** y archivar los predefinidos, queda para después.
 13. **Filas del Resumen: cerrada** el 2026-12-20. Llevan a un detalle que llega en v1.1; hasta entonces van sin flecha y no se tocan. Los entrenos de la semana sí: se abren en modo edición, como en Inicio.
 14. **Pila de interfaz: cerrada.** Preact + TypeScript + Vite, aprobada el 2026-12-12; el Excel, con `write-excel-file` (2026-12-13). Detalle en `CLAUDE.md`.
 15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15: repositorio público y, de momento, la dirección de GitHub (`https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`). Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
@@ -710,6 +710,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Saltos verticales, decisión 18: con qué se empieza y qué intento toca, que no se guarda hasta que se toca (5.4); tests marcados por el usuario (4.4 y 4.6); una sola línea de la semana anterior (9) y «Objetivo (m)» en el Excel (11.3). Las pértigas se añaden y se quitan al elegirlas (4.1). Los datos no cambian. |
 | 2 | 2026-12-20 | Lanzamientos, decisión 19: con qué peso y gesto se empieza, colores y lista de pesos (5.5); tests marcados por el usuario (4.4 y 4.6) y «Objetivo (m)» en el Excel (11.3). Los datos no cambian. |
 | 2 | 2026-12-20 | Pantalla Resumen, decisión 13: filas sin flecha hasta la v1.1, semanas sin tipo y diferencias con las cifras que se ven (9). Los datos no cambian. |
+| 2 | 2026-12-20 | Archivar, recuperar y borrar ejercicios propios (4.2 y decisión 12). El campo `archivado` ya existía: los datos no cambian. |
 
 ---
 

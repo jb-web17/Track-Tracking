@@ -13,7 +13,8 @@ import type { Ejercicio, SeccionId, Sesion } from '../../dominio/tipos';
 import type { Capa } from '../atras';
 import { Hoja, useAtras, useHojas } from '../comunes';
 import { Lista, type EstadoLista, type Posicion } from './Lista';
-import { enFiltro, seMarca, type FiltroLista } from './logica';
+import { HojaArchivados, HojaOpciones } from './Hojas';
+import { datosDeEjercicio, enFiltro, seMarca, type FiltroLista } from './logica';
 import { NuevoEjercicio } from './NuevoEjercicio';
 
 interface Props {
@@ -24,13 +25,18 @@ interface Props {
   alAnadir: (ejercicios: Ejercicio[]) => void;
   /** Guarda el ejercicio nuevo en el catálogo. */
   alCrear: (ejercicio: Ejercicio) => Promise<ResultadoEscritura>;
+  /** Archiva uno o lo recupera. */
+  alArchivar: (ejercicio: Ejercicio, archivado: boolean) => Promise<void>;
+  /** Si algo depende de él: entonces no se puede borrar, solo archivar. */
+  seUsa: (ejercicioId: string) => boolean;
+  alBorrar: (ejercicioId: string) => Promise<ResultadoEscritura>;
   /** «Volver a la sesión» o «Volver a Gimnasio», según desde dónde se abrió: quita de una vez la hoja y la lista. */
   alVolverAlEntreno: () => void;
   /** La sección desde la que se abrió; `null`, desde la sesión. */
   desde: SeccionId | null;
 }
 
-export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrear, alVolverAlEntreno, desde }: Props) {
+export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrear, alArchivar, seUsa, alBorrar, alVolverAlEntreno, desde }: Props) {
   const atras = useAtras();
   const [lista, setLista] = useState<EstadoLista>({ filtro: filtroInicial, busqueda: '', abiertas: new Set(), marcados: [], aviso: null });
   const [form, setForm] = useState<FormularioEjercicio>(FORMULARIO_VACIO);
@@ -38,6 +44,9 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
   const [error, setError] = useState<string | null>(null);
   /** La hoja «✓ Añadido al entreno», con lo que se acaba de añadir. */
   const anadidos = useHojas<Ejercicio[]>();
+  /** Las opciones de un ejercicio del usuario, o la lista de los archivados. */
+  const hojas = useHojas<{ tipo: 'opciones'; ejercicio: Ejercicio } | { tipo: 'archivados' }>();
+  const [errorHoja, setErrorHoja] = useState<string | null>(null);
   const posicion = useRef<Posicion>({ arriba: 0, irA: null });
   const enSesion = useMemo(() => new Set(sesion.secciones.flatMap((s) => s.ejercicios.map((e) => e.ejercicio_id))), [sesion]);
 
@@ -85,6 +94,44 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
     volverCon(nuevo, es.ejercicios.creadoYMarcado(nuevo.nombre));
   };
 
+  /** Archiva o borra, quita la marca si la tenía y lo dice en la lista. */
+  const quitarDeLaLista = async (e: Ejercicio) => {
+    setOcupado(true);
+    setErrorHoja(null);
+    const borrar = !seUsa(e.id);
+    try {
+      const r = borrar ? await alBorrar(e.id) : (await alArchivar(e, true), { ok: true as const });
+      if (!r.ok) return setErrorHoja(r.error);
+      setLista((l) => ({ ...l, marcados: l.marcados.filter((id) => id !== e.id), aviso: borrar ? es.ejercicios.quitar.borrado(e.nombre) : es.ejercicios.quitar.archivado(e.nombre) }));
+      hojas.cerrar();
+    } catch {
+      setErrorHoja(es.ejercicios.quitar.error);
+    } finally {
+      setOcupado(false);
+    }
+  };
+
+  /** Desde «Archivados», la hoja sigue abierta mientras queden. */
+  const recuperar = async (e: Ejercicio) => {
+    const ultimo = ejercicios.filter((x) => x.archivado).length === 1;
+    try {
+      await alArchivar(e, false);
+      cambiarLista({ aviso: es.ejercicios.archivados.recuperado(e.nombre) });
+      if (ultimo) hojas.cerrar();
+    } catch {
+      setErrorHoja(es.ejercicios.quitar.error);
+    }
+  };
+
+  const recuperarYVolver = async (e: Ejercicio) => {
+    try {
+      await alArchivar(e, false);
+      volverCon(e, es.ejercicios.archivados.recuperado(e.nombre));
+    } catch {
+      setError(es.ejercicios.quitar.error);
+    }
+  };
+
   const anadir = () => {
     const elegidos = lista.marcados.flatMap((id) => ejercicios.find((e) => e.id === id) ?? []);
     if (elegidos.length === 0) return;
@@ -109,6 +156,14 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
             irANuevo();
           }}
           alAnadir={anadir}
+          alAbrirOpciones={(ejercicio) => {
+            setErrorHoja(null);
+            hojas.abrir({ tipo: 'opciones', ejercicio });
+          }}
+          alVerArchivados={() => {
+            setErrorHoja(null);
+            hojas.abrir({ tipo: 'archivados' });
+          }}
         />
       ) : (
         <NuevoEjercicio
@@ -122,8 +177,24 @@ export function Ejercicios({ ejercicios, sesion, filtroInicial, alAnadir, alCrea
           error={error}
           alVolver={() => atras.atras()}
           alUsar={(e) => volverCon(e, seMarca(e, enSesion.has(e.id)) ? es.ejercicios.marcado(e.nombre) : es.ejercicios.yaEnLista(e.nombre))}
+          alRecuperar={(e) => void recuperarYVolver(e)}
           alCrear={() => void crear()}
         />
+      )}
+
+      {hojas.hoja?.tipo === 'opciones' && (
+        <HojaOpciones
+          ejercicio={hojas.hoja.ejercicio}
+          datos={datosDeEjercicio(hojas.hoja.ejercicio, ejercicios)}
+          usado={seUsa(hojas.hoja.ejercicio.id)}
+          ocupado={ocupado}
+          error={errorHoja}
+          alQuitar={quitarDeLaLista}
+          alCerrar={hojas.cerrar}
+        />
+      )}
+      {hojas.hoja?.tipo === 'archivados' && (
+        <HojaArchivados ejercicios={ejercicios} error={errorHoja} alRecuperar={(e) => void recuperar(e)} alCerrar={hojas.cerrar} />
       )}
 
       {anadidos.hoja && (

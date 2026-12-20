@@ -15,10 +15,12 @@ import {
   moverDescanso,
   partirDe,
   quitarPeso,
+  seHaUsado,
   type FormularioEjercicio,
   type TipoCreable,
 } from './ejercicios';
 import { leerPesoArtefacto } from './formato';
+import { anadirEjercicios, crearBorrador } from './sesion';
 import type { Ejercicio } from './tipos';
 import { validarDatos } from './validacion';
 
@@ -265,5 +267,30 @@ describe('apoyos, descanso y pesos del artefacto', () => {
     expect(quitarPeso(f, 600)).toMatchObject({ pesos_g: [700, 800], peso_defecto_g: 700 });
     const uno = quitarPeso(quitarPeso(f, 600), 700);
     expect(quitarPeso(uno, 800)).toBe(uno);
+  });
+});
+
+describe('quitar de la lista uno propio: si se ha usado, solo se archiva', () => {
+  const mio = crear(formulario('Comba', 'gym'));
+  const datos = () => ({ ...datosDelEjemplo(), ejercicios: [...catalogo(), mio] });
+
+  it('recién creado, no', () => {
+    expect(seHaUsado('usr:nuevo', datos())).toBe(false);
+  });
+
+  it('en un entreno guardado, en el que está en curso o en el que se edita', () => {
+    expect(seHaUsado('pre:sentadilla', datos())).toBe(true);
+    const enCurso = anadirEjercicios(crearBorrador('ses_nueva', 0, '2026-12-08'), [mio], datos().ejercicios);
+    expect(seHaUsado('usr:nuevo', datos(), [enCurso])).toBe(true);
+  });
+
+  it('con una marca, con una variante o si de él sale el RM de otro', () => {
+    const d = datos();
+    const marca = { ...d.referencias[0]!, seccion: 'gym' as const, clave: 'usr:nuevo' };
+    expect(seHaUsado('usr:nuevo', { ...d, referencias: [marca] })).toBe(true);
+    expect(seHaUsado('usr:nuevo', { ...d, ejercicios: [...d.ejercicios, { ...mio, id: 'usr:variante', base_id: 'usr:nuevo' }] })).toBe(true);
+    const sesion = structuredClone(d.sesiones.find((s) => s.secciones.some((x) => x.tipo === 'gym'))!);
+    for (const x of sesion.secciones) if (x.tipo === 'gym') x.ejercicios[0]!.rm_de_id = 'usr:nuevo';
+    expect(seHaUsado('usr:nuevo', { ...d, sesiones: [sesion] })).toBe(true);
   });
 });

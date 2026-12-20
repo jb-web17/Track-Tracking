@@ -3485,3 +3485,38 @@ button:disabled {
   line-height: 1.45;
   color: var(--suave);
 }
+
+/* ---------- Ejercicios del usuario: archivar y borrar ---------- */
+
+.fila-opciones {
+  flex-shrink: 0;
+  width: 44px;
+  border: none;
+  border-left: 1px solid var(--borde);
+  background: none;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--suave);
+}
+
+.lista-archivados {
+  flex-shrink: 0;
+  align-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--suave);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.archivado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--linea);
+}

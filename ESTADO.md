@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También está el Resumen semanal (1.19). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19) y archivar los ejercicios tuyos (1.20). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -445,6 +445,20 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: las dos semanas, las flechas, abrir un entreno y volver, y la semana sin tipo. Las cifras son las de referencia: 60 m −0,06 s y sentadilla 105,0 → 110,8. Falta en el móvil.
 
+### 1.20 Archivar o borrar un ejercicio tuyo (sin publicar)
+
+**Cómo se llega:** en «Añadir ejercicio», el botón «⋯» de los que has creado tú. Los que vienen con la app no lo tienen.
+
+- **Si ya lo has usado** (en un entreno, en una marca o como base de otro): «Archivar». Deja de salir en la lista, pero tus entrenos y tus marcas no cambian.
+- **Si nunca lo has usado:** «Borrar ejercicio». Se va del todo y su nombre queda libre. Es el caso de uno creado por error.
+- **Recuperar:** «Archivados · 2», al final de la lista, y «Recuperar». Si al crear uno escribes el nombre de un archivado, el aviso ofrece recuperarlo.
+
+**Por dentro:** `seHaUsado` (`dominio/ejercicios.ts`), `borrarEjercicio` (`almacen/ejercicios.ts`) y `pantallas/ejercicios/Hojas.tsx`. Al borrar se comprueba la base, por si otra pestaña lo acaba de usar.
+
+**Pruebas:** casos nuevos en los dos `ejercicios.test.ts`.
+
+**Comprobado en el navegador del ordenador** (20 dic): crear y borrar, usar y archivar, recuperar desde la lista y desde el aviso. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -475,7 +489,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 8. **Resumen semanal:** hecho (apartado 1.19).
 
 **Antes de cerrar la v1:**
-- **Archivar ejercicios propios** (19 dic). Hoy un ejercicio creado por error se queda en la lista. Renombrar también queda para después.
+- **Archivar ejercicios propios** (19 dic): **hecho** (apartado 1.20). Renombrar queda para después.
 - **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
 - Terminar de probar en un móvil real (sección 4, «Sin comprobar»): sin cable en https://jb-web17.github.io/Track-Tracking/, o con el cable USB contra el servidor del ordenador (sección 5).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
@@ -583,6 +597,9 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **«vs semana 1» del boceto** solo sale una vez, arriba, y no en cada fila. La etiqueta de la fila queda para lo que es «Nuevo».
     - **Las semanas no llevan número** («Semana 2 · Carga 2» en el boceto): el contrato no define cuál es. Llevan su tipo y sus fechas.
     - **Al guardar un entreno,** el Resumen vuelve a la última semana.
+23. **Archivar ejercicios** (para que lo revise el usuario):
+    - **Uno que nunca se ha usado se borra** en vez de archivarse: es el creado por error, y así su nombre queda libre.
+    - **Solo los tuyos.** Los que vienen con la app no se pueden archivar todavía, aunque el contrato lo permite.
 
 ---
 
@@ -595,7 +612,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
 - **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
-- **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
+- **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, bórralo con «⋯» y créalo otra vez; si ya lo has usado, solo se puede archivar (apartado 1.20).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
 - **Edición sin autoguardado:** si Android cierra la pestaña mientras editas, se pierden los cambios. Lo guardado antes queda intacto. Es lo que pide el contrato.
 - **Entrenos que reaparecen:** fusionar con una copia antigua hace reaparecer los entrenos borrados después (contrato 11.2).
@@ -908,7 +925,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **Entrenos:**
   - `autoguardado.ts`: autoguardado del entreno en curso;
   - `entreno.ts`: terminar, guardar una edición, borrar un entreno y guardar o borrar una marca, cada uno en una transacción.
-- **Catálogo:** `ejercicios.ts`, guardar un ejercicio nuevo.
+- **Catálogo:** `ejercicios.ts`, guardar un ejercicio nuevo y borrar uno sin usar.
 - **Copias y Excel:**
   - `copias.ts`: exportar e importar, y el aviso de 14 días;
   - `exportarExcel.ts`: escribe el `.xlsx`; la librería se carga solo al exportar.
@@ -960,6 +977,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **`ejercicios/`:**
   - `Ejercicios.tsx`: lo que comparten la lista y «Nuevo ejercicio» (lo marcado, el filtro, el formulario) y la hoja «Añadido al entreno»;
   - `Lista.tsx` y `NuevoEjercicio.tsx`: las dos vistas;
+  - `Hojas.tsx`: archivar o borrar uno tuyo, y recuperar los archivados;
   - `ElegirEjercicio.tsx`: la hoja para elegir uno («Partir de…» y «% sobre el RM de»);
   - `Buscador.tsx`: el campo de búsqueda;
   - `pesos.tsx`: añadir y quitar pesos de un lanzamiento, también desde Lanzamientos;
