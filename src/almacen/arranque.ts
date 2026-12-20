@@ -59,7 +59,7 @@ export async function arrancar(almacen: Almacen, ahora: Instante, opciones: Opci
       return { ok: false, error: es.importar.migracionNoValida(errores[0]!.ruta, errores[0]!.mensaje) };
     }
     const { formato: _f, version_esquema: _v, exportado_en: _e, ...resto } = migrada.copia;
-    datos = resto as unknown as Datos;
+    datos = recalcularPR(resto as unknown as Datos); // puede cambiar qué marcas se comparan (la 4, en verticales)
     await almacen.reemplazarDatos(datos, ahora, false);
     migradaDesde = v;
   }

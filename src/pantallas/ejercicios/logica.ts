@@ -112,7 +112,7 @@ export function textoApoyos(tipo: TipoEjercicio | undefined, apoyos: number): st
 
 /**
  * La línea de datos de una fila: «Con carga · peso libre · % de Sentadilla a 90°»,
- * «Salto con carrera · 12 apoyos», «Pesos: 4 kg · 5 kg».
+ * «Salto con carrera · 12 apoyos de partida», «Pesos: 4 kg · 5 kg».
  */
 export function datosDeEjercicio(e: Ejercicio, ejercicios: readonly Ejercicio[]): string {
   const t = es.ejercicios;
@@ -132,9 +132,7 @@ export function datosDeEjercicio(e: Ejercicio, ejercicios: readonly Ejercicio[])
       return t.pesos(t.partes((e.pesos_g ?? []).map(formatearPesoArtefacto)));
     case 'salto_sin_carrera':
       return es.tiposEjercicio[e.tipo].nombre;
-    case 'multisaltos':
-      return t.partes([es.tiposEjercicio[e.tipo].nombre, t.saltos(e.apoyos_defecto ?? 0)]);
     default:
-      return t.partes([es.tiposEjercicio[e.tipo].nombre, es.sesion.detalle.apoyos(e.apoyos_defecto ?? 0)]);
+      return t.partes([es.tiposEjercicio[e.tipo].nombre, ...textoApoyos(e.tipo, e.apoyos_defecto ?? 0).map(t.dePartida)]);
   }
 }

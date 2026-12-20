@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22) y las marcas de altura y pértiga por apoyos (1.23). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -388,6 +388,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Cómo se llega:** «Iniciar entreno» → «Saltos», «+ Añadir ejercicio» o la tarjeta «Saltos verticales» de Sesión.
 
 **Empezar un ejercicio:** al añadirlo se abre solo «Empezar».
+- **Los apoyos** salen de la última vez (apartado 1.23).
 - **La altura inicial depende del ejercicio y de los apoyos:** es donde empezaste la última vez con esa carrera. Si cambias los apoyos, cambia la propuesta. Si nunca lo has hecho así, usa la de la lista, y lo dice.
 - Lo que sube el listón (2, 3, 5 o 10 cm), el calzado y, en pértiga, la pértiga y el agarre en puños, de medio en medio.
 
@@ -397,7 +398,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - **Tocar la altura** abre el teclado: `185` es 1,85 m.
 - **«✎ Editar»:** altura, apoyos, calzado, pértiga, agarre, comentario, test, insertar, no realizado y eliminar.
 
-**En la tarjeta:** tu PR con ese calzado, el objetivo, lo que sube el listón, el descanso, una línea con la semana anterior («Carga 2: mejor 1,85 m en 14 intentos») y tus alturas en notación («1,80 m XO · 1,85 m XXX»).
+**En la tarjeta:** tu PR con esos apoyos y ese calzado, el objetivo, lo que sube el listón, el descanso, una línea con la semana anterior («Carga 2: mejor 1,85 m en 14 intentos») y tus alturas en notación («1,80 m XO · 1,85 m XXX»).
 
 **Las pértigas** se añaden y se quitan al elegirlas. Quitar una de la lista no cambia los entrenos que ya la llevan.
 
@@ -491,6 +492,23 @@ Pedido por el usuario el 20 dic, después de publicar.
 **Pruebas:** casos nuevos en `carrera.test.ts`, `resumen.test.ts`, `carrera/logica.test.ts`, `validacion.test.ts`, `excel.test.ts` y `migraciones.test.ts`.
 
 **Comprobado en el navegador del ordenador** (20 dic), a 390 × 844 y a 320 de ancho: todo lo de arriba, guardar un entreno así, y pasar de la versión publicada a esta con sus datos. Falta en el móvil.
+
+### 1.23 Marcas de altura y pértiga por apoyos (sin publicar)
+
+Pedido por el usuario el 20 dic: en Marcas no se podían decir los apoyos de un salto de altura, y parecían fijos.
+
+- **La causa:** la marca se guardaba solo por ejercicio y calzado. Un 1,70 m con 5 apoyos competía con el 1,90 m de 9, y nunca podía ser PR.
+- **Ahora cada número de apoyos tiene su marca y su PR,** como en longitud. Vale también para pértiga.
+- **En Marcas,** «Apoyos de carrera» se elige con − y +.
+- **En el entreno,** el PR de la tarjeta, la línea de la semana anterior y el resumen al pie van por apoyos y calzado. «Empezar» propone los apoyos de la última vez, no los de la lista.
+- **En las listas de ejercicios** pone «9 apoyos de partida»: son los que se proponen, no los únicos.
+- **También** en el Resumen semanal y en la hoja Marcas del Excel (columna «Apoyos»).
+
+**Datos:** sube `version_esquema` a `4`, porque cambia la clave de esas marcas. Al abrir se guarda antes una copia automática y se recalculan los PR. Una marca que viene de un entreno toma los apoyos de su intento. **Las escritas a mano no los decían:** quedan con los del ejercicio (9 en «Salto de altura») y se corrigen en Marcas.
+
+**Pruebas:** casos nuevos en `pr.test.ts`, `verticales.test.ts`, `migraciones.test.ts`, `arranque.test.ts`, `excel.test.ts` y `marcas/formulario.test.ts`.
+
+**Comprobado en el navegador del ordenador** (20 dic), a 390 × 844: pasar los datos de la 3 a la 4, añadir y borrar una marca de 5 apoyos, y un entreno con 5 apoyos cuyo 1,75 m sale como PR aunque haya 1,90 m con 9. Falta en el móvil.
 
 ---
 
@@ -641,6 +659,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Solo en Carrera.** En saltos y lanzamientos, un intento hecho sigue necesitando su marca.
     - **El ▶ de la serie siguiente** deja su sitio al ✓. La siguiente se reconoce por el borde verde y la palabra «siguiente».
     - **Al deshacer una serie** con ✓ se pierde su RPE, si lo tenía; el tiempo no.
+26. **Marcas de altura por apoyos** (para que lo revise el usuario):
+    - **«Altura con carrera corta» y «Salto de altura» con 5 apoyos** son dos ejercicios distintos, cada uno con sus marcas. Conviene usar siempre el mismo para la carrera corta. Pasa igual en pértiga.
 
 ---
 
@@ -737,17 +757,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  698 passed (698)`, en unos 10 s. |
+| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  706 passed (706)`, en unos 10 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
-| `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json` y `ejemplo_v3.json`. Solo si una migración cambia a propósito. |
+| `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json` y `ejemplo_v4.json`. Solo si una migración cambia a propósito. |
 | `npm.cmd run excel:ejemplo` | Genera un `.xlsx` por cada copia de `pruebas/`, que quedan fuera de git. |
 | `npm.cmd run build` | Termina con `PWA v2.0.0 … precache 14 entries … files generated` y deja la app en `dist/`. |
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 20 dic 2026:**
-- 698 pruebas en 51 archivos, y **pasan todas**: dominio 429, almacén 67, pantallas 197 y textos 5.
+- 706 pruebas en 51 archivos, y **pasan todas**: dominio 434, almacén 68, pantallas 199 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -928,7 +948,7 @@ dist/                  app compilada (se genera, fuera de git)
 
 **`pruebas/`**
 - **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
-- **`ejemplo_v2.json`** y **`ejemplo_v3.json`:** la misma, ya en los esquemas 2 y 3. Las generan las migraciones; no se editan a mano.
+- **`ejemplo_v2.json`**, **`ejemplo_v3.json`** y **`ejemplo_v4.json`:** la misma, ya en los esquemas 2, 3 y 4. Las generan las migraciones; no se editan a mano.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.

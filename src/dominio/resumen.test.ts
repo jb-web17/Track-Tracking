@@ -54,7 +54,7 @@ describe('Resumen: semana 2 (Carga 2) frente a semana 1 (Carga 1)', () => {
   });
 
   it('saltos verticales: mejor altura y % de alturas salvadas', () => {
-    const f = fila(r, 'pre:salto-altura|1');
+    const f = fila(r, 'pre:salto-altura|9|1');
     expect(f.mejor).toEqual({ valor: 185, anterior: 180, diferencia: 5, juicio: 'mejor' });
     expect(f.media.valor).toBe(50);
     expect(f.media.anterior).toBeCloseTo(45.45, 2);
@@ -124,7 +124,7 @@ describe('Resumen: semana 2 (Carga 2) frente a semana 1 (Carga 1)', () => {
   });
 
   it('lista los PR de la semana', () => {
-    expect(r.prs.map((p) => p.clave).sort()).toEqual(['60|1', 'pre:lanz-peso|6000|c', 'pre:salto-altura|1', 'pre:salto-longitud|12|1']);
+    expect(r.prs.map((p) => p.clave).sort()).toEqual(['60|1', 'pre:lanz-peso|6000|c', 'pre:salto-altura|9|1', 'pre:salto-longitud|12|1']);
   });
 });
 

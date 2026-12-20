@@ -30,16 +30,18 @@ describe('lo que dice Saltos verticales', () => {
     expect(plano(textoNotacion([{ altura_cm: 175, resultados: ['pasado'] }, { altura_cm: 180, resultados: ['fallo', 'salvado'] }]))).toBe('1,75 m – · 1,80 m XO');
   });
 
-  it('la semana anterior, en una línea; el calzado, solo si no es el de hoy', () => {
-    expect(plano(textoAnteriorVert(antes, 'Carga 1', antes.clavos))).toBe('Carga 1: mejor 1,80 m en 11 intentos');
-    expect(plano(textoAnteriorVert(antes, 'Carga 1', !antes.clavos))).toBe('Carga 1: mejor 1,80 m en 11 intentos · clavos');
-    expect(textoAnteriorVert({ clavos: true, mejor_cm: null, salvados: 0, fallos: 1 }, 'Carga 1', true)).toBe('Carga 1: ninguna altura salvada en 1 intento');
+  it('la semana anterior, en una línea; los apoyos y el calzado, solo si no son los de hoy', () => {
+    expect(plano(textoAnteriorVert(antes, 'Carga 1', { apoyos: 9, clavos: true }))).toBe('Carga 1: mejor 1,80 m en 11 intentos');
+    for (const hoy of [{ apoyos: 5, clavos: true }, { apoyos: 9, clavos: false }]) {
+      expect(plano(textoAnteriorVert(antes, 'Carga 1', hoy))).toBe('Carga 1: mejor 1,80 m en 11 intentos · 9 apoyos · clavos');
+    }
+    expect(textoAnteriorVert({ apoyos: 9, clavos: true, mejor_cm: null, salvados: 0, fallos: 1 }, 'Carga 1', { apoyos: 9, clavos: true })).toBe('Carga 1: ninguna altura salvada en 1 intento');
   });
 
-  it('el resumen por calzado', () => {
+  it('el resumen por apoyos y calzado', () => {
     const { como, detalle } = textoResumenVert(resumenVert(hoy.series)[0]!);
-    expect([como, plano(detalle)]).toEqual(['clavos', 'mejor 1,85 m en 14 intentos · 7 fallos']);
-    expect(plano(textoResumenVert({ clavos: false, mejor_cm: 160, salvados: 1, fallos: 0 }).detalle)).toBe('mejor 1,60 m en 1 intento');
+    expect([como, plano(detalle)]).toEqual(['9 apoyos · clavos', 'mejor 1,85 m en 14 intentos · 7 fallos']);
+    expect(plano(textoResumenVert({ apoyos: 5, clavos: false, mejor_cm: 160, salvados: 1, fallos: 0 }).detalle)).toBe('mejor 1,60 m en 1 intento');
   });
 
   it('de dónde sale la altura con la que se empieza', () => {

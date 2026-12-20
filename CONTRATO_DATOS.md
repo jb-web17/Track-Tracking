@@ -1,6 +1,6 @@
 # Contrato de datos · App de entrenamiento de atletismo
 
-**Versión del contrato:** 3 (`version_esquema = 3`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
+**Versión del contrato:** 4 (`version_esquema = 4`) · **Idioma de la app:** español · **Estado:** v1 en construcción; lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
 
 > **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
 
@@ -71,7 +71,7 @@ Todas llevan además `id`, `creado_en` y `actualizado_en`.
 
 | Campo | Tipo | Notas |
 |---|---|---|
-| `version_esquema` | entero | Ahora `3`. Sube con cualquier cambio de estructura (sección 13). |
+| `version_esquema` | entero | Ahora `4`. Sube con cualquier cambio de estructura (sección 13). |
 | `nombre_atleta` | texto o `null` | Solo para la cabecera de la copia de seguridad. |
 | `objetivo` | objeto o `null` | `{ prueba: "100 m", distancia_m: 100, inicio_cs: 1180, meta_cs: 1110, fecha_limite: "2027-06-30" }`. «Ahora» se calcula con la mejor marca de esa distancia. |
 | `tipos_semana` | lista de textos | Por defecto `["Carga 1","Carga 2","Carga 3","Descarga"]`. |
@@ -299,7 +299,7 @@ Se calcula con enteros: ámbar si `(objetivo_cm − distancia_cm) × 100 ≤ 3 �
 
 Estructura del ejercicio: `objetivo_cm` (o `null`) y `paso_cm`, lo que sube el listón. El objetivo lo pone el usuario, si quiere, y se cumple al salvar esa altura o una mayor. Sin colores de acierto: cada intento ya dice si se salvó (verde) o no (rojo).
 
-**Con qué se empieza.** La app propone la altura en la que se empezó la última vez **ese ejercicio con esos apoyos**, con su paso, su calzado, su pértiga y su agarre, porque con otra carrera se salta otra altura. Si nunca se ha hecho así, la altura y el paso del catálogo y el calzado de la última vez (con clavos, si no hay ninguna). El usuario puede cambiarlo todo.
+**Con qué se empieza.** La app propone los apoyos de la última vez (la primera, los del catálogo) y la altura en la que se empezó la última vez **ese ejercicio con esos apoyos**, con su paso, su calzado, su pértiga y su agarre, porque con otra carrera se salta otra altura. Si nunca se ha hecho así, la altura y el paso del catálogo y el calzado de la última vez (con clavos, si no hay ninguna). El usuario puede cambiarlo todo.
 
 **Qué intento toca.** Tras salvar o pasar, la altura sube `paso_cm`; tras un fallo, se repite; tras 3 fallos seguidos en la misma altura, se acaba el ejercicio. La pantalla lo avisa y deja seguir: «+ Intento» añade otro a esa altura, y al salvar alguno vuelve a proponer.
 
@@ -368,7 +368,7 @@ Una marca solo se compara con marcas de **su misma clave**. La clave es un texto
 |---|---|---|---|
 | `carrera` | `distancia_m|clavos` (`1`/`0`); con vallas: `distancia_m|clavos|n|altura_mm|separacion_cm` | menor tiempo | `60|1` |
 | `horiz` | `ejercicio_id|apoyos|clavos` (`1`/`0`) | mayor distancia | `pre:salto-longitud|12|1` |
-| `vert` | `ejercicio_id|clavos` | mayor altura con `salvado` | `pre:salto-altura|1` |
+| `vert` | `ejercicio_id|apoyos|clavos` (`1`/`0`) | mayor altura con `salvado` | `pre:salto-altura|9|1` |
 | `lanz` | `ejercicio_id|peso_g|gesto` (`c`/`p`) | mayor distancia | `pre:lanz-peso|6000|c` |
 | `gym` | `ejercicio_id` (solo series con `es_test = true`) | mayor `valor` de la `Referencia` que genera el test (kg reales o Epley, según eligió el usuario) | `pre:sentadilla` |
 
@@ -416,7 +416,7 @@ Todos usan solo series `hecha` o `salvado`.
 
 En gimnasio, saltos horizontales y lanzamientos, cada serie enseña lo que hiciste en la **semana de carga anterior** (la misma del punto 1). Dentro de esa semana se busca el mismo ejercicio: si lo hiciste en varias sesiones, se usa la de **mismo título** que la actual y, si no hay, la más reciente. Se compara serie a serie por posición (la serie 2 con la serie 2). Si el mismo ejercicio aparece varias veces en la sesión (Salto de longitud con 12 apoyos y luego con 8), se empareja por **orden de aparición**: la segunda aparición con la segunda de aquella sesión; si allí no hubo segunda, no se enseña nada. Si ese ejercicio no se hizo esa semana, no se enseña nada (no se busca más atrás); en la primera semana tampoco. En saltos, si aquel intento fue con otros apoyos u otro calzado, se dice junto a la marca, porque no son comparables.
 
-En saltos verticales no se compara intento a intento, porque el quinto de hoy puede ser a 1,80 m y el de aquella semana, a 1,70 m. Hay una sola línea por ejercicio, buscada igual: «Carga 1: mejor 1,80 m en 11 intentos», con el calzado de hoy o, si aquel día no se usó, con el otro, que se dice.
+En saltos verticales no se compara intento a intento, porque el quinto de hoy puede ser a 1,80 m y el de aquella semana, a 1,70 m. Hay una sola línea por ejercicio, buscada igual: «Carga 1: mejor 1,80 m en 11 intentos», con los apoyos y el calzado de hoy. Si aquel día no se saltó así, con los mismos apoyos y el otro calzado o, si tampoco, con lo primero que se hizo; entonces se dice con cuáles.
 
 ---
 
@@ -576,6 +576,8 @@ El esquema 2 tuvo un borrador, nunca publicado, con `rol` y `rm_de_id` en el cat
 
 **De la 2 a la 3:** los datos no cambian, solo sube la versión. Una serie de carrera `hecha` puede tener `tiempo_cs: null`, que en la 2 no valía. Con la versión subida, una app anterior dice que hay que actualizarla en vez de dar la copia por mala.
 
+**De la 3 a la 4:** la clave de las `Referencia` de saltos verticales pasa de `ejercicio_id|clavos` a `ejercicio_id|apoyos|clavos` (7). Los apoyos salen de la serie de la que viene la marca. Las escritas a mano o sueltas no los decían: llevan los del catálogo (`apoyos_defecto`) y el usuario los corrige en Marcas. Al abrir la app, después de migrar se recalculan los `pr` de todas las sesiones, igual que al importar.
+
 ---
 
 ## 14. Capas de construcción
@@ -673,6 +675,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Semana anterior:** una línea por ejercicio, no intento a intento (9).
     - **Pértiga:** desde el principio. **El agarre, en puños**; en cm, más adelante. El cambio de unidad del boceto convertía lo ya apuntado con un cálculo aproximado: no se hace.
     - **Altura inicial:** la de la última vez con ese ejercicio y esos apoyos (5.4).
+    - **Marcas y PR por apoyos,** también en pértiga, pedido por el usuario después de probarlo: con otra carrera es otra marca, como en longitud (7). Antes solo las separaba el calzado.
     - **Tests y Excel:** como en saltos horizontales. Los tests importan menos aquí: solo se ven en un día de test.
     - **Límites de la pantalla:** de 0,30 a 9,99 m; el listón sube 2, 3, 5 o 10 cm.
 19. **Lanzamientos: construida el 2026-12-20 sin preguntar cada detalle,** porque el usuario pidió los bloques seguidos. Sigue lo aprobado en saltos horizontales (17). **Por revisar con él:**
@@ -715,6 +718,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Pantalla Resumen, decisión 13: filas sin flecha hasta la v1.1, semanas sin tipo y diferencias con las cifras que se ven (9). Los datos no cambian. |
 | 2 | 2026-12-20 | Archivar, recuperar y borrar ejercicios propios (4.2 y decisión 12). El campo `archivado` ya existía: los datos no cambian. |
 | **3** | 2026-12-20 | **Sube `version_esquema` a 3.** Una serie de carrera puede estar `hecha` sin tiempo (5.2, 6, 8, 11.3 y 12), pedido por el usuario. La migración no toca los datos (13). |
+| **4** | 2026-12-20 | **Sube `version_esquema` a 4.** Las marcas y los PR de saltos verticales se separan también por apoyos (5.4, 7, 9 y decisión 18), pedido por el usuario. La migración pone los apoyos en las marcas guardadas y recalcula los PR (13). |
 
 ---
 

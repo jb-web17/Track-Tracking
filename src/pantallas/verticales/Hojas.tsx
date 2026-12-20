@@ -19,7 +19,7 @@ import {
 import { Atajos, CampoCalzado } from '../carrera/campos';
 import { Contador, Hoja } from '../comunes';
 import { AplicarDetras, MenuIntento } from '../intentos';
-import { textoCalzado, textoPartida } from './logica';
+import { textoCarreraVert, textoPartida } from './logica';
 
 const t = es.verticales;
 
@@ -155,7 +155,7 @@ function CampoApoyos({ apoyos, alCambiar }: { apoyos: number; alCambiar: (apoyos
 
 interface PropsEmpezar {
   nombre: string;
-  /** Con qué se propone empezar con esos apoyos; sin decirlos, con los del catálogo. */
+  /** Con qué se propone empezar con esos apoyos; sin decirlos, con los de la última vez. */
   proponer: (apoyos?: number) => PartidaPropuesta;
   /** `null`: no es de pértiga. */
   pertiga: DatosPertiga | null;
@@ -197,7 +197,7 @@ interface PropsIntento {
   /** `null`: no es de pértiga. */
   pertiga: DatosPertiga | null;
   diaTest: boolean;
-  /** La mejor marca anterior con su calzado. */
+  /** La mejor marca anterior con sus apoyos y su calzado. */
   marca_cm: number | null;
   /** Los pendientes que vienen detrás en el ejercicio. */
   detras: readonly SerieVert[];
@@ -215,7 +215,7 @@ interface PropsIntento {
 
 export function HojaIntentoVert({ paso_cm, pertiga, marca_cm, detras, alCambiarAltura, alCambiar, alAplicar, ...p }: PropsIntento) {
   const { serie } = p;
-  const calzado = textoCalzado(serie.clavos);
+  const como = textoCarreraVert(serie);
   const aplicar = (que: keyof ComoSeSaltaVert, texto: string) => <AplicarDetras serie={serie} detras={detras} que={que} texto={texto} alAplicar={() => alAplicar(que)} />;
   return (
     <MenuIntento {...p} comentarioEjemplo={t.hojaIntento.comentarioEjemplo} puedeSerTest={puedeSerTestVert(serie)} testPendiente={t.hojaIntento.testPendiente}>
@@ -235,7 +235,7 @@ export function HojaIntentoVert({ paso_cm, pertiga, marca_cm, detras, alCambiarA
         <CampoCalzado clavos={serie.clavos} alCambiar={(clavos) => alCambiar({ clavos })} />
         {aplicar('clavos', es.marcas.calzados[serie.clavos ? 'clavos' : 'zapatillas'])}
       </div>
-      <span class="plan-nota">{marca_cm === null ? t.hojaIntento.sinMarca(calzado) : es.saltos.hojaIntento.marca(calzado, formatearMarca(marca_cm))}</span>
+      <span class="plan-nota">{marca_cm === null ? es.saltos.hojaIntento.sinMarca(como) : es.saltos.hojaIntento.marca(como, formatearMarca(marca_cm))}</span>
     </MenuIntento>
   );
 }

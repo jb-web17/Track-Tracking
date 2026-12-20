@@ -28,6 +28,41 @@ describe('de la v2 a la v3', () => {
   });
 });
 
+describe('de la v3 a la v4', () => {
+  const v3 = () => {
+    const r = migrarCopia(ejemploV1(), 3);
+    if (!r.ok) throw new Error(r.error);
+    return r.copia;
+  };
+
+  it('las marcas de saltos verticales llevan los apoyos: los de su serie o, escritas a mano, los del ejercicio', () => {
+    const antes = v3();
+    const altura = deSeccion(antes, 'vert')[0]!;
+    const serie = (altura.series as Obj[]).find((s) => s.estado === 'salvado')!;
+    serie.apoyos = 5;
+    const [una] = antes.referencias as Obj[];
+    const marca = (id: string, cambios: Obj): Obj => ({ ...una, id, seccion: 'vert', metodo: 'manual', reps_test: null, serie_id: null, valor: serie.altura_cm, ...cambios });
+    const otras = antes.referencias as Obj[];
+    const nuevas = [
+      marca('ref_test', { clave: 'pre:salto-altura|1', metodo: 'real', serie_id: serie.id }),
+      marca('ref_a_mano', { clave: 'pre:salto-altura|0' }),
+    ];
+    const r = migrarCopia({ ...antes, referencias: [...otras, ...nuevas] }, 4);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.copia.referencias).toEqual([...otras, { ...nuevas[0], clave: 'pre:salto-altura|5|1' }, { ...nuevas[1], clave: 'pre:salto-altura|9|0' }]);
+    expect(validarCopia(r.copia)).toEqual([]);
+  });
+
+  it('lo demás no cambia. Es igual que pruebas/ejemplo_v4.json', async () => {
+    const antes = v3();
+    const r = migrarCopia(antes, 4);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.copia).toEqual({ ...antes, version_esquema: 4, ajustes: { ...(antes.ajustes as Obj), version_esquema: 4 } });
+    expect(validarCopia(r.copia)).toEqual([]);
+    await expect(JSON.stringify(r.copia, null, 1)).toMatchFileSnapshot('../../pruebas/ejemplo_v4.json');
+  });
+});
+
 function aV2(copia: CopiaSinTipo): CopiaSinTipo {
   const r = migrarCopia(copia, 2);
   if (!r.ok) throw new Error(r.error);

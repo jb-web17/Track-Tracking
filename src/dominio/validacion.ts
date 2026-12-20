@@ -480,7 +480,7 @@ function problemaDeClave(seccion: SeccionId, clave: string, catalogo: Map<string
       if (partes.length !== 3 || !entero(partes[1], 0) || !['0', '1'].includes(partes[2] ?? '')) return msj.formaClave(clave, msj.formasClave.horiz);
       return ejercicioDe(partes[0]);
     case 'vert':
-      if (partes.length !== 2 || !['0', '1'].includes(partes[1] ?? '')) return msj.formaClave(clave, msj.formasClave.vert);
+      if (partes.length !== 3 || !entero(partes[1], 0) || !['0', '1'].includes(partes[2] ?? '')) return msj.formaClave(clave, msj.formasClave.vert);
       return ejercicioDe(partes[0]);
     case 'lanz':
       if (partes.length !== 3 || !entero(partes[1], 1) || !['c', 'p'].includes(partes[2] ?? '')) return msj.formaClave(clave, msj.formasClave.lanz);

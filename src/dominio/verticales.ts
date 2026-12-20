@@ -93,17 +93,18 @@ export function empezarVertical(sesion: Sesion, indice: number, partida: Partida
 const resuelto = (s: SerieVert): boolean => s.estado === 'salvado' || s.estado === 'fallo' || s.estado === 'pasado';
 
 /**
- * Con qué se propone empezar: la altura en la que se empezó la última vez ese
- * ejercicio **con esos apoyos**, con su escalón, su calzado, su pértiga y su
- * agarre. La carrera cambia la altura, así que con otros apoyos no vale. Si
- * nunca se ha hecho así, lo del catálogo, y solo el calzado de la última vez.
+ * Con qué se propone empezar: los apoyos de la última vez y la altura en la que
+ * se empezó la última vez ese ejercicio **con esos apoyos**, con su escalón, su
+ * calzado, su pértiga y su agarre. La carrera cambia la altura, así que con
+ * otros apoyos (`pedidos`) no vale. Si nunca se ha hecho así, lo del catálogo, y
+ * solo el calzado de la última vez.
  */
 export function partidaVert(
   sesiones: readonly Sesion[],
   sesion: Sesion,
   ejercicioId: string,
   catalogo: Pick<Ejercicio, 'apoyos_defecto' | 'altura_inicial_cm' | 'paso_cm'>,
-  apoyos: number = catalogo.apoyos_defecto ?? 1,
+  pedidos?: number,
 ): PartidaPropuesta {
   const veces = [sesion, ...anterioresA(sesiones, sesion)].flatMap((s) =>
     ejerciciosVert(s)
@@ -111,12 +112,13 @@ export function partidaVert(
       .reverse()
       .map((e) => ({ fecha: s.fecha, paso_cm: e.paso_cm, hechos: e.series.filter(resuelto) })),
   );
+  const ultimos = veces.find((v) => v.hechos.length > 0)?.hechos;
+  const apoyos = pedidos ?? ultimos?.[0]?.apoyos ?? catalogo.apoyos_defecto ?? 1;
   for (const { fecha, paso_cm, hechos } of veces) {
     const primero = hechos.find((s) => s.apoyos === apoyos && s.altura_cm !== null);
     if (primero) return { altura_cm: primero.altura_cm!, paso_cm, apoyos, clavos: primero.clavos, pertiga: primero.pertiga, agarre: primero.agarre, fecha };
   }
-  const ultimo = veces.find((v) => v.hechos.length > 0)?.hechos.at(-1);
-  return { altura_cm: catalogo.altura_inicial_cm ?? 150, paso_cm: catalogo.paso_cm ?? 5, apoyos, clavos: ultimo?.clavos ?? true, pertiga: null, agarre: null, fecha: null };
+  return { altura_cm: catalogo.altura_inicial_cm ?? 150, paso_cm: catalogo.paso_cm ?? 5, apoyos, clavos: ultimos?.at(-1)?.clavos ?? true, pertiga: null, agarre: null, fecha: null };
 }
 
 // ---------- El intento siguiente (5.4) ----------
@@ -223,21 +225,25 @@ export function notacion({ series }: EjercicioVert): GrupoAltura[] {
   return grupos;
 }
 
-export interface ResumenVert {
-  clavos: boolean;
+/** Lo que separa las marcas de un mismo ejercicio (7): los apoyos y el calzado. */
+export type CarreraVert = Pick<SerieVert, 'apoyos' | 'clavos'>;
+
+const mismaCarrera = (a: CarreraVert, b: CarreraVert): boolean => a.apoyos === b.apoyos && a.clavos === b.clavos;
+
+export interface ResumenVert extends CarreraVert {
   /** La más alta salvada; `null` si no se salvó ninguna. */
   mejor_cm: number | null;
   salvados: number;
   fallos: number;
 }
 
-/** Una línea por calzado, en el orden en que se saltó: es lo que separa las marcas (7). Las alturas pasadas no son intentos (6). */
+/** Una línea por cada combinación de apoyos y calzado, en el orden en que se saltó. Las alturas pasadas no son intentos (6). */
 export function resumenVert(series: readonly SerieVert[]): ResumenVert[] {
   const lineas: ResumenVert[] = [];
   for (const s of series) {
     if (s.estado !== 'salvado' && s.estado !== 'fallo') continue;
-    let linea = lineas.find((l) => l.clavos === s.clavos);
-    if (!linea) lineas.push((linea = { clavos: s.clavos, mejor_cm: null, salvados: 0, fallos: 0 }));
+    let linea = lineas.find((l) => mismaCarrera(l, s));
+    if (!linea) lineas.push((linea = { apoyos: s.apoyos, clavos: s.clavos, mejor_cm: null, salvados: 0, fallos: 0 }));
     if (s.estado === 'fallo') linea.fallos++;
     else {
       linea.salvados++;
@@ -249,11 +255,13 @@ export function resumenVert(series: readonly SerieVert[]): ResumenVert[] {
 
 /**
  * Lo que se enseña de la semana anterior (9): la mejor altura y los intentos con
- * el calzado de hoy o, si aquel día no se usó, con el otro. `null` si no hubo ninguno.
+ * los apoyos y el calzado de hoy. Si aquel día no se saltó así, con los mismos
+ * apoyos y el otro calzado o, si tampoco, lo primero que se hizo. `null` si no
+ * hubo ningún intento.
  */
-export function resumenAnteriorVert(series: readonly SerieVert[] | null, clavos: boolean): ResumenVert | null {
+export function resumenAnteriorVert(series: readonly SerieVert[] | null, hoy: CarreraVert): ResumenVert | null {
   const lineas = resumenVert(series ?? []);
-  return lineas.find((l) => l.clavos === clavos) ?? lineas[0] ?? null;
+  return lineas.find((l) => mismaCarrera(l, hoy)) ?? lineas.find((l) => l.apoyos === hoy.apoyos) ?? lineas[0] ?? null;
 }
 
 /** Si ya se ha salvado una altura igual o mayor que el objetivo. */

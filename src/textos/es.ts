@@ -333,6 +333,8 @@ export const es = {
     datosCarrera: 'Bloques por distancia, tiempos y recuperaciones',
     pesos: (lista: string) => `Pesos: ${lista}`,
     saltos: (n: number) => cuenta(n, 'salto', 'saltos'),
+    /** En las listas: son los que se proponen, no los únicos. «9 apoyos de partida». */
+    dePartida: (apoyos: string) => `${apoyos} de partida`,
     enLaSesion: 'En la sesión',
     tuyo: 'Tuyo',
     otraVez: 'Ya está en la sesión: se añadirá otra vez.',
@@ -514,7 +516,6 @@ export const es = {
       empezar: (altura: string) => `Empezar en ${altura}`,
     },
     hojaIntento: {
-      sinMarca: (como: string) => `Aún no tienes marca con ${como}. Con clavos y en zapatillas, cada una tiene sus PR.`,
       comentarioEjemplo: 'Ej.: rocé el listón con los talones',
       testPendiente: 'Solo una altura salvada puede ser test',
     },
@@ -1073,7 +1074,7 @@ export const es = {
       gym: 'ejercicio_id',
       carrera: 'distancia_m|clavos (o, con vallas, distancia_m|clavos|n|altura_mm|separacion_cm)',
       horiz: 'ejercicio_id|apoyos|clavos',
-      vert: 'ejercicio_id|clavos',
+      vert: 'ejercicio_id|apoyos|clavos',
       lanz: 'ejercicio_id|peso_g|gesto',
     },
   },

@@ -7,7 +7,7 @@ describe('mensajes con parámetros', () => {
     expect(es.validacion.debeSer(es.validacion.esperado.textoNoVacio, undefined)).toBe('debe ser un texto no vacío (falta)');
     expect(es.validacion.debeSer(es.validacion.unoDe(['pista', 'calle']), 'tierra')).toBe('debe ser uno de: pista, calle (vale "tierra")');
     expect(es.validacion.noEsLunes('2026-11-24')).toBe('2026-11-24 no es lunes');
-    expect(es.validacion.formaClave('60 metros', es.validacion.formasClave.vert)).toBe('«60 metros» no tiene la forma ejercicio_id|clavos');
+    expect(es.validacion.formaClave('60 metros', es.validacion.formasClave.vert)).toBe('«60 metros» no tiene la forma ejercicio_id|apoyos|clavos');
   });
 
   it('importar: versiones de la copia y de la app', () => {

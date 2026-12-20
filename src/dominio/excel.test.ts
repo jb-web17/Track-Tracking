@@ -291,6 +291,12 @@ describe('Excel: hoja Marcas', () => {
     }
   });
 
+  it('una marca de altura lleva sus apoyos y su calzado', () => {
+    const datos = datosDelEjemplo();
+    Object.assign(datos.referencias[2]!, { seccion: 'vert', clave: 'pre:salto-altura|5|1', valor: 170 });
+    expect(filas(libro(datos).marcas)[0]).toMatchObject({ Sección: 'Saltos verticales', Ejercicio: 'Salto de altura', Apoyos: 5, Clavos: 'Sí', Valor: 1.7, Unidad: 'm' });
+  });
+
   it('una marca sin fecha va primero, con la fecha vacía', () => {
     const datos = datosDelEjemplo();
     datos.referencias[2]!.fecha = null;

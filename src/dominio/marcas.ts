@@ -34,9 +34,8 @@ export function leerClave(seccion: SeccionId, clave: string): CamposClave {
     case 'carrera':
       return { ...c, distancia_m: n(0), clavos: p[1] === '1', vallas: p.length === 5 ? { n: n(2), altura_mm: n(3), separacion_cm: n(4) } : null };
     case 'horiz':
-      return { ...c, apoyos: n(1), clavos: p[2] === '1' };
     case 'vert':
-      return { ...c, clavos: p[1] === '1' };
+      return { ...c, apoyos: n(1), clavos: p[2] === '1' };
     case 'lanz':
       return { ...c, peso_g: n(1), gesto: p[2] === 'p' ? 'parado' : 'completo' };
   }

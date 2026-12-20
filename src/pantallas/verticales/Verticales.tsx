@@ -45,6 +45,7 @@ import {
   resumenVert,
   siguienteIntentoVert,
   siguienteSinEmpezar,
+  type CarreraVert,
   ultimoObjetivoVert,
   type Resultado,
 } from '../../dominio/verticales';
@@ -56,7 +57,7 @@ import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type 
 import { TecladoCifras } from '../TecladoCifras';
 import type { Casilla } from '../tiempo';
 import { HojaEmpezar, HojaIntentoVert, type DatosPertiga } from './Hojas';
-import { textoAnteriorVert, textoCalzado, textoComoVert, textoIntentoVert, textoNotacion, textoResumenVert } from './logica';
+import { textoAnteriorVert, textoCarreraVert, textoComoVert, textoIntentoVert, textoNotacion, textoResumenVert } from './logica';
 
 const t = es.verticales;
 const RESULTADOS: readonly Resultado[] = ['salvado', 'fallo', 'pasado'];
@@ -110,10 +111,10 @@ export function Verticales(p: Props) {
   const lunes = lunesDe(sesion.fecha);
   const semanaAnterior = useMemo(() => semanaAnteriorConEntrenos(datos, lunes)?.tipo ?? es.gimnasio.columnas.anterior, [datos, lunes]);
   const mejorAnterior = useMemo(() => mejoresAnteriores(sesiones, referencias, sesion), [sesiones, referencias, sesion]);
-  const marcaDe = (e: EjercicioVert, clavos: boolean) => mejorAnterior({ seccion: 'vert', clave: claveVert(e.ejercicio_id, { clavos }), mejorEs: 'mayor' });
+  const marcaDe = (e: EjercicioVert, como: CarreraVert) => mejorAnterior({ seccion: 'vert', clave: claveVert(e.ejercicio_id, como), mejorEs: 'mayor' });
   const proponer = (e: EjercicioVert) => (apoyos?: number) => partidaVert(sesiones, sesion, e.ejercicio_id, enCatalogo(e) ?? {}, apoyos);
-  /** El calzado de ahora: el del próximo intento; si no hay ninguno, el del último o el que se propone. */
-  const clavosAhora = (e: EjercicioVert): boolean => (e.series.find((s) => s.estado === 'pendiente') ?? e.series.at(-1) ?? proponer(e)()).clavos;
+  /** Los apoyos y el calzado de ahora: los del próximo intento; si no hay ninguno, los del último o los que se proponen. */
+  const comoAhora = (e: EjercicioVert): CarreraVert => e.series.find((s) => s.estado === 'pendiente') ?? e.series.at(-1) ?? proponer(e)();
   const datosPertiga = (e: EjercicioVert): DatosPertiga | null =>
     enCatalogo(e)?.tipo === 'pertiga' ? { pertigas: ajustes.pertigas, unidad, alGuardarPertigas: p.alGuardarPertigas } : null;
 
@@ -170,9 +171,9 @@ export function Verticales(p: Props) {
         {sesion.es_dia_test && <BannerTest texto={t.bannerTest} />}
 
         {ejercicios.map((e, i) => {
-          const clavos = clavosAhora(e);
-          const marca = marcaDe(e, clavos);
-          const anterior = resumenAnteriorVert(anteriores[i] ?? null, clavos);
+          const como = comoAhora(e);
+          const marca = marcaDe(e, como);
+          const anterior = resumenAnteriorVert(anteriores[i] ?? null, como);
           const grupos = notacion(e);
           const fin = finDeAlturas(e);
           const ultimo = e.series.at(-1);
@@ -185,7 +186,7 @@ export function Verticales(p: Props) {
                 </button>
               </div>
               <div class="ejercicio-datos">
-                {marca !== null && <span class="ejercicio-rm">{es.saltos.pr(formatearMarca(marca), textoCalzado(clavos))}</span>}
+                {marca !== null && <span class="ejercicio-rm">{es.saltos.pr(formatearMarca(marca), textoCarreraVert(como))}</span>}
                 <button class={e.objetivo_cm === null ? undefined : 'salto-con-objetivo'} onClick={() => ver({ tipo: 'objetivo', indice: i })}>
                   {e.objetivo_cm === null ? es.carrera.ponerObjetivo : es.carrera.conObjetivo(formatearMarca(e.objetivo_cm))}
                   {objetivoCumplido(e) && ' ✓'}
@@ -200,7 +201,7 @@ export function Verticales(p: Props) {
                   {es.gimnasio.descanso(formatearDuracion(e.descanso_s))}
                 </button>
               </div>
-              {anterior && <span class="plan-nota">{textoAnteriorVert(anterior, semanaAnterior, clavos)}</span>}
+              {anterior && <span class="plan-nota">{textoAnteriorVert(anterior, semanaAnterior, como)}</span>}
               {grupos.length > 0 && <span class="vert-notacion">{textoNotacion(grupos)}</span>}
 
               {ultimo && (
@@ -304,7 +305,7 @@ export function Verticales(p: Props) {
           maxCifras={MAX_CIFRAS_ALTURA}
           objetivo_cm={conIndice.objetivo_cm}
           ultimo={ultimoObjetivoVert(sesiones, sesion, conIndice.ejercicio_id)}
-          marca_cm={marcaDe(conIndice, clavosAhora(conIndice))}
+          marca_cm={marcaDe(conIndice, comoAhora(conIndice))}
           hoy={fechaLocal(p.ahora)}
           alGuardar={(cm) => {
             p.alCambiar((s) => ponerObjetivoVert(s, hoja.indice, cm));
@@ -334,7 +335,7 @@ export function Verticales(p: Props) {
           paso_cm={enMenu.ejercicio.paso_cm}
           pertiga={datosPertiga(enMenu.ejercicio)}
           diaTest={sesion.es_dia_test}
-          marca_cm={marcaDe(enMenu.ejercicio, enMenu.serie.clavos)}
+          marca_cm={marcaDe(enMenu.ejercicio, enMenu.serie)}
           detras={pendientesDetrasDeVert(sesion, enMenu.serie.id)}
           alCambiarAltura={(cm) => cambiar(enMenu.serie.id, (s) => cambiarAltura(s, enMenu.serie.id, cm))}
           alCambiar={(cambio) => cambiar(enMenu.serie.id, (s) => cambiarComoSeSaltaVert(s, enMenu.serie.id, cambio))}

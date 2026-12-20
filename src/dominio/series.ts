@@ -33,9 +33,9 @@ export function claveHoriz(ejercicioId: string, s: Pick<SerieHoriz, 'apoyos' | '
   return `${ejercicioId}|${s.apoyos}|${b(s.clavos)}`;
 }
 
-/** `pre:salto-altura|1` */
-export function claveVert(ejercicioId: string, s: Pick<SerieVert, 'clavos'>): string {
-  return `${ejercicioId}|${b(s.clavos)}`;
+/** `pre:salto-altura|9|1`: con otra carrera es otra marca, como en longitud. */
+export function claveVert(ejercicioId: string, s: Pick<SerieVert, 'apoyos' | 'clavos'>): string {
+  return `${ejercicioId}|${s.apoyos}|${b(s.clavos)}`;
 }
 
 /** `pre:lanz-peso|6000|c`. `null` si el intento no tiene peso. */

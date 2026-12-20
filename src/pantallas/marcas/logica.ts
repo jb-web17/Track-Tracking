@@ -33,9 +33,8 @@ export function describirClave(seccion: SeccionId, clave: string, ejercicios: re
     case 'gym':
       return { nombre, detalles: [] };
     case 'horiz':
-      return { nombre, detalles: [...textoApoyos(ejercicio?.tipo, c.apoyos), clavos(c.clavos)] };
     case 'vert':
-      return { nombre, detalles: [clavos(c.clavos)] };
+      return { nombre, detalles: [...textoApoyos(ejercicio?.tipo, c.apoyos), clavos(c.clavos)] };
     case 'lanz':
       return { nombre, detalles: [formatearPesoArtefacto(c.peso_g ?? 0), es.gestos[c.gesto].toLocaleLowerCase(IDIOMA)] };
   }

@@ -93,6 +93,8 @@ export interface FormularioEjercicio {
 
 export const LIMITE_DESCANSO = { min: 15, max: 600, paso: 15 } as const;
 export const MAX_APOYOS = 60;
+/** Los tipos en los que se eligen los apoyos (en multisaltos, los saltos). */
+export const llevaApoyos = (tipo: TipoEjercicio): boolean => tipo === 'salto_carrera' || tipo === 'multisaltos' || tipo === 'salto_altura' || tipo === 'pertiga';
 export const LIMITE_PESO_G = { min: 100, max: 30_000 } as const;
 
 /** Los atajos de «Pesos del artefacto»: pesos, peso de partida, gesto y paso, los del predefinido de cada uno. */

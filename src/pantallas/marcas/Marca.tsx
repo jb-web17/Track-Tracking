@@ -4,6 +4,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { rmDe, seccionDeTipo } from '../../dominio/catalogo';
+import { llevaApoyos } from '../../dominio/ejercicios';
 import { formatearEntero, formatearPesoArtefacto } from '../../dominio/formato';
 import { aplicarMarca, avisosRM, type CambioDeMarca, type ResultadoMarca } from '../../dominio/marcas';
 import { GESTOS, ORIGENES, SECCIONES, type Datos, type Fecha, type Referencia, type Sesion } from '../../dominio/tipos';
@@ -164,7 +165,7 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alVolver, alAcab
             </>
           )}
 
-          {ejercicio && (ejercicio.tipo === 'salto_carrera' || ejercicio.tipo === 'multisaltos') && (
+          {ejercicio && llevaApoyos(ejercicio.tipo) && (
             <Ajuste
               nombre={ejercicio.tipo === 'multisaltos' ? t.saltos : t.apoyos}
               valor={formatearEntero(f.apoyos)}

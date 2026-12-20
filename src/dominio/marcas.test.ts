@@ -39,7 +39,7 @@ describe('la clave y sus campos', () => {
       ['carrera', '60|1'],
       ['carrera', '110|0|10|1067|914'],
       ['horiz', 'pre:salto-longitud|12|1'],
-      ['vert', 'pre:salto-altura|0'],
+      ['vert', 'pre:salto-altura|9|0'],
       ['lanz', 'pre:lanz-peso|6000|c'],
       ['lanz', 'pre:balon-medicinal-atras|4000|p'],
     ];

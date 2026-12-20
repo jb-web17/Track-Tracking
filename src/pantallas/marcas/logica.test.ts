@@ -12,7 +12,7 @@ describe('cómo se llama una marca', () => {
     ['carrera', '60|1', '60 m · con clavos', '60 m con clavos'],
     ['carrera', '60|0|5|914|850', '60 m vallas · 5 × 91,4 cm, a 8,50 m · sin clavos', '60 m vallas (5 × 91,4 cm, a 8,50 m) sin clavos'],
     ['horiz', 'pre:salto-longitud|12|1', 'Salto de longitud · 12 apoyos · con clavos', 'salto de longitud (12 apoyos · con clavos)'],
-    ['vert', 'pre:salto-altura|1', 'Salto de altura · con clavos', 'salto de altura (con clavos)'],
+    ['vert', 'pre:salto-altura|9|1', 'Salto de altura · 9 apoyos · con clavos', 'salto de altura (9 apoyos · con clavos)'],
     ['lanz', 'pre:lanz-peso|7260|p', 'Lanzamiento de peso · 7,26 kg · parado', 'lanzamiento de peso (7,26 kg · parado)'],
   ];
   it.each(casos)('%s %s', (seccion, clave, titulo, frase) => {

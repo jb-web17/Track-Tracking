@@ -33,8 +33,8 @@ describe('cada fila', () => {
   });
 
   it('verticales: la mejor altura y el % de alturas salvadas', () => {
-    const f = fila('pre:salto-altura|1');
-    expect(f.detalle).toBe('con clavos · 14 intentos');
+    const f = fila('pre:salto-altura|9|1');
+    expect(f.detalle).toBe('9 apoyos · con clavos · 14 intentos');
     expect(f.mejor).toMatchObject({ valor: '1,85 m', diferencia: '+5 cm', juicio: 'mejor' });
     expect(f.media.nombre).toBe('Alturas salvadas');
     expect(f.media.valor).toMatch(/^\d+ %$/);

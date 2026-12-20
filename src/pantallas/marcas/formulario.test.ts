@@ -1,4 +1,5 @@
 import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
+import { completarPredefinidos } from '../../dominio/catalogo';
 import { aplicarMarca } from '../../dominio/marcas';
 import type { Datos, Referencia } from '../../dominio/tipos';
 import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDelFormulario, marcaVacia, moverApoyos, rmEstimado, type FormularioMarca } from './formulario';
@@ -21,7 +22,8 @@ describe('del formulario a la marca (4.6)', () => {
       1450,
     ],
     ['salto, con los apoyos del ejercicio', con('pre:salto-longitud', 'horiz', { valor: '6,6' }), 'pre:salto-longitud|12|1', 660],
-    ['altura', con('pre:salto-altura', 'vert', { valor: '1,85', clavos: false }), 'pre:salto-altura|0', 185],
+    ['altura, con los apoyos del ejercicio', con('pre:salto-altura', 'vert', { valor: '1,85', clavos: false }), 'pre:salto-altura|9|0', 185],
+    ['altura, con otros apoyos', moverApoyos(con('pre:salto-altura', 'vert', { valor: '1,70' }), -4, 1), 'pre:salto-altura|5|1', 170],
   ];
   it.each(casos)('%s', (_nombre, f, clave, valor) => {
     const ref = crear(f)!;
@@ -33,6 +35,12 @@ describe('del formulario a la marca (4.6)', () => {
     const lanz = datosDelEjemplo().ejercicios.find((e) => e.tipo === 'lanzamiento')!;
     const ref = crear({ ...elegirEjercicio(marcaVacia('lanz', HOY), lanz), valor: '13,4' })!;
     expect(ref).toMatchObject({ clave: `${lanz.id}|${lanz.peso_defecto_g}|${lanz.gesto_defecto === 'completo' ? 'c' : 'p'}`, valor: 1340 });
+  });
+
+  it('pértiga: salen los apoyos del ejercicio y se cambian', () => {
+    const pertiga = completarPredefinidos([], 0).find((e) => e.id === 'pre:pertiga')!;
+    const f = { ...elegirEjercicio(marcaVacia('vert', HOY), pertiga), valor: '4,10' };
+    expect([crear(f)!.clave, crear(moverApoyos(f, -6, 1))!.clave]).toEqual(['pre:pertiga|14|1', 'pre:pertiga|8|1']);
   });
 
   it('sin fecha, con origen y con nota', () => {

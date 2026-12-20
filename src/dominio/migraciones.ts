@@ -112,11 +112,43 @@ export function esBorradorDeV2(datos: { ejercicios?: unknown; ajustes?: unknown 
  */
 export const migrar_2_a_3: Migracion = (copia) => copia;
 
+// ---------- 3 → 4 (20 dic 2026) ----------
+
+/**
+ * Esquema v4 (contrato, 7 y 13): las marcas de saltos verticales se separan
+ * también por apoyos. Su clave pasa de `ejercicio_id|clavos` a
+ * `ejercicio_id|apoyos|clavos`. Los apoyos salen de la serie de la que viene la
+ * marca; si se escribió a mano no los decía, y lleva los del ejercicio.
+ *
+ * Los `pr` guardados se calcularon con la clave anterior: quien migra los
+ * recalcula después (`recalcularPR`), cuando los datos ya están validados.
+ */
+export const migrar_3_a_4: Migracion = (copia) => {
+  const deSerie = new Map<unknown, unknown>();
+  for (const sesion of objetosDe(copia.sesiones)) {
+    for (const seccion of objetosDe(sesion.secciones)) {
+      if (seccion.tipo !== 'vert') continue;
+      for (const serie of objetosDe(seccion.ejercicios).flatMap((e) => objetosDe(e.series))) deSerie.set(serie.id, serie.apoyos);
+    }
+  }
+  const deEjercicio = new Map(objetosDe(copia.ejercicios).map((e) => [e.id, e.apoyos_defecto]));
+  return {
+    ...copia,
+    referencias: cambiarCada(copia.referencias, (r) => {
+      if (r.seccion !== 'vert' || typeof r.clave !== 'string') return r;
+      const [id, clavos, ...resto] = r.clave.split('|');
+      const apoyos = deSerie.get(r.serie_id) ?? deEjercicio.get(id);
+      // Una clave con otra forma, o sin apoyos de donde sacarlos, la señalará la validación.
+      return clavos === undefined || resto.length > 0 || !Number.isInteger(apoyos) ? r : { ...r, clave: `${id}|${apoyos}|${clavos}` };
+    }),
+  };
+};
+
 /**
  * `MIGRACIONES[N]` es `migrar_N_a_N+1`. Al subir `version_esquema` se añade aquí
  * la función, su prueba y un archivo de ejemplo de la versión nueva en `pruebas/`.
  */
-export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3 };
+export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3, 3: migrar_3_a_4 };
 
 export type ResultadoMigracion = { ok: true; copia: CopiaSinTipo; desde: number } | { ok: false; error: string };
 

@@ -13,6 +13,7 @@ import {
   elegirArtefacto,
   elegirTipo,
   loQueFalta,
+  llevaApoyos,
   moverApoyos,
   moverDescanso,
   partirDe,
@@ -34,8 +35,6 @@ const GRUPOS_DE_TIPOS = SECCIONES.filter((s) => s !== 'carrera').map((seccion) =
   seccion,
   tipos: TIPOS_EJERCICIO.filter(esCreable).filter((tipo) => seccionDeTipo(tipo) === seccion),
 }));
-
-const CON_APOYOS: readonly TipoCreable[] = ['salto_carrera', 'multisaltos', 'salto_altura', 'pertiga'];
 
 interface Props {
   ejercicios: readonly Ejercicio[];
@@ -191,7 +190,7 @@ export function NuevoEjercicio({ ejercicios, form: f, alCambiar, ocupado, error,
             </>
           )}
 
-          {f.tipo && CON_APOYOS.includes(f.tipo) && (
+          {f.tipo && llevaApoyos(f.tipo) && (
             <Ajuste nombre={f.tipo === 'multisaltos' ? t.saltos : t.apoyos} nota={t.apoyosNota} valor={formatearEntero(f.apoyos_defecto)} alMover={(n) => alCambiar((x) => moverApoyos(x, n))} />
           )}
 

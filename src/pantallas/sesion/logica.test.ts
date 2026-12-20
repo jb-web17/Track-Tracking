@@ -59,7 +59,7 @@ describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
       'Series y rodajes: 7,42 s · 60 m · con clavos',
       'Lanzamiento de peso: 14,81 m · 6 kg · completo',
       'Salto de longitud: 6,52 m · 12 apoyos · con clavos',
-      'Salto de altura: 1,85 m · con clavos',
+      'Salto de altura: 1,85 m · 9 apoyos · con clavos',
     ]);
   });
 

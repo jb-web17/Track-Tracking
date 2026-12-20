@@ -25,7 +25,7 @@ export interface FormularioMarca {
   vallas_separacion: string;
   // carrera y saltos
   clavos: boolean;
-  // saltos horizontales
+  // saltos
   apoyos: number;
   // lanzamientos
   peso_g: number | null;

@@ -188,10 +188,10 @@ describe('línea de datos de cada ejercicio', () => {
   it('carrera, saltos y lanzamientos', () => {
     const lista = catalogo();
     expect(linea(lista, 'pre:series-rodajes')).toBe('Bloques por distancia, tiempos y recuperaciones');
-    expect(linea(lista, 'pre:salto-longitud')).toBe('Salto con carrera · 12 apoyos');
+    expect(linea(lista, 'pre:salto-longitud')).toBe('Salto con carrera · 12 apoyos de partida');
     expect(linea(lista, 'pre:pies-juntos')).toBe('Salto sin carrera');
-    expect(linea(lista, 'pre:multisaltos')).toBe('Multisalto · 5 saltos');
-    expect(linea(lista, 'pre:pertiga')).toBe('Pértiga · 14 apoyos');
+    expect(linea(lista, 'pre:multisaltos')).toBe('Multisalto · 5 saltos de partida');
+    expect(linea(lista, 'pre:pertiga')).toBe('Pértiga · 14 apoyos de partida');
     expect(linea(lista, 'pre:lanz-peso')).toBe('Pesos: 4 kg · 5 kg · 6 kg · 7,26 kg');
     expect(linea(lista, 'pre:jabalina')).toBe('Pesos: 600 g · 700 g · 800 g');
   });

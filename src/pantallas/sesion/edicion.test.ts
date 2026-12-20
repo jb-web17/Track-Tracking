@@ -71,7 +71,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const r2 = borrarSesion(ej, ej.sesiones.find((s) => s.fecha === '2026-11-24')!.id, AHORA);
     if (!r2.ok) throw new Error(r2.error);
     expect(lineasRepercusion(r2.repercusion, ej).sort()).toEqual(
-      ['Deja de ser PR: Salto de altura del 1 dic (1,85 m · con clavos).', 'Deja de ser PR: Salto de longitud del 1 dic (6,52 m · 12 apoyos · con clavos).'].sort(),
+      ['Deja de ser PR: Salto de altura del 1 dic (1,85 m · 9 apoyos · con clavos).', 'Deja de ser PR: Salto de longitud del 1 dic (6,52 m · 12 apoyos · con clavos).'].sort(),
     );
   });
 

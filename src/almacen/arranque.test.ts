@@ -123,6 +123,27 @@ describe('migrar al abrir (sección 13)', () => {
     expect(otra.ok && otra.migradaDesde).toBeNull();
   });
 
+  it('de la 3 a la 4, los PR de altura se recalculan por apoyos, sin tocar `actualizado_en`', async () => {
+    const almacen = await abrirAlmacenDePrueba();
+    const datos = datosDelEjemplo();
+    datos.ajustes.version_esquema = 3;
+    const salvada = (d: Datos, fecha: string, cm: number) => {
+      const sesion = d.sesiones.find((s) => s.fecha === fecha && s.secciones.some((x) => x.tipo === 'vert'))!;
+      const serie = sesion.secciones.flatMap((x) => (x.tipo === 'vert' ? x.ejercicios.flatMap((e) => e.series) : [])).find((s) => s.altura_cm === cm && s.estado === 'salvado')!;
+      return { sesion, serie };
+    };
+    salvada(datos, '2026-11-24', 160).serie.apoyos = 5;
+    const antes = salvada(datos, '2026-12-01', 170);
+    antes.serie.apoyos = 5;
+    expect(antes.serie.pr).toBe(false); // sin apoyos en la clave, el 1,80 del 24 nov era mejor
+    await almacen.reemplazarDatos(datos, AHORA);
+    const r = await arrancar(almacen, AHORA);
+    if (!r.ok) throw new Error(r.error);
+    const despues = salvada((await almacen.cargarDatos())!, '2026-12-01', 170);
+    expect(despues.serie.pr).toBe(true);
+    expect(despues.sesion.actualizado_en).toBe(antes.sesion.actualizado_en);
+  });
+
   it('si la migración falla, los datos se quedan como estaban', async () => {
     const almacen = await abrirAlmacenDePrueba();
     await almacen.reemplazarDatos(datosDelEjemplo(), AHORA);

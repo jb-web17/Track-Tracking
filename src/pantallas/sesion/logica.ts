@@ -59,7 +59,7 @@ export function describirPR(ctx: SerieEnContexto, ejercicios: readonly Ejercicio
     }
     case 'vert': {
       const s = ctx.serie as SerieVert;
-      partes = [formatearMarca(s.altura_cm ?? 0), clavos(s.clavos)];
+      partes = [formatearMarca(s.altura_cm ?? 0), es.sesion.detalle.apoyos(s.apoyos), clavos(s.clavos)];
       break;
     }
     case 'lanz': {

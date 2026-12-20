@@ -97,6 +97,14 @@ describe('empezar', () => {
     expect(partidaVert(sesiones, nueva(), altura.id, altura, 5)).toEqual({ ...PARTIDA, altura_cm: 170, apoyos: 5, fecha: null });
   });
 
+  it('los apoyos salen de la última vez, no del catálogo', () => {
+    const { sesiones } = datosDelEjemplo();
+    const altura = de('pre:salto-altura');
+    const con7 = sesiones.map((s) => (s.fecha === '2026-12-01' ? cambiarComoSeSaltaVert(s, series(s)[0]!.id, { apoyos: 7 }) : s));
+    expect(partidaVert(con7, nueva(), altura.id, altura)).toMatchObject({ apoyos: 7, altura_cm: 155, fecha: '2026-12-01' });
+    expect(partidaVert(con7, nueva(), altura.id, altura, 9)).toMatchObject({ apoyos: 9, altura_cm: 160 }); // la primera que saltó ese día con 9
+  });
+
   it('otro ejercicio tampoco cuenta, y nunca hecho sale con clavos', () => {
     const { sesiones } = datosDelEjemplo();
     const corta = de('pre:altura-carrera-corta');
@@ -263,17 +271,20 @@ describe('cálculos (8)', () => {
   });
 
   it('mejor altura, intentos y fallos; las alturas pasadas no son intentos', () => {
-    expect(resumenVert(series(nov24()))).toEqual([{ clavos: true, mejor_cm: 180, salvados: 5, fallos: 6 }]);
-    expect(resumenVert(series(dic1()))).toEqual([{ clavos: true, mejor_cm: 185, salvados: 7, fallos: 7 }]);
-    expect(resumenVert(series(saltar('-XX')))).toEqual([{ clavos: true, mejor_cm: null, salvados: 0, fallos: 2 }]);
+    expect(resumenVert(series(nov24()))).toEqual([{ apoyos: 9, clavos: true, mejor_cm: 180, salvados: 5, fallos: 6 }]);
+    expect(resumenVert(series(dic1()))).toEqual([{ apoyos: 9, clavos: true, mejor_cm: 185, salvados: 7, fallos: 7 }]);
+    expect(resumenVert(series(saltar('-XX')))).toEqual([{ apoyos: 9, clavos: true, mejor_cm: null, salvados: 0, fallos: 2 }]);
   });
 
-  it('con clavos y en zapatillas, por separado; la semana anterior, con el calzado de hoy', () => {
-    const s = cambiarComoSeSaltaVert(saltar('OO'), 'a', { clavos: false });
-    expect(resumenVert(series(s)).map((l) => [l.clavos, l.mejor_cm])).toEqual([[false, 160], [true, 165]]);
-    expect(resumenAnteriorVert(series(s), true)?.mejor_cm).toBe(165);
-    expect(resumenAnteriorVert(series(nov24()), false)).toMatchObject({ clavos: true, mejor_cm: 180 }); // solo hay con clavos
-    expect([resumenAnteriorVert(null, true), resumenAnteriorVert([], true)]).toEqual([null, null]);
+  it('cada número de apoyos y cada calzado, por separado; la semana anterior, con los de hoy', () => {
+    const con = (apoyos: number, clavos = true) => ({ apoyos, clavos });
+    const s = cambiarComoSeSaltaVert(cambiarComoSeSaltaVert(saltar('OOO'), 'a', { clavos: false }), 'a+', { apoyos: 5 });
+    expect(resumenVert(series(s)).map((l) => [l.apoyos, l.clavos, l.mejor_cm])).toEqual([[9, false, 160], [5, true, 165], [9, true, 170]]);
+    expect([con(9), con(5), con(9, false)].map((hoy) => resumenAnteriorVert(series(s), hoy)?.mejor_cm)).toEqual([170, 165, 160]);
+    // Si aquel día no se saltó así: los mismos apoyos con el otro calzado y, si no, lo primero.
+    expect(resumenAnteriorVert(series(s), con(5, false))).toMatchObject({ apoyos: 5, clavos: true });
+    expect(resumenAnteriorVert(series(nov24()), con(5))).toMatchObject({ apoyos: 9, mejor_cm: 180 });
+    expect([resumenAnteriorVert(null, con(9)), resumenAnteriorVert([], con(9))]).toEqual([null, null]);
   });
 
   it('objetivo: se cumple al salvarlo, y «Último» es el del entreno anterior', () => {
@@ -284,10 +295,11 @@ describe('cálculos (8)', () => {
     expect(ultimoObjetivoVert(antes, dic1(), 'pre:salto-altura')).toEqual({ objetivo_cm: 185, fecha: '2026-11-24' });
   });
 
-  it('la mejor marca anterior es la de su calzado', () => {
-    const mejor = (d: ReturnType<typeof datosDelEjemplo>, fecha: string, clavos: 0 | 1) =>
-      mejoresAnteriores(d.sesiones, d.referencias, sesionDel(fecha, d))({ seccion: 'vert', clave: `pre:salto-altura|${clavos}`, mejorEs: 'mayor' });
-    expect([mejor(datosDelEjemplo(), '2026-12-01', 1), mejor(datosDelEjemplo(), '2026-12-01', 0), mejor(datosDeDemo(), '2026-12-09', 1)]).toEqual([180, null, 165]);
+  it('la mejor marca anterior es la de sus apoyos y su calzado', () => {
+    const mejor = (d: ReturnType<typeof datosDelEjemplo>, fecha: string, como: string) =>
+      mejoresAnteriores(d.sesiones, d.referencias, sesionDel(fecha, d))({ seccion: 'vert', clave: `pre:salto-altura|${como}`, mejorEs: 'mayor' });
+    expect(['9|1', '9|0', '5|1'].map((como) => mejor(datosDelEjemplo(), '2026-12-01', como))).toEqual([180, null, null]);
+    expect(mejor(datosDeDemo(), '2026-12-09', '9|1')).toBe(165);
   });
 
   it('ningún cálculo cambia los datos que recibe', () => {

@@ -1,7 +1,7 @@
 import { cargarEjemplo } from './ayuda-pruebas';
 import { aplicarPR, calcularPR, recalcularPR } from './pr';
 import { seriesDeSesion } from './series';
-import type { CopiaSeguridad, Referencia, SerieCarrera, SerieGym } from './tipos';
+import type { CopiaSeguridad, Referencia, SerieCarrera, SerieGym, SerieVert } from './tipos';
 
 /** Mapa id de serie → pr de todas las sesiones. */
 function prPorSerie(copia: Pick<CopiaSeguridad, 'sesiones'>): Map<string, boolean> {
@@ -51,6 +51,18 @@ describe('reglas del PR', () => {
     expect(prs.has('ser_597a1ecf-fcf0-0fec-b91e-e9e5efe09f07')).toBe(false); // longitud 6,52
     expect(prs.has('ser_1a4f44f9-a651-1445-b9f3-635cf88c422b')).toBe(false); // altura 1,85
     expect(prs.has('ser_8f2c6ec8-cc41-69a3-ae3a-2b7fdfe01893')).toBe(true); // el 60 m no depende de esa sesión
+  });
+
+  it('en altura, cada número de apoyos tiene sus PR', () => {
+    const copia = cargarEjemplo();
+    const salvada = (fecha: string, cm: number): SerieVert =>
+      copia.sesiones.filter((s) => s.fecha === fecha).flatMap(seriesDeSesion).flatMap((c) => (c.seccion === 'vert' ? [c.serie as SerieVert] : [])).find((s) => s.altura_cm === cm && s.estado === 'salvado')!;
+    const esPR = (s: SerieVert) => calcularPR(copia.sesiones, copia.referencias).has(s.id);
+    salvada('2026-12-01', 170).apoyos = 5;
+    expect(esPR(salvada('2026-12-01', 170))).toBe(false); // la primera con 5 apoyos: no hay con qué compararla
+    salvada('2026-11-24', 160).apoyos = 5;
+    expect(esPR(salvada('2026-12-01', 170))).toBe(true); // mejora el 1,60 con 5, aunque con 9 ya había 1,80
+    expect(esPR(salvada('2026-12-01', 185))).toBe(true); // el de 9 apoyos, también
   });
 
   it('una serie con vallas nunca es PR en entreno y no cuenta para la clave sin vallas', () => {
