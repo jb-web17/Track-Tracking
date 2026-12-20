@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19) y archivar los ejercicios tuyos (1.20). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -204,7 +204,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Comprobado en el ordenador (15 dic):**
 - Compilada para una subcarpeta (`/entreno-atletismo/`), todas las rutas la llevan: iconos, manifiesto y service worker. La app abre y funciona servida así.
 - Las 291 pruebas pasan también con la hora en UTC, que es la de los servidores de GitHub.
-- **No comprobado por Claude:** que funcione sin conexión. El navegador integrado de Claude no admite service workers (falla igual con la app en la raíz), así que eso se mira en la dirección publicada, en Chrome o en el móvil.
+- **Sin conexión:** el 15 dic no se pudo comprobar, porque el navegador integrado de Claude no admitía service workers. Comprobado el 20 dic en el ordenador (apartado 1.21).
 
 **Decidido (15 dic):** repositorio **público** y, de momento, la dirección de GitHub. El objetivo a largo plazo es Google Play (sección 2, «A largo plazo»).
 
@@ -459,6 +459,22 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic): crear y borrar, usar y archivar, recuperar desde la lista y desde el aviso. Falta en el móvil.
 
+### 1.21 Aviso de versión nueva (sin publicar)
+
+**Qué hace:** el móvil descarga la versión nueva en segundo plano. Cuando está lista, en Inicio sale «Hay una versión nueva de la app», con «Actualizar» y «Ahora no».
+- **«Actualizar»** recarga la app con ella. Tarda un momento y también va sin conexión, porque ya está descargada.
+- **«Ahora no»** calla hasta que vuelvas a abrir la app. Si no lo tocas nunca, entra al cerrar todas las ventanas, como antes.
+- **Con un entreno en curso no sale.** Si el entreno está en otra ventana, «Actualizar» lo dice y no hace nada.
+- **Cuándo la busca:** al abrir la app y al volver a ella, como mucho una vez por hora.
+
+**Por dentro:** `pantallas/version.ts` registra el service worker. Antes lo hacía `vite-plugin-pwa`, pero su registro recarga todas las ventanas que han visto el aviso, aunque tengan un entreno a medias.
+
+**Pruebas:** `version.test.ts`.
+
+**Comprobado en el navegador del ordenador** (20 dic), con tres compilaciones distintas: la primera instalación no avisa; con un entreno en curso calla; «Ahora no»; pasar de una versión a otra; y dos ventanas a la vez. También que la app abre con el servidor parado. Falta en el móvil.
+
+**Ojo con la primera vez:** la versión publicada hoy no tiene este aviso. Al publicar esta, el móvil la cogerá como hasta ahora, cerrando todas las ventanas de la app. El aviso sirve para las siguientes.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -490,7 +506,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Antes de cerrar la v1:**
 - **Archivar ejercicios propios** (19 dic): **hecho** (apartado 1.20). Renombrar queda para después.
-- **Aviso de «versión nueva» en Inicio** (pedido el 14 dic). Hoy una versión nueva solo se aplica cuando se cierran todas las ventanas de la app, y nada lo dice. El aviso aparece solo en Inicio y sin entreno en curso, para no recargar nunca en mitad de un entreno.
+- **Aviso de «versión nueva» en Inicio** (pedido el 14 dic): **hecho** (apartado 1.21).
 - Terminar de probar en un móvil real (sección 4, «Sin comprobar»): sin cable en https://jb-web17.github.io/Track-Tracking/, o con el cable USB contra el servidor del ordenador (sección 5).
 - Revisar el Excel con datos reales. Quedó aplazado el 13 dic.
 
@@ -535,7 +551,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 7. **Al terminar un entreno añadido a posteriori** también se puede cambiar la fecha, no solo la hora y la duración.
 8. **«Tienes un entreno en curso»:** ofrece «Ir al entreno en curso» o «Descartarlo y añadir este», y avisa de que descartar no se puede deshacer.
 9. **Frase de los entrenos que cambian de RM:** una por cada RM nuevo: «1 entreno calculará sus pesos con 125 kg.» o, si se quedan sin ninguno, «2 entrenos se quedan sin RM: sus series en % no tendrán peso planeado.». Solo cuenta los de gimnasio: en carrera las marcas no calculan nada. Antes decía siempre los kg de la marca que cambiaba, y era falso si la movías a un día posterior.
-10. **Actualizar la app instalada:** una versión nueva espera a que se cierren todas las ventanas de la app, para no recargar nunca en mitad de un entreno. Todavía no hay aviso; está pendiente para el cierre de la v1 (sección 2).
+10. **Actualizar la app instalada:** una versión nueva espera a que toques «Actualizar» en Inicio o cierres todas las ventanas de la app, para no recargar nunca en mitad de un entreno (apartado 1.21).
 11. **Generador `excel:ejemplo`:** crea un `.xlsx` por cada `.json` de `pruebas/`. Antes, cada copia se valida y se migra como en la app.
 12. **Textos que siguen en el código, fuera de `es.ts`:**
     - los nombres del catálogo predefinido, porque son datos editables;
@@ -600,6 +616,10 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 23. **Archivar ejercicios** (para que lo revise el usuario):
     - **Uno que nunca se ha usado se borra** en vez de archivarse: es el creado por error, y así su nombre queda libre.
     - **Solo los tuyos.** Los que vienen con la app no se pueden archivar todavía, aunque el contrato lo permite.
+24. **Aviso de versión nueva** (para que lo revise el usuario):
+    - **«Ahora no»** dura hasta que se vuelve a abrir la app; no se guarda.
+    - **Otra ventana abierta** se pone al día sola en cuanto está en Inicio y sin entreno en curso.
+    - **También sale en la pantalla de error** («Reintentar»): si una versión falla al abrir, es la forma de llegar a la que lo arregla.
 
 ---
 
@@ -678,7 +698,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Marcas en un móvil real:** el teclado de números en los kg y en el tiempo, y el gesto «atrás» desde «Corregir en el entreno» (sección 5, «Marcas»).
 - **En un móvil real:** la instalación, `navigator.storage.persist()` y el resto de los casos del gesto «atrás» (la lista está en la sección 5). Lo ya probado está en los apartados 1.7 y 1.9.
 - **Excel:** solo lo he abierto con LibreOffice, no con Excel ni con Google Sheets. En Sheets, la coma decimal depende de la configuración regional.
-- **Actualización de la app instalada** a una versión nueva.
+- **Actualización de la app instalada** en un móvil real: en el ordenador, el aviso y «Actualizar» funcionan (apartado 1.21). Se podrá probar con la segunda publicación que lleve el aviso.
 - **Cambios de hora y zonas horarias:** hay una prueba de que el cambio de hora de marzo no descuadra la cuenta de días. No hay ninguna de horas de inicio en el propio día del cambio ni con otra zona horaria.
 - **Dos pestañas de la app abiertas a la vez** con el mismo entreno en curso.
 - **Rendimiento con años de datos:** cada guardado recalcula todos los PR. El contrato lo da por barato, pero no lo he medido.
@@ -696,17 +716,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  45 passed (45)` y `Tests  611 passed (611)`, en menos de 10 s. |
+| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  691 passed (691)`, en unos 10 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
 | `npm.cmd run excel:ejemplo` | Genera un `.xlsx` por cada copia de `pruebas/`, que quedan fuera de git. |
-| `npm.cmd run build` | Termina con `PWA v2.0.0 … precache 15 entries … files generated` y deja la app en `dist/`. |
+| `npm.cmd run build` | Termina con `PWA v2.0.0 … precache 14 entries … files generated` y deja la app en `dist/`. |
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 20 dic 2026:**
-- 611 pruebas en 45 archivos, y **pasan todas**: dominio 373, almacén 64, pantallas 169 y textos 5.
+- 691 pruebas en 51 archivos, y **pasan todas**: dominio 423, almacén 67, pantallas 196 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -798,6 +818,16 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 2. ‹ lleva a Carga 1, la primera: sin diferencias.
 3. Baja y toca «Pierna + saltos»: se abre para editar. «Atrás» vuelve al mismo sitio del Resumen.
 
+**Archivar y borrar un ejercicio tuyo:**
+1. En «Añadir ejercicio», crea uno y toca su «⋯» → «Borrar ejercicio»: se va, y puedes volver a usar su nombre.
+2. Créalo otra vez, añádelo al entreno y toca «⋯» → «Archivar»: deja de salir y, al final de la lista, aparece «Archivados · 1».
+3. «+ Crear ejercicio nuevo» con ese nombre: avisa de que está archivado y ofrece recuperarlo.
+
+**Aviso de versión nueva, en el ordenador:**
+1. `npm.cmd run build` y `npm.cmd run preview`. Abre http://localhost:4173 y recarga una vez.
+2. Cambia algún texto de `src/textos/es.ts`, repite `npm.cmd run build` y recarga: en Inicio sale el aviso. «Actualizar» trae el texto nuevo.
+3. Deshaz el cambio del texto.
+
 **En el móvil, con el cable USB (Android y Chrome).** Por la wifi no funciona: la app usa `crypto.randomUUID`, que el navegador solo da en `https://` o en `localhost`. El cable hace que el móvil vea el servidor del ordenador como `localhost`.
 
 *Preparar el móvil (una vez):*
@@ -839,7 +869,7 @@ git branch -f main v1/dominio
 ```powershell
 git push origin main
 ```
-Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene que salir en verde. La app instalada se actualiza cuando cierras todas sus ventanas (decisión 10 de la sección 3).
+Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene que salir en verde. La app instalada avisa en Inicio de que hay una versión nueva (apartado 1.21). Si no tocas «Actualizar», se actualiza cuando cierras todas sus ventanas.
 
 **Para Claude:**
 - **Al terminar cada bloque:** commit, ESTADO.md actualizado en el mismo commit y `git push origin v1/dominio`.
@@ -938,6 +968,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **General:**
   - `App.tsx`: qué pantalla se ve, los datos en memoria, la copia de trabajo de una edición, el descanso en marcha y el arranque del «atrás»;
   - `atras.ts`: el gesto «atrás» con el historial del navegador, sin interfaz (pruebas en `atras.test.ts`);
+  - `version.ts`: la app sin conexión y el aviso de versión nueva (pruebas en `version.test.ts`);
   - `comunes.tsx`: el contexto del «atrás» y las hojas con su entrada, la hoja, el contador − valor +, las cifras de la cabecera, la barra de navegación y el reloj;
   - `seccion.tsx`: lo que comparten las pantallas de sección: la cabecera, el RPE y el final del menú de una serie, y que la serie que toca quede a la vista;
   - `intentos.tsx`: lo que comparten saltos y lanzamientos: la fila de un intento, «+ Intentos» y el menú;

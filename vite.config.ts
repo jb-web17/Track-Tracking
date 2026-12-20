@@ -18,10 +18,12 @@ export default defineConfig({
     tituloDesdeTextos(),
     // Funciona sin conexión (sección 10): el service worker guarda todos los
     // archivos de la app, también el de la librería del Excel, que solo se
-    // descarga al exportar. Con «prompt», una versión nueva espera a que se
-    // cierre la app: nunca recarga la página en mitad de un entreno.
+    // descarga al exportar. Con «prompt», una versión nueva espera a que el
+    // usuario toque «Actualizar» en Inicio o cierre la app: nunca recarga la
+    // página en mitad de un entreno. Lo registra la app (pantallas/version.ts).
     VitePWA({
       registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         name: es.app.nombre,
         short_name: es.app.nombreCorto,

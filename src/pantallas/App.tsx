@@ -41,6 +41,7 @@ import type { PropsConLista } from './seccion';
 import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
 import type { Cifras } from './tiempo';
+import { useVersionNueva, type VersionNueva } from './version';
 import { Verticales } from './verticales/Verticales';
 import { entornoNavegador, entregarArchivo, puedeCompartirArchivos, type Entrega } from './datos/entregar';
 
@@ -54,6 +55,8 @@ type Carga =
 export function App() {
   const [carga, setCarga] = useState<Carga>({ fase: 'cargando' });
   const atras = useMemo(() => new Atras(window.history), []);
+  // Aquí y no dentro: si una versión falla al abrir, la siguiente tiene que poder llegar.
+  const version = useVersionNueva();
 
   // Al abrir (o recargar) la app, empieza en Inicio; si la recarga fue en una
   // pantalla interior, retrocede hasta la primera entrada mientras carga.
@@ -94,13 +97,18 @@ export function App() {
           <button class="boton boton-borde" onClick={() => void abrir()}>
             {es.app.reintentar}
           </button>
+          {version.hay && (
+            <button class="boton boton-acento" onClick={version.actualizar}>
+              {es.version.actualizar}
+            </button>
+          )}
         </div>
       </div>
     );
   }
   return (
     <AtrasContexto.Provider value={atras}>
-      <AppAbierta almacen={carga.almacen} datosIniciales={carga.datos} borradorInicial={carga.borrador} />
+      <AppAbierta almacen={carga.almacen} datosIniciales={carga.datos} borradorInicial={carga.borrador} version={version} />
     </AtrasContexto.Provider>
   );
 }
@@ -133,9 +141,10 @@ interface PropsAppAbierta {
   almacen: Almacen;
   datosIniciales: Datos;
   borradorInicial: Sesion | null;
+  version: VersionNueva;
 }
 
-function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbierta) {
+function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: PropsAppAbierta) {
   const [datos, setDatos] = useState(datosIniciales);
   const [borrador, setBorrador] = useState(borradorInicial);
   // La versión más reciente del borrador, sin esperar a que Preact vuelva a pintar.
@@ -460,6 +469,22 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
     setMeta(await almacen.leerMeta());
   };
 
+  /** «Ahora no» en el aviso de versión nueva: calla hasta que se vuelva a abrir la app. */
+  const [versionPospuesta, setVersionPospuesta] = useState(false);
+
+  /** Se mira en la base: otra ventana puede tener un entreno en curso, y seguiría con la versión de antes. */
+  const actualizarApp = async (): Promise<boolean> => {
+    if (await almacen.borradorActual()) return false;
+    version.actualizar();
+    return true;
+  };
+
+  // Actualizada en otra ventana: esta se pone al día en cuanto está en Inicio y sin entreno en curso.
+  const puedeRecargarse = version.activada && ruta.nombre === 'inicio' && borrador === null;
+  useEffect(() => {
+    if (puedeRecargarse) version.actualizar();
+  }, [puedeRecargarse]);
+
   /** El Excel no cuenta como copia de seguridad: no se puede importar. */
   const exportarAExcel = async (): Promise<Entrega | 'error'> => {
     try {
@@ -588,6 +613,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial }: PropsAppAbiert
           avisoCopia={meta !== null && necesitaAvisoCopia(meta, ahora)}
           alGuardarCopia={() => guardarCopia()}
           alPosponerAviso={() => void posponerAviso()}
+          versionNueva={version.hay && !versionPospuesta}
+          alActualizar={actualizarApp}
+          alPosponerVersion={() => setVersionPospuesta(true)}
           alAbrirDatos={() => abrirPantalla({ nombre: 'datos' })}
         />
       );

@@ -65,6 +65,11 @@ interface Props {
   alGuardarCopia: () => Promise<Entrega | 'error'>;
   /** «Ahora no»: el aviso de copia calla hasta mañana. */
   alPosponerAviso: () => void;
+  /** Hay otra versión de la app esperando. Con un entreno en curso no se dice. */
+  versionNueva: boolean;
+  /** Recarga la app con ella. `false` si no se puede: hay un entreno en curso en otra ventana. */
+  alActualizar: () => Promise<boolean>;
+  alPosponerVersion: () => void;
   alAbrirDatos: () => void;
 }
 
@@ -81,6 +86,8 @@ export function Inicio(props: Props) {
     setCopia({ ocupado: true, mensaje: { texto: es.datos.copia.generando, tono: 'neutro' } });
     setCopia({ ocupado: false, mensaje: mensajeCopia(await props.alGuardarCopia()) });
   };
+  /** «Actualizar» no ha podido: hay un entreno en curso en otra ventana. */
+  const [enOtraVentana, setEnOtraVentana] = useState(false);
   const tipos = datos.ajustes.tipos_semana;
   const lunesHoy = lunesDe(hoy);
   const semanaHoy = semanaDeFecha(datos.semanas, hoy);
@@ -148,6 +155,26 @@ export function Inicio(props: Props) {
               </button>
             </div>
             {copia.mensaje && <div class={`datos-mensaje ${copia.mensaje.tono}`}>{copia.mensaje.texto}</div>}
+          </div>
+        )}
+
+        {props.versionNueva && !borrador && (
+          <div class="aviso-semana">
+            <div class="aviso-semana-titulo">{es.version.titulo}</div>
+            <div class="aviso-semana-texto">{es.version.texto}</div>
+            <div class="aviso-semana-botones">
+              <button class="boton-ambar" onClick={() => void props.alActualizar().then((ok) => setEnOtraVentana(!ok))}>
+                {es.version.actualizar}
+              </button>
+              <button class="boton-ambar-borde" onClick={props.alPosponerVersion}>
+                {es.version.ahoraNo}
+              </button>
+            </div>
+            {enOtraVentana && (
+              <div class="datos-mensaje error" role="alert">
+                {es.version.enOtraVentana}
+              </div>
+            )}
           </div>
         )}
 

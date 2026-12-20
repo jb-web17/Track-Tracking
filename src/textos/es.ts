@@ -383,6 +383,15 @@ export const es = {
     },
   },
 
+  /** El aviso de que hay otra versión de la app, en Inicio. */
+  version: {
+    titulo: 'Hay una versión nueva de la app',
+    texto: 'Ya está descargada y tarda un momento. Tus entrenos y tus marcas siguen aquí.',
+    actualizar: 'Actualizar',
+    ahoraNo: 'Ahora no',
+    enOtraVentana: 'Hay un entreno en curso en otra ventana de la app. Termínalo y vuelve a intentarlo.',
+  },
+
   /** La hoja del objetivo, en saltos y lanzamientos. */
   objetivoMarca: {
     titulo: (nombre: string) => `Objetivo de ${nombre}`,
