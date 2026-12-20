@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. En `v1/dominio`, **sin publicar**, ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -97,7 +97,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
   - «Guardar copia» o «Ahora no»; «Ahora no» lo oculta hasta mañana.
   - Si la copia falla, lo dice. También si se cancela, donde haya menú de compartir (en el móvil no sale: apartado 1.7).
 - **Calendario:**
-  - flechas ‹ › para cambiar de mes o, con el dedo, deslizar de lado sobre los días (19 dic, sin publicar): a la izquierda, el mes siguiente; a la derecha, el anterior;
+  - flechas ‹ › para cambiar de mes o, con el dedo, deslizar de lado sobre los días (19 dic): a la izquierda, el mes siguiente; a la derecha, el anterior;
   - los días de los meses vecinos también se pueden elegir;
   - un punto por entreno (hasta 3, y «+» si hay más);
   - la etiqueta «Semana · Carga N», que se toca para cambiar el tipo;
@@ -213,7 +213,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - GitHub Pages, con «Source: GitHub Actions», en verde.
 - **`main` es lo que ve el móvil:** cada subida a `main` publica. El trabajo diario va a `v1/dominio` (sección 5, «Publicar»).
 
-### 1.11 Esquema 2 de los datos (sin publicar)
+### 1.11 Esquema 2 de los datos (publicado el 20 dic)
 
 - `a9ec7c7` Contrato y esquema v2: rm_de_id, familias de un nivel, sin patrón ni zona; migración 1 → 2 con pruebas
 - `50a1a7a` Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias
@@ -245,7 +245,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic): datos creados con la versión publicada, con un entreno a medias, y abiertos después con esta. Pasan al esquema 2, el entreno sigue y en «Tus datos» queda la copia de antes.
 
-### 1.12 Lista de ejercicios y crear ejercicio (sin publicar)
+### 1.12 Lista de ejercicios y crear ejercicio (publicado el 20 dic)
 
 - `d7c08f2` Lista de ejercicios y crear ejercicio, con familias, buscador y avisos de nombre
 
@@ -270,7 +270,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic), a 390 px: crear una variante, uno suelto y uno de lanzamientos; añadir al entreno en curso y al editar uno guardado; y el «atrás» en cada paso. Con el catálogo definitivo: la lista entera, una variante nueva de la sentadilla profunda y su tarjeta en Gimnasio.
 
-### 1.13 Gimnasio, descanso y tests al terminar (sin publicar)
+### 1.13 Gimnasio, descanso y tests al terminar (publicado el 20 dic)
 
 - `ae1c0d1` Lógica de Gimnasio, temporizador y marcas de los tests, con pruebas (sin pantalla)
 - `38ab2f9` Pantalla Gimnasio con su teclado, descanso común y guardar los tests al terminar
@@ -297,7 +297,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba, y el «atrás» con el teclado, las hojas y la pantalla final. Falta en el móvil (sección 4, «Sin comprobar»).
 
-### 1.14 Marcas (sin publicar)
+### 1.14 Marcas (publicado el 20 dic)
 
 - `9ccab79` Lógica de Marcas: tarjetas, formulario y lo que cambia fuera, con pruebas
 - `ed7db6b` Pantalla de Marcas: lista, alta a mano, corregir un test y «Escribir RM» desde Gimnasio
@@ -325,7 +325,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 px de ancho, también con 450 px de alto: todo lo de arriba. Falta en el móvil.
 
-### 1.15 Carrera (sin publicar)
+### 1.15 Carrera (publicado el 20 dic)
 
 - `f9c96f0` Lógica de Carrera: bloques, objetivos a mano, tiempos y colores, con pruebas
 - `747e952` Pantalla de Carrera, con sus hojas y su teclado de tiempos
@@ -353,7 +353,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba. Falta en el móvil.
 
-### 1.16 Saltos horizontales (sin publicar)
+### 1.16 Saltos horizontales (publicado el 20 dic)
 
 **Cómo se llega:** «Iniciar entreno» → «Saltos» abre la lista con los horizontales y los verticales. También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
 
@@ -382,7 +382,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: añadir tres ejercicios, el menú, el objetivo, los tres colores, nulo y deshacer, test, terminar con PR y marca guardada, y corregir una marca desde Marcas. Falta en el móvil.
 
-### 1.17 Saltos verticales, con pértiga (sin publicar)
+### 1.17 Saltos verticales, con pértiga (publicado el 20 dic)
 
 **Cómo se llega:** «Iniciar entreno» → «Saltos», «+ Añadir ejercicio» o la tarjeta «Saltos verticales» de Sesión.
 
@@ -408,7 +408,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: altura y pértiga en el mismo entreno, la propuesta al cambiar los apoyos, una pértiga nueva, O, X, – y corregir, 3 fallos, el teclado, el objetivo, un test, terminar con PR y abrir un salto desde Marcas. Falta en el móvil.
 
-### 1.18 Lanzamientos (sin publicar)
+### 1.18 Lanzamientos (publicado el 20 dic)
 
 **Cómo se llega:** «Iniciar entreno» → «Lanzamientos», «+ Añadir ejercicio» o la tarjeta «Lanzamientos» de Sesión. Con esto, los ejercicios de todas las secciones se pueden añadir.
 
@@ -426,7 +426,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844: disco y peso en el mismo entreno, un peso nuevo y quitarlo, el objetivo, los colores, otro peso y gesto, un nulo, un test, terminar con 2 PR y abrir un lanzamiento desde Marcas. Falta en el móvil.
 
-### 1.19 Resumen semanal (sin publicar)
+### 1.19 Resumen semanal (publicado el 20 dic)
 
 **Cómo se llega:** pestaña «Resumen». Se abre en la última semana con entrenos; ‹ y › cambian de semana.
 
@@ -445,7 +445,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: las dos semanas, las flechas, abrir un entreno y volver, y la semana sin tipo. Las cifras son las de referencia: 60 m −0,06 s y sentadilla 105,0 → 110,8. Falta en el móvil.
 
-### 1.20 Archivar o borrar un ejercicio tuyo (sin publicar)
+### 1.20 Archivar o borrar un ejercicio tuyo (publicado el 20 dic)
 
 **Cómo se llega:** en «Añadir ejercicio», el botón «⋯» de los que has creado tú. Los que vienen con la app no lo tienen.
 
@@ -459,7 +459,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic): crear y borrar, usar y archivar, recuperar desde la lista y desde el aviso. Falta en el móvil.
 
-### 1.21 Aviso de versión nueva (sin publicar)
+### 1.21 Aviso de versión nueva (publicado el 20 dic)
 
 **Qué hace:** el móvil descarga la versión nueva en segundo plano. Cuando está lista, en Inicio sale «Hay una versión nueva de la app», con «Actualizar» y «Ahora no».
 - **«Actualizar»** recarga la app con ella. Tarda un momento y también va sin conexión, porque ya está descargada.
@@ -473,7 +473,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Comprobado en el navegador del ordenador** (20 dic), con tres compilaciones distintas: la primera instalación no avisa; con un entreno en curso calla; «Ahora no»; pasar de una versión a otra; y dos ventanas a la vez. También que la app abre con el servidor parado. Falta en el móvil.
 
-**Ojo con la primera vez:** la versión publicada hoy no tiene este aviso. Al publicar esta, el móvil la cogerá como hasta ahora, cerrando todas las ventanas de la app. El aviso sirve para las siguientes.
+**Ojo con la primera vez:** la versión publicada antes del 20 dic no tenía este aviso. El móvil coge la del 20 dic cerrando todas las ventanas de la app. El aviso sirve para las siguientes.
 
 ---
 
