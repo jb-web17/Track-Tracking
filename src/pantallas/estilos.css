@@ -1312,6 +1312,13 @@ button:disabled {
   gap: 6px;
 }
 
+/* El rótulo de un bloque dentro de gimnasio: «Tren inferior». */
+.lista-rotulo {
+  padding-top: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .lista-vacia {
   display: flex;
   flex-direction: column;

@@ -276,6 +276,17 @@ export const es = {
     filtrosAria: 'Filtrar por sección',
     todos: 'Todos',
     grupo: (seccion: string, n: number) => `${seccion} · ${numero.format(n)}`,
+    /** Los bloques de la lista de gimnasio. */
+    rotulos: {
+      inferior: 'Tren inferior',
+      olimpicos: 'Olímpicos y derivados',
+      superior: 'Tren superior',
+      mancuernas: 'Mancuernas',
+      core: 'Core y peso corporal',
+      pliometria: 'Pliometría y transición',
+      multilanzamientos: 'Multilanzamientos',
+      tuyos: 'Tuyos',
+    },
     /** En las secciones cuya pantalla aún no existe: sus ejercicios se ven, pero no se marcan. */
     aunNoSeAnaden: 'Aún no se pueden añadir: llegan con su pantalla, en un próximo bloque.',
     partes: (partes: readonly string[]) => partes.join(' · '),

@@ -1,5 +1,6 @@
 import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { completarPredefinidos } from '../../dominio/catalogo';
+import { BLOQUE_DE_GYM } from '../../dominio/catalogoGimnasio';
 import type { Ejercicio } from '../../dominio/tipos';
 import { datosDeEjercicio, gruposDeLista, seAnade, seMarca, type Vista } from './logica';
 
@@ -57,6 +58,51 @@ describe('lista de ejercicios: grupos y orden', () => {
     de(lista, 'pre:press-banca').archivado = true;
     expect(ver(lista, { filtro: 'gym' })[0]![1]).toBe(106);
     expect(ver(lista, { busqueda: 'press banca' })).toEqual([['gym', 1, ['Press banca agarre estrecho']]]);
+  });
+});
+
+describe('lista de ejercicios: rótulos de gimnasio', () => {
+  const rotulos = (lista: readonly Ejercicio[], vista: Partial<Vista> = {}) =>
+    gruposDeLista(lista, { ...VISTA, ...vista }).flatMap((g) => g.filas.flatMap((f) => (f.rotulo ? [[f.rotulo, f.ejercicio.nombre]] : [])));
+  const SIETE = [
+    ['inferior', 'Sentadilla a 90°'],
+    ['olimpicos', 'Cargada (de fuerza, sin bajar a sentadilla)'],
+    ['superior', 'Press militar'],
+    ['mancuernas', 'Zancada'],
+    ['core', 'Flexiones'],
+    ['pliometria', 'Saltos al cajón'],
+    ['multilanzamientos', 'Pase de pecho a la pared, dos brazos'],
+  ];
+
+  it('cada bloque, sobre su primer ejercicio; las demás secciones no llevan', () => {
+    expect(rotulos(catalogo())).toEqual(SIETE);
+    expect(rotulos(catalogo(), { abiertas: 'todas' })).toEqual(SIETE);
+  });
+
+  it('los bloques tienen los ejercicios que dice el anexo A', () => {
+    const cuantos = new Map<string, number>();
+    for (const bloque of BLOQUE_DE_GYM.values()) cuantos.set(bloque, (cuantos.get(bloque) ?? 0) + 1);
+    expect([...cuantos.values()]).toEqual([30, 9, 14, 18, 17, 8, 11]);
+  });
+
+  it('«Tuyos», solo si hay alguno suelto: una variante tuya va con su base', () => {
+    const lista = catalogo();
+    const mio = (id: string, nombre: string, base_id: string | null) => lista.push({ ...de(lista, 'pre:sentadilla'), id, nombre, base_id, predefinido: false });
+    mio('usr:v', 'Abierta', 'pre:hip-thrust');
+    expect(rotulos(lista)).toEqual(SIETE);
+    mio('usr:z', 'Yugo', null);
+    mio('usr:a', 'Arrastre', null);
+    expect(rotulos(lista)).toEqual([...SIETE, ['tuyos', 'Arrastre']]);
+  });
+
+  it('si falta el primero de un bloque, el rótulo pasa al siguiente', () => {
+    const lista = catalogo();
+    de(lista, 'pre:press-militar').archivado = true;
+    expect(rotulos(lista)[2]).toEqual(['superior', 'Push press']);
+  });
+
+  it('al buscar no hay rótulos', () => {
+    expect(rotulos(catalogo(), { busqueda: 'press' })).toEqual([]);
   });
 });
 

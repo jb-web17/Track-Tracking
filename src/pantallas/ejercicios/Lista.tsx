@@ -1,6 +1,6 @@
 // La lista de ejercicios (boceto/Ejercicio.dc.html): buscar, filtrar por
 // sección, desplegar las familias de gimnasio, marcar y añadir al entreno.
-import type { RefObject } from 'preact';
+import { Fragment, type RefObject } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { es } from '../../textos/es';
 import type { Ejercicio } from '../../dominio/tipos';
@@ -100,15 +100,17 @@ export function Lista({ ejercicios, enSesion, estado, alCambiar, posicion, alVol
             <span class="titulillo">{t.grupo(es.secciones[g.seccion], g.total)}</span>
             {!SECCIONES_HECHAS.has(g.seccion) && <span class="campo-ayuda">{t.aunNoSeAnaden}</span>}
             {g.filas.map((fila) => (
-              <FilaEjercicio
-                key={fila.ejercicio.id}
-                fila={fila}
-                datos={datosDeEjercicio(fila.ejercicio, ejercicios)}
-                marcado={marcados.includes(fila.ejercicio.id)}
-                enSesion={enSesion.has(fila.ejercicio.id)}
-                alMarcar={() => marcar(fila.ejercicio.id)}
-                alDesplegar={() => desplegar(fila.ejercicio.id)}
-              />
+              <Fragment key={fila.ejercicio.id}>
+                {fila.rotulo && <span class="lista-rotulo">{t.rotulos[fila.rotulo]}</span>}
+                <FilaEjercicio
+                  fila={fila}
+                  datos={datosDeEjercicio(fila.ejercicio, ejercicios)}
+                  marcado={marcados.includes(fila.ejercicio.id)}
+                  enSesion={enSesion.has(fila.ejercicio.id)}
+                  alMarcar={() => marcar(fila.ejercicio.id)}
+                  alDesplegar={() => desplegar(fila.ejercicio.id)}
+                />
+              </Fragment>
             ))}
           </div>
         ))}

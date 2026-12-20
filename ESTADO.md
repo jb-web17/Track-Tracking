@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 19 de diciembre de 2026 · rama `v1/dominio`.
+**Actualizado:** 20 de diciembre de 2026 · rama `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
@@ -256,6 +256,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - Se marcan uno o varios y se añaden juntos, en el orden en que se marcaron. De momento, **solo los de gimnasio**; los demás se ven, pero sin círculo.
 - Uno que ya está en el entreno avisa, pero deja añadirlo otra vez.
 - En gimnasio salen las 49 bases en el orden del anexo A; los ejercicios tuyos, detrás y por nombre.
+- Cada bloque lleva su rótulo (20 dic): «Tren inferior», «Olímpicos y derivados»… y «Tuyos». No se guardan en los datos y no salen al buscar. Están también en las hojas para elegir un ejercicio.
 
 **Nuevo ejercicio,** de cualquier tipo menos carrera:
 - Avisa si el nombre ya existe (no deja crearlo) o se parece a otro («Usar «X»» o «Es otro, crear»).
@@ -326,7 +327,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 ### 1.15 Carrera (sin publicar)
 
 - `f9c96f0` Lógica de Carrera: bloques, objetivos a mano, tiempos y colores, con pruebas
-- Este commit: la pantalla de Carrera, con sus hojas y su teclado de tiempos
+- `747e952` Pantalla de Carrera, con sus hojas y su teclado de tiempos
 
 **Cómo se llega:** «Iniciar entreno» → «Carrera» abre «Nuevo bloque» de una vez (al entreno no se añade nada hasta crearlo). También con la tarjeta «Carrera» de Sesión, o añadiendo «Series y rodajes» desde la lista.
 
@@ -366,8 +367,6 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Catálogo de gimnasio definitivo** (mensaje del usuario del 19 dic, noche): **hecho** (apartados 1.11 y 1.12).
 
 **Dos propuestas aprobadas por el usuario el 19 dic:** Marcas (apartado 1.14) y Carrera (1.15), las dos **hechas**. Sus archivos se han borrado: lo decidido está en el contrato.
-
-**Propuesto al usuario, sin respuesta:** rótulos de bloque en la lista de gimnasio («Tren inferior», «Olímpicos»…), sin guardarlos en los datos. Las 49 familias ocupan unas 6 pantallas.
 
 **Espera un mensaje del usuario:** los lanzamientos de balón que se miden por distancia, para la sección Lanzamientos.
 
@@ -577,7 +576,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  42 passed (42)` y `Tests  570 passed (570)`, en unos 5 s. |
+| `npm.cmd test` | `Test Files  42 passed (42)` y `Tests  575 passed (575)`, en unos 5 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`. Solo si la migración 1 → 2 cambia a propósito. |
@@ -586,8 +585,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 19 dic 2026:**
-- 570 pruebas en 42 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 154 y textos 5.
+**Estado a 20 dic 2026:**
+- 575 pruebas en 42 archivos, y **pasan todas**: dominio 347, almacén 64, pantallas 159 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -757,7 +756,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **Datos:**
   - `tipos.ts`: los tipos del contrato;
   - `catalogo.ts`: el anexo A (los 121 predefinidos), las familias y de qué ejercicio sale el RM;
-  - `catalogoGimnasio.ts`: los 107 de gimnasio, en el orden de la lista;
+  - `catalogoGimnasio.ts`: los 107 de gimnasio, en el orden de la lista, y a qué bloque va cada uno;
   - `ejercicios.ts`: crear un ejercicio: nombres que chocan, valores de partida de cada tipo y el registro que se guarda;
   - `ajustes.ts`: los ajustes iniciales;
   - `validacion.ts`: las reglas de la sección 12.

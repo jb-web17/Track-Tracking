@@ -2,6 +2,7 @@
 // las familias que se despliegan, la búsqueda y la línea de datos de cada fila.
 import { es, IDIOMA } from '../../textos/es';
 import { normalizarNombre, PREDEFINIDOS, rmDe, seccionDeTipo } from '../../dominio/catalogo';
+import { BLOQUE_DE_GYM, type BloqueGym } from '../../dominio/catalogoGimnasio';
 import { formatearPesoArtefacto } from '../../dominio/formato';
 import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId } from '../../dominio/tipos';
 
@@ -22,7 +23,12 @@ export interface Fila {
   esVariante: boolean;
   /** Solo en una base con variantes que se pueda plegar: cuántas tiene y cuántas hay marcadas. */
   familia: { variantes: number; marcadas: number; abierta: boolean } | null;
+  /** En gimnasio, la primera de cada bloque lleva su rótulo encima. Al buscar no hay rótulos. */
+  rotulo: Rotulo | null;
 }
+
+/** Los bloques del anexo A y, al final, los ejercicios creados por el usuario. */
+export type Rotulo = BloqueGym | 'tuyos';
 
 export interface Grupo {
   seccion: SeccionId;
@@ -69,24 +75,30 @@ export function gruposDeLista(ejercicios: readonly Ejercicio[], vista: Vista): G
   return SECCIONES.filter((s) => vista.filtro === 'todos' || vista.filtro === s)
     .map((seccion) => {
       const suyos = visibles.filter((e) => seccionDeTipo(e.tipo) === seccion);
-      return { seccion, total: suyos.length, filas: filasDeFamilias(suyos, seccion === 'gym' && !buscando, vista) };
+      const enBloques = seccion === 'gym' && !buscando;
+      return { seccion, total: suyos.length, filas: filasDeFamilias(suyos, enBloques, vista) };
     })
     .filter((g) => g.total > 0);
 }
 
-function filasDeFamilias(ejercicios: readonly Ejercicio[], plegable: boolean, { abiertas, marcados }: Vista): Fila[] {
+/** `enBloques`: las familias se pliegan y cada bloque lleva su rótulo. */
+function filasDeFamilias(ejercicios: readonly Ejercicio[], enBloques: boolean, { abiertas, marcados }: Vista): Fila[] {
   const ids = new Set(ejercicios.map((e) => e.id));
   const cabezas = ejercicios.filter((e) => e.base_id === null || !ids.has(e.base_id)).sort(comparar);
-  return cabezas.flatMap((cabeza): Fila[] => {
+  const bloqueDe = (e: Ejercicio): Rotulo => BLOQUE_DE_GYM.get(e.id) ?? 'tuyos';
+  return cabezas.flatMap((cabeza, i): Fila[] => {
     const variantes = ejercicios.filter((e) => e.base_id === cabeza.id).sort(comparar);
-    const abierta = !plegable || abiertas === 'todas' || abiertas.has(cabeza.id);
+    const abierta = !enBloques || abiertas === 'todas' || abiertas.has(cabeza.id);
     const familia =
-      plegable && abiertas !== 'todas' && variantes.length > 0
+      enBloques && abiertas !== 'todas' && variantes.length > 0
         ? { variantes: variantes.length, marcadas: variantes.filter((v) => marcados.includes(v.id)).length, abierta }
         : null;
+    const anterior = cabezas[i - 1];
+    const bloque = bloqueDe(cabeza);
+    const rotulo = enBloques && (!anterior || bloqueDe(anterior) !== bloque) ? bloque : null;
     return [
-      { ejercicio: cabeza, esVariante: false, familia },
-      ...(abierta ? variantes.map((ejercicio): Fila => ({ ejercicio, esVariante: true, familia: null })) : []),
+      { ejercicio: cabeza, esVariante: false, familia, rotulo },
+      ...(abierta ? variantes.map((ejercicio): Fila => ({ ejercicio, esVariante: true, familia: null, rotulo: null })) : []),
     ];
   });
 }

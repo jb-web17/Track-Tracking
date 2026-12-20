@@ -31,13 +31,16 @@ export function ElegirEjercicio({ titulo, sub, ejercicios, alElegir, alCerrar }:
         <Fragment key={g.seccion}>
           {/* Con una sola sección, el rótulo sobra. */}
           {ejercicios.some((e) => e.tipo !== 'gym') && <span class="titulillo">{es.secciones[g.seccion]}</span>}
-          {g.filas.map(({ ejercicio: e, esVariante }) => (
-            <button key={e.id} class={`opcion${esVariante ? ' variante' : ''}`} onClick={() => alElegir(e)}>
-              <span class="fila-textos">
-                <span>{e.nombre}</span>
-                <span class="fila-datos">{datosDeEjercicio(e, ejercicios)}</span>
-              </span>
-            </button>
+          {g.filas.map(({ ejercicio: e, esVariante, rotulo }) => (
+            <Fragment key={e.id}>
+              {rotulo && conBuscador && <span class="lista-rotulo">{es.ejercicios.rotulos[rotulo]}</span>}
+              <button class={`opcion${esVariante ? ' variante' : ''}`} onClick={() => alElegir(e)}>
+                <span class="fila-textos">
+                  <span>{e.nombre}</span>
+                  <span class="fila-datos">{datosDeEjercicio(e, ejercicios)}</span>
+                </span>
+              </button>
+            </Fragment>
           ))}
         </Fragment>
       ))}

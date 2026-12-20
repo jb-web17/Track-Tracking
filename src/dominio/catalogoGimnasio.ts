@@ -198,3 +198,23 @@ export const PREDEFINIDOS_GYM = [
     ['pre:balon-banco-cabeza-uno', 'Lanzamiento en banco hacia arriba, por encima de la cabeza a un brazo', 'transicion', 'peso_libre', 120],
   ),
 ];
+
+/** Los bloques del anexo A, cada uno con el ejercicio por el que empieza. Son los rótulos de la lista, no un dato: no se guardan. */
+const EMPIEZA_EN = {
+  inferior: 'pre:sentadilla',
+  olimpicos: 'pre:cargada',
+  superior: 'pre:press-militar',
+  mancuernas: 'pre:zancada',
+  core: 'pre:flexiones',
+  pliometria: 'pre:saltos-cajon',
+  multilanzamientos: 'pre:balon-pase-pecho',
+} as const;
+
+export type BloqueGym = keyof typeof EMPIEZA_EN;
+
+/** El bloque de cada predefinido de gimnasio, por su `id`. */
+export const BLOQUE_DE_GYM: ReadonlyMap<string, BloqueGym> = (() => {
+  const empiezan = new Map(Object.entries(EMPIEZA_EN).map(([bloque, id]) => [id as string, bloque as BloqueGym]));
+  let bloque: BloqueGym = 'inferior';
+  return new Map(PREDEFINIDOS_GYM.map(({ id }) => [id, (bloque = empiezan.get(id) ?? bloque)]));
+})();

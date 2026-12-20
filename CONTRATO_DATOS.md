@@ -660,6 +660,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-19 | Catálogo de gimnasio definitivo: 107 ejercicios en 49 familias, en el orden de la lista (anexo A). `rol` pasa a `tipo_gym` (`carga` o `transicion`) y, en el catálogo, `rm_de_id` pasa a `rm_propio`: los % salen de la base salvo que se diga lo contrario (4.2). La sesión sigue guardando `rm_de_id` resuelto (4.5). El peso muerto rumano cuelga del peso muerto y descansa 3:00. Dentro de la migración 1 → 2 (13): no sube `version_esquema`. |
 | 2 | 2026-12-19 | Las 4 respuestas que faltaban de Carrera: sin objetivos en los ajustes (ya decía el contrato), objetivo también con vallas, tests sin color (5.2) y columna «Objetivo (s)» en el Excel (11.3). Decisión 16 cerrada (16). Los datos no cambian. |
 | 2 | 2026-12-19 | Pantalla de Carrera construida: el código ya cumple 5.2 y la decisión 16. «Series y rodajes» entra una sola vez en cada entreno (16). Los datos no cambian. |
+| 2 | 2026-12-20 | Rótulos de bloque en la lista de gimnasio, pedidos por el usuario (anexo A). Los datos no cambian. |
 
 ---
 
@@ -686,7 +687,7 @@ Estos `id` son fijos desde el primer día (principio 9). No los cambies ni inven
 
 ### Gimnasio: 107 ejercicios en 49 familias
 
-- **El orden de las filas es el de la lista** en la app. Los bloques (Tren inferior, Olímpicos…) no son un dato.
+- **El orden de las filas es el de la lista** en la app. Los bloques (Tren inferior, Olímpicos…) salen como rótulos en la lista, pero no son un dato: no se guardan. Los ejercicios del usuario que no cuelgan de otro van al final, en «Tuyos».
 - **Sin `base_id`** («—»), es la base de su familia. Las variantes (↳) van detrás de su base.
 - **% sobre el RM de:** «su base» es `rm_propio: false`; «él mismo», `rm_propio: true` en una variante y `false` en una base, donde el campo no se usa (4.2); «—», transición, sin el campo.
 - **Gomas:** `kg = 0`, sin RM.
