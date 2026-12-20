@@ -377,7 +377,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 2. **Gimnasio** y el **temporizador de descanso común:** hecho (apartado 1.13). Las demás secciones usarán el mismo temporizador (`pantallas/descanso.tsx`): al confirmar una serie, llaman a `alDescansar`.
 3. **Pantalla mínima de Marcas:** hecha (apartado 1.14). Carrera usará su forma de escribir un tiempo (`pantallas/tiempo.ts`).
 4. **Carrera:** hecha (apartado 1.15).
-5. **Saltos horizontales** (`Saltos.dc.html`), el bloque siguiente.
+5. **Saltos horizontales** (`Saltos.dc.html`), el bloque siguiente. **Propuesta escrita el 20 dic, sin construir:** `PROPUESTA_SALTOS.md`. Espera la respuesta del usuario a sus 4 preguntas (tests, colores, qué abre «Saltos» en Inicio y la columna del objetivo en el Excel). Al terminar el bloque, se borra.
 6. **Lanzamientos** (`Lanzamientos.dc.html`): sus intentos se parecen a los de saltos horizontales (distancia y nulo) y añaden peso y gesto, así que aprovecha mucho de la pantalla anterior.
 7. **Saltos verticales** (`Vertical.dc.html`): es la sección más distinta (alturas; salvado, fallo o pasado; fin tras 3 fallos; pértiga y agarre).
 8. **Resumen semanal** (`Resumen.dc.html`).
@@ -490,7 +490,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **Intervención de Chrome:** Chrome en Android se salta, al ir atrás, las entradas apiladas sin un toque del usuario. Todas las de la app se apilan al tocar algo, salvo una: la hoja «+ Series» que se abre sola con un ejercicio recién añadido. Si haces el gesto antes de tocar nada en ella, Chrome puede llevarte a Sesión en vez de dejarte en Gimnasio. No se pierde nada. En el móvil, «Salir sin guardar» con el gesto funciona (19 dic); falta probar «Seguir editando» y repetir el gesto.
 - **Texto de ayuda del título** en la vista final: dice siempre «Pierna + saltos» contra «Pierna + saltos», como el boceto, aunque el entreno se llame de otra forma. Es un ejemplo fijo; no lo he cambiado.
 - **Mancuernas:** `kg` es el peso de cada una, no del par (contrato 5.1). Por eso el volumen de un ejercicio con dos mancuernas cuenta la mitad de lo que levantas. Comparado consigo mismo de una semana a otra, sale bien.
-- **Pantallas sin hacer:** Carrera, Saltos, Lanzamientos y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
+- **Pantallas sin hacer:** Saltos (horizontales y verticales), Lanzamientos y Resumen dicen «En construcción». Sus series no se pueden apuntar ni editar.
 - **Descanso con el móvil bloqueado:** al volver marca bien, pero no vibra mientras la pantalla está apagada. Es un límite de las apps web.
 - **Un ejercicio creado no se puede corregir todavía:** ni el nombre ni los ajustes. Si te equivocas, se queda en la lista hasta que se pueda archivar (sección 2).
 - **Último cambio:** si cierras la app en el mismo segundo en que escribes, ese cambio puede perderse. Es el margen de 1 s que permite el contrato. Lo vi al recargar justo después de escribir.
@@ -725,6 +725,7 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
+PROPUESTA_SALTOS.md    propuesta de Saltos horizontales, pendiente de respuesta
 boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
