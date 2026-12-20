@@ -216,6 +216,8 @@ export const es = {
     },
     nuevo: 'Nuevo',
     antes: (valor: string) => `antes ${valor}`,
+    /** «Media de válidos: 6,38 m». */
+    cifra: (nombre: string, valor: string) => `${nombre}: ${valor}`,
     igual: 'igual',
     sinDato: '—',
     /** La diferencia es del 1RM estimado de la serie, no de sus kg. */

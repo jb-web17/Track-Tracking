@@ -649,7 +649,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Fin del descanso:** el móvil vibra. Mantener la pantalla encendida es una opción de cada entreno, apagada de partida; es estado de ejecución y no se guarda.
     - **Colores de las series de gimnasio:** verde si cumple el plan y ámbar si no; sin rojo, como el Resumen (9, punto 6). Los de carrera son otros (5.2).
     - **Archivar ejercicios:** los propios, hecho el 2026-12-20 (4.2). **Renombrar,** y archivar los predefinidos, queda para después.
-13. **Filas del Resumen: cerrada** el 2026-12-20. Llevan a un detalle que llega en v1.1; hasta entonces van sin flecha y no se tocan. Los entrenos de la semana sí: se abren en modo edición, como en Inicio.
+13. **Filas del Resumen: cerrada** el 2026-12-20. Llevan a un detalle que llega en v1.1; hasta entonces van sin flecha y no se tocan. Los entrenos de la semana sí: se abren en modo edición, como en Inicio. **Cada sección es un desplegable,** plegado al abrir la pantalla, pedido por el usuario el mismo día: cerrado enseña su contexto (9, punto 5) y abierto, lo mejor de cada ejercicio, con la media en gris debajo.
 14. **Pila de interfaz: cerrada.** Preact + TypeScript + Vite, aprobada el 2026-12-12; el Excel, con `write-excel-file` (2026-12-13). Detalle en `CLAUDE.md`.
 15. **Publicación: cerrada.** GitHub Pages, con HTTPS y gratis, decidida por el usuario el 2026-12-15: repositorio público y, de momento, la dirección de GitHub (`https://USUARIO.github.io/NOMBRE-DEL-REPOSITORIO/`). Se publica sola al subir a la rama `main` (`.github/workflows/publicar.yml`), después de comprobar los tipos y pasar las pruebas. Pasos en `ESTADO.md`.
     - **Objetivo a largo plazo:** publicar en Google Play como Trusted Web Activity (TWA), empaquetada con Bubblewrap.
@@ -719,6 +719,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 2 | 2026-12-20 | Archivar, recuperar y borrar ejercicios propios (4.2 y decisión 12). El campo `archivado` ya existía: los datos no cambian. |
 | **3** | 2026-12-20 | **Sube `version_esquema` a 3.** Una serie de carrera puede estar `hecha` sin tiempo (5.2, 6, 8, 11.3 y 12), pedido por el usuario. La migración no toca los datos (13). |
 | **4** | 2026-12-20 | **Sube `version_esquema` a 4.** Las marcas y los PR de saltos verticales se separan también por apoyos (5.4, 7, 9 y decisión 18), pedido por el usuario. La migración pone los apoyos en las marcas guardadas y recalcula los PR (13). |
+| 4 | 2026-12-20 | Resumen con una sección por desplegable (decisión 13). Los datos no cambian. |
 
 ---
 

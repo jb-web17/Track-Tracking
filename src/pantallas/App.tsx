@@ -174,6 +174,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
   // La semana que enseña el Resumen (su lunes) y cuánto se ha bajado. `null`: la última con entrenos.
   const [semanaResumen, setSemanaResumen] = useState<Fecha | null>(null);
   const posicionResumen = useRef(0);
+  /** Las secciones desplegadas en el Resumen. Se abre con todas plegadas. */
+  const [abiertasResumen, setAbiertasResumen] = useState<readonly SeccionId[]>([]);
 
   // Del entreno en curso, sin guardarse: el descanso entre series y la pantalla encendida (4.4).
   const [descanso, setDescanso] = useState<Descanso | null>(null);
@@ -397,6 +399,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
       setDatos(r.datos);
       ponerBorrador(null); // con el primer entreno guardado, terminarEntreno pide la persistencia
       setSemanaResumen(null);
+      setAbiertasResumen([]);
       posicionResumen.current = 0;
     }
     return r;
@@ -665,6 +668,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           semana={semanaResumen}
           alElegirSemana={setSemanaResumen}
           posicion={posicionResumen}
+          abiertas={abiertasResumen}
+          alDesplegar={(s) => setAbiertasResumen((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]))}
           alAbrirEntreno={(s) => abrirEdicion(s, { nombre: 'resumen' })}
           alDefinirSemana={(lunes) => {
             setDiaElegido(lunes);

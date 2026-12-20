@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22) y las marcas de altura y pértiga por apoyos (1.23). Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23) y el Resumen con desplegables (1.24). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -436,7 +436,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - con qué semana se compara: «Carga 2 vs Carga 1 (23–29 nov)», y si la semana está en curso o completa;
 - entrenos, tiempo y RPE medio, con su cambio en gris;
 - los PR de la semana;
-- **una tarjeta por sección,** con una fila por cada serie comparable: lo mejor, la media, la diferencia y lo de antes. Verde si mejora y ámbar si empeora, nunca rojo. «Nuevo» si la semana anterior no lo hiciste;
+- **un desplegable por sección** (apartado 1.24), con una fila por cada serie comparable: lo mejor, la media, la diferencia y lo de antes. Verde si mejora y ámbar si empeora, nunca rojo. «Nuevo» si la semana anterior no lo hiciste;
 - los entrenos de la semana: al tocar uno se abre para editarlo, como en Inicio. Al volver, el Resumen sigue donde estaba.
 
 **Una semana sin tipo** (Carga 1, Descarga…) no se compara: lo dice y lleva al calendario del Inicio para elegirlo.
@@ -509,6 +509,19 @@ Pedido por el usuario el 20 dic: en Marcas no se podían decir los apoyos de un 
 **Pruebas:** casos nuevos en `pr.test.ts`, `verticales.test.ts`, `migraciones.test.ts`, `arranque.test.ts`, `excel.test.ts` y `marcas/formulario.test.ts`.
 
 **Comprobado en el navegador del ordenador** (20 dic), a 390 × 844: pasar los datos de la 3 a la 4, añadir y borrar una marca de 5 apoyos, y un entreno con 5 apoyos cuyo 1,75 m sale como PR aunque haya 1,90 m con 9. Falta en el móvil.
+
+### 1.24 Resumen con desplegables (sin publicar)
+
+Pedido por el usuario el 20 dic: la pantalla era una lista demasiado larga de ejercicios.
+
+- **Cada sección es una tarjeta plegada,** con su nombre y su total: «Carrera · 1,11 km (-18 %)». Las cinco caben de un vistazo.
+- **Al tocarla** salen sus mejores resultados: a la izquierda el ejercicio, a la derecha lo mejor y cuánto cambia, y debajo, en gris, lo de antes y la media. Cada ejercicio ocupa la mitad que antes.
+- **Puedes abrir varias.** Siguen abiertas al cambiar de semana y al volver de un entreno. Al guardar un entreno nuevo se pliegan.
+- Arriba no cambia nada: entrenos, tiempo, RPE y los PR de la semana siguen a la vista.
+
+**Por dentro:** solo `Resumen.tsx` y sus estilos; las cifras son las mismas. Qué está abierto vive en `App.tsx`, junto a la semana elegida.
+
+**Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: abrir y cerrar, cambiar de semana, y abrir un entreno y volver. Falta en el móvil.
 
 ---
 
@@ -855,7 +868,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 4. Termina: «¡PR! Lanzamiento de peso · 14,95 m · 6 kg · completo».
 
 **Resumen, con `ejemplo_v1.json` importada:**
-1. «Resumen»: sale Carga 2 frente a Carga 1. En 60 m, 7,42 s y «-0,06 s» en verde; en 150 m, «+0,10 s» en ámbar; 300 m, «Nuevo».
+1. «Resumen»: sale Carga 2 frente a Carga 1, con las secciones plegadas. Toca «Carrera»: en 60 m, 7,42 s y «-0,06 s» en verde; en 150 m, «+0,10 s» en ámbar; 300 m, «Nuevo».
 2. ‹ lleva a Carga 1, la primera: sin diferencias.
 3. Baja y toca «Pierna + saltos»: se abre para editar. «Atrás» vuelve al mismo sitio del Resumen.
 

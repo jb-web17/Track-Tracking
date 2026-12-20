@@ -3413,6 +3413,31 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
+  text-align: left;
+}
+
+/* El alto lo pone la cabecera, que es lo que se toca. */
+.resumen-seccion.plegable {
+  gap: 0;
+  padding: 2px 14px;
+}
+
+/* Se toca toda la cabecera, hasta el borde de la tarjeta. */
+button.resumen-seccion-cabecera {
+  margin: 0 -14px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.resumen-seccion-flecha {
+  color: var(--suave);
+}
+
+.resumen-seccion-cabecera[aria-expanded='true'] .resumen-seccion-flecha {
+  transform: rotate(180deg);
 }
 
 .resumen-punto {
@@ -3434,17 +3459,31 @@ button:disabled {
 }
 
 .resumen-fila {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding-top: 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 9px 0;
   border-top: 1px solid var(--linea);
 }
 
-.resumen-fila-cabecera {
+.resumen-fila-mejor {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.resumen-fila-mejor .resumen-pastilla {
+  align-self: flex-end;
+}
+
+.resumen-fila-pie {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
 }
 
 .resumen-fila-textos {
@@ -3458,30 +3497,6 @@ button:disabled {
 .resumen-fila-nombre {
   font-size: 13px;
   font-weight: 600;
-}
-
-.resumen-columnas {
-  display: flex;
-  gap: 8px;
-}
-
-.resumen-columnas > div {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 7px 10px;
-  border-radius: 10px;
-  background: var(--fondo);
-}
-
-.resumen-columna-valor {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 0 6px;
-  font-size: 15px;
 }
 
 .resumen-diferencia {

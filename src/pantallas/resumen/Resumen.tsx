@@ -1,6 +1,7 @@
 // Resumen semanal (boceto/Resumen.dc.html; contrato, 9): cada semana de carga,
 // comparada con la anterior que tenga entrenos. El cálculo está en
-// dominio/resumen.ts y lo que dice, en logica.ts. Las filas no llevan flecha: su
+// dominio/resumen.ts y lo que dice, en logica.ts. Cada sección es un desplegable,
+// plegado al abrir: así se ve la semana de un vistazo. Las filas no llevan flecha: su
 // detalle llega en la v1.1 (decisión 13). Los entrenos sí se abren, como en Inicio.
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { es } from '../../textos/es';
@@ -8,21 +9,24 @@ import { lunesDe, sumarDias } from '../../dominio/fechas';
 import { cifraParaCampo, formatearFechaCorta, formatearMinutos, formatearRangoDias, mayusculaInicial } from '../../dominio/formato';
 import { resumenSemanal, semanasConEntrenos, sesionesDeSemana, type ResumenSeccion, type ResumenSemanal } from '../../dominio/resumen';
 import { cicloDeFecha } from '../../dominio/semanas';
-import type { Datos, Ejercicio, Fecha, Sesion } from '../../dominio/tipos';
+import type { Datos, Ejercicio, Fecha, SeccionId, Sesion } from '../../dominio/tipos';
 import { COLOR_SECCION } from '../comunes';
-import { cifrasDeCabecera, escribirFila, prsDeLaSemana, textoContexto, type CifraEscrita } from './logica';
+import { cifrasDeCabecera, escribirFila, prsDeLaSemana, textoContexto, type FilaEscrita } from './logica';
 
 const t = es.resumen;
 
 interface Props {
   datos: Datos;
   hoy: Fecha;
-  // Los dos viven en App: al abrir un entreno y volver, el Resumen sigue donde estaba.
+  // Los tres viven en App: al abrir un entreno y volver, el Resumen sigue donde estaba.
   /** El lunes de la semana elegida; `null`, la última con entrenos. */
   semana: Fecha | null;
   alElegirSemana: (lunes: Fecha) => void;
   /** Cuánto se ha bajado, en píxeles. */
   posicion: { current: number };
+  /** Las secciones desplegadas. */
+  abiertas: readonly SeccionId[];
+  alDesplegar: (seccion: SeccionId) => void;
   alAbrirEntreno: (sesion: Sesion) => void;
   /** A Inicio, con esa semana a la vista en el calendario, para darle un tipo. */
   alDefinirSemana: (lunes: Fecha) => void;
@@ -30,7 +34,7 @@ interface Props {
 
 const rango = (lunes: Fecha) => formatearRangoDias(lunes, sumarDias(lunes, 6));
 
-export function Resumen({ datos, hoy, semana, alElegirSemana, posicion, alAbrirEntreno, alDefinirSemana }: Props) {
+export function Resumen({ datos, hoy, semana, alElegirSemana, posicion, abiertas, alDesplegar, alAbrirEntreno, alDefinirSemana }: Props) {
   const semanas = useMemo(() => semanasConEntrenos(datos.sesiones), [datos.sesiones]);
   const lunes = semana && semanas.includes(semana) ? semana : semanas.at(-1);
   const r = useMemo(() => (lunes ? resumenSemanal(datos, lunes) : null), [datos, lunes]);
@@ -83,7 +87,7 @@ export function Resumen({ datos, hoy, semana, alElegirSemana, posicion, alAbrirE
         </div>
 
         {r ? (
-          <Comparacion r={r} ejercicios={datos.ejercicios} />
+          <Comparacion r={r} ejercicios={datos.ejercicios} abiertas={abiertas} alDesplegar={alDesplegar} />
         ) : (
           <div class="tarjeta">
             <span class="tarjeta-titulo">{t.definir}</span>
@@ -112,7 +116,12 @@ function Cabecera() {
   );
 }
 
-function Comparacion({ r, ejercicios }: { r: ResumenSemanal; ejercicios: readonly Ejercicio[] }) {
+interface PropsComparacion extends Pick<Props, 'abiertas' | 'alDesplegar'> {
+  r: ResumenSemanal;
+  ejercicios: readonly Ejercicio[];
+}
+
+function Comparacion({ r, ejercicios, abiertas, alDesplegar }: PropsComparacion) {
   const prs = prsDeLaSemana(r, ejercicios);
   return (
     <>
@@ -138,54 +147,70 @@ function Comparacion({ r, ejercicios }: { r: ResumenSemanal; ejercicios: readonl
       )}
 
       {r.secciones.map((s) => (
-        <Seccion key={s.seccion} resumen={s} ejercicios={ejercicios} />
+        <Seccion key={s.seccion} resumen={s} ejercicios={ejercicios} abierta={abiertas.includes(s.seccion)} alDesplegar={() => alDesplegar(s.seccion)} />
       ))}
     </>
   );
 }
 
-function Seccion({ resumen, ejercicios }: { resumen: ResumenSeccion; ejercicios: readonly Ejercicio[] }) {
+interface PropsSeccion {
+  resumen: ResumenSeccion;
+  ejercicios: readonly Ejercicio[];
+  abierta: boolean;
+  alDesplegar: () => void;
+}
+
+function Seccion({ resumen, ejercicios, abierta, alDesplegar }: PropsSeccion) {
+  const { seccion, filas } = resumen;
+  const cabecera = (
+    <>
+      <span class="resumen-punto" style={{ background: COLOR_SECCION[seccion] }} />
+      <span class="resumen-seccion-nombre">{es.secciones[seccion]}</span>
+      <span class="resumen-contexto">{textoContexto(resumen)}</span>
+    </>
+  );
   return (
-    <section class="resumen-seccion" aria-label={es.secciones[resumen.seccion]}>
-      <div class="resumen-seccion-cabecera">
-        <span class="resumen-punto" style={{ background: COLOR_SECCION[resumen.seccion] }} />
-        <span class="resumen-seccion-nombre">{es.secciones[resumen.seccion]}</span>
-        <span class="resumen-contexto">{textoContexto(resumen)}</span>
-      </div>
-      {resumen.filas.map((fila) => {
-        const f = escribirFila(fila, ejercicios);
-        return (
-          <div key={f.clave} class="resumen-fila">
-            <div class="resumen-fila-cabecera">
-              <div class="resumen-fila-textos">
-                <span class="resumen-fila-nombre">{f.nombre}</span>
-                <span class="resumen-contexto">{f.detalle}</span>
-              </div>
-              {f.nueva && <span class="resumen-pastilla peor">{t.nuevo}</span>}
-            </div>
-            <div class="resumen-columnas">
-              <Columna {...f.mejor} />
-              <Columna {...f.media} />
-            </div>
-          </div>
-        );
-      })}
+    <section class="resumen-seccion plegable" aria-label={es.secciones[seccion]}>
+      {filas.length === 0 ? (
+        // Todas las series de carrera sin tiempo: hay metros, pero nada que desplegar.
+        <div class="resumen-seccion-cabecera">{cabecera}</div>
+      ) : (
+        <button class="resumen-seccion-cabecera" aria-expanded={abierta} onClick={alDesplegar}>
+          {cabecera}
+          <span class="resumen-seccion-flecha" aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      )}
+      {abierta && filas.map((fila) => <Fila key={fila.clave} {...escribirFila(fila, ejercicios)} />)}
     </section>
   );
 }
 
-function Columna({ nombre, valor, diferencia, antes, juicio }: CifraEscrita & { nombre: string }) {
+/** Lo mejor de cada ejercicio, a la derecha; debajo, en gris, lo de antes y la media (8: la media se enseña siempre). */
+function Fila({ nombre, detalle, nueva, mejor, media }: FilaEscrita) {
   return (
-    <div>
-      <span class="resumen-cifra-nombre">{nombre}</span>
-      <span class="resumen-columna-valor">
-        <strong>{valor}</strong>
-        {diferencia && <span class={`resumen-diferencia ${juicio ?? ''}`}>{diferencia}</span>}
+    <div class="resumen-fila">
+      <div class="resumen-fila-textos">
+        <span class="resumen-fila-nombre">{nombre}</span>
+        <span class="resumen-contexto">{detalle}</span>
+      </div>
+      <div class="resumen-fila-mejor">
+        <strong aria-label={t.cifra(mejor.nombre, mejor.valor)}>{mejor.valor}</strong>
+        {nueva ? <span class="resumen-pastilla peor">{t.nuevo}</span> : <Diferencia {...mejor} />}
+      </div>
+      <span class="resumen-fila-pie resumen-contexto">
+        {mejor.antes && <span>{t.antes(mejor.antes)}</span>}
+        <span>
+          {t.cifra(media.nombre, media.valor)} <Diferencia {...media} />
+        </span>
       </span>
-      {antes && <span class="resumen-contexto">{t.antes(antes)}</span>}
     </div>
   );
 }
+
+const Diferencia = ({ diferencia, juicio }: Pick<FilaEscrita['mejor'], 'diferencia' | 'juicio'>) =>
+  diferencia === null ? null : <span class={`resumen-diferencia ${juicio ?? ''}`}>{diferencia}</span>;
 
 function Entrenos({ sesiones, alAbrir }: { sesiones: readonly Sesion[]; alAbrir: (sesion: Sesion) => void }) {
   return (
