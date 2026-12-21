@@ -333,8 +333,8 @@ export const es = {
     partes: (partes: readonly string[]) => partes.join(' · '),
     porcentajeDe: (nombre: string) => `% de ${nombre}`,
     datosCarrera: 'Bloques por distancia, tiempos y recuperaciones',
-    /** «Pesos: 7, de 600 g a 2 kg». */
-    pesos: (n: number, menor: string, mayor: string) => (n === 1 ? `Peso: ${menor}` : `Pesos: ${numero.format(n)}, de ${menor} a ${mayor}`),
+    /** «7 pesos, de 600 g a 2 kg». */
+    pesos: (n: number, menor: string, mayor: string) => (n === 1 ? `Peso: ${menor}` : `${cuenta(n, 'peso', 'pesos')}, de ${menor} a ${mayor}`),
     saltos: (n: number) => cuenta(n, 'salto', 'saltos'),
     /** En las listas: son los que se proponen, no los únicos. «9 apoyos de partida». */
     dePartida: (apoyos: string) => `${apoyos} de partida`,
@@ -930,7 +930,7 @@ export const es = {
     pesosNota: 'Rellena con los habituales y añade los tuyos. El marcado es el de partida. Cada lanzamiento puede cambiarlo y el PR se guarda por peso.',
     artefactos: { peso: 'Peso', disco: 'Disco', martillo: 'Martillo', jabalina: 'Jabalina', balon: 'Balón' },
     masOtroPeso: '+ Otro peso',
-    otroPeso: 'En kg (ej.: 8 o 7,26)',
+    otroPeso: 'Otro peso (kg): 7,26',
     otroPesoAria: 'Otro peso en kg',
     otroPesoMal: 'Escribe los kg (de 0,1 a 30) o los gramos (800).',
     guardarPeso: '+ Guardar',

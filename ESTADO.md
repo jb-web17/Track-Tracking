@@ -523,7 +523,7 @@ Pedido por el usuario el 20 dic: la pantalla era una lista demasiado larga de ej
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: abrir y cerrar, cambiar de semana, y abrir un entreno y volver. Falta en el móvil.
 
-### 1.25 Pesos de los lanzamientos (sin publicar y sin probar en pantalla)
+### 1.25 Pesos de los lanzamientos (sin publicar)
 
 Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo añadir uno propio.
 
@@ -536,7 +536,7 @@ Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo a�
 
 **Por dentro:** `ElegirPeso` (`pantallas/ejercicios/pesos.tsx`) lo comparten las tres pantallas.
 
-**Falta:** probarlo en el navegador, a 390 y 320 de ancho: las tres pantallas, que el peso quede guardado y el paso de datos de la 4 a la 5.
+**Comprobado en el navegador del ordenador** (21 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: el paso de datos de la 4 a la 5 (conserva un peso propio y no devuelve uno quitado), añadir un peso en Marcas, en «+ Intentos», en el menú de un intento, en el objetivo y en «Nuevo ejercicio», y que siga ahí al reabrir. Falta en el móvil.
 
 ---
 

@@ -192,8 +192,8 @@ describe('línea de datos de cada ejercicio', () => {
     expect(linea(lista, 'pre:pies-juntos')).toBe('Salto sin carrera');
     expect(linea(lista, 'pre:multisaltos')).toBe('Multisalto · 5 saltos de partida');
     expect(linea(lista, 'pre:pertiga')).toBe('Pértiga · 14 apoyos de partida');
-    expect(linea(lista, 'pre:lanz-peso')).toBe('Pesos: 6, de 2 kg a 7,26 kg');
-    expect(linea(lista, 'pre:jabalina')).toBe('Pesos: 6, de 300 g a 800 g');
+    expect(linea(lista, 'pre:lanz-peso')).toBe('6 pesos, de 2 kg a 7,26 kg');
+    expect(linea(lista, 'pre:jabalina')).toBe('6 pesos, de 300 g a 800 g');
   });
 
   it('todos se pueden añadir y repetir en el entreno, menos el de carrera, que entra una vez', () => {
