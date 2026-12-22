@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 20 de diciembre de 2026 · rama `v1/dominio`.
+**Actualizado:** 22 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
@@ -578,6 +578,16 @@ Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo a�
 **Idea para la v1.1 (pedida el 19 dic; no se construye ahora): calcular tu «85 %» real.** La intensidad de un bloque de carrera es una sensación, pero cada serie guarda su tiempo y su bloque, la intensidad. Con eso la app puede decir, por ejemplo: «tus series al 85 % en 150 m salen de media al 95 % de tu marca».
 - Solo es cálculo (marca ÷ tiempo), sin datos nuevos. Encaja en la evolución por ejercicio.
 - Habrá que decidir con qué marca se compara: la mejor que tenías el día de cada serie, para que el pasado no cambie al mejorar.
+
+**Versión 2: día de test, RIR y Marcas** (mensaje del usuario del 22 dic). La propuesta está en `PROPUESTA_MARCAS_V2.md`: **no hay nada construido y espera su visto bueno.** Falta en el proyecto la carpeta `boceto/v2/` (11 pantallas y sus capturas).
+
+**Ideas de ese mensaje que no se construyen ahora:**
+- **Series de arrastre en carrera.** Habrá que guardar el peso, y no se comparan con las normales de la misma distancia.
+- **Preparar el test:** 6 al 85 %, 4 al 90 % y 3 al 95 %, con los kg calculados.
+- **Mejor peso por repeticiones** (a 1, 3 y 5).
+- **Antigüedad del RM:** «último test hace 9 semanas».
+- **Aviso cuando `reps + rir` pasa de 10,** porque la estimación es poco fiable.
+- **El Resumen** no se toca: es lo siguiente que se diseñará.
 
 **Para versiones futuras del gimnasio** (19 dic):
 - **Ejercicios dinámicos** (ejemplo: tijeras simples). El usuario los explicará.
