@@ -667,7 +667,7 @@ El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días c
 
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28).
-3. Iniciar entreno, test en gimnasio y Al terminar. **Es lo siguiente.**
+3. Iniciar entreno, test en gimnasio y Al terminar. **Es lo siguiente,** cuando el usuario responda a las 4 dudas de la sección 4.
 4. Lista de Marcas y detalle de gimnasio.
 5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
 
@@ -804,6 +804,43 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 ---
 
 ## 4. Cosas abiertas o dudosas
+
+### Versión 2: dudas antes del bloque 3 (23 dic)
+
+Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, que enseña estados que no están en las capturas. No hay nada construido.
+
+**Las decide el usuario antes de empezar:**
+
+| Nº | Duda | Recomiendo |
+|---|---|---|
+| 1 | **¿Dónde va «Tus tests de hoy»?** En el boceto, «Terminar entreno» lleva directo a ella. Hoy, antes eliges el título, el comentario y el RPE. | Detrás: título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests, todo como hoy. |
+| 2 | **¿Se queda «Sesión libre»?** El boceto parte «Saltos» en horizontales y verticales, y ya no la dibuja. | Sí, la última. Es la única forma de empezar sin elegir sección. |
+| 3 | **¿Cambia la fila de cada serie?** En el boceto es un texto: «6 × 97,5 kg». La de hoy tiene las casillas de kg y reps, el plan y la semana anterior. | No. La fila de hoy y, debajo, «+ RIR» y los dos RM. |
+| 4 | **¿Se pliegan los ejercicios?** En la captura 2, «Press banca · Test · 2 series hechas» sale plegado. Hoy no se pliega ninguno. | Ahora no. Cambiaría todos los entrenos, no solo los de test. |
+
+**Si no dice nada, el bloque 3 se hace así:**
+- **«Test de este ejercicio»** va en su propia línea, debajo del nombre, y apagado de partida. Al lado, como en el boceto, no cabe con un nombre largo ni a 320 px.
+- **«Cambiar» se despliega dentro de la tarjeta,** como en el código del boceto: con qué RM, de qué serie y, al final, «No guardar este test». La tarjeta no desaparece: dice «No se guarda» y se puede volver atrás.
+- **Los tests de las demás secciones** llevan la misma tarjeta, con su marca y «Guardar | No guardar».
+- **Una variante cuyos % salen de otro ejercicio** no tiene «Tu 80 %». Pone «Sus % salen de Sentadilla a 90°», y en «Cambiar» solo se elige la serie.
+- **La primera vez sale el estimado.** En la captura 3, el press banca pone «RM real · 75 kg»; con la regla del mensaje saldrían 82,5 kg (3 × 75, RIR 0).
+- **Con RIR 0,** la serie enseña los dos RM, iguales, como en el boceto. Al elegir sale uno.
+- **Si corriges los kg de una serie,** su RIR se conserva, como el RPE.
+- **En un entreno que no es de hoy,** el título es «Tus tests», sin «de hoy».
+- **«Añadir entreno este día»** no lleva «Normal | Test»: se usa el botón «Día de test» del entreno.
+- **Se quitan** «Marcar como test» del menú de la serie y el recuadro «Tests de hoy» del final de Gimnasio. Los sustituyen el interruptor y los RM de cada serie.
+
+**Para el bloque 4** (no hace falta decidirlo todavía):
+- **El filtro «Saltos» de Marcas:** el boceto tiene uno; hoy hay dos, horizontales y verticales. Recomiendo uno.
+- **El 10 km de la lista:** el boceto pone el ritmo donde va el cambio, y así no se ve cuánto has mejorado. Recomiendo el ritmo junto al calzado y la fecha: «Sin clavos · 18 oct · 4:41 /km».
+- **«Si lo cambias, vale desde hoy»:** lo acordado es «desde ese momento». Pondré «vale desde ahora».
+- **Calistenia:** al escribir una marca a mano sale «¿No sabes tu RM?», que estima con Epley. Recomiendo quitarlo ahí.
+- **El gráfico de Evolución** dibuja tres tests. A 390 px caben unos seis con sus cifras. Recomiendo enseñar los seis últimos; la lista de debajo los tiene todos.
+
+**Para el bloque 5:**
+- **No están dibujadas** las «Marcas guardadas», las flechas ‹ › de ciclos y temporadas anteriores, «+ Añadir» dentro del detalle ni las vallas.
+- **Dos ciclos cortos seguidos pueden llamarse igual.** Ejemplo: Carga 1 y 2 desde el 30 nov y otra vez Carga 1 el 14 dic: los dos son «Diciembre». Recomiendo «Diciembre» y «Diciembre 2».
+- **Los ciclos deducidos solo salen en el detalle.** Inicio, el Resumen y la columna «Ciclo» del Excel leen los guardados, que la app no deja crear: sin importar uno, esa columna sale vacía. Recomiendo poner el deducido en el Excel, y dejar Inicio y el Resumen para cuando se rediseñe el Resumen.
 
 ### Fallos y límites conocidos
 
@@ -1038,11 +1075,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 **Tus datos no viajan solos.** Cada dirección tiene su propia base de datos: lo que apuntes en `localhost:5173` no aparece en la versión publicada, ni al revés. Para pasarlos, «Tus datos» → «Guardar copia» en uno, y «Elegir archivo» en el otro.
 
-**Las dos ramas:**
-- **`v1/dominio`** es donde se trabaja. Al terminar cada bloque se sube con `git push origin v1/dominio`; eso no publica nada.
+**Las tres ramas:**
+- **`v2/marcas`** es donde se trabaja desde el 23 dic. Al terminar cada bloque se sube con `git push origin v2/marcas`; eso no publica nada.
+- **`v1/dominio`** es la v1 con todos sus arreglos, sin la versión 2. No se toca.
 - **`main`** es lo que ve el móvil: cada subida a `main` publica la app. Solo se mueve cuando el usuario lo pide.
 
-**Publicar (solo cuando el usuario lo pida):**
+**Publicar (solo cuando el usuario lo pida).** Con `v1/dominio` sale la v1 con sus arreglos; con `v2/marcas`, también la versión 2, que está a medias:
 ```powershell
 git branch -f main v1/dominio
 ```
@@ -1052,7 +1090,7 @@ git push origin main
 Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene que salir en verde. La app instalada avisa en Inicio de que hay una versión nueva (apartado 1.21). Si no tocas «Actualizar», se actualiza cuando cierras todas sus ventanas.
 
 **Para Claude:**
-- **Al terminar cada bloque:** commit, ESTADO.md actualizado en el mismo commit y `git push origin v1/dominio`.
+- **Al terminar cada bloque:** commit, ESTADO.md actualizado en el mismo commit y `git push origin v2/marcas`.
 - **No muevas `main` ni la subas sin preguntar** (16 dic): `main` es lo que ve el móvil.
 - El usuario suele tener su propio servidor en el puerto 5173: no lo pares.
 - Para probar, arranca otro en un puerto libre, por ejemplo con `npx.cmd vite --port 5180 --strictPort`, y para solo el tuyo.
