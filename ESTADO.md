@@ -798,8 +798,8 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Si el mes anterior no tiene series,** no hay diferencia: no se compara con el último que las tenga.
     - **Una semana solo con nulos** tiene su fila, con «—» en la media.
     - **El ritmo, la distancia y el tiempo de arriba** no cuentan los tests, para que sumen lo mismo que las filas.
-    - **«Mejor con cada pértiga»** es del periodo que miras y sí cuenta los tests. Si no, arriba saldría 3,80 m y debajo, con esa misma pértiga, 3,70 m.
-    - **El rodaje más largo:** si empatan, el más rápido.
+    - **«Mejor con cada pértiga»** es de siempre y cuenta los tests, como la mejor marca de arriba. No cambia con el periodo, igual que en el boceto.
+    - **El rodaje más largo:** si empatan, el último, como en el boceto.
 
 ---
 

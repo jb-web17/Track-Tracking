@@ -242,9 +242,11 @@ describe('carrera larga y rodajes', () => {
     expect(enElCiclo(d, 'rodajes').total.carrera).toMatchObject({ distancia_m: 5000, ritmo_s: 300 });
   });
 
-  it('el rodaje más largo; si empatan, el más rápido, y un test también cuenta', () => {
+  it('el rodaje más largo; si empatan, el último, y un test también cuenta', () => {
     expect(rodajeMasLargo(datosDelEjemplo().sesiones)).toBeNull();
     const d = conRodajes();
+    // El 10 km del 2 nov pasa a ser el más rápido, pero el último sigue siendo el del 30.
+    Object.assign(series<SerieCarrera>(d, '2026-11-02', (s) => s.distancia_m === 10_000)[0]!, { tiempo_cs: 281_000 });
     expect(rodajeMasLargo(d.sesiones)).toMatchObject({ distancia_m: 10_000, tiempo_cs: 291_000, fecha: '2026-11-30' });
     Object.assign(series<SerieCarrera>(d, '2026-11-02', (s) => s.distancia_m === 10_000)[0]!, { distancia_m: 12_000, tiempo_cs: null, es_test: true });
     expect(rodajeMasLargo(d.sesiones)).toMatchObject({ distancia_m: 12_000, tiempo_cs: null, fecha: '2026-11-02' });
@@ -273,13 +275,16 @@ describe('saltos verticales', () => {
     expect(total).toMatchObject({ conMarca: 6, sinMarca: 7 });
   });
 
-  it('pértiga: la mejor altura con cada una, también la de un test, que no entra en las filas', () => {
+  it('pértiga: la mejor altura con cada una, de siempre y también en un test, que no entra en las filas', () => {
     const d = dosCiclos();
-    const saltos = series<SerieVert>(d, '2026-12-01', (s) => (s.altura_cm ?? 0) >= 155 && 'agarre' in s);
-    saltos.forEach((s) => Object.assign(s, s.altura_cm! <= 170 ? { pertiga: '4,30 m · 130 lb', agarre: 14 } : { pertiga: '4,40 m · 140 lb', agarre: 14.5 }));
+    const saltosDel = (fecha: Fecha) => series<SerieVert>(d, fecha, (s) => 'agarre' in s);
+    const saltos = saltosDel('2026-12-01');
+    saltos.forEach((s) => Object.assign(s, { pertiga: '4,40 m · 140 lb', agarre: 14.5 }));
+    // Con esta solo saltó en noviembre: en diciembre también sale.
+    saltosDel('2026-11-03').forEach((s) => Object.assign(s, { pertiga: '4,30 m · 130 lb', agarre: 14 }));
     const PERTIGAS = [
       { pertiga: '4,40 m · 140 lb', altura_cm: 185, agarre: 14.5 },
-      { pertiga: '4,30 m · 130 lb', altura_cm: 170, agarre: 14 },
+      { pertiga: '4,30 m · 130 lb', altura_cm: 180, agarre: 14 },
     ];
     expect(enElCiclo(d, ALTURA).vertical!.porPertiga).toEqual(PERTIGAS);
     saltos.find((s) => s.altura_cm === 185 && s.estado === 'salvado')!.es_test = true;

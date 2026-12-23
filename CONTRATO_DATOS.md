@@ -463,8 +463,8 @@ Todos usan solo series `hecha` o `salvado`.
 - **Las cifras de todo el periodo** (ritmo, distancia y tiempo, y saltos válidos por altura) suman lo mismo que las filas.
 - **Los tests no entran en las filas ni en el gráfico,** porque se hacen descansado, y tampoco las demás series de su misma clave en ese entreno. Sí cuentan en la mejor marca de arriba.
 - **Color:** verde si mejora, ámbar si empeora, nunca rojo. En carrera, solo si todas las series de las dos semanas llevan la misma `intensidad_pct`; si no, gris. En Temporada, carrera va siempre en gris.
-- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo de todos; si empatan, el más rápido. Diferencias siempre en gris. En la lista de Marcas, las distancias de 3000 m o más sin ninguna `Referencia` van en una sola línea «Rodajes».
-- **Saltos verticales:** sin media. La mejor altura salvada y cuántos saltos válidos de cuántos; y, por altura, el porcentaje y los intentos («45 % · 5/11»). En pértiga, la mejor altura del periodo con cada pértiga y el agarre de ese salto (si se repite, el de la última vez). Ahí los tests sí cuentan, como en la mejor marca.
+- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo de todos; si empatan, el último. Diferencias siempre en gris. En la lista de Marcas, las distancias de 3000 m o más sin ninguna `Referencia` van en una sola línea «Rodajes».
+- **Saltos verticales:** sin media. La mejor altura salvada y cuántos saltos válidos de cuántos; y, por altura, el porcentaje y los intentos («45 % · 5/11»). En pértiga, la mejor altura con cada pértiga y el agarre de ese salto (si se repite, el de la última vez): de siempre y también en los tests, como la mejor marca. No cambia con el periodo.
 
 ---
 

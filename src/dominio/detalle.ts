@@ -178,7 +178,7 @@ export interface DetalleDeMarca {
   vertical: {
     /** De las series de las filas. */
     porAltura: AciertoPorAltura[];
-    /** También con las de los tests, como la mejor marca. Vacío si no es pértiga. */
+    /** De siempre y también en los tests, como la mejor marca: no cambia con el periodo. Vacío si no es pértiga. */
     porPertiga: MejorConPertiga[];
   } | null;
 }
@@ -214,12 +214,12 @@ export function detalleDe(sesiones: readonly Sesion[], vista: Vista, periodo: Pe
     return [{ tramo, cuenta, cifra: cifra(valor(cuenta), valor(previa), sentidoDe(vista, periodo, cuenta, previa)) }];
   });
 
-  const delPeriodo = (series: readonly SerieMirada[]) => periodo.tramos.flatMap((t) => entre(series, t));
-  const saltos = (series: readonly SerieMirada[]) => delPeriodo(series).map((s) => s.serie as SerieVert);
+  const delPeriodo = periodo.tramos.flatMap((t) => entre(deFilas, t));
+  const saltos = (series: readonly SerieMirada[]) => series.map((s) => s.serie as SerieVert);
   return {
     filas,
-    total: contar(delPeriodo(deFilas), vista),
-    vertical: vista !== 'rodajes' && vista.seccion === 'vert' ? { porAltura: aciertosPorAltura(saltos(deFilas)), porPertiga: mejorPorPertiga(saltos(todas)) } : null,
+    total: contar(delPeriodo, vista),
+    vertical: vista !== 'rodajes' && vista.seccion === 'vert' ? { porAltura: aciertosPorAltura(saltos(delPeriodo)), porPertiga: mejorPorPertiga(saltos(todas)) } : null,
   };
 }
 
@@ -233,12 +233,11 @@ export interface Rodaje {
   serie_id: string;
 }
 
-/** El rodaje más largo de todos, que va arriba en lugar de la mejor marca; si empatan, el más rápido. Los tests también cuentan. */
+/** El rodaje más largo de todos, que va arriba en lugar de la mejor marca; si empatan, el último. Los tests también cuentan. */
 export function rodajeMasLargo(sesiones: readonly Sesion[]): Rodaje | null {
   const rodajes = seriesDe(sesiones, 'rodajes').map(({ fecha, serie }): Rodaje => {
     const { id, distancia_m, tiempo_cs } = serie as SerieCarrera;
     return { distancia_m: distancia_m ?? 0, tiempo_cs, fecha, serie_id: id };
   });
-  const gana = (a: Rodaje, b: Rodaje) => a.distancia_m > b.distancia_m || (a.distancia_m === b.distancia_m && (a.tiempo_cs ?? Infinity) < (b.tiempo_cs ?? Infinity));
-  return rodajes.reduce<Rodaje | null>((m, r) => (m === null || gana(r, m) ? r : m), null);
+  return rodajes.reduce<Rodaje | null>((m, r) => (m === null || r.distancia_m >= m.distancia_m ? r : m), null);
 }
