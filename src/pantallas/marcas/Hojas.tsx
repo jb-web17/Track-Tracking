@@ -3,13 +3,11 @@
 import { useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { cifraParaCampo, formatearDiaMesAnio, formatearKg } from '../../dominio/formato';
-import { conMetodo, serieDeMarca } from '../../dominio/marcas';
-import { seEstima } from '../../dominio/marcasDeTest';
-import { valorDesdeTest } from '../../dominio/referencias';
-import type { Datos, Fecha, Referencia, SerieGym } from '../../dominio/tipos';
+import { avisosRM, elegirRM, momentoDeEleccion, serieDeMarca } from '../../dominio/marcas';
+import type { Datos, Fecha, Referencia, SerieGym, Sesion } from '../../dominio/tipos';
 import { Hoja } from '../comunes';
 import { rmEstimado } from './formulario';
-import { textoValor, tituloDeClave } from './logica';
+import { opcionesRM, textoAviso, textoValor, tituloDeClave } from './logica';
 
 const t = es.marcas;
 
@@ -18,6 +16,8 @@ const t = es.marcas;
 interface PropsTest {
   marca: Referencia;
   datos: Datos;
+  /** El entreno en curso: el cambio de RM cuenta desde su inicio (4.6). */
+  enCurso: Sesion | null;
   hoy: Fecha;
   ocupado: boolean;
   error: string | null;
@@ -27,33 +27,39 @@ interface PropsTest {
   alCerrar: () => void;
 }
 
-/** Una marca que sigue a su serie: aquí se elige real o estimada y la nota; los kg, las reps y la fecha, en el entreno. */
-export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, alCorregir, alBorrar, alCerrar }: PropsTest) {
+/** Una marca que sigue a su serie: aquí se elige el RM de los % y la nota; los kg, las reps y la fecha, en el entreno. */
+export function HojaMarcaDeTest({ marca, datos, enCurso, hoy, ocupado, error, alGuardar, alCorregir, alBorrar, alCerrar }: PropsTest) {
   const [nueva, setNueva] = useState(marca);
+  const [desde] = useState(() => momentoDeEleccion(enCurso, Date.now()));
   const origen = serieDeMarca(marca, datos.sesiones);
   const serie = origen?.ctx.seccion === 'gym' ? (origen.ctx.serie as SerieGym) : null;
-  const { kg, reps, rir } = serie ?? { kg: null, reps: null, rir: null };
-  const conKg = kg !== null && reps !== null;
-  const hecho = conKg ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.valor);
+  const { kg, reps } = serie ?? { kg: null, reps: null };
+  const hecho = kg !== null && reps !== null ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.valor);
+  const opciones = marca.test_gym ? opcionesRM(marca.test_gym) : [];
   const nota = (nueva.nota ?? '').trim() || null;
-  const igual = nueva.metodo === marca.metodo && nota === marca.nota;
+  const mismoRM = nueva.metodo === marca.metodo;
   return (
     <Hoja
       titulo={t.partes([tituloDeClave(marca.seccion, marca.clave, datos.ejercicios), textoValor(nueva.seccion, nueva.valor)])}
       {...(origen ? { sub: t.deTest.de(origen.sesion.titulo || t.deTest.sinTitulo, formatearDiaMesAnio(origen.sesion.fecha, hoy), hecho) } : {})}
       alCerrar={alCerrar}
     >
-      {conKg && seEstima({ reps }) && (
+      {opciones.length > 1 && (
         <div class="test">
           <div class="opciones">
-            {(['real', 'epley'] as const).map((m) => (
-              <button key={m} aria-pressed={nueva.metodo === m} onClick={() => setNueva((r) => conMetodo(r, { kg, reps, rir }, m))}>
-                <span>{m === 'real' ? es.sesion.hojaTests.real : es.sesion.hojaTests.estimada}</span>
-                <strong>{formatearKg(valorDesdeTest(kg, reps, m))}</strong>
+            {opciones.map((o) => (
+              <button key={o.metodo} aria-pressed={nueva.metodo === o.metodo} onClick={() => setNueva((r) => ({ ...elegirRM(marca, o.metodo, desde), nota: r.nota }))}>
+                <span>{o.nombre}</span>
+                <strong>{o.valor}</strong>
               </button>
             ))}
           </div>
         </div>
+      )}
+      {!mismoRM && (
+        <span class="aviso-verde" role="status">
+          {[t.deTest.desdeAhora, ...avisosRM(datos, enCurso, nueva).map((a) => textoAviso(a, hoy))].join(' ')}
+        </span>
       )}
       <label class="campo">
         <span class="campo-nombre">
@@ -74,7 +80,7 @@ export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, 
           {error}
         </span>
       )}
-      <button class="boton boton-acento" disabled={ocupado || igual} onClick={() => alGuardar({ ...nueva, nota })}>
+      <button class="boton boton-acento" disabled={ocupado || (mismoRM && nota === marca.nota)} onClick={() => alGuardar({ ...nueva, nota })}>
         {ocupado ? t.guardando : t.deTest.guardar}
       </button>
       <button class="boton boton-borde" disabled={ocupado} onClick={alCorregir}>

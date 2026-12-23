@@ -1,5 +1,6 @@
 import { datosDeDemo, datosDelEjemplo, ponerTest } from '../../dominio/ayuda-pruebas';
 import { aplicarEdicion, borrarSesion, hayCambiosFuera } from '../../dominio/edicion';
+import { aplicarMarca } from '../../dominio/marcas';
 import { instanteLocal } from '../../dominio/fechas';
 import { seriesDeSesion } from '../../dominio/series';
 import { moverInicio } from '../../dominio/sesion';
@@ -81,7 +82,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const copia = structuredClone(d.sesiones.find((s) => s.fecha === '2026-11-24')!);
     const test = seriesDeSesion(copia)[0]!.serie; // sentadilla, 5 × 90 kg
     ponerTest(copia, test.id);
-    const r = aplicarEdicion(d, copia, AHORA, { [test.id]: 'epley' });
+    const r = aplicarEdicion(d, copia, AHORA, { 'pre:sentadilla': { metodo: 'epley', serie_id: test.id } });
     if (!r.ok) throw new Error(r.error);
     expect(lineasRepercusion(r.repercusion, d)).toEqual(['Nueva marca de sentadilla a 90°: 105 kg, del 24 nov.', '1 entreno calculará sus pesos con 105 kg.']);
   });
@@ -100,6 +101,19 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     expect(lineasRepercusion(r2.repercusion, ej).sort()).toEqual(
       ['Deja de ser PR: Salto de altura del 1 dic (1,85 m · 9 apoyos · con clavos).', 'Deja de ser PR: Salto de longitud del 1 dic (6,52 m · 12 apoyos · con clavos).'].sort(),
     );
+  });
+
+  it('en gimnasio dice cuál de los dos PR es: 121 kg a mano antes del test de 125', () => {
+    const d = datosDeDemo();
+    const rm = d.referencias.find((r) => r.valor === 120)!;
+    const conMarca = (valor: number, datos = d) => {
+      const r = aplicarMarca(datos, { guardar: { ...rm, id: 'ref_nueva', valor, metodo: 'manual', reps_test: null, test_gym: null, elecciones: [], fecha: '2026-12-01' } }, AHORA);
+      if (!r.ok) throw new Error(r.error);
+      return { datos: r.datos, lineas: lineasRepercusion({ marcas: [], nuevas: [], prs: r.repercusion.prs, semanaNueva: null }, datos) };
+    };
+    expect(conMarca(121).lineas).toEqual([]);
+    expect(conMarca(130).lineas).toEqual(['Deja de ser PR real: Sentadilla del 9 dic (125 kg).']);
+    expect(conMarca(121, conMarca(130).datos).lineas).toEqual(['Pasa a ser PR real: Sentadilla del 9 dic (125 kg).']);
   });
 
   it('la semana creada sola, en la pantalla final', () => {

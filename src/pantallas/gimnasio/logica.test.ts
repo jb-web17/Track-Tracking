@@ -36,6 +36,7 @@ describe('lo que dice cada serie', () => {
   it('un test: lo hecho y el 1RM estimado con Epley', () => {
     expect(Object.values(textoTest(5, 95)).map(plano)).toEqual(['5 × 95 kg', '1RM est. 110,75 kg']);
     expect(Object.values(textoTest(1, 125)).map(plano)).toEqual(['1 × 125 kg', 'RM 125 kg']);
+    expect(Object.values(textoTest(5, 20, true)).map(plano)).toEqual(['5 × 20 kg', 'RM 20 kg']); // calistenia
   });
 });
 

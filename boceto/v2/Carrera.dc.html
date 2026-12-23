@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carrera</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+a{color:#4b4f4c;text-decoration:none}a:hover{color:#0f6e56}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #fafaf8; color: #1f2421; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px 20px">
+<div style="display: flex; align-items: center; gap: 4px; min-height: 46px">
+<a href="Marcas.dc.html" aria-label="Volver a Marcas" style="width: 32px; height: 44px; display: flex; align-items: center; font-size: 28px">‹</a>
+<h1 style="margin: 0; font-size: 19px; font-weight: 700; white-space: nowrap">Carrera</h1>
+<sc-if value="{{hayB}}" hint-placeholder-val="{{ true }}">
+<button aria-label="{{ariaB}}" onClick="{{cambiarB}}" style="margin-left: auto; border: 1px solid #c9c6bb; border-radius: 999px; min-height: 44px; padding: 0 14px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #ffffff">{{textoB}}</button>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+<button aria-pressed="{{c.puesta}}" onClick="{{c.elegir}}" style="border: none; border-radius: 999px; min-height: 44px; padding: 0 13px; font-size: 13.5px; font-weight: 600; white-space: nowrap; color: {{c.texto}}; background: {{c.fondo}}">{{c.nombre}}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 14px; font-weight: 600">{{mejorNombre}}</span>
+<span style="font-size: 12.5px; color: #5b5f5c">{{mejorSub}}</span>
+</span>
+<strong style="font-size: 30px; font-variant-numeric: tabular-nums; color: #0f6e56">{{mejorValor}}</strong>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #f1efe8; border-radius: 13px; padding: 4px">
+<sc-for list="{{periodos}}" as="p" hint-placeholder-count="3">
+<button aria-pressed="{{p.puesto}}" onClick="{{p.elegir}}" style="border: none; border-radius: 10px; min-height: 44px; font-size: 13px; font-weight: 700; background: {{p.fondo}}; color: {{p.texto}}">{{p.nombre}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hay}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{largo}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{cifras}}" as="k" hint-placeholder-count="3">
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 12px; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 3px">
+<strong style="font-size: 17px; font-variant-numeric: tabular-nums">{{k.valor}}</strong>
+<span style="font-size: 12.5px; color: #5b5f5c">{{k.nombre}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<svg viewBox="0 0 330 184" width="100%" role="img" aria-label="{{ariaGrafico}}" style="display: block">
+<line x1="0" y1="160" x2="330" y2="160" stroke="#d8d6ce"></line>
+<polyline points="{{lineaMejor}}" fill="none" stroke="#0f6e56" stroke-width="2.5"></polyline>
+<polyline points="{{lineaMedia}}" fill="none" stroke="#6b6f6c" stroke-width="2" stroke-dasharray="6 5"></polyline>
+<sc-for list="{{puntos}}" as="q" hint-placeholder-count="3">
+<g text-anchor="middle" font-size="12.5">
+<circle cx="{{q.x}}" cy="{{q.y1}}" r="4.5" fill="#0f6e56"></circle>
+<circle cx="{{q.x}}" cy="{{q.y2}}" r="{{q.r2}}" fill="#6b6f6c"></circle>
+<text x="{{q.x}}" y="{{q.t1}}" font-weight="700" fill="#0f6e56">{{q.mejor}}</text>
+<text x="{{q.x}}" y="{{q.t2}}" font-weight="600" fill="#4b4f4c">{{q.media}}</text>
+<text x="{{q.x}}" y="178" font-size="12" fill="#5b5f5c">{{q.eje}}</text>
+</g>
+</sc-for>
+</svg>
+<div style="display: flex; gap: 16px; font-size: 12.5px; color: #4b4f4c">
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 18px; border-top: 3px solid #0f6e56"></span>{{nombreLinea}}</span>
+<sc-if value="{{conMedia}}" hint-placeholder-val="{{ true }}">
+<span style="display: flex; align-items: center; gap: 7px"><span aria-hidden="true" style="width: 18px; border-top: 3px dashed #6b6f6c"></span>Media</span>
+</sc-if>
+<span style="margin-left: auto">Más arriba, más rápido</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 14.5px; font-weight: 700">{{tituloLista}}</h2>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 0 14px; display: flex; flex-direction: column">
+<sc-for list="{{filas}}" as="f" hint-placeholder-count="3">
+<div style="min-height: 68px; box-sizing: border-box; border-top: {{f.linea}}; padding: 9px 0; display: flex; align-items: center; gap: 10px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+<strong style="font-size: 14.5px">{{f.nombre}}</strong>
+<span style="font-size: 12.5px; color: #5b5f5c">{{f.sub}}</span>
+</span>
+<span style="display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-variant-numeric: tabular-nums">
+<span style="font-size: 13px; color: #5b5f5c">{{f.que}} <strong style="font-size: 15px; color: #1f2421">{{f.media}}</strong></span>
+<span style="font-size: 12.5px; font-weight: 600; color: {{f.tono}}">{{f.cambio}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{conAlturas}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 14.5px; font-weight: 700">Saltos válidos por altura</h2>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 11px">
+<sc-for list="{{alturas}}" as="h" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-variant-numeric: tabular-nums">
+<strong style="width: 50px">{{h.altura}}</strong>
+<span aria-hidden="true" style="flex: 1; height: 10px; border-radius: 5px; background: #f1efe8; overflow: hidden"><span style="display: block; height: 10px; width: {{h.pct}}; background: #0f6e56"></span></span>
+<span style="width: 88px; text-align: right"><strong>{{h.pct}}</strong> <span style="color: #5b5f5c">{{h.de}}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{noHay}}" hint-placeholder-val="{{ false }}">
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 28px 20px; font-size: 14px; line-height: 1.5; color: #4b4f4c; text-align: center">{{vacio}}</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+  state = { a: 1, b: 0, periodo: 0 };
+  renderVals() {
+    // Cada fila: [nombre, detalle, mejor, media, media con la que se compara]
+    const D = {"menor": true, "u": " s", "a": ["60 m", "150 m", "300 m", "10 km", "Rodajes"], "b": ["Con clavos", "Sin clavos"], "series": {"0|0": {"mejor": [7.42, "9 dic · en un entreno"], "periodos": [[["Carga 1", "5 series · 95 %", 7.61, 7.68, 7.78], ["Carga 2", "5 series · 95 %", 7.42, 7.55, 7.66], ["Carga 3", "4 series · 95 %", 7.45, 7.52, 7.6]], [["Descarga · nov", "3 series · 95 %", 7.58, 7.64, null], ["Carga 1", "5 series · 95 %", 7.61, 7.68, null], ["Carga 2", "5 series · 95 %", 7.42, 7.55, null], ["Carga 3", "4 series · 95 %", 7.45, 7.52, null]], [["Octubre", "14 series · 90–95 %", 7.7, 7.81, null], ["Noviembre", "17 series · 95 %", 7.48, 7.68, 7.81], ["Diciembre", "14 series · 95 %", 7.42, 7.59, 7.68]]]}, "1|0": {"mejor": [18.1, "26 sep · test"], "periodos": [[["Carga 1", "6 series · 85 %", 20.02, 20.41, 20.74], ["Carga 2", "6 series · 85 %", 19.84, 20.18, 20.52], ["Carga 3", "4 series · 90 %", 19.21, 19.5, 19.71]], [["Descarga · nov", "3 series · 85 %", 20.1, 20.3, null], ["Carga 1", "6 series · 85 %", 20.02, 20.41, null], ["Carga 2", "6 series · 85 %", 19.84, 20.18, null], ["Carga 3", "4 series · 90 %", 19.21, 19.5, null]], [["Octubre", "18 series · 80–85 %", 20.55, 20.95, null], ["Noviembre", "19 series · 85–90 %", 19.48, 20.38, 20.95], ["Diciembre", "16 series · 85–90 %", 19.21, 20.1, 20.38]]]}, "2|0": {"mejor": [39.8, "10 oct · test"], "periodos": [[["Carga 1", "3 series · 85 %", 42.6, 43.05, 43.6], ["Carga 2", "3 series · 85 %", 42.1, 42.7, 43.2]], [["Carga 1", "3 series · 85 %", 42.6, 43.05, null], ["Carga 2", "3 series · 85 %", 42.1, 42.7, null]], [["Octubre", "8 series · 85 %", 43.9, 44.6, null], ["Noviembre", "6 series · 85 %", 42.9, 43.4, 44.6], ["Diciembre", "6 series · 85 %", 42.1, 42.88, 43.4]]]}, "3|1": {"tipo": "largo", "mejor": ["46:50", "18 oct · test · 4:41 /km"], "periodos": [[["Carga 1", "1 vez · 48:30 · 85 %", 10, 2910, 296], ["Carga 3", "1 vez · 47:40 · 85 %", 10, 2860, 291]], [["Carga 1", "1 vez · 48:30 · 85 %", 10, 2910, null], ["Carga 3", "1 vez · 47:40 · 85 %", 10, 2860, null]], [["Octubre", "1 vez · 50:00", 10, 3000, null], ["Noviembre", "2 veces · mejor 48:30", 20, 5870, null], ["Diciembre", "2 veces · mejor 47:40", 20, 5770, null]]]}, "4|0": {"tipo": "largo", "sinB": true, "gris": true, "titulo": "Rodaje más largo", "mejor": ["10 km", "20 dic · 47:40"], "periodos": [[["Carga 1", "3 rodajes · 22,4 km", 22.4, 6816, 311], ["Carga 2", "2 rodajes · 14,5 km", 14.5, 4553, 319], ["Carga 3", "2 rodajes · 17,5 km", 17.5, 5200, 304]], [["Descarga · nov", "1 rodaje · 6 km", 6, 1920, null], ["Carga 1", "3 rodajes · 22,4 km", 22.4, 6816, null], ["Carga 2", "2 rodajes · 14,5 km", 14.5, 4553, null], ["Carga 3", "2 rodajes · 17,5 km", 17.5, 5200, null]], [["Octubre", "7 rodajes · 48 km", 48, 15456, null], ["Noviembre", "9 rodajes · 66 km", 66, 20658, null], ["Diciembre", "7 rodajes · 54,4 km", 54.4, 16569, null]]]}, "4|1": {"tipo": "largo", "sinB": true, "gris": true, "titulo": "Rodaje más largo", "mejor": ["10 km", "20 dic · 47:40"], "periodos": [[["Carga 1", "3 rodajes · 22,4 km", 22.4, 6816, 311], ["Carga 2", "2 rodajes · 14,5 km", 14.5, 4553, 319], ["Carga 3", "2 rodajes · 17,5 km", 17.5, 5200, 304]], [["Descarga · nov", "1 rodaje · 6 km", 6, 1920, null], ["Carga 1", "3 rodajes · 22,4 km", 22.4, 6816, null], ["Carga 2", "2 rodajes · 14,5 km", 14.5, 4553, null], ["Carga 3", "2 rodajes · 17,5 km", 17.5, 5200, null]], [["Octubre", "7 rodajes · 48 km", 48, 15456, null], ["Noviembre", "9 rodajes · 66 km", 66, 20658, null], ["Diciembre", "7 rodajes · 54,4 km", 54.4, 16569, null]]]}}};
+    const { a, b, periodo } = this.state;
+    const n2 = (n) => n.toFixed(2).replace('.', ',');
+    const reloj = (x) => { const t = Math.round(x), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = String(t % 60).padStart(2, '0'); return h ? h + ':' + String(m).padStart(2, '0') + ':' + s : m + ':' + s; };
+    const km = (x) => String(Math.round(x * 10) / 10).replace('.', ',') + ' km';
+    const clave = (x, y) => D.series[x + '|' + y];
+    const d = clave(a, b);
+    const largo = !!d && d.tipo === 'largo', alto1 = !!d && d.tipo === 'altura';
+    // Carreras largas: [nombre, detalle, km, segundos, ritmo anterior]. El ritmo es tiempo total entre distancia total.
+    const brutas = (d && d.periodos[periodo]) || [];
+    const filas = largo ? brutas.map((f, i) => [f[0], f[1], f[3] / f[2], null, periodo === 2 && i > 0 ? brutas[i - 1][3] / brutas[i - 1][2] : f[4]]) : brutas;
+    const n = largo ? reloj : n2;
+    const menor = !!D.menor, signo = menor ? -1 : 1;
+    const conMedia = !largo && !alto1;
+    const todos = filas.flatMap((f) => (conMedia ? [f[2], f[3]] : [f[2]]));
+    const min = Math.min(...todos), max = Math.max(...todos);
+    const alto = (v) => { const p = max === min ? 0.5 : (v - min) / (max - min); return Math.round(132 - (menor ? 1 - p : p) * 102); };
+    const puntos = filas.map((f, i) => {
+      const x = Math.round((330 / filas.length) * (i + 0.5));
+      const y1 = alto(f[2]), y2 = conMedia ? alto(f[3]) : y1;
+      return { x, y1, y2, r2: conMedia ? 4 : 0, t1: y1 - (conMedia ? 11 : 14), t2: y2 + 19, mejor: n(f[2]), media: conMedia ? n(f[3]) : '', eje: f[0].replace(' · nov', ' nov') };
+    });
+    const suma = (k) => brutas.reduce((t, f) => t + f[k], 0);
+    const nombresP = ['Diciembre', 'Último mes', 'Temporada'];
+    const pastilla = (si) => ({ fondo: si ? '#0f6e56' : '#f1efe8', texto: si ? '#ffffff' : '#1f2421' });
+    return {
+      chips: D.a.map((nombre, i) => ({ nombre, puesta: i === a, elegir: () => this.setState({ a: i, b: clave(i, b) ? b : clave(i, 1 - b) ? 1 - b : b }), ...pastilla(i === a) })),
+      textoB: D.b[b] + ' ⇄', ariaB: 'Cambiar a ' + D.b[1 - b].toLowerCase(), cambiarB: () => this.setState({ b: 1 - b }),
+      periodos: nombresP.map((nombre, i) => ({ nombre, puesto: i === periodo, elegir: () => this.setState({ periodo: i }), fondo: i === periodo ? '#ffffff' : 'transparent', texto: i === periodo ? '#1f2421' : '#5b5f5c' })),
+      hayB: !d || !d.sinB, largo, conMedia, nombreLinea: largo ? 'Ritmo medio por km' : 'Mejor',
+      cifras: largo ? [{ nombre: 'Ritmo por km', valor: reloj(suma(3) / suma(2)) }, { nombre: 'Distancia', valor: km(suma(2)) }, { nombre: 'Tiempo', valor: reloj(suma(3)) }] : [],
+      conAlturas: alto1 && filas.length > 0,
+      alturas: alto1 ? d.alturas[periodo].map(([h, si, total]) => ({ altura: n2(h) + ' m', pct: Math.round((si / total) * 100) + '%', de: si + '/' + total })) : [],
+      mejorNombre: (d && d.titulo) || 'Mejor marca',
+      mejorValor: d ? (typeof d.mejor[0] === 'string' ? d.mejor[0] : n2(d.mejor[0]) + D.u) : '–', mejorSub: d ? d.mejor[1] : 'Aún no hay ninguna',
+      hay: filas.length > 0, noHay: filas.length === 0,
+      vacio: 'No hay nada apuntado con esta combinación.',
+      puntos, lineaMejor: puntos.map((q) => q.x + ',' + q.y1).join(' '), lineaMedia: conMedia ? puntos.map((q) => q.x + ',' + q.y2).join(' ') : '',
+      ariaGrafico: filas.map((f) => f[0] + ': ' + n(f[2]) + (conMedia ? ', media ' + n(f[3]) : '')).join('. '),
+      tituloLista: ['Cada carga, frente a noviembre', 'Las últimas cuatro semanas', 'Mes a mes'][periodo],
+      filas: filas.map((f, i) => {
+        const v = conMedia ? f[3] : f[2];
+        const dif = f[4] == null ? null : largo ? Math.round(v) - Math.round(f[4]) : Math.round((v - f[4]) * 100) / 100;
+        const contra = [' vs nov', '', ' vs mes anterior'][periodo];
+        const juzga = !(d.gris || (menor && periodo === 2));
+        return { nombre: f[0], sub: f[1], que: largo ? '' : conMedia ? 'Media' : 'Mejor', media: largo ? n(v) + ' /km' : n(v) + D.u, linea: i === 0 ? 'none' : '1px solid #efede6',
+          cambio: dif === null ? (conMedia ? 'Mejor ' + n(f[2]) : '') : dif === 0 ? 'Igual' + contra : (dif > 0 ? '+' : '−') + (largo ? Math.abs(dif) + ' s/km' : n2(Math.abs(dif)) + D.u) + contra,
+          tono: dif === null || dif === 0 || !juzga ? '#5b5f5c' : dif * signo > 0 ? '#0f6e56' : '#854f0b' };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

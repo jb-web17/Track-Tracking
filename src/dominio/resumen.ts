@@ -3,7 +3,7 @@
 import { esTransicion, normalizarNombre } from './catalogo';
 import { lunesDe } from './fechas';
 import { ordenarSesiones } from './pr';
-import { epley, iniciosPorSerie, referenciaVigente, type InicioPorSerie } from './referencias';
+import { epley, iniciosPorSerie, rmVigente, type InicioPorSerie } from './referencias';
 import { claveHoriz, claveLanz, claveVert, marcaDeSerie, seriesDeSesion, type EjercicioEnSesion } from './series';
 import type { Datos, EjercicioGym, Fecha, SeccionId, SemanaCarga, Serie, SerieCarrera, SerieGym, SerieHoriz, SerieLanz, SerieVert, Sesion } from './tipos';
 import { SECCIONES } from './tipos';
@@ -138,7 +138,7 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
           const e1rm = epley(s.kg, s.reps);
           if (!a.mejorSerie || e1rm > a.mejorSerie.e1rm) a.mejorSerie = { kg: s.kg, reps: s.reps, e1rm };
           // Los % salen del RM de `rm_de_id`, que puede ser otro ejercicio (4.5).
-          const rm = referenciaVigente(datos.referencias, 'gym', (ctx.ejercicio as EjercicioGym).rm_de_id, sesion, inicios)?.valor;
+          const rm = rmVigente(datos.referencias, (ctx.ejercicio as EjercicioGym).rm_de_id, sesion, inicios);
           if (rm) a.intensidades.push((s.kg / rm) * 100);
           break;
         }

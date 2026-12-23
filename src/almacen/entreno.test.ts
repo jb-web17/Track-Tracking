@@ -50,7 +50,7 @@ describe('terminar el entreno', () => {
     await almacen.reemplazarDatos(datos, AHORA);
     const escribir = vi.spyOn(almacen, 'aplicarCambios');
 
-    const r = await terminarEntreno(almacen, borrador, borrador.inicio_ms + 3_600_000, { [test.id]: 'epley' });
+    const r = await terminarEntreno(almacen, borrador, borrador.inicio_ms + 3_600_000, { 'pre:sentadilla': { metodo: 'epley', serie_id: test.id } });
     if (!r.ok) throw new Error(r.error);
     expect(escribir).toHaveBeenCalledTimes(1);
     expect(r.prsDeLaSesion).toContain(test.id);
@@ -218,13 +218,13 @@ describe('editar, añadir a posteriori y borrar entrenos (4.4.1)', () => {
     const almacen = await abrirAlmacenDePrueba();
     const d = datosDeDemo();
     await almacen.reemplazarDatos(d, AHORA);
-    const copia = del9(d);
-    const otra = 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8'; // 5 × 95 kg
-    ponerTest(copia, otra);
-    const r = await guardarEdicion(almacen, copia, HOY, { [otra]: 'real' });
+    const copia = structuredClone(d.sesiones.find((s) => s.fecha === '2026-12-02')!);
+    const press = seriesDeSesion(copia).find((c) => c.ejercicio.ejercicio_id === 'pre:press-banca')!.serie.id; // 5 × 65 kg
+    ponerTest(copia, press);
+    const r = await guardarEdicion(almacen, copia, HOY, { 'pre:press-banca': { metodo: 'real', serie_id: press } });
     expect(r.ok).toBe(true);
     const refs = (await almacen.cargarDatos())!.referencias;
-    expect(refs.find((x) => x.serie_id === otra)).toMatchObject({ valor: 95, metodo: 'real', fecha: '2026-12-09' });
+    expect(refs.find((x) => x.serie_id === press)).toMatchObject({ valor: 65, metodo: 'real', fecha: '2026-12-02' });
     expect(refs.find((x) => x.serie_id === TEST_125)!.valor).toBe(125); // la que ya estaba, igual
   });
 

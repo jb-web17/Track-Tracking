@@ -99,7 +99,7 @@ export function HojaSerie(p: PropsHojaSerie) {
 
       <ElegirRpe rpe={serie.rpe} hecha={hecha} alElegir={p.alElegirRpe} />
 
-      {!transicion && (p.diaTest || serie.es_test) && (
+      {!transicion && p.diaTest && (
         <button class="boton-test" aria-pressed={hecha && serie.es_test} disabled={!hecha || (!serie.es_test && !puedeSerTest(serie))} onClick={p.alAlternarTest}>
           {test}
         </button>

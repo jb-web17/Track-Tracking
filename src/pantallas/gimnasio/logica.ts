@@ -96,8 +96,8 @@ export function textoOrigen(plan: Plan, rm: number | null, kgPlan: number | null
   return t.origen.pct(pct(plan), rmDe, formatearKg(rm), formatearKg(kgPlan ?? 0));
 }
 
-/** Un test de hoy: «5 × 95 kg» y «1RM est. 110,75 kg»; con 1 repetición no hay nada que estimar. */
-export function textoTest(reps: number, kg: number): { hecho: string; rm: string } {
-  const valor = formatearKg(valorDesdeTest(kg, reps, 'epley'));
-  return { hecho: t.porKg(reps, formatearKg(kg)), rm: reps > 1 ? t.rmEstimado(valor) : t.rm(valor) };
+/** Un test de hoy: «5 × 95 kg» y «1RM est. 110,75 kg»; con 1 repetición, o en calistenia (`soloReal`), no hay nada que estimar. */
+export function textoTest(reps: number, kg: number, soloReal = false): { hecho: string; rm: string } {
+  const hecho = t.porKg(reps, formatearKg(kg));
+  return { hecho, rm: reps > 1 && !soloReal ? t.rmEstimado(formatearKg(valorDesdeTest(kg, reps, 'epley'))) : t.rm(formatearKg(kg)) };
 }

@@ -807,7 +807,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | **4** | 2026-12-20 | **Sube `version_esquema` a 4.** Las marcas y los PR de saltos verticales se separan también por apoyos (5.4, 7, 9 y decisión 18), pedido por el usuario. La migración pone los apoyos en las marcas guardadas y recalcula los PR (13). |
 | 4 | 2026-12-20 | Resumen con una sección por desplegable (decisión 13). Los datos no cambian. |
 | 5 | 2026-12-20 | Pesos oficiales de todas las categorías en los lanzamientos predefinidos (anexo A y 13) y «+ Otro peso» en las tres pantallas donde se elige (5.5). |
-| **6** | 2026-12-23 | **Sube `version_esquema` a 6.** Versión 2 (decisión 20): `rir` en las series de gimnasio (5.1), `es_test` por ejercicio (4.5), `test_gym` y `elecciones` en las `Referencia` y `metodo: "epley_rir"` (4.6), con su validación (12), su migración (13) y sus columnas del Excel (11.3). **Escrito antes de construir; el código aún no lo cumple** (`ESTADO.md`): ciclos deducidos (4.3), una sola marca por ejercicio y cambiar de RM desde un momento (4.6), PR comparando lo mismo con lo mismo (7), ritmo, periodos y rodajes (8) y las pantallas. |
+| **6** | 2026-12-23 | **Sube `version_esquema` a 6.** Versión 2 (decisión 20): `rir` en las series de gimnasio (5.1), `es_test` por ejercicio (4.5), `test_gym` y `elecciones` en las `Referencia` y `metodo: "epley_rir"` (4.6), con su validación (12), su migración (13) y sus columnas del Excel (11.3). **Escrito antes de construir; el código aún no lo cumple** (`ESTADO.md`): ciclos deducidos (4.3), ritmo, periodos y rodajes (8) y las pantallas. |
 
 ---
 

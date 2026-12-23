@@ -19,6 +19,7 @@ import { hayCambios, hayCambiosFuera, type ResultadoEdicion } from '../../domini
 import { esFechaValida, horaLocal, instanteLocal } from '../../dominio/fechas';
 import { formatearEntero, formatearFechaMedia, formatearHace, formatearMinutos } from '../../dominio/formato';
 import { testsSinMarca, type EleccionesTest, type TestSinMarca } from '../../dominio/marcasDeTest';
+import { prsDeGimnasio } from '../../dominio/pr';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { seriesDeSesion } from '../../dominio/series';
 import {
@@ -161,7 +162,7 @@ export function Sesion(props: Props) {
   /** «Guardar entreno» y «Guardar cambios». Si hay tests sin su marca, primero se elige cuál se guarda (4.6). */
   const pedirGuardar = () => {
     if (edicion && !cambiada) return salir();
-    const tests = testsSinMarca(sesion, datos.referencias);
+    const tests = testsSinMarca(sesion, datos);
     if (tests.length > 0) hojas.abrir({ tipo: 'tests', tests });
     else guardar({});
   };
@@ -734,9 +735,10 @@ function PantallaFin({ fin, datos, volverA, alVolver }: { fin: Fin; datos: Datos
   const { sesion, prs } = fin;
   const duracion = sesion.duracion_s === null ? es.edicion.sinDuracion : formatearMinutos(Math.round(sesion.duracion_s / 60));
   const conSemana = semanaDeFecha(datos.semanas, sesion.fecha) !== null;
+  const deGimnasio = prsDeGimnasio(datos.sesiones, datos.referencias);
   const lista = seriesDeSesion(sesion)
     .filter((c) => prs.includes(c.serie.id))
-    .map((c) => ({ id: c.serie.id, ...describirPR(c, datos.ejercicios) }));
+    .map((c) => ({ id: c.serie.id, ...describirPR(c, datos.ejercicios, deGimnasio.get(c.serie.id)) }));
   let sub: string;
   if (fin.modo === 'editado') sub = es.edicion.fin.sub(sesion.titulo, formatearFechaMedia(sesion.fecha));
   else sub = conSemana ? es.sesion.fin.subGuardado(sesion.titulo, duracion) : es.sesion.fin.subSinSemana(sesion.titulo, duracion);
@@ -757,7 +759,7 @@ function PantallaFin({ fin, datos, volverA, alVolver }: { fin: Fin; datos: Datos
           <div class="fin-prs">
             {lista.map((pr) => (
               <span key={pr.id}>
-                <strong>{es.sesion.fin.pr}</strong> <span style={{ fontWeight: 600 }}>{pr.ejercicio}</span> · {pr.detalle}
+                <strong>{es.sesion.fin.pr(pr.insignia)}</strong> <span style={{ fontWeight: 600 }}>{pr.ejercicio}</span> · {pr.detalle}
               </span>
             ))}
           </div>

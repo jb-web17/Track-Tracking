@@ -4,13 +4,14 @@
 // semana que falte (4.3) se calcula aquí y se devuelve como una lista de cambios
 // para escribirla en una sola transacción.
 import { es } from '../textos/es';
-import { recalcularPR } from './pr';
-import { marcasDeTests, type EleccionesTest } from './marcasDeTest';
-import { camposDeTest, iniciosPorSerie, masReciente, referenciaVigente, testDeUnaSerie } from './referencias';
+import { esCalistenia } from './catalogo';
+import { prsDeGimnasio, recalcularPR, type PRDeGimnasio } from './pr';
+import { marcarSeriesDeTest, marcasDeTests, serieDelEstimado, seriesDeTest, testCon, type EleccionesTest } from './marcasDeTest';
+import { camposDeTest, iniciosPorSerie, masReciente, rmVigente } from './referencias';
 import { marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import { cerrarSesion, errorDeMomento, esAPosteriori, terminarSesion } from './sesion';
 import { semanaQueFalta } from './semanas';
-import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, SerieGym, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, Sesion } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
 
 /** Entrenos guardados cuyos pesos por % pasan a salir de otro RM. `rm: null`: se quedan sin él. */
@@ -41,6 +42,8 @@ export interface CambioPR {
   sesion: Sesion;
   serie: SerieEnContexto;
   esPR: boolean;
+  /** En gimnasio, cuál de los dos es (o era). */
+  gym: PRDeGimnasio | null;
 }
 
 /** Lo que un cambio altera fuera del entreno editado, para enseñarlo antes de guardar (7, regla 5). */
@@ -121,12 +124,12 @@ interface Opciones {
 
 /** Cambia `original` por `nueva` (o lo borra, con `null`) y calcula todo lo que eso arrastra. */
 function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante, { conSemana, elecciones, nuevoId }: Opciones): ResultadoEdicion {
+  const seguidas = seguirSeries(datos, original, nueva, ahora);
+  const creadas = nueva ? marcasDeTests(nueva, datos, elecciones, ahora, nuevoId) : [];
+  const conTests = nueva && marcarSeriesDeTest(nueva, new Set([...seguidas, ...creadas].map((r) => r.serie_id)));
   const estaba = datos.sesiones.some((s) => s.id === original.id);
   const otras = datos.sesiones.filter((s) => s.id !== original.id);
-  const sesiones = !nueva ? otras : estaba ? datos.sesiones.map((s) => (s.id === original.id ? nueva : s)) : [...otras, nueva];
-  const seriesOriginal = new Set(seriesDeSesion(original).map((c) => c.serie.id));
-  const seguidas = seguirSeries(datos.referencias, seriesOriginal, sesiones, ahora);
-  const creadas = nueva ? marcasDeTests(nueva, datos.referencias, elecciones, ahora, nuevoId) : [];
+  const sesiones = !conTests ? otras : estaba ? datos.sesiones.map((s) => (s.id === original.id ? conTests : s)) : [...otras, conTests];
   const semanaNueva = nueva && conSemana ? semanaQueFalta(datos, nueva.fecha, ahora, nuevoId) : null;
   const semanas = semanaNueva ? [...datos.semanas, semanaNueva] : datos.semanas;
 
@@ -150,7 +153,7 @@ function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: In
       guardar: { sesiones: despues.sesiones.filter((s) => previas.get(s.id) !== s), referencias: [...refsCambiadas, ...creadas], semanas: semanaNueva ? [semanaNueva] : [] },
       borrar: { sesiones: nueva ? [] : [original.id] },
     },
-    repercusion: { marcas, nuevas, prs: cambiosDePR(datos.sesiones, despues.sesiones, original.id), semanaNueva },
+    repercusion: { marcas, nuevas, prs: cambiosDePR(datos, despues, original.id), semanaNueva },
   };
 }
 
@@ -166,43 +169,48 @@ function vigentesPorClave(creadas: readonly Referencia[], sesiones: readonly Ses
 
 // ---------- Referencias que siguen a su serie (4.6) ----------
 
-/** Lo que una marca copia de su serie. */
-type DatosDeTest = Pick<Referencia, 'clave' | 'valor' | 'reps_test' | 'metodo' | 'test_gym' | 'elecciones'>;
-
-/** La clave, el valor y lo demás que da una serie de test válida, o `null` si ya no lo es. */
-function datosDeTest(ctx: SerieEnContexto, ref: Referencia): DatosDeTest | null {
-  if (!ctx.serie.es_test || ctx.seccion !== ref.seccion) return null;
-  if (ctx.seccion === 'gym') {
-    const s = ctx.serie as SerieGym;
-    if (s.estado !== 'hecha' || s.kg === null || s.kg <= 0 || s.reps === null || s.reps < 1) return null;
-    const comun = { clave: ctx.ejercicio.ejercicio_id, reps_test: s.reps };
-    if (ref.metodo === 'manual') return { ...comun, valor: s.kg, metodo: 'manual', test_gym: null, elecciones: [] };
-    const test = testDeUnaSerie({ kg: s.kg, reps: s.reps, rir: s.rir });
-    if (ref.test_gym?.estimado === null) test.estimado = null; // calistenia: solo tiene RM real
-    return { ...comun, ...camposDeTest(test, ref.elecciones.length > 0 ? ref.elecciones : [{ metodo: ref.metodo, desde_ms: null }]) };
-  }
-  const m = marcaDeSerie(ctx);
-  const { reps_test, metodo, test_gym, elecciones } = ref;
-  return m ? { clave: m.clave, valor: m.valor, reps_test, metodo, test_gym, elecciones } : null;
+/** Carrera, saltos y lanzamientos: lo que da ahora la serie de una marca, o `null` si ya no es un test válido. */
+function deSuSerie(ref: Referencia, nueva: Sesion): Partial<Referencia> | null {
+  const ctx = seriesDeSesion(nueva).find((c) => c.serie.id === ref.serie_id);
+  const m = ctx?.serie.es_test && ctx.seccion === ref.seccion ? marcaDeSerie(ctx) : null;
+  return m && { clave: m.clave, valor: m.valor };
 }
 
 /**
- * Las referencias que venían de series del entreno cambiado siguen a su serie:
- * mismo método, clave y fecha de la sesión. Si la serie ya no está o ya no es
- * un test válido, pierden el enlace y quedan sueltas, con su método. Las demás
- * no se tocan (mismo objeto).
+ * Gimnasio: lo que da ahora el test de su ejercicio, o `null` si ya no hay test.
+ * El RM real sale de la serie más pesada y los estimados, de la elegida; si ya
+ * no está, de la que tocaría de partida. `unica`: si es la única marca de ese
+ * ejercicio en el entreno. Con varias (de antes del esquema 6), cada una sigue
+ * solo a su serie.
  */
-function seguirSeries(referencias: readonly Referencia[], seriesAfectadas: ReadonlySet<string>, sesiones: readonly Sesion[], ahora: Instante): Referencia[] {
-  const donde = new Map<string, { ctx: SerieEnContexto; sesion: Sesion }>();
-  for (const sesion of sesiones) for (const ctx of seriesDeSesion(sesion)) if (seriesAfectadas.has(ctx.serie.id)) donde.set(ctx.serie.id, { ctx, sesion });
+function deSuEjercicio(ref: Referencia, original: Sesion, nueva: Sesion, ejercicios: Datos['ejercicios'], unica: boolean): Partial<Referencia> | null {
+  const series = seriesDeTest(nueva, ref.clave);
+  // Sin tocar el ejercicio no se recalcula: el RM real de una marca antigua es el de su serie, y solo cambia al corregirlo.
+  if (JSON.stringify(series) === JSON.stringify(seriesDeTest(original, ref.clave))) return {};
+  const cuentan = unica ? series : series.filter((s) => s.id === ref.serie_id && s.es_test);
+  const elegida = cuentan.find((s) => s.id === ref.serie_id && s.es_test) ?? serieDelEstimado(cuentan);
+  if (!elegida) return null;
+  const suya = { serie_id: elegida.id, reps_test: elegida.reps };
+  if (ref.metodo === 'manual') return { ...suya, valor: elegida.kg };
+  const soloReal = ref.metodo === 'real' && !ref.test_gym?.estimado && esCalistenia(ejercicios, ref.clave);
+  return { ...suya, ...camposDeTest(testCon(cuentan, elegida, soloReal), ref.elecciones.length > 0 ? ref.elecciones : [{ metodo: ref.metodo, desde_ms: null }]) };
+}
 
+/**
+ * Las referencias que venían de series del entreno cambiado las siguen, con la
+ * fecha de la sesión. Si ya no hay un test válido, pierden el enlace y quedan
+ * sueltas, con su método. Las demás no se tocan (mismo objeto).
+ */
+function seguirSeries({ referencias, ejercicios }: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante): Referencia[] {
+  const eran = new Set(seriesDeSesion(original).map((c) => c.serie.id));
+  const suyas = new Set(referencias.filter((r) => r.serie_id !== null && eran.has(r.serie_id)));
+  const cuantas = (clave: string) => [...suyas].filter((r) => r.seccion === 'gym' && r.clave === clave).length;
   return referencias.map((ref) => {
-    if (ref.serie_id === null || !seriesAfectadas.has(ref.serie_id)) return ref;
-    const d = donde.get(ref.serie_id);
-    const test = d ? datosDeTest(d.ctx, ref) : null;
-    if (!d || !test) return { ...ref, serie_id: null, actualizado_en: ahora };
-    const igual = ref.fecha === d.sesion.fecha && (Object.keys(test) as (keyof DatosDeTest)[]).every((k) => JSON.stringify(ref[k]) === JSON.stringify(test[k]));
-    return igual ? ref : { ...ref, ...test, fecha: d.sesion.fecha, actualizado_en: ahora };
+    if (!suyas.has(ref)) return ref;
+    const ahoraDa = !nueva ? null : ref.seccion === 'gym' ? deSuEjercicio(ref, original, nueva, ejercicios, cuantas(ref.clave) === 1) : deSuSerie(ref, nueva);
+    if (!nueva || !ahoraDa) return { ...ref, serie_id: null, actualizado_en: ahora };
+    const cambiada = { ...ref, ...ahoraDa, fecha: nueva.fecha };
+    return JSON.stringify(cambiada) === JSON.stringify(ref) ? ref : { ...cambiada, actualizado_en: ahora };
   });
 }
 
@@ -231,8 +239,8 @@ export function entrenosAfectados(
     const nuevos = new Set<number | null>();
     for (const id of ejercicioIds) {
       if (!usaRM(sesion, id)) continue;
-      const rmAntes = referenciaVigente(antes.referencias, 'gym', id, sesion, iniciosAntes)?.valor ?? null;
-      const rm = referenciaVigente(despues.referencias, 'gym', id, sesion, iniciosDespues)?.valor ?? null;
+      const rmAntes = rmVigente(antes.referencias, id, sesion, iniciosAntes);
+      const rm = rmVigente(despues.referencias, id, sesion, iniciosDespues);
       if (rm !== rmAntes) nuevos.add(rm);
     }
     for (const rm of nuevos) porRM.set(rm, (porRM.get(rm) ?? 0) + 1);
@@ -241,14 +249,16 @@ export function entrenosAfectados(
 }
 
 /** Las series de otros entrenos guardados que ganan o pierden el PR. */
-export function cambiosDePR(antes: readonly Sesion[], despues: readonly Sesion[], idEditada: string | null = null): CambioPR[] {
+export function cambiosDePR(antes: Pick<Datos, 'sesiones' | 'referencias'>, despues: Pick<Datos, 'sesiones' | 'referencias'>, idEditada: string | null = null): CambioPR[] {
   const prAntes = new Map<string, boolean>();
-  for (const s of antes) for (const c of seriesDeSesion(s)) prAntes.set(c.serie.id, c.serie.pr);
+  for (const s of antes.sesiones) for (const c of seriesDeSesion(s)) prAntes.set(c.serie.id, c.serie.pr);
+  const [deGymAntes, deGym] = [antes, despues].map((d) => prsDeGimnasio(d.sesiones, d.referencias)) as [Map<string, PRDeGimnasio>, Map<string, PRDeGimnasio>];
   const cambios: CambioPR[] = [];
-  for (const sesion of despues) {
+  for (const sesion of despues.sesiones) {
     if (sesion.id === idEditada || sesion.estado !== 'guardada') continue;
     for (const c of seriesDeSesion(sesion)) {
-      if ((prAntes.get(c.serie.id) ?? false) !== c.serie.pr) cambios.push({ sesion, serie: c, esPR: c.serie.pr });
+      const { id, pr } = c.serie;
+      if ((prAntes.get(id) ?? false) !== pr) cambios.push({ sesion, serie: c, esPR: pr, gym: (pr ? deGym : deGymAntes).get(id) ?? null });
     }
   }
   return cambios;

@@ -643,6 +643,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
       pantalla = (
         <Marcas
           datos={datos}
+          enCurso={borrador}
           hoy={hoy}
           filtro={filtroMarcas}
           alFiltrar={setFiltroMarcas}

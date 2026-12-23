@@ -15,6 +15,7 @@ const t = es.marcas;
 
 interface Props {
   datos: Datos;
+  enCurso: Sesion | null;
   hoy: Fecha;
   // Los dos viven en App: al abrir una marca y volver, la lista sigue donde estaba.
   filtro: Filtro;
@@ -33,7 +34,7 @@ type HojaMarcas =
   | { tipo: 'confirmar'; marca: Referencia; lineas: string[] }
   | { tipo: 'borrar'; marca: Referencia; lineas: string[] };
 
-export function Marcas({ datos, hoy, filtro, alFiltrar, posicion, alAnadir, alEditar, alCorregir, alEscribir }: Props) {
+export function Marcas({ datos, enCurso, hoy, filtro, alFiltrar, posicion, alAnadir, alEditar, alCorregir, alEscribir }: Props) {
   const hojas = useHojas<HojaMarcas>();
   const { hoja, cerrar } = hojas;
   const [ocupado, setOcupado] = useState(false);
@@ -143,6 +144,7 @@ export function Marcas({ datos, hoy, filtro, alFiltrar, posicion, alAnadir, alEd
           key={hoja.marca.id}
           marca={hoja.marca}
           datos={datos}
+          enCurso={enCurso}
           hoy={hoy}
           ocupado={ocupado}
           error={error}

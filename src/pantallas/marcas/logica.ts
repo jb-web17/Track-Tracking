@@ -3,7 +3,8 @@ import { es, IDIOMA } from '../../textos/es';
 import { PREDEFINIDOS } from '../../dominio/catalogo';
 import { formatearAlturaValla, formatearDiaMesAnio, formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo } from '../../dominio/formato';
 import { leerClave, type AvisoRM, type MejorEnEntreno, type TarjetaMarcas } from '../../dominio/marcas';
-import { SECCIONES, type Ejercicio, type Fecha, type Referencia, type SeccionId } from '../../dominio/tipos';
+import { metodosElegibles, valorDeTest } from '../../dominio/referencias';
+import { SECCIONES, type Ejercicio, type Fecha, type MetodoRM, type Referencia, type SeccionId, type SeriesDeTest } from '../../dominio/tipos';
 import { gruposDeLista, textoApoyos, type Filtro } from '../ejercicios/logica';
 
 const t = es.marcas;
@@ -54,6 +55,23 @@ export function claveEnFrase(seccion: SeccionId, clave: string, ejercicios: read
   return detalles.length > 0 ? `${minuscula} (${t.partes(detalles)})` : minuscula;
 }
 
+/** Un RM de los que se pueden elegir en un test de gimnasio. */
+export interface OpcionRM {
+  metodo: MetodoRM;
+  /** «Real» y «Estimado» o, si se puede elegir entre los dos, «Estimado sin RIR» y «Estimado con RIR». */
+  nombre: string;
+  valor: string;
+}
+
+export function opcionesRM(test: SeriesDeTest): OpcionRM[] {
+  const metodos = metodosElegibles(test);
+  return metodos.map((metodo) => ({
+    metodo,
+    nombre: metodo !== 'real' && metodos.length === 2 ? es.rm.estimado : es.rm[metodo],
+    valor: formatearKg(valorDeTest(test, metodo) ?? test.real.kg),
+  }));
+}
+
 // ---------- La lista ----------
 
 export interface GrupoMarcas {
@@ -95,7 +113,7 @@ export function detalleDeMarca(ref: Referencia, hoy: Fecha): string {
   return t.partes([
     ref.fecha === null ? t.sinFecha : formatearDiaMesAnio(ref.fecha, hoy),
     es.origenes[ref.origen].toLocaleLowerCase(IDIOMA),
-    ...(ref.metodo === 'epley' ? [t.estimada] : []),
+    ...(ref.metodo === 'epley' ? [t.estimada] : ref.metodo === 'epley_rir' ? [t.estimadaConRir] : []),
     ...(ref.serie_id !== null ? [t.deUnEntreno] : []),
     ...(ref.nota ? [ref.nota] : []),
   ]);

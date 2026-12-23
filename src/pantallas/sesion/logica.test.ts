@@ -51,6 +51,7 @@ describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
   const prs = cargarEjemplo().sesiones.flatMap((s) => seriesDeSesion(s).filter((c) => c.serie.pr));
   const descritos = prs.map((c) => {
     const d = describirPR(c, catalogo);
+    expect(d.insignia).toBe('PR');
     return `${d.ejercicio}: ${plano(d.detalle)}`;
   });
 
@@ -70,10 +71,11 @@ describe('pantalla Sesión: cómo se describe cada PR del ejemplo', () => {
     expect([con('pre:multisaltos', 5), con('pre:pies-juntos', 0)]).toEqual(['6,52 m · 5 saltos · con clavos', '6,52 m · con clavos']);
   });
 
-  it('gimnasio (serie de test): kg × repeticiones', () => {
+  it('gimnasio: el RM con el que es PR y cuál de los dos es', () => {
     const s = cargarEjemplo().sesiones[5]!;
     const sentadilla = seriesDeSesion(s).find((c) => c.seccion === 'gym')!;
-    expect(plano(describirPR(sentadilla, catalogo).detalle)).toMatch(/^\d+(,\d+)? kg × \d+$/);
+    const con = (...gym: Parameters<typeof describirPR>[2][]) => gym.map((g) => describirPR(sentadilla, catalogo, g)).map((d) => plano(`${d.insignia} · ${d.detalle}`));
+    expect(con({ tipo: 'real', valor: 125 }, { tipo: 'estimado', valor: 124.75 }, null)).toEqual(['PR real · 125 kg', 'PR estimado · 124,75 kg', 'PR · 95 kg × 5']);
   });
 });
 

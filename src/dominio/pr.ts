@@ -1,9 +1,9 @@
 // Cálculo de PR (sección 7). Es una función pura: recibe todas las sesiones y
 // referencias y devuelve qué series son PR. Se recalcula entero al guardar,
 // editar, borrar o importar.
-import { esReferenciaAnterior, iniciosPorSerie, type InicioPorSerie } from './referencias';
+import { esReferenciaAnterior, iniciosPorSerie, valorDeTest, type InicioPorSerie } from './referencias';
 import { esMejor, mapearSeries, marcaDeSerie, seriesDeSesion, type Marca, type SerieEnContexto } from './series';
-import type { Referencia, SeccionId, SerieGym, Sesion } from './tipos';
+import type { Referencia, SeccionId, Sesion } from './tipos';
 
 /** Orden de «anterior» (regla 2): por fecha y, dentro del mismo día, por `inicio_ms`. */
 export function ordenarSesiones(sesiones: readonly Sesion[]): Sesion[] {
@@ -78,19 +78,90 @@ export function marcasAnteriores(sesiones: readonly Sesion[], referencias: reado
   };
 }
 
+// ---------- Gimnasio (regla 7) ----------
+
+/** En gimnasio se compara real con real y estimado con estimado, y de los dos sale una sola insignia. */
+export type TipoPR = 'real' | 'estimado';
+
+export interface PRDeGimnasio {
+  tipo: TipoPR;
+  /** El RM con el que lo es, en kg. */
+  valor: number;
+}
+
+/** Los RM con los que se compara una marca. `null`: no lo tiene. */
+interface Comparables {
+  real: number | null;
+  sinRir: number | null;
+  conRir: number | null;
+}
+
+const deTest = (r: Referencia): Comparables | null =>
+  r.test_gym && { real: r.test_gym.real.kg, sinRir: valorDeTest(r.test_gym, 'epley'), conRir: valorDeTest(r.test_gym, 'epley_rir') };
+
+/** Una marca anterior escrita a mano, o que no se sabe de qué serie salió, cuenta con su valor en las dos comparaciones. */
+const comoAnterior = (r: Referencia): Comparables => deTest(r) ?? { real: r.valor, sinRir: r.valor, conRir: null };
+
+/** La de un test nuevo. Sin saber de qué serie salió, su valor es lo que diga su método. */
+const comoNueva = (r: Referencia): Comparables => deTest(r) ?? { real: r.metodo === 'epley' ? null : r.valor, sinRir: r.metodo === 'epley' ? r.valor : null, conRir: null };
+
+/**
+ * Qué PR es un test: supera a todos los anteriores uno a uno, en real o, si no,
+ * en estimado. Con cada uno se compara con RIR solo si los dos lo tienen: si no,
+ * empezar a apuntarlo daría un PR falso.
+ */
+function prDe(nueva: Referencia, anteriores: readonly Referencia[]): PRDeGimnasio | null {
+  const { real, sinRir, conRir } = comoNueva(nueva);
+  const otras = anteriores.map(comoAnterior);
+  const supera = (mia: number | null, suya: number | null) => mia !== null && suya !== null && mia > suya;
+  if (real !== null && otras.length > 0 && otras.every((o) => supera(real, o.real))) return { tipo: 'real', valor: real };
+  const estimadas = otras.filter((o) => o.sinRir !== null);
+  if (sinRir === null || estimadas.length === 0) return null;
+  const mejora = estimadas.every((o) => (conRir !== null && o.conRir !== null ? supera(conRir, o.conRir) : supera(sinRir, o.sinRir)));
+  return mejora ? { tipo: 'estimado', valor: conRir ?? sinRir } : null;
+}
+
+/** Los PR de gimnasio de una sesión, por el `id` de su serie: solo series de test que crearon su referencia (reglas 1 y 7). */
+function deGimnasio(series: readonly SerieEnContexto[], referencias: readonly Referencia[], anteriores: readonly Referencia[]): Map<string, PRDeGimnasio> {
+  const mejores = new Map<string, { serieId: string; pr: PRDeGimnasio }>();
+  for (const { seccion, serie, ejercicio } of series) {
+    if (seccion !== 'gym' || !serie.es_test || serie.estado !== 'hecha') continue;
+    const clave = ejercicio.ejercicio_id;
+    const delEjercicio = (r: Referencia) => r.seccion === 'gym' && r.clave === clave;
+    for (const ref of referencias) {
+      const pr = ref.serie_id === serie.id && delEjercicio(ref) ? prDe(ref, anteriores.filter(delEjercicio)) : null;
+      // Con varios tests del ejercicio en el entreno, una sola insignia (regla 3): antes el real, y luego el mayor.
+      const actual = mejores.get(clave)?.pr;
+      if (pr && (!actual || (pr.tipo === actual.tipo ? pr.valor > actual.valor : pr.tipo === 'real'))) mejores.set(clave, { serieId: serie.id, pr });
+    }
+  }
+  return new Map([...mejores.values()].map((m) => [m.serieId, m.pr]));
+}
+
+/** Qué PR de gimnasio es cada serie. Se calcula al enseñarlo: en los datos solo va `pr` (regla 7). */
+export function prsDeGimnasio(sesiones: readonly Sesion[], referencias: readonly Referencia[]): Map<string, PRDeGimnasio> {
+  const inicios = iniciosPorSerie(sesiones);
+  const guardadas = sesiones.filter((s) => s.estado === 'guardada');
+  return new Map(
+    guardadas.flatMap((s) => {
+      const series = seriesDeSesion(s);
+      return [...deGimnasio(series, referencias, referenciasAnteriores(referencias, s, series, inicios))];
+    }),
+  );
+}
+
 /** Devuelve los `id` de las series que son PR. */
 export function calcularPR(sesiones: readonly Sesion[], referencias: readonly Referencia[]): Set<string> {
-  const prs = new Set<string>();
+  const prs = new Set<string>(prsDeGimnasio(sesiones, referencias).keys());
   /** Mejor marca de cada clave en las sesiones ya recorridas. */
   const historial = new Map<string, number>();
   /** El momento de las referencias que vienen de una serie: el inicio de su sesión (4.6). */
   const inicios = iniciosPorSerie(sesiones);
 
+  // Carrera, saltos y lanzamientos: la mejor serie de cada clave en cada sesión (regla 3).
   for (const sesion of ordenarSesiones(sesiones.filter((s) => s.estado === 'guardada'))) {
     const series = seriesDeSesion(sesion);
     const refsAnteriores = referenciasAnteriores(referencias, sesion, series, inicios);
-
-    // --- Carrera, saltos y lanzamientos: la mejor serie de cada clave en esta sesión (regla 3).
     const mejores = mejoresDe(series);
     for (const m of mejores.values()) {
       const anterior = mejorAnterior(m, historial, refsAnteriores);
@@ -98,24 +169,6 @@ export function calcularPR(sesiones: readonly Sesion[], referencias: readonly Re
       if (anterior !== null && !m.conVallas && esMejor(m.valor, anterior, m.mejorEs)) prs.add(m.serieId);
     }
     anotar(historial, mejores);
-
-    // --- Gimnasio: solo series de test que crearon su referencia (reglas 1 y 7).
-    const candidatas = new Map<string, { serieId: string; valor: number }>();
-    for (const ctx of series) {
-      if (ctx.seccion !== 'gym') continue;
-      const s = ctx.serie as SerieGym;
-      if (!s.es_test || s.estado !== 'hecha') continue;
-      const clave = ctx.ejercicio.ejercicio_id;
-      const suyas = referencias.filter((r) => r.seccion === 'gym' && r.serie_id === s.id && r.clave === clave);
-      if (suyas.length === 0) continue; // sin referencia, la serie no cuenta para el PR
-      const valor = Math.max(...suyas.map((r) => r.valor));
-      const actual = candidatas.get(clave);
-      if (!actual || valor > actual.valor) candidatas.set(clave, { serieId: s.id, valor });
-    }
-    for (const [clave, c] of candidatas) {
-      const anteriores = refsAnteriores.filter((r) => r.seccion === 'gym' && r.clave === clave).map((r) => r.valor);
-      if (anteriores.length > 0 && c.valor > Math.max(...anteriores)) prs.add(c.serieId);
-    }
   }
   return prs;
 }

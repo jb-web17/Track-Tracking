@@ -16,9 +16,8 @@ export const nombreMarca = (ref: Referencia, datos: Pick<Datos, 'ejercicios'>): 
 export const valorMarca = (ref: Referencia): string => textoValor(ref.seccion, ref.valor);
 
 function lineaPR(p: CambioPR, datos: Pick<Datos, 'ejercicios'>): string {
-  const { ejercicio, detalle } = describirPR(p.serie, datos.ejercicios);
-  const fecha = formatearDiaMes(p.sesion.fecha);
-  return p.esPR ? es.edicion.prGana(ejercicio, fecha, detalle) : es.edicion.prPierde(ejercicio, fecha, detalle);
+  const { ejercicio, detalle, insignia } = describirPR(p.serie, datos.ejercicios, p.gym);
+  return (p.esPR ? es.edicion.prGana : es.edicion.prPierde)(insignia, ejercicio, formatearDiaMes(p.sesion.fecha), detalle);
 }
 
 /** Los entrenos que cambian de RM, una frase por cada RM nuevo. */

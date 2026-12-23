@@ -1,6 +1,6 @@
-import { cargarEjemplo } from './ayuda-pruebas';
+import { cargarEjemplo, datosDeDemo } from './ayuda-pruebas';
 import { calcularPR } from './pr';
-import { camposDeTest, epley, iniciosPorSerie, momentoReferencia, pesoPlaneado, redondearA, referenciaVigente, testDeUnaSerie, valorDesdeTest, valorDeTest } from './referencias';
+import { camposDeTest, epley, iniciosPorSerie, masReciente, metodosElegibles, momentoReferencia, pesoPlaneado, redondearA, referenciaVigente, rmVigente, testDeUnaSerie, valorDesdeTest, valorDeTest, valorEn } from './referencias';
 import { mapearSeries } from './series';
 import type { Referencia, SerieGym, Sesion } from './tipos';
 
@@ -190,6 +190,40 @@ describe('los tres RM de un test (4.6)', () => {
   it('sin estimado (calistenia) solo queda el real', () => {
     const lastre = { real: { kg: 20, reps: 5 }, estimado: null };
     expect((['real', 'epley', 'epley_rir'] as const).map((m) => valorDeTest(lastre, m))).toEqual([20, null, null]);
+  });
+
+  it('entre qué se puede elegir: los tres con RIR; con RIR 0 o sin apuntarlo, un solo estimado; si da los mismos kg, nada', () => {
+    expect(metodosElegibles(test(110, 3, 1))).toEqual(['real', 'epley', 'epley_rir']);
+    expect(metodosElegibles(test(100, 1, 2))).toEqual(['real', 'epley', 'epley_rir']);
+    expect(metodosElegibles(test(110, 3, 0))).toEqual(['real', 'epley_rir']);
+    expect(metodosElegibles(test(110, 3, null))).toEqual(['real', 'epley']);
+    for (const rir of [null, 0]) expect(metodosElegibles(test(120, 1, rir))).toEqual(['real']);
+    expect(metodosElegibles({ real: { kg: 20, reps: 5 }, estimado: null })).toEqual(['real']);
+    // 1 × 120 sin RIR no se estima, pero 5 × 110 del mismo test sí.
+    expect(metodosElegibles({ real: { kg: 120, reps: 1 }, estimado: { kg: 110, reps: 5, rir: null } })).toEqual(['real', 'epley']);
+  });
+
+  it('cada sesión usa la última elección que ya contaba al empezar', () => {
+    const [ref] = datosDeDemo().referencias.filter((r) => r.serie_id !== null);
+    const elecciones = [{ metodo: 'epley_rir' as const, desde_ms: null }, { metodo: 'real' as const, desde_ms: 1000 }, { metodo: 'epley' as const, desde_ms: 2000 }];
+    const conTres = { ...ref!, ...camposDeTest(test(110, 3, 1), elecciones) };
+    expect([0, 999, 1000, 1999, 2000, Infinity].map((en) => valorEn(conTres, en))).toEqual([124.75, 124.75, 110, 110, 121, 121]);
+    expect(conTres.valor).toBe(121); // el de la última
+    const aMano = datosDeDemo().referencias.find((r) => r.valor === 748)!;
+    expect(valorEn(aMano, 0)).toBe(748);
+  });
+
+  it('con dos tests del mismo entreno, la vigente es la mejor en ese momento', () => {
+    const d = datosDeDemo();
+    const ref = d.referencias.find((r) => r.serie_id !== null)!;
+    const T = new Date(2026, 11, 22, 18, 0).getTime();
+    const a = { ...ref, id: 'a', ...camposDeTest(test(110, 3, 1), [{ metodo: 'epley_rir', desde_ms: null }, { metodo: 'real', desde_ms: T }]) };
+    const b = { ...ref, id: 'b', ...camposDeTest(test(115, 1, null), [{ metodo: 'real', desde_ms: null }]) };
+    const inicios = iniciosPorSerie(d.sesiones);
+    const rm = (fecha: string, inicio_ms: number) => rmVigente([a, b], 'pre:sentadilla', { fecha, inicio_ms }, inicios);
+    expect(rm('2026-12-12', T - 10 * 86_400_000)).toBe(124.75);
+    expect(rm('2026-12-22', T)).toBe(115);
+    expect(masReciente([a, b], inicios)!.id).toBe('b');
   });
 
   it('al corregir el test se conservan las elecciones, con los kg nuevos', () => {

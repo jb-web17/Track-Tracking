@@ -2,7 +2,7 @@
 // confirmarlas o deshacerlas (5.1 y 6), y los cálculos que enseña (8). Las
 // funciones que cambian el entreno devuelven uno nuevo o, si no hay nada que
 // cambiar, el mismo.
-import { iniciosPorSerie, pesoPlaneado, redondearA, referenciaVigente } from './referencias';
+import { iniciosPorSerie, pesoPlaneado, redondearA, rmVigente } from './referencias';
 import { seriesDeSesion } from './series';
 import type { Datos, EjercicioGym, Seccion, SerieGym, Sesion } from './tipos';
 
@@ -226,7 +226,7 @@ export function rmVigentes(datos: Pick<Datos, 'sesiones' | 'referencias'>, sesio
   const suyas = new Set(seriesDeSesion(sesion).map((c) => c.serie.id));
   const referencias = datos.referencias.filter((r) => r.serie_id === null || !suyas.has(r.serie_id));
   const inicios = iniciosPorSerie(datos.sesiones);
-  return (id) => referenciaVigente(referencias, 'gym', id, sesion, inicios)?.valor ?? null;
+  return (id) => rmVigente(referencias, id, sesion, inicios);
 }
 
 /** Volumen en kg: reps × kg de las series hechas (8). Las de transición no llevan kg: no suman. */

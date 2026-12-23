@@ -6,9 +6,10 @@ import { rmDe } from './catalogo';
 import { cambiosDePR, entrenosAfectados, type CambioPR, type EntrenosAfectados } from './edicion';
 import { ejerciciosGym, rmVigentes } from './gimnasio';
 import { recalcularPR } from './pr';
-import { camposDeTest, iniciosPorSerie, masReciente, pesoPlaneado, testDeUnaSerie } from './referencias';
+import { camposDeTest, iniciosPorSerie, masReciente, pesoPlaneado } from './referencias';
 import { claveCarrera, claveHoriz, claveLanz, claveVert, ejercicioDeClave, esMejor, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
-import type { Datos, Ejercicio, Fecha, Gesto, Instante, Referencia, SeccionId, SerieGym, Sesion, Vallas } from './tipos';
+import { esAPosteriori } from './sesion';
+import type { Datos, Ejercicio, Fecha, Gesto, Instante, MetodoRM, Referencia, SeccionId, Sesion, Vallas } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
 
 // ---------- La clave y sus campos (sección 7) ----------
@@ -160,10 +161,23 @@ export function serieDeMarca(ref: Pick<Referencia, 'serie_id'>, sesiones: readon
   return null;
 }
 
-/** «Real» o «Estimada» en la marca de un test de gimnasio: el valor se recalcula de su serie (4.6). */
-export function conMetodo(ref: Referencia, { kg, reps, rir }: Pick<SerieGym, 'kg' | 'reps' | 'rir'>, metodo: 'real' | 'epley'): Referencia {
-  if (kg === null || reps === null) return ref;
-  return { ...ref, ...camposDeTest(testDeUnaSerie({ kg, reps, rir }), [{ metodo, desde_ms: null }]) };
+/**
+ * Desde cuándo cuenta un cambio de RM (4.6): desde el inicio del entreno en
+ * curso, para que cambie también en él, o, si no hay, desde ahora. En uno
+ * añadido a posteriori, desde ahora: contar desde su inicio cambiaría entrenos
+ * que ya están guardados.
+ */
+export const momentoDeEleccion = (enCurso: Sesion | null, ahora: Instante): Instante => (enCurso && !esAPosteriori(enCurso) ? enCurso.inicio_ms : ahora);
+
+/**
+ * Cambia con qué RM se calculan los % desde un momento (4.6). Los entrenos que
+ * empezaron antes siguen con el que tenían. Si en ese momento ya se había
+ * elegido otro (dos cambios en el mismo entreno), lo sustituye.
+ */
+export function elegirRM(ref: Referencia, metodo: MetodoRM, desde_ms: Instante): Referencia {
+  if (ref.test_gym === null || ref.metodo === metodo) return ref;
+  const previas = ref.elecciones.filter((e) => e.desde_ms === null || e.desde_ms < desde_ms);
+  return { ...ref, ...camposDeTest(ref.test_gym, previas.at(-1)?.metodo === metodo ? previas : [...previas, { metodo, desde_ms }]) };
 }
 
 // ---------- Guardar y borrar, y lo que cambia fuera ----------
@@ -201,7 +215,7 @@ export function aplicarMarca(datos: Datos, cambio: CambioDeMarca, ahora: Instant
     ok: true,
     datos: despues,
     sesiones: despues.sesiones.filter((s, i) => s !== datos.sesiones[i]),
-    repercusion: { prs: cambiosDePR(datos.sesiones, despues.sesiones), afectados: entrenosAfectados(datos, despues, ejercicioIds) },
+    repercusion: { prs: cambiosDePR(datos, despues), afectados: entrenosAfectados(datos, despues, ejercicioIds) },
   };
 }
 
@@ -210,7 +224,7 @@ export function aplicarMarca(datos: Datos, cambio: CambioDeMarca, ahora: Instant
 export type AvisoRM =
   /** Cambia los pesos del entreno en curso. `kg`: el plan nuevo de las pendientes, si es el mismo en todas. */
   | { tipo: 'en_curso'; pendientes: number; hechas: number; kg: number | null }
-  /** El entreno en curso es de un día anterior: este RM no cuenta en él. */
+  /** El entreno en curso es de un día anterior a la marca o al cambio de RM: no cuenta en él. */
   | { tipo: 'no_cuenta'; fecha: Fecha }
   /** Hay otra marca más reciente: el RM vigente sigue siendo ese. */
   | { tipo: 'sigue_otro'; rm: Referencia };
@@ -230,7 +244,7 @@ export function avisosRM(datos: Datos, enCurso: Sesion | null, marca: Referencia
       const pesos = new Set(pendientes.map((s) => pesoPlaneado(s, rm)));
       const hechas = enPct.filter((s) => s.estado === 'hecha').length;
       if (pendientes.length + hechas > 0) avisos.push({ tipo: 'en_curso', pendientes: pendientes.length, hechas, kg: pesos.size === 1 ? [...pesos][0]! : null });
-    } else if (marca.fecha !== null && marca.fecha > enCurso.fecha) avisos.push({ tipo: 'no_cuenta', fecha: enCurso.fecha });
+    } else if ((marca.fecha !== null && marca.fecha > enCurso.fecha) || (marca.elecciones.at(-1)?.desde_ms ?? 0) > enCurso.inicio_ms) avisos.push({ tipo: 'no_cuenta', fecha: enCurso.fecha });
   }
 
   const vigente = masReciente(despues.referencias.filter((r) => r.seccion === 'gym' && r.clave === marca.clave), iniciosPorSerie(datos.sesiones))!;

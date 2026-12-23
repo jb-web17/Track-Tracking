@@ -4,8 +4,8 @@ import { datosDeDemo, datosDelEjemplo, ponerMetodo } from './ayuda-pruebas';
 import { aplicarEdicion } from './edicion';
 import { instanteLocal } from './fechas';
 import { cumplePlan } from './gimnasio';
-import { aplicarMarca, avisosRM, claveDe, conMetodo, leerClave, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca } from './marcas';
-import { pesoPlaneado } from './referencias';
+import { aplicarMarca, avisosRM, claveDe, elegirRM, leerClave, momentoDeEleccion, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca } from './marcas';
+import { camposDeTest, pesoPlaneado } from './referencias';
 import { seriesDeSesion } from './series';
 import type { Datos, Referencia, SeccionId, SerieCarrera, SerieGym, Sesion } from './tipos';
 import { validarDatos } from './validacion';
@@ -123,12 +123,23 @@ describe('la marca de un test', () => {
     expect(serieDeMarca(aMano({}), d.sesiones)).toBeNull();
   });
 
-  it('de estimada a real con 5 × 95: de 110,75 a 95 kg, y sigue enlazada', () => {
+  it('de estimada a real con 5 × 95: de 110,75 a 95 kg desde ese momento, y sigue enlazada', () => {
     const test_gym = { real: { kg: 95, reps: 5 }, estimado: { kg: 95, reps: 5, rir: null } };
-    const ref = aMano({ valor: 110.75, metodo: 'epley', reps_test: 5, serie_id: 'ser_x', test_gym, elecciones: [{ metodo: 'epley', desde_ms: null }] });
-    const real = conMetodo(ref, { reps: 5, kg: 95, rir: null }, 'real');
-    expect(real).toMatchObject({ valor: 95, metodo: 'real', serie_id: 'ser_x', test_gym, elecciones: [{ metodo: 'real', desde_ms: null }] });
-    expect(conMetodo(real, { reps: 5, kg: 95, rir: null }, 'epley')).toEqual(ref);
+    const ref = aMano({ reps_test: 5, serie_id: 'ser_x', ...camposDeTest(test_gym, [{ metodo: 'epley', desde_ms: null }]) });
+    const real = elegirRM(ref, 'real', AHORA);
+    expect(real).toEqual({ ...ref, valor: 95, metodo: 'real', elecciones: [{ metodo: 'epley', desde_ms: null }, { metodo: 'real', desde_ms: AHORA }] });
+    expect(elegirRM(real, 'epley', AHORA)).toEqual(ref); // dos cambios en el mismo entreno: cuenta el último
+    expect(elegirRM(real, 'epley', AHORA + 1000).elecciones.map((e) => e.metodo)).toEqual(['epley', 'real', 'epley']);
+    expect(elegirRM(real, 'real', AHORA + 1000)).toBe(real);
+    expect(elegirRM(real, 'epley_rir', AHORA + 1000)).toMatchObject({ metodo: 'epley', valor: 110.75 }); // sin RIR no hay «con RIR»
+    const manual = aMano({});
+    expect(elegirRM(manual, 'real', AHORA)).toBe(manual);
+  });
+
+  it('desde cuándo cuenta: el inicio del entreno en curso; sin él, o si es a posteriori, ahora', () => {
+    const inicio_ms = AHORA - 3_600_000;
+    const enCurso = { ...datosDelEjemplo().sesiones[0]!, estado: 'borrador' as const, inicio_ms, creado_en: inicio_ms };
+    expect([momentoDeEleccion(null, AHORA), momentoDeEleccion(enCurso, AHORA), momentoDeEleccion({ ...enCurso, creado_en: AHORA - 1000 }, AHORA)]).toEqual([AHORA, inicio_ms, AHORA]);
   });
 
   it('corregir la serie en su entreno mueve la marca: 5 × 100 estimado es 116,75 kg', () => {
@@ -235,6 +246,19 @@ describe('lo que se dice antes de guardar un RM', () => {
   it('el entreno en curso es de antes: no cuenta en él', () => {
     const { d, sesion } = enCurso();
     expect(avisosRM(d, sesion, aMano({ valor: 120, fecha: '2026-12-13' }))).toEqual([{ tipo: 'no_cuenta', fecha: '2026-12-01' }]);
+  });
+
+  it('al cambiar de RM: en directo cuenta en el entreno en curso; en uno añadido a posteriori, no', () => {
+    const { d, sesion } = enCurso();
+    const test_gym = { real: { kg: 110, reps: 3 }, estimado: { kg: 110, reps: 3, rir: 1 } };
+    const marca = aMano({ fecha: '2026-11-25', reps_test: 3, ...camposDeTest(test_gym, [{ metodo: 'epley_rir', desde_ms: null }]) });
+    d.referencias.push(marca);
+    const avisos = (creado_en: number) => {
+      const s = { ...sesion, creado_en };
+      return avisosRM(d, s, elegirRM(marca, 'real', momentoDeEleccion(s, AHORA)));
+    };
+    expect(avisos(sesion.inicio_ms)).toEqual([{ tipo: 'en_curso', pendientes: 1, hechas: 2, kg: 87.5 }]); // 80 % de 110
+    expect(avisos(AHORA)).toEqual([{ tipo: 'no_cuenta', fecha: '2026-12-01' }]);
   });
 
   it('hay otra marca más reciente: el RM sigue siendo esa', () => {

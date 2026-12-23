@@ -3,6 +3,7 @@
 // título. Se prueba aparte.
 import { es, IDIOMA } from '../../textos/es';
 import { formatearFechaMedia, formatearHora, formatearKg, formatearMarca, formatearMetros, formatearPesoArtefacto, formatearTiempo, mayusculaInicial } from '../../dominio/formato';
+import type { PRDeGimnasio } from '../../dominio/pr';
 import type { SerieEnContexto } from '../../dominio/series';
 import { progresoSeccion, tituloParecido, type TituloUsado } from '../../dominio/sesion';
 import { textoApoyos } from '../ejercicios/logica';
@@ -42,8 +43,18 @@ export function resumenEjercicios(seccion: Seccion): string {
   return es.sesion.detalle.partes([es.sesion.ejercicios(nombres.length), ...vistos]);
 }
 
-/** Cómo se enseña un PR en la pantalla final: «Salto de longitud» y «6,52 m · 12 apoyos · con clavos». */
-export function describirPR(ctx: SerieEnContexto, ejercicios: readonly Ejercicio[]): { ejercicio: string; detalle: string } {
+export interface PRDescrito {
+  ejercicio: string;
+  detalle: string;
+  insignia: string;
+}
+
+/**
+ * Cómo se enseña un PR: «Salto de longitud», «6,52 m · 12 apoyos · con clavos» y
+ * «PR». En gimnasio, el RM con el que lo es: «125 kg» y «PR real» o «PR estimado»
+ * (`gym`, de `prsDeGimnasio`), que puede no ser el peso de esa serie.
+ */
+export function describirPR(ctx: SerieEnContexto, ejercicios: readonly Ejercicio[], gym?: PRDeGimnasio | null): PRDescrito {
   const clavos = (c: boolean) => (c ? es.sesion.detalle.conClavos : es.sesion.detalle.sinClavos);
   let partes: string[] = [];
   switch (ctx.seccion) {
@@ -69,11 +80,11 @@ export function describirPR(ctx: SerieEnContexto, ejercicios: readonly Ejercicio
     }
     case 'gym': {
       const s = ctx.serie as SerieGym;
-      partes = [es.sesion.detalle.kgPorReps(formatearKg(s.kg ?? 0), s.reps ?? 0)];
+      partes = [gym ? formatearKg(gym.valor) : es.sesion.detalle.kgPorReps(formatearKg(s.kg ?? 0), s.reps ?? 0)];
       break;
     }
   }
-  return { ejercicio: ctx.ejercicio.nombre, detalle: es.sesion.detalle.partes(partes) };
+  return { ejercicio: ctx.ejercicio.nombre, detalle: es.sesion.detalle.partes(partes), insignia: es.insigniasPR[gym?.tipo ?? 'pr'] };
 }
 
 // ---------- Hoja del título ----------

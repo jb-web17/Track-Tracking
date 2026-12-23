@@ -1,7 +1,7 @@
 // Lo que dice el Resumen, con ejemplo_v1.json: la semana del 30 nov (Carga 2)
 // frente a la del 23 (Carga 1). Las cifras de partida se prueban en
 // dominio/resumen.test.ts.
-import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { resumenSemanal, type Cifra, type FilaResumen } from '../../dominio/resumen';
 import { cifrasDeCabecera, escribirFila, prsDeLaSemana, textoContexto } from './logica';
 
@@ -71,6 +71,9 @@ it('la cabecera: entrenos, tiempo y RPE medio', () => {
 });
 
 it('los PR de la semana', () => {
-  expect(prsDeLaSemana(segunda, datos.ejercicios).map((p) => `${p.ejercicio}: ${p.detalle}`)).toContain('Salto de longitud: 6,52 m · 12 apoyos · con clavos');
-  expect(prsDeLaSemana(segunda, datos.ejercicios)).toHaveLength(segunda.prs.length);
+  expect(prsDeLaSemana(segunda, datos).map((p) => `${p.ejercicio}: ${p.detalle}`)).toContain('Salto de longitud: 6,52 m · 12 apoyos · con clavos');
+  expect(prsDeLaSemana(segunda, datos)).toHaveLength(segunda.prs.length);
+  // En gimnasio, cuál es y con qué RM (demo, semana del 7 dic).
+  const demo = datosDeDemo();
+  expect(plano(prsDeLaSemana(resumenSemanal(demo, '2026-12-07')!, demo).map((p) => `${p.ejercicio}: ${p.detalle}`))).toContain('Sentadilla: PR real · 125 kg');
 });

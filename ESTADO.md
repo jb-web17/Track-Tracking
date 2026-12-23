@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): está hecho el primer bloque, los datos (1.26). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y el cálculo de los tests de gimnasio (1.27). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -558,6 +558,42 @@ Aprobado por el usuario el 23 dic (contrato, decisión 20). **En pantalla no cam
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json` puesto en el esquema 5 y un entreno en curso, a 390 × 844 y a 320 de ancho: la migración, marcar un test, terminar, cambiar entre real y estimada en Marcas y corregir el test en su entreno. Falta en el móvil.
 
+### 1.27 Versión 2, bloque 2a: los tests de gimnasio (sin publicar)
+
+Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, las de ahora ya siguen estas reglas.
+
+**Una sola marca por ejercicio.** Antes, una por serie.
+- El RM real sale de la serie más pesada del ejercicio, y el estimado, de la que marcas como test. Si marcas varias, de la más pesada.
+- Al terminar sale elegido lo último que elegiste en ese ejercicio. La primera vez, el estimado.
+- **Hace falta que sea un día de test.** Si lo quitas al editar, la marca queda suelta, con su aviso.
+- Si borras la serie del test y quedan otras, la marca pasa a la más pesada de las que quedan. Antes se quedaba suelta.
+- **En calistenia, solo RM real.**
+
+**Cambiar de RM vale desde ese momento.** Ejemplo, con un test del 10 dic de 3 × 110 kg y RIR 1, y las series al 80 %:
+
+| | Entreno del 12 dic, guardado | Entreno del 22 dic, en curso |
+|---|---|---|
+| Con el estimado con RIR | 124,75 kg → 100 kg | 124,75 kg → 100 kg |
+| El 22 cambias a real | 124,75 kg → 100 kg | 110 kg → 87,5 kg |
+| Luego corriges el test a 112,5 kg | 127,5 kg → 102,5 kg | 112,5 kg → 90 kg |
+
+**PR de gimnasio: real con real y estimado con estimado.** Con estos tests, uno detrás de otro:
+
+| Test | Real | Sin RIR | Con RIR | ¿PR? |
+|---|---|---|---|---|
+| 8 × 105 kg, sin RIR | 105 | 133 | — | No: es el primero |
+| 5 × 100 kg, RIR 2 | 100 | 116,75 | 123,25 | No |
+| 5 × 102,5 kg, RIR 2 | 102,5 | 119,5 | 126,5 | No: gana al segundo, pero no al primero |
+
+- La insignia dice cuál es, y con qué kg: «¡PR real! Sentadilla · 125 kg» al terminar, y «Sentadilla · PR real · 125 kg» en el Resumen. Es lo único que cambia ahí.
+- En las copias de ejemplo no cambia ningún PR.
+
+**Mientras no llegue el bloque 3:**
+- El test se sigue marcando serie a serie, en el menú de cada una, y no hay dónde apuntar el RIR.
+- Para sacar el estimado de otra serie de un entreno ya guardado, quita el test a una y ponlo a la otra.
+
+**Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho: cambiar de RM con un entreno en curso, terminar con dos series marcadas y RIR, el Resumen y borrar la serie de un test guardado. El RIR lo puse a mano en los datos. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -602,12 +638,10 @@ Aprobado por el usuario el 23 dic (contrato, decisión 20). **En pantalla no cam
 **Versión 2: día de test, RIR y Marcas** (mensaje del usuario del 22 dic). La propuesta (`PROPUESTA_MARCAS_V2.md`) está **aprobada entera** desde el 23 dic; se borra cuando esté todo construido. Un commit por bloque, en `v2/marcas`:
 
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
-2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR. **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura. **Es lo siguiente.**
+2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura. **Es lo siguiente.**
 3. Iniciar entreno, test en gimnasio y Al terminar.
 4. Lista de Marcas y detalle de gimnasio.
 5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
-
-**Falta en el proyecto la carpeta `boceto/v2/`** (11 pantallas y sus capturas). Hace falta antes del bloque 3.
 
 **Ideas de ese mensaje que no se construyen ahora:**
 - **Series de arrastre en carrera.** Habrá que guardar el peso, y no se comparan con las normales de la misma distancia.
@@ -675,7 +709,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Apoyos por defecto:** de 1 a 60 (en multisaltos, al menos 2).
 15. **Gimnasio (lógica):**
     - **Deshacer una serie de test** para corregirla no le quita la marca de test. Si se la quitara, al editar un entreno su marca se quedaría suelta.
-    - **Dos tests del mismo ejercicio en un entreno:** la marca vigente es la mejor (añadido al contrato, 4.6).
+    - **Dos marcas del mismo ejercicio en un entreno:** la vigente es la mejor (añadido al contrato, 4.6). Desde el esquema 6 solo pasa con entrenos anteriores.
     - **Un test necesita kg:** con peso corporal (0 kg) no se puede marcar.
 16. **Gimnasio (pantalla),** lo que añadí yo a lo aprobado:
     - **«Descanso 3:00» con palabras,** en vez del reloj ⏱ del boceto, que en el móvil sale como emoji.
@@ -776,7 +810,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
   - Al guardar un entreno añadido o editado, la semana se crea sola.
   - Un entreno en directo sin semana sigue con el aviso ámbar y no entra en el Resumen hasta que se cree.
 - **Entreno en curso y edición a la vez:** se permite.
-- **Una marca no se borra con su serie:** si borras la serie, le quitas el test o borras el entreno, la marca queda suelta, sin entreno, y la app lo avisa.
+- **Una marca no se borra con su serie:** si borras la serie, le quitas el test o borras el entreno, la marca queda suelta, sin entreno, y la app lo avisa. En gimnasio, si quedan otras series hechas del ejercicio, pasa a una de ellas (apartado 1.27).
 - **Pesos y marcas:**
   - un peso planeado en % sin RM vigente no propone peso («—»);
   - una marca creada durante un entreno no cambia ese entreno.
@@ -823,7 +857,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  738 passed (738)`, en unos 10 s. |
+| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  774 passed (774)`, en unos 10 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -833,7 +867,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 23 dic 2026:**
-- 738 pruebas en 51 archivos, y **pasan todas**: dominio 464, almacén 68, pantallas 201 y textos 5.
+- 774 pruebas en 51 archivos, y **pasan todas**: dominio 498, almacén 68, pantallas 203 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -993,7 +1027,8 @@ Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene qu
 CLAUDE.md              instrucciones para trabajar en el proyecto
 CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
-boceto/                las 9 pantallas de referencia (.dc.html, 390 × 844); no se ejecutan
+boceto/                las 9 pantallas de la v1 (.dc.html, 390 × 844); no se ejecutan
+  v2/                  las 11 de la versión 2, con sus capturas
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
 scripts/               excel-ejemplo.ts (genera los Excel) e iconos.mjs (dibuja los iconos)
@@ -1010,7 +1045,7 @@ dist/                  app compilada (se genera, fuera de git)
 **Material de referencia y archivos fuera de git:**
 - **`Entreno en vivo - boceto.html`:** el boceto en una sola página. Está en git.
 - **El PDF y los vídeos:** están en la carpeta, pero fuera de git (ver `.gitignore`).
-- **`boceto-y-pruebas.zip`:** archivo del usuario, no del proyecto. Está en `.gitignore`.
+- **`boceto-y-pruebas.zip` y `boceto-v2.zip`:** archivos del usuario, no del proyecto. Están en `.gitignore`.
 
 **`pruebas/`**
 - **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
@@ -1030,8 +1065,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `validacion.ts`: las reglas de la sección 12.
 - **Marcas y cálculos:**
   - `series.ts`: claves de comparación, recorrido de las series de una sesión y la marca de cada serie;
-  - `pr.ts`: cálculo y recálculo de los PR, y la mejor marca anterior de cada serie;
-  - `referencias.ts`: referencia vigente, momento de una marca, Epley, los tres RM de un test, peso planeado y objetivo de una serie de carrera;
+  - `pr.ts`: cálculo y recálculo de los PR, cuál es en gimnasio (real o estimado) y la mejor marca anterior de cada serie;
+  - `referencias.ts`: referencia y RM vigentes, momento de una marca, Epley, los tres RM de un test, entre cuáles se elige y el peso planeado;
   - `objetivo.ts`: progreso hacia el objetivo de los ajustes (la tarjeta del Inicio);
   - `resumen.ts`: comparación semanal y columna «anterior».
 - **Entrenos y semanas:**
@@ -1041,8 +1076,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `intentos.ts`: lo común a los intentos de saltos y lanzamientos (añadir, insertar, comentar, eliminar, el siguiente);
   - `distancias.ts`: lo común a los que se miden por distancia: apuntar, nulos, tests, colores y resumen;
   - `horizontales.ts`, `verticales.ts` y `lanzamientos.ts`: lo propio de cada sección;
-  - `marcas.ts`: las tarjetas de Marcas, guardar o borrar una marca con lo que cambia fuera, y los avisos de un RM;
-  - `marcasDeTest.ts`: los tests que crean su marca al guardar;
+  - `marcas.ts`: las tarjetas de Marcas, cambiar de RM desde un momento, guardar o borrar una marca con lo que cambia fuera, y los avisos de un RM;
+  - `marcasDeTest.ts`: los tests que crean su marca al guardar, con qué RM y de qué serie;
   - `temporizador.ts`: el descanso entre series;
   - `edicion.ts`: terminar, editar y borrar, y lo que cambia fuera del entreno;
   - `semanas.ts`: tipo sugerido y semana que falta.

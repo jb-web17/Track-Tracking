@@ -6,6 +6,7 @@
 // cierra lo que se vea, y pasar de una cosa a otra no añade entradas (atras.ts).
 import { useEffect, useMemo } from 'preact/hooks';
 import { es } from '../../textos/es';
+import { esCalistenia } from '../../dominio/catalogo';
 import { lunesDe } from '../../dominio/fechas';
 import { formatearCifraKg, formatearDuracion, formatearEntero, formatearKg } from '../../dominio/formato';
 import {
@@ -185,7 +186,7 @@ export function Gimnasio(p: Props) {
     );
   };
 
-  const tests = ejercicios.flatMap((e) => e.series.filter((s) => s.es_test && puedeSerTest(s)).map((s) => ({ id: s.id, nombre: e.nombre, ...textoTest(s.reps ?? 0, s.kg ?? 0) })));
+  const tests = ejercicios.flatMap((e) => e.series.filter((s) => s.es_test && puedeSerTest(s)).map((s) => ({ id: s.id, nombre: e.nombre, ...textoTest(s.reps ?? 0, s.kg ?? 0, esCalistenia(datos.ejercicios, e.ejercicio_id)) })));
 
   return (
     <div class="pantalla">
@@ -256,6 +257,7 @@ export function Gimnasio(p: Props) {
                   foco={foco?.serieId === s.id ? foco.campo : null}
                   siguiente={s.id === siguiente}
                   senalada={s.id === p.serieSenalada}
+                  diaTest={sesion.es_dia_test}
                   alAbrirMenu={() => ver({ tipo: 'serie', serieId: s.id })}
                   alTocar={(campo) => tocarCasilla(s, campo)}
                   alPulsarCheck={() => tocarCheck(e, s)}
@@ -372,12 +374,14 @@ interface PropsFila {
   siguiente: boolean;
   /** Es la que se viene a corregir desde Marcas. */
   senalada: boolean;
+  /** Fuera de un día de test no hay ninguno, aunque se marcara antes. */
+  diaTest: boolean;
   alAbrirMenu: () => void;
   alTocar: (campo: Campo) => void;
   alPulsarCheck: () => void;
 }
 
-function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, senalada, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
+function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, senalada, diaTest, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
   const { estado } = serie;
   const cumple = cumplePlan(serie, kgPlan);
   let tono = '';
@@ -426,7 +430,7 @@ function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior,
       </div>
       <div class="serie-debajo">
         <span>{estado === 'hecha' ? textoHecha(serie, kgPlan, transicion) : textoPlan(serie, kgPlan, transicion)}</span>
-        {serie.es_test && estado === 'hecha' && <span class="serie-test">{t.test}</span>}
+        {diaTest && serie.es_test && estado === 'hecha' && <span class="serie-test">{t.test}</span>}
         <button aria-label={t.editarPlanAria(numero)} onClick={alAbrirMenu}>
           {t.editarPlan}
         </button>

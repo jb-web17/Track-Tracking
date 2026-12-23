@@ -87,8 +87,11 @@ export function crearPredefinido(datos: DatosPredefinido, ahora: Instante): Ejer
   return e;
 }
 
-/** Cómo se registra un ejercicio de gimnasio, aunque sea un predefinido que no está en la lista. */
-const tipoGymDe = (ejercicios: readonly Ejercicio[], id: string) => (ejercicios.find((e) => e.id === id) ?? PREDEFINIDOS.find((p) => p.id === id))?.tipo_gym;
+/** Un ejercicio de la lista o, si no está en ella, el predefinido con ese `id`. */
+const buscar = (ejercicios: readonly Ejercicio[], id: string) => ejercicios.find((e) => e.id === id) ?? PREDEFINIDOS.find((p) => p.id === id);
+
+/** Cómo se registra un ejercicio de gimnasio. */
+const tipoGymDe = (ejercicios: readonly Ejercicio[], id: string) => buscar(ejercicios, id)?.tipo_gym;
 
 /**
  * El ejercicio cuyo RM da los % de este (4.2): su base o, si no tiene o lleva
@@ -101,6 +104,11 @@ export function rmDe(e: Pick<Ejercicio, 'id' | 'base_id' | 'rm_propio'>, ejercic
 /** Si un ejercicio es de transición: solo lleva repeticiones, sin kg ni % (4.2). */
 export function esTransicion(ejercicios: readonly Ejercicio[], id: string): boolean {
   return tipoGymDe(ejercicios, id) === 'transicion';
+}
+
+/** Si un ejercicio es de calistenia: sus kg son el lastre, y Epley no cuenta el peso corporal (4.6). */
+export function esCalistenia(ejercicios: readonly Ejercicio[], id: string): boolean {
+  return buscar(ejercicios, id)?.modalidad === 'calistenia';
 }
 
 /**

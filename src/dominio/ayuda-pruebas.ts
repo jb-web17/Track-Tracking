@@ -37,8 +37,9 @@ export function textoEjemplo(): string {
   return JSON.stringify(ejemplo);
 }
 
-/** Marca como test una serie de gimnasio y su ejercicio, sobre la misma sesión. Devuelve la serie. */
+/** Marca como test una serie de gimnasio, su ejercicio y el día, sobre la misma sesión. Devuelve la serie. */
 export function ponerTest(sesion: Sesion, serieId: string): SerieGym {
+  sesion.es_dia_test = true;
   const ctx = seriesDeSesion(sesion).find((c) => c.serie.id === serieId)!;
   (ctx.ejercicio as EjercicioGym).es_test = true;
   ctx.serie.es_test = true;

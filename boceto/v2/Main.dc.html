@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Iniciar entreno</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+a{color:#1f2421;text-decoration:none}a:hover{color:#0f6e56}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #fafaf8; color: #1f2421; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; position: relative; overflow: hidden">
+<div style="padding: 24px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="font-size: 13px; color: #6b6f6c">Martes, 22 dic · Descarga</div>
+<div style="background: #16796b; color: #ffffff; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 20px; font-weight: 700">Iniciar entreno</span>
+<span style="font-size: 13px">Elige con qué quieres empezar</span>
+</div>
+</div>
+<div style="position: absolute; inset: 0; background: rgba(31,36,33,0.45)"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; background: #ffffff; border-radius: 20px 20px 0 0; padding: 22px 18px 26px; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0 0 2px; font-size: 18px; font-weight: 700">Iniciar entreno</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #f1efe8; border-radius: 13px; padding: 4px">
+<button aria-pressed="{{noTest}}" onClick="{{ponNormal}}" style="border: none; border-radius: 10px; min-height: 46px; font-size: 14.5px; font-weight: 700; background: {{fondoNormal}}; color: {{textoNormal}}">Normal</button>
+<button aria-pressed="{{test}}" onClick="{{ponTest}}" style="border: none; border-radius: 10px; min-height: 46px; font-size: 14.5px; font-weight: 700; background: {{fondoTest}}; color: {{textoTest}}">Test</button>
+</div>
+<div style="min-height: 40px; font-size: 13px; line-height: 1.5; color: #5b5f5c">{{ayuda}}</div>
+<sc-for list="{{secciones}}" as="s" hint-placeholder-count="5">
+<a href="Test.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 0 14px; border: 1px solid #e5e3dc; background: #fafaf8; border-radius: 12px">
+<span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{s.color}}"></span>
+<span style="flex: 1; font-size: 14.5px; font-weight: 600">{{s.nombre}}</span>
+<span aria-hidden="true" style="font-size: 20px; color: #6b6f6c">›</span>
+</a>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { test: true };
+  renderVals() {
+    const test = this.state.test;
+    return {
+      test, noTest: !test,
+      ponTest: () => this.setState({ test: true }),
+      ponNormal: () => this.setState({ test: false }),
+      fondoTest: test ? '#534ab7' : 'transparent', textoTest: test ? '#ffffff' : '#4b4f4c',
+      fondoNormal: test ? 'transparent' : '#16796b', textoNormal: test ? '#4b4f4c' : '#ffffff',
+      ayuda: test ? 'Hoy mides marcas. En gimnasio podrás poner el RIR y ver tu RM estimado.' : 'Un entreno como siempre, sin RIR ni estimaciones.',
+      secciones: [
+        { nombre: 'Gimnasio', color: '#534ab7' }, { nombre: 'Carrera', color: '#16796b' },
+        { nombre: 'Saltos horizontales', color: '#c2700f' }, { nombre: 'Saltos verticales', color: '#2f6fb0' },
+        { nombre: 'Lanzamientos', color: '#8a4a62' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

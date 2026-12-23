@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Test de sentadilla</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+a{color:#ffffff;text-decoration:none}a:hover{color:#ffffff}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #fafaf8; color: #1f2421; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 20px 20px 12px; display: flex; align-items: center; gap: 10px">
+<h1 style="margin: 0; flex: 1; font-size: 18px; font-weight: 700">Gimnasio</h1>
+<span style="border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700; color: #3c3489; background: #eeedfe">Día de test</span>
+</div>
+<div style="flex: 1; min-height: 0; padding: 4px 12px; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #ffffff; border: 1px solid #cecbf6; border-radius: 16px; padding: 14px 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; font-size: 16px; font-weight: 700">Sentadilla</span>
+<button role="switch" aria-checked="{{activo}}" onClick="{{alternar}}" style="border: none; background: none; min-height: 44px; padding: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">Test de este ejercicio
+<span aria-hidden="true" style="width: 42px; height: 24px; border-radius: 999px; box-sizing: border-box; padding: 3px; display: flex; justify-content: {{lado}}; background: {{fondoSwitch}}"><span style="width: 18px; height: 18px; border-radius: 50%; background: #ffffff"></span></span>
+</button>
+</div>
+<sc-for list="{{series}}" as="s" hint-placeholder-count="3">
+<div style="border: 1px solid {{s.borde}}; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 9px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #0f6e56; background: #e1f5ee">{{s.n}}</span>
+<span style="flex: 1; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums">{{s.hecho}}</span>
+<sc-if value="{{activo}}" hint-placeholder-val="{{ true }}">
+<button aria-expanded="{{s.abierta}}" onClick="{{s.abrir}}" style="border: none; border-radius: 10px; min-height: 44px; padding: 0 14px; font-size: 13.5px; font-weight: 700; color: #3c3489; background: #eeedfe">{{s.textoRir}}</button>
+</sc-if>
+<span aria-hidden="true" style="width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: #ffffff; background: #0f6e56">✓</span>
+</div>
+<sc-if value="{{s.eligiendo}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 7px">
+<span style="font-size: 13px; color: #4b4f4c">¿Cuántas más podrías haber hecho?</span>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{s.opciones}}" as="o" hint-placeholder-count="5">
+<button aria-pressed="{{o.puesta}}" onClick="{{o.poner}}" style="border: none; border-radius: 10px; min-height: 44px; font-size: 15px; font-weight: 700; color: {{o.texto}}; background: {{o.fondo}}">{{o.v}}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{s.conRm}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-left: 38px; font-size: 12.5px; color: #5b5f5c">
+<span>Sin RIR <strong style="color: #1f2421; font-size: 14px; font-variant-numeric: tabular-nums">{{s.sin}}</strong></span>
+<span>Con RIR <strong style="color: #3c3489; font-size: 14px; font-variant-numeric: tabular-nums">{{s.con}}</strong></span>
+</div>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{activo}}" hint-placeholder-val="{{ true }}">
+<div style="font-size: 12.5px; line-height: 1.45; color: #5b5f5c">RM estimado de cada serie. Al terminar eliges cuál se guarda.</div>
+</sc-if>
+</div>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 16px; padding: 14px 12px; display: flex; align-items: center; gap: 8px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 700">Press banca</span>
+<span style="font-size: 12.5px; color: #5b5f5c">Test · 2 series hechas</span>
+</span>
+</div>
+</div>
+<div style="padding: 10px 16px 22px; display: flex">
+<a href="Terminar.dc.html" style="flex: 1; min-height: 50px; border-radius: 14px; background: #16796b; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">Terminar entreno</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { activo: true, rir: [2, 1, 0], abierta: 2 };
+  renderVals() {
+    const kg = (n) => String(Math.round(n * 4) / 4).replace('.', ',') + ' kg';
+    const rm = (p, r) => (r <= 1 ? p : p * (1 + r / 30));
+    const { activo, rir, abierta } = this.state;
+    const datos = [[6, 97.5], [4, 102.5], [3, 110]];
+    return {
+      activo,
+      alternar: () => this.setState({ activo: !activo }),
+      lado: activo ? 'flex-end' : 'flex-start',
+      fondoSwitch: activo ? '#534ab7' : '#8f8d85',
+      series: datos.map(([reps, peso], i) => {
+        const r = rir[i];
+        const poner = (v) => () => this.setState({ rir: rir.map((x, j) => (j === i ? (x === v ? null : v) : x)) });
+        return {
+          n: i + 1,
+          hecho: `${reps} × ${kg(peso)}`,
+          abierta: abierta === i,
+          eligiendo: activo && abierta === i,
+          borde: activo && abierta === i ? '#534ab7' : '#e5e3dc',
+          abrir: () => this.setState({ abierta: abierta === i ? null : i }),
+          textoRir: r === null ? '+ RIR' : `RIR ${r}`,
+          conRm: activo && r !== null,
+          sin: kg(rm(peso, reps)),
+          con: kg(rm(peso, reps + (r ?? 0))),
+          opciones: [0, 1, 2, 3, 4].map((v) => ({ v, puesta: r === v, poner: poner(v), fondo: r === v ? '#534ab7' : '#f1efe8', texto: r === v ? '#ffffff' : '#1f2421' })),
+        };
+      }),
+    };
+  }
+}
+</script>
+</body>
+</html>

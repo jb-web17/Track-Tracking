@@ -17,9 +17,10 @@ import {
   formatearPorcentaje,
   formatearTiempo,
 } from '../../dominio/formato';
+import { prsDeGimnasio } from '../../dominio/pr';
 import type { Cifra, FilaResumen, Juicio, ResumenSeccion, ResumenSemanal } from '../../dominio/resumen';
 import { seriesDeSesion } from '../../dominio/series';
-import type { Ejercicio, SeccionId } from '../../dominio/tipos';
+import type { Datos, Ejercicio, SeccionId } from '../../dominio/tipos';
 import { describirClave } from '../marcas/logica';
 import { describirPR } from '../sesion/logica';
 
@@ -143,11 +144,14 @@ export function cifrasDeCabecera(r: ResumenSemanal): { nombre: string; valor: st
   ];
 }
 
-/** Los PR de la semana, en el orden en que se hicieron. */
-export function prsDeLaSemana(r: ResumenSemanal, ejercicios: readonly Ejercicio[]): { id: string; ejercicio: string; detalle: string }[] {
+/** Los PR de la semana, en el orden en que se hicieron. En gimnasio dice cuál es: «PR real · 120 kg». */
+export function prsDeLaSemana(r: ResumenSemanal, { ejercicios, sesiones, referencias }: Datos): { id: string; ejercicio: string; detalle: string }[] {
   const series = r.sesiones.flatMap((s) => [...seriesDeSesion(s)]);
+  const deGimnasio = prsDeGimnasio(sesiones, referencias);
   return r.prs.flatMap(({ serie_id }) => {
     const ctx = series.find((c) => c.serie.id === serie_id);
-    return ctx ? [{ id: serie_id, ...describirPR(ctx, ejercicios) }] : [];
+    if (!ctx) return [];
+    const { ejercicio, detalle, insignia } = describirPR(ctx, ejercicios, deGimnasio.get(serie_id));
+    return [{ id: serie_id, ejercicio, detalle: ctx.seccion === 'gym' ? t.partes([insignia, detalle]) : detalle }];
   });
 }

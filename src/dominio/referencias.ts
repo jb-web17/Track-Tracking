@@ -46,8 +46,15 @@ export function esReferenciaAnterior(ref: Referencia, sesion: MomentoSesion, ini
   return esAMano(ref) || momentoReferencia(ref, inicios) < sesion.inicio_ms;
 }
 
-/** Positivo si `a` es mejor marca que `b`: menos tiempo en carrera; en lo demás, más. */
-const mejorMarca = (a: Referencia, b: Referencia) => (a.seccion === 'carrera' ? b.valor - a.valor : a.valor - b.valor);
+/**
+ * Lo que vale una marca en un momento: en un test de gimnasio, el RM de la
+ * última elección que ya contaba (4.6). Así, cambiar de RM no toca los entrenos
+ * que empezaron antes.
+ */
+export function valorEn(ref: Referencia, momento: Instante): number {
+  const eleccion = ref.elecciones.filter((e) => e.desde_ms === null || e.desde_ms <= momento).at(-1);
+  return (ref.test_gym && eleccion ? valorDeTest(ref.test_gym, eleccion.metodo) : null) ?? ref.valor;
+}
 
 /** La última de una lista según `comparar`, o `null` si está vacía. */
 function ultima(refs: readonly Referencia[], comparar: (a: Referencia, b: Referencia) => number): Referencia | null {
@@ -58,14 +65,16 @@ function ultima(refs: readonly Referencia[], comparar: (a: Referencia, b: Refere
  * La más reciente de varias referencias de una misma clave (4.6): la de fecha
  * posterior (sin fecha, la primera de todas). De la misma fecha:
  * - entre las de test, la de momento posterior; dos del mismo entreno tienen el
- *   mismo momento, y cuenta la mejor;
+ *   mismo momento, y cuenta la mejor en `momento` (si no se da, ahora);
  * - entre las escritas a mano, la última que se escribió;
  * - si queda una de cada, la que se escribió después.
  */
-export function masReciente(refs: readonly Referencia[], inicios: InicioPorSerie): Referencia | null {
+export function masReciente(refs: readonly Referencia[], inicios: InicioPorSerie, momento: Instante = Infinity): Referencia | null {
   const fecha = refs.reduce((f, r) => ((r.fecha ?? '') > f ? (r.fecha ?? '') : f), '');
   const delDia = refs.filter((r) => (r.fecha ?? '') === fecha);
   const porEscrito = (a: Referencia, b: Referencia) => a.creado_en - b.creado_en;
+  /** Positivo si `a` es mejor marca que `b`: menos tiempo en carrera; en lo demás, más. */
+  const mejorMarca = (a: Referencia, b: Referencia) => (a.seccion === 'carrera' ? b.valor - a.valor : valorEn(a, momento) - valorEn(b, momento));
   const aMano = ultima(delDia.filter(esAMano), porEscrito);
   const deTest = ultima(
     delDia.filter((r) => !esAMano(r)),
@@ -89,7 +98,14 @@ export function referenciaVigente(
   return masReciente(
     referencias.filter((r) => r.seccion === seccion && r.clave === clave && esReferenciaAnterior(r, sesion, inicios)),
     inicios,
+    sesion.inicio_ms,
   );
+}
+
+/** El RM de un ejercicio para una sesión: el de su referencia vigente, con la elección que valía al empezar (4.6). */
+export function rmVigente(referencias: readonly Referencia[], ejercicioId: string, sesion: MomentoSesion, inicios: InicioPorSerie): number | null {
+  const ref = referenciaVigente(referencias, 'gym', ejercicioId, sesion, inicios);
+  return ref && valorEn(ref, sesion.inicio_ms);
 }
 
 /** 1RM estimado con Epley: `kg × (1 + reps / 30)`. Con 1 repetición, los kg (4.6). Sin redondear. */
@@ -119,6 +135,19 @@ export function valorDeTest({ real, estimado }: SeriesDeTest, metodo: MetodoRM):
 /** El test que da una sola serie: la más pesada y la del estimado son la misma. */
 export function testDeUnaSerie({ kg, reps, rir }: { kg: number; reps: number; rir: number | null }): SeriesDeTest {
   return { real: { kg, reps }, estimado: { kg, reps, rir } };
+}
+
+/**
+ * Los RM entre los que se puede elegir en un test (4.6): los tres si hay RIR.
+ * Con RIR 0 los dos estimados coinciden y sale uno, «con RIR»; sin apuntarlo,
+ * solo hay «sin RIR». Si el estimado da los mismos kg (1 repetición), no hay
+ * nada que elegir.
+ */
+export function metodosElegibles(test: SeriesDeTest): MetodoRM[] {
+  const { real, estimado } = test;
+  if (estimado?.rir) return ['real', 'epley', 'epley_rir'];
+  if (estimado === null || valorDeTest(test, 'epley') === real.kg) return ['real'];
+  return ['real', estimado.rir === null ? 'epley' : 'epley_rir'];
 }
 
 /** El método más parecido que se puede calcular con ese test: sin RIR apuntado, el estimado sin RIR; sin estimado, el real. */

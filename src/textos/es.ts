@@ -160,12 +160,10 @@ export const es = {
     /** Al terminar, los tests que aún no tienen su marca (4.6). */
     hojaTests: {
       titulo: 'Guardar tus tests en Marcas',
-      sub: 'Elige la marca de cada uno. La estimada es tu 1RM calculado con Epley a partir de las repeticiones.',
+      sub: 'Elige la marca de cada uno. El estimado es tu 1RM calculado con Epley a partir de las repeticiones.',
       /** Si ninguno se puede estimar: carrera, o 1 repetición. */
       subSinEstimar: 'Cada marca guardada cuenta para tus próximos PR.',
-      real: 'Real',
       guardar: 'Guardar',
-      estimada: 'Estimada',
       no: 'No guardar',
       test: (nombre: string, hecho: string) => `${nombre} · ${hecho}`,
     },
@@ -176,7 +174,7 @@ export const es = {
       subSinSemana: (titulo: string, duracion: string) =>
         `${titulo} · ${duracion}. Para que cuente en el Resumen, define su semana en el calendario del Inicio.`,
       subDescartado: 'No se ha guardado nada.',
-      pr: '¡PR!',
+      pr: (insignia: string) => `¡${insignia}!`,
       volverInicio: 'Volver al inicio',
       volverMarcas: 'Volver a Marcas',
     },
@@ -289,8 +287,8 @@ export const es = {
       guardar: 'Sí, guardar',
       volver: 'Volver a editar',
     },
-    prGana: (ejercicio: string, fecha: string, detalle: string) => `Pasa a ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
-    prPierde: (ejercicio: string, fecha: string, detalle: string) => `Deja de ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
+    prGana: (insignia: string, ejercicio: string, fecha: string, detalle: string) => `Pasa a ser ${insignia}: ${ejercicio} del ${fecha} (${detalle}).`,
+    prPierde: (insignia: string, ejercicio: string, fecha: string, detalle: string) => `Deja de ser ${insignia}: ${ejercicio} del ${fecha} (${detalle}).`,
     marcaCambia: (nombre: string, antes: string, despues: string) => `Tu marca de ${nombre} pasa de ${antes} a ${despues}.`,
     /** Otra distancia, otros apoyos, otro calzado… «Tu marca de 7,48 s pasa de 60 m con clavos a 60 m sin clavos.» */
     marcaCambiaClave: (nombre: string, antes: string, nuevo: string, despues: string) =>
@@ -776,6 +774,7 @@ export const es = {
     vallas: (n: number, altura: string, separacion: string) => `${numero.format(n)} × ${altura}, a ${separacion}`,
     sinFecha: 'sin fecha',
     estimada: 'estimada',
+    estimadaConRir: 'estimada con RIR',
     deUnEntreno: 'de un entreno',
     mejor: 'Mejor',
     enEntreno: 'mejor en un entreno',
@@ -858,6 +857,8 @@ export const es = {
       corregir: 'Corregir en el entreno',
       corregirNota: (deGimnasio: boolean) => `${deGimnasio ? 'Los kg, las repeticiones' : 'El resultado'} y la fecha se corrigen allí, y la marca los sigue.`,
       guardar: 'Guardar',
+      /** Al cambiar entre real y estimado: no toca lo que ya está hecho. */
+      desdeAhora: 'Vale desde ahora: los entrenos ya guardados siguen con el RM que tenían.',
     },
     hojaBorrar: {
       titulo: '¿Borrar esta marca?',
@@ -990,6 +991,10 @@ export const es = {
   superficies: { pista: 'Pista', calle: 'Calle' },
   gestos: { completo: 'Completo', parado: 'Parado' },
   metodos: { real: 'Real', epley: 'Epley', epley_rir: 'Epley con RIR', manual: 'Manual' },
+  /** Los RM de un test de gimnasio (4.6). «Estimado», a secas, si solo hay uno. */
+  rm: { real: 'Real', estimado: 'Estimado', epley: 'Estimado sin RIR', epley_rir: 'Estimado con RIR' },
+  /** En gimnasio se dice cuál de los dos es (7, regla 7). */
+  insigniasPR: { pr: 'PR', real: 'PR real', estimado: 'PR estimado' },
   origenes: { entreno: 'Entreno', test: 'Test', competicion: 'Competición' },
 
   /**

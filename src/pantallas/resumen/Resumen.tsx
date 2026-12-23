@@ -87,7 +87,7 @@ export function Resumen({ datos, hoy, semana, alElegirSemana, posicion, abiertas
         </div>
 
         {r ? (
-          <Comparacion r={r} ejercicios={datos.ejercicios} abiertas={abiertas} alDesplegar={alDesplegar} />
+          <Comparacion r={r} datos={datos} abiertas={abiertas} alDesplegar={alDesplegar} />
         ) : (
           <div class="tarjeta">
             <span class="tarjeta-titulo">{t.definir}</span>
@@ -118,11 +118,11 @@ function Cabecera() {
 
 interface PropsComparacion extends Pick<Props, 'abiertas' | 'alDesplegar'> {
   r: ResumenSemanal;
-  ejercicios: readonly Ejercicio[];
+  datos: Datos;
 }
 
-function Comparacion({ r, ejercicios, abiertas, alDesplegar }: PropsComparacion) {
-  const prs = prsDeLaSemana(r, ejercicios);
+function Comparacion({ r, datos, abiertas, alDesplegar }: PropsComparacion) {
+  const prs = useMemo(() => prsDeLaSemana(r, datos), [r, datos]);
   return (
     <>
       <div class="resumen-cifras">
@@ -147,7 +147,7 @@ function Comparacion({ r, ejercicios, abiertas, alDesplegar }: PropsComparacion)
       )}
 
       {r.secciones.map((s) => (
-        <Seccion key={s.seccion} resumen={s} ejercicios={ejercicios} abierta={abiertas.includes(s.seccion)} alDesplegar={() => alDesplegar(s.seccion)} />
+        <Seccion key={s.seccion} resumen={s} ejercicios={datos.ejercicios} abierta={abiertas.includes(s.seccion)} alDesplegar={() => alDesplegar(s.seccion)} />
       ))}
     </>
   );

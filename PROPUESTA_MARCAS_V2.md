@@ -4,7 +4,7 @@
 
 **Fuentes:** tu mensaje del 22 dic, el contrato entero y el código de tests, marcas, PR, semanas, Resumen y Excel.
 
-> **Falta el boceto.** La carpeta `boceto/v2/` no está en el proyecto: solo están las 9 pantallas de la v1. Todo esto sale de tu mensaje. Cuando la copies a `boceto/v2/`, reviso las 11 capturas antes de empezar el bloque 3, que es el primero con pantallas. Los bloques 1 y 2 no la necesitan.
+> **El boceto llegó el 23 dic** (`boceto/v2/`, 11 pantallas). Esta propuesta se escribió sin él: todo sale de tu mensaje.
 
 **En corto:**
 - Tu idea funciona. Los cálculos de tus ejemplos cuadran con el código (121, 124,75, 110 y 4:41 /km).

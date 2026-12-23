@@ -1,7 +1,8 @@
 import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { tarjetasDeMarcas } from '../../dominio/marcas';
+import { testDeUnaSerie } from '../../dominio/referencias';
 import type { Ejercicio, Referencia, SeccionId } from '../../dominio/tipos';
-import { claveEnFrase, detalleDeMarca, gruposDeMarcas, textoAviso, textoEnEntreno, textoPrincipal, textoUsan, textoValor, tituloDeClave } from './logica';
+import { claveEnFrase, detalleDeMarca, gruposDeMarcas, opcionesRM, textoAviso, textoEnEntreno, textoPrincipal, textoUsan, textoValor, tituloDeClave } from './logica';
 
 const HOY = '2026-12-13';
 
@@ -59,6 +60,7 @@ describe('la lista de Marcas', () => {
     const ref = datosDeDemo().referencias.find((r) => r.serie_id !== null)!;
     expect(detalleDeMarca(ref, HOY)).toBe('9 dic · test · de un entreno');
     expect(detalleDeMarca({ ...ref, serie_id: null, metodo: 'epley', nota: 'con cinturón' }, HOY)).toBe('9 dic · test · estimada · con cinturón');
+    expect(detalleDeMarca({ ...ref, serie_id: null, metodo: 'epley_rir' }, HOY)).toBe('9 dic · test · estimada con RIR');
     expect(detalleDeMarca({ ...ref, serie_id: null, metodo: 'manual', origen: 'competicion', fecha: '2024-02-14' }, HOY)).toBe('14 feb 2024 · competición');
     expect(detalleDeMarca({ ...ref, serie_id: null, fecha: null }, HOY)).toBe('sin fecha · test');
     expect(textoEnEntreno({ valor: 742, fecha: '2026-12-07', serie_id: 'x' }, HOY)).toBe('7 dic · mejor en un entreno');
@@ -70,6 +72,14 @@ describe('la lista de Marcas', () => {
     expect(textoUsan(['A', 'B', 'C'].map(e))).toBe('Da los % de: A, B y C.');
     expect(textoUsan(['A', 'B', 'C', 'D', 'E'].map(e))).toBe('Da los % de: A, B y 3 más.');
   });
+});
+
+it('entre qué RM se elige en un test: con RIR 0 o sin él, un solo «Estimado»', () => {
+  const de = (kg: number, reps: number, rir: number | null) => opcionesRM(testDeUnaSerie({ kg, reps, rir })).map((o) => `${o.nombre} ${o.valor.replace(/\s/g, ' ')}`);
+  expect(de(110, 3, 1)).toEqual(['Real 110 kg', 'Estimado sin RIR 121 kg', 'Estimado con RIR 124,75 kg']);
+  expect(de(110, 3, 0)).toEqual(['Real 110 kg', 'Estimado 121 kg']);
+  expect(de(110, 3, null)).toEqual(['Real 110 kg', 'Estimado 121 kg']);
+  expect(de(120, 1, null)).toEqual(['Real 120 kg']);
 });
 
 describe('lo que se dice antes de guardar un RM', () => {
