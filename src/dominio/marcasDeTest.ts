@@ -3,9 +3,9 @@
 // varias series, pero da una sola marca.
 import { esCalistenia } from './catalogo';
 import { ejerciciosGym, puedeSerTest } from './gimnasio';
-import { camposDeTest, metodosElegibles } from './referencias';
+import { camposDeTest, metodosElegibles, testDeUnaSerie, valorDeTest } from './referencias';
 import { marcaDeSerie, seriesDeSesion } from './series';
-import type { Datos, Instante, MetodoRM, Referencia, SeccionId, SeriesDeTest, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Instante, MetodoRM, Referencia, SeccionId, SeriesDeTest, Sesion } from './tipos';
 
 // ---------- Las series del test de un ejercicio de gimnasio ----------
 
@@ -26,11 +26,13 @@ export interface SerieDeTest {
  */
 export function seriesDeTest(sesion: Sesion, ejercicioId: string): SerieDeTest[] {
   const suyos = ejerciciosGym(sesion).filter((e) => e.ejercicio_id === ejercicioId);
-  if (!sesion.es_dia_test || !suyos.some((e) => e.es_test)) return [];
-  return suyos
+  return sesion.es_dia_test && suyos.some((e) => e.es_test) ? hechasConKg(suyos) : [];
+}
+
+const hechasConKg = (ejercicios: readonly EjercicioGym[]): SerieDeTest[] =>
+  ejercicios
     .flatMap((e) => e.series)
     .flatMap((s) => (puedeSerTest(s) && s.kg !== null && s.reps !== null && s.reps > 0 ? [{ id: s.id, kg: s.kg, reps: s.reps, rir: s.rir, es_test: s.es_test }] : []));
-}
 
 /** La serie más pesada; a igual peso, la de más repeticiones; si siguen empatadas, la que tiene RIR y, si no, la última. */
 function masPesada(series: readonly SerieDeTest[]): SerieDeTest | null {
@@ -116,8 +118,17 @@ function conMarca(sesion: Sesion, { sesiones, referencias }: DatosDeTests): Set<
   return new Set(referencias.flatMap((r) => (r.serie_id !== null && series.has(r.serie_id) ? [r.seccion === 'gym' ? r.clave : r.serie_id] : [])));
 }
 
-/** Los tests del entreno que aún no tienen su `Referencia`, en orden. */
+/**
+ * Los tests del entreno que hay que decidir, en orden: los que no tienen su
+ * `Referencia` ni la van a recuperar.
+ */
 export function testsSinMarca(sesion: Sesion, datos: DatosDeTests): TestSinMarca[] {
+  const vuelven = new Set(marcasQueVuelven(sesion, datos).map((v) => v.test.id));
+  return testsSinEnlace(sesion, datos).filter((t) => !vuelven.has(t.id));
+}
+
+/** Los tests del entreno sin una `Referencia` enlazada, en orden. */
+function testsSinEnlace(sesion: Sesion, datos: DatosDeTests): TestSinMarca[] {
   const vistos = conMarca(sesion, datos);
   return seriesDeSesion(sesion).flatMap((ctx): TestSinMarca[] => {
     const { seccion, serie, ejercicio } = ctx;
@@ -140,6 +151,68 @@ export function testsSinMarca(sesion: Sesion, datos: DatosDeTests): TestSinMarca
 export function eleccionesDePartida(tests: readonly TestSinMarca[]): EleccionesTest {
   return Object.fromEntries(tests.map((t) => [t.id, t.seccion === 'gym' ? t.partida : { metodo: 'real', serie_id: t.id }]));
 }
+
+// ---------- Las marcas que vuelven a su test ----------
+
+const mismoTest = (a: SeriesDeTest, b: SeriesDeTest): boolean =>
+  a.real.kg === b.real.kg && a.real.reps === b.real.reps && a.estimado?.kg === b.estimado?.kg && a.estimado?.reps === b.estimado?.reps && a.estimado?.rir === b.estimado?.rir;
+
+/** La serie de la que salía una marca suelta de gimnasio, si lo que guarda es justo lo que dan esas series. */
+function serieDeSuelta(ref: Referencia, series: readonly SerieDeTest[]): SerieDeTest | null {
+  const { test_gym: test, metodo } = ref;
+  const da = (s: SerieDeTest): boolean => {
+    if (s.reps !== ref.reps_test || metodo === 'manual') return false;
+    return test ? mismoTest(test, testCon(series, s, test.estimado === null)) : valorDeTest(testDeUnaSerie(s), metodo) === ref.valor;
+  };
+  return series.find(da) ?? null;
+}
+
+/**
+ * Los tests que recuperan la marca suelta que dejaron al apagarse (4.6). Una
+ * suelta no guarda de qué entreno era: se reconoce porque es del mismo día y de
+ * la misma clave, y vale justo lo que da la serie, en el entreno guardado o en
+ * la versión nueva. Las escritas a mano no cuentan.
+ */
+function marcasQueVuelven(sesion: Sesion, datos: DatosDeTests): { test: TestSinMarca; marca: Referencia; serie: SerieDeTest | null }[] {
+  const guardada = datos.sesiones.find((s) => s.id === sesion.id) ?? sesion;
+  const usadas = new Set<Referencia>();
+  // Si hay dos iguales, la última que se tocó.
+  const sueltas = datos.referencias.filter((r) => r.serie_id === null && r.metodo !== 'manual' && r.fecha === guardada.fecha).sort((a, b) => b.actualizado_en - a.actualizado_en);
+  return testsSinEnlace(sesion, datos).flatMap((test) => {
+    for (const marca of sueltas) {
+      if (marca.seccion !== test.seccion || usadas.has(marca)) continue;
+      let serie: SerieDeTest | null = null;
+      if (test.seccion === 'gym') {
+        if (marca.clave !== test.id) continue;
+        serie = serieDeSuelta(marca, hechasConKg(ejerciciosGym(guardada).filter((e) => e.ejercicio_id === test.id))) ?? serieDeSuelta(marca, test.series);
+        if (!serie) continue;
+      } else {
+        const previa = seriesDeSesion(guardada).find((c) => c.serie.id === test.id);
+        const da = [test, previa ? marcaDeSerie(previa) : null].some((m) => m?.clave === marca.clave && m.valor === marca.valor);
+        if (!da) continue;
+      }
+      usadas.add(marca);
+      return [{ test, marca, serie }];
+    }
+    return [];
+  });
+}
+
+/** Las referencias con las sueltas que vuelven a su test ya enlazadas, con su nota y sus elecciones. Las demás, el mismo objeto. */
+export function recuperarMarcas(sesion: Sesion, datos: DatosDeTests, ahora: Instante): Referencia[] {
+  const vueltas = new Map(
+    marcasQueVuelven(sesion, datos).map(({ test: t, marca, serie }): [Referencia, Referencia] => {
+      const comun = { ...marca, fecha: sesion.fecha, actualizado_en: ahora };
+      if (t.seccion !== 'gym') return [marca, { ...comun, clave: t.clave, valor: t.valor, serie_id: t.id }];
+      const suya = t.series.find((s) => s.id === serie?.id) ?? serieDelEstimado(t.series)!;
+      const elecciones = marca.elecciones.length > 0 ? marca.elecciones : [{ metodo: marca.metodo as MetodoRM, desde_ms: null }];
+      return [marca, { ...comun, serie_id: suya.id, reps_test: suya.reps, ...camposDeTest(testCon(t.series, suya, t.soloReal), elecciones) }];
+    }),
+  );
+  return datos.referencias.map((r) => vueltas.get(r) ?? r);
+}
+
+// ---------- Las marcas nuevas ----------
 
 /** Las marcas que se crean con esas elecciones, con la fecha del entreno y enlazadas a su serie. */
 export function marcasDeTests(

@@ -34,20 +34,19 @@ function mesDe(semanas: readonly SemanaCarga[], minimo: number): Fecha {
 
 /**
  * Los ciclos que ya han empezado, en orden: el último es el de ahora. Empieza
- * uno cuando el tipo vuelve atrás en `tipos_semana` o tras cuatro semanas sin
- * definir. Un tipo que ya no está en la lista no corta.
+ * uno al volver al primer tipo de `tipos_semana` después de haber pasado por
+ * otro, o tras cuatro semanas sin definir. Lo demás puede ir en cualquier orden:
+ * las semanas cambian según las competiciones.
  */
 export function ciclosHasta(hoy: Fecha, { semanas, ciclos, ajustes }: Pick<Datos, 'semanas' | 'ciclos' | 'ajustes'>): CicloDeSemanas[] {
-  const tipos = ajustes.tipos_semana;
+  const [primerTipo] = ajustes.tipos_semana;
   const grupos: { guardado: Ciclo | null; semanas: SemanaCarga[] }[] = [];
-  /** Por dónde va el ciclo en la lista de tipos. */
-  let posicion = -1;
 
   for (const semana of semanas.filter((s) => s.fecha_inicio <= hoy).sort((a, b) => (a.fecha_inicio < b.fecha_inicio ? -1 : 1))) {
     const actual = grupos.at(-1);
     const previa = actual?.semanas.at(-1);
-    const suya = tipos.indexOf(semana.tipo);
-    const corta = previa !== undefined && ((suya >= 0 && suya < posicion) || diasEntre(previa.fecha_inicio, semana.fecha_inicio) > 7 * SEMANAS_SIN_DEFINIR);
+    const vuelve = semana.tipo === primerTipo && actual?.semanas.some((s) => s.tipo !== primerTipo);
+    const corta = previa !== undefined && (vuelve || diasEntre(previa.fecha_inicio, semana.fecha_inicio) > 7 * SEMANAS_SIN_DEFINIR);
 
     let guardado = cicloDeFecha(ciclos, semana.fecha_inicio);
     if (guardado?.fecha_fin === null) {
@@ -58,14 +57,9 @@ export function ciclosHasta(hoy: Fecha, { semanas, ciclos, ajustes }: Pick<Datos
     }
 
     // Dentro de uno guardado con sus dos fechas no corta nada: manda él.
-    if (actual && actual.guardado === guardado && (!corta || guardado !== null)) {
-      actual.semanas.push(semana);
-      if (suya >= 0) posicion = suya;
-    } else {
-      grupos.push({ guardado, semanas: [semana] });
-      posicion = suya;
-    }
+    if (actual && actual.guardado === guardado && (!corta || guardado !== null)) actual.semanas.push(semana);
+    else grupos.push({ guardado, semanas: [semana] });
   }
 
-  return grupos.map((g) => ({ nombre: g.guardado?.nombre ?? null, mes: mesDe(g.semanas, tipos.length), semanas: g.semanas }));
+  return grupos.map((g) => ({ nombre: g.guardado?.nombre ?? null, mes: mesDe(g.semanas, ajustes.tipos_semana.length), semanas: g.semanas }));
 }

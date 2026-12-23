@@ -5,12 +5,12 @@
 import { es } from '../textos/es';
 import { datosDeDemo, datosDelEjemplo, ponerMetodo, ponerTest } from './ayuda-pruebas';
 import { aplicarEdicion, aplicarTerminar, borrarSesion, hayCambios, hayCambiosFuera } from './edicion';
-import { instanteLocal } from './fechas';
+import { fechaLocal, instanteLocal } from './fechas';
 import { alternarTest, ejerciciosGym, rmVigentes } from './gimnasio';
 import { elegirRM, momentoDeEleccion } from './marcas';
-import { estimarCon } from './marcasDeTest';
+import { eleccionesDePartida, estimarCon, testsSinMarca } from './marcasDeTest';
 import { camposDeTest, iniciosPorSerie, pesoPlaneado, referenciaVigente, testDeUnaSerie } from './referencias';
-import { mapearSeries, seriesDeSesion } from './series';
+import { mapearSeries, marcaDeSerie, seriesDeSesion } from './series';
 import { moverInicio } from './sesion';
 import type { Datos, EjercicioGym, MetodoRM, Referencia, SerieGym, Sesion } from './tipos';
 
@@ -423,6 +423,150 @@ describe('cambiar de RM vale desde ese momento (4.6)', () => {
     const r = bien(aplicarEdicion(d, copia, T22 + 86_400_000));
     expect(pesos(r.datos, del12, enCurso)).toEqual([[127.5, 102.5], [112.5, 90]]);
     expect(r.repercusion.marcas.map((m) => [m.antes.valor, m.despues.valor, m.afectados])).toEqual([[110, 112.5, [{ rm: 127.5, entrenos: 1 }]]]);
+  });
+
+  describe('mover un entreno guardado no cambia el RM con el que se hizo', () => {
+    const EL_23 = T22 + 86_400_000;
+    /** El del 22 ya guardado, con el cambio a real hecho a mitad, y otros entrenos iguales en esos momentos. */
+    function conEl22(...otros: number[]) {
+      const { datos, marca, del12, enCurso } = ejemplo();
+      const d = bien(aplicarTerminar(con(datos, elegirRM(marca, 'real', momentoDeEleccion(enCurso, T22 + 1_800_000))), enCurso, T22 + 3_600_000)).datos;
+      const mas = otros.map((inicio_ms, i) => ({ ...mapearSeries(del12, (x) => ({ ...x, id: `otro_${i}-${x.id}` })), id: `ses_otro_${i}`, fecha: fechaLocal(inicio_ms), inicio_ms, fin_ms: inicio_ms }));
+      return { ...d, sesiones: [...d.sesiones, ...mas] };
+    }
+    const mover = (d: Datos, id: string, inicio_ms: number) => bien(aplicarEdicion(d, moverInicio(structuredClone(d.sesiones.find((s) => s.id === id)!), fechaLocal(inicio_ms), inicio_ms), EL_23));
+    const rms = (d: Datos) => Object.fromEntries(d.sesiones.filter((s) => s.fecha >= '2026-12-12').map((s) => [s.id, rmVigentes(d, s)('pre:sentadilla')]));
+    const eleccionesDe = (d: Datos) => REF_110(d).elecciones.map((e) => [e.metodo, e.desde_ms]);
+    const REF_110 = (d: Datos) => d.referencias.find((r) => r.elecciones.length > 1)!;
+
+    it('el del 22, 10 minutos antes: sigue con 110 kg, y el cambio de RM se mueve con él', () => {
+      const d = conEl22();
+      expect(rms(d)).toEqual({ ses_12: 124.75, ses_22: 110 });
+      // Al mover la hora, antes de guardar, la pantalla ya enseña los pesos con los que se quedará.
+      expect(pesos(d, moverInicio(copiaDe(d, '2026-12-22'), '2026-12-22', T22 - 600_000))).toEqual([[110, 87.5]]);
+      const r = mover(d, 'ses_22', T22 - 600_000);
+      expect(pesos(r.datos, r.sesion!)).toEqual([[110, 87.5]]);
+      expect(rms(r.datos)).toEqual({ ses_12: 124.75, ses_22: 110 });
+      expect(eleccionesDe(r.datos)).toEqual([['epley_rir', null], ['real', T22 - 600_000]]);
+      expect(r.cambios.guardar.referencias).toEqual([REF_110(r.datos)]);
+      expect(hayCambiosFuera(r.repercusion)).toBe(false); // no hay nada que avisar: no cambia nada
+    });
+
+    it('10 minutos después, igual, y no hace falta tocar la marca', () => {
+      const r = mover(conEl22(), 'ses_22', T22 + 600_000);
+      expect([rms(r.datos), r.cambios.guardar.referencias]).toEqual([{ ses_12: 124.75, ses_22: 110 }, []]);
+    });
+
+    it('si salta por delante de otro entreno, cada uno conserva el suyo', () => {
+      const d = conEl22(T22 - 86_400_000, T22 + 7_200_000); // el 21, con 124,75, y el 22 por la noche, con 110
+      const antes = { ses_12: 124.75, ses_22: 110, ses_otro_0: 124.75, ses_otro_1: 110 };
+      expect(rms(d)).toEqual(antes);
+      expect(rms(mover(d, 'ses_22', T22 - 2 * 86_400_000).datos)).toEqual(antes);
+      const r = mover(d, 'ses_12', T22 + 10_800_000); // el del 12, al 22 después de todos
+      expect(rms(r.datos)).toEqual(antes);
+      expect(REF_110(r.datos)).toMatchObject({ metodo: 'real', valor: 110 }); // los nuevos siguen con el real
+      expect(hayCambiosFuera(r.repercusion)).toBe(false);
+    });
+
+    it('ir y volver deja la marca como estaba', () => {
+      const d = conEl22();
+      const vuelta = mover(mover(d, 'ses_22', T22 - 600_000).datos, 'ses_22', T22);
+      expect(rms(vuelta.datos)).toEqual(rms(d));
+      expect(REF_110(vuelta.datos).elecciones).toHaveLength(2);
+    });
+
+    it('antes de que hubiera test no hay RM que conservar: la marca no se toca', () => {
+      const r = mover(conEl22(), 'ses_22', instanteLocal('2026-12-05', 18, 0));
+      expect([rmVigentes(r.datos, r.sesion!)('pre:sentadilla'), r.cambios.guardar.referencias]).toEqual([120, []]);
+    });
+  });
+});
+
+describe('volver a encender un test recupera su marca (4.6)', () => {
+  /** Guarda la copia y devuelve los datos y la sesión nuevos. Los tests sin marca, con lo que sale de partida. */
+  const guardar = (d: Datos, copia: Sesion) => bien(aplicarEdicion(d, copia, AHORA, eleccionesDePartida(testsSinMarca(copia, d)), () => 'ref_otra'));
+  const quitarDia = (s: Sesion): Sesion => ({ ...s, es_dia_test: false });
+  const ponerDia = (s: Sesion): Sesion => ({ ...s, es_dia_test: true });
+
+  /** La demo con el test del 9 dic de 3 × 110 y RIR 1: primero el estimado con RIR y luego el real, y con una nota. */
+  function conHistoria() {
+    const d = datosDeDemo();
+    const ref = REF_125(d);
+    Object.assign(d.sesiones.flatMap((s) => seriesDeSesion(s)).find((c) => c.serie.id === TEST_125)!.serie, { kg: 110, reps: 3, rir: 1 });
+    Object.assign(ref, { nota: 'Con cinturón', reps_test: 3, ...camposDeTest(testDeUnaSerie({ kg: 110, reps: 3, rir: 1 }), [{ metodo: 'epley_rir', desde_ms: null }, { metodo: 'real', desde_ms: AHORA - 1000 }]) });
+    return { d, ref };
+  }
+
+  it('gimnasio: apagar el día de test, guardar y encenderlo deja una sola marca, con su nota y sus elecciones', () => {
+    const { d, ref } = conHistoria();
+    const sin = guardar(d, quitarDia(copiaDe(d, '2026-12-09')));
+    expect(sin.datos.referencias.find((r) => r.id === ref.id)!.serie_id).toBeNull();
+    const encendido = ponerDia(sin.sesion!);
+    expect(testsSinMarca(encendido, sin.datos)).toEqual([]); // ya está decidido: no se vuelve a preguntar
+    const con = guardar(sin.datos, encendido);
+    expect(con.datos.referencias).toHaveLength(d.referencias.length);
+    expect(con.datos.referencias.find((r) => r.id === ref.id)).toEqual({ ...ref, actualizado_en: AHORA });
+    expect(serie(con.sesion!, TEST_125).es_test).toBe(true);
+    expect(hayCambiosFuera(con.repercusion)).toBe(false);
+  });
+
+  it('gimnasio: igual con el interruptor del ejercicio, y también si a la vez se corrigen los kg', () => {
+    const { d, ref } = conHistoria();
+    const copia = copiaDe(d, '2026-12-09');
+    ejerciciosGym(copia)[0]!.es_test = false;
+    const sin = guardar(d, copia);
+    const otra = structuredClone(sin.sesion!);
+    ejerciciosGym(otra)[0]!.es_test = true;
+    serie(otra, TEST_125).kg = 112.5;
+    const con = guardar(sin.datos, otra);
+    expect(con.datos.referencias).toHaveLength(d.referencias.length);
+    expect(con.datos.referencias.find((r) => r.id === ref.id)).toMatchObject({ serie_id: TEST_125, nota: 'Con cinturón', valor: 112.5, elecciones: ref.elecciones });
+  });
+
+  it('gimnasio: recuerda de qué serie salía el estimado', () => {
+    const { d, ref } = conHistoria();
+    const otra = 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8'; // 5 × 95
+    const elegida = guardar(d, estimarCon(copiaDe(d, '2026-12-09'), otra));
+    const con = (() => { const sin = guardar(elegida.datos, quitarDia(elegida.sesion!)); return guardar(sin.datos, ponerDia(sin.sesion!)); })();
+    expect(con.datos.referencias.find((r) => r.id === ref.id)).toMatchObject({ reps_test: 5, test_gym: { real: { kg: 110 }, estimado: { kg: 95 } } });
+    expect(con.datos.referencias).toHaveLength(d.referencias.length);
+  });
+
+  it('no se lleva la de otro test: otro valor, otro día o escrita a mano', () => {
+    const { d, ref } = conHistoria();
+    const sin = guardar(d, quitarDia(copiaDe(d, '2026-12-09')));
+    const suelta = sin.datos.referencias.find((r) => r.id === ref.id)!;
+    for (const cambio of [camposDeTest(testDeUnaSerie({ kg: 100, reps: 3, rir: 1 }), suelta.elecciones), { fecha: '2026-12-08' }, { metodo: 'manual' as const, test_gym: null, elecciones: [], reps_test: null }]) {
+      const datos = { ...sin.datos, referencias: sin.datos.referencias.map((r) => (r.id === ref.id ? { ...r, ...cambio } : r)) };
+      const con = guardar(datos, ponerDia(sin.sesion!));
+      expect(con.datos.referencias).toHaveLength(d.referencias.length + 1);
+      expect(con.datos.referencias.find((r) => r.id === ref.id)).toEqual(datos.referencias.find((r) => r.id === ref.id));
+    }
+  });
+
+  it('carrera, saltos y lanzamientos: igual al quitar el test de la serie y volver a ponerlo', () => {
+    const casos = [
+      ['2026-11-30', 'carrera', '60|1', 742],
+      ['2026-12-01', 'horiz', 'pre:salto-longitud|12|1', 652],
+      ['2026-12-01', 'vert', 'pre:salto-altura|9|1', 185],
+    ] as const;
+    const peso = datosDelEjemplo().sesiones.flatMap((s) => seriesDeSesion(s).flatMap((c) => (c.seccion === 'lanz' && marcaDeSerie(c) ? [[s.fecha, 'lanz', marcaDeSerie(c)!.clave, marcaDeSerie(c)!.valor] as const] : [])))[0]!;
+    for (const [fecha, seccion, clave, valor] of [...casos, peso]) {
+      const d = datosDelEjemplo();
+      const poner = (s: Sesion, es_test: boolean): Sesion => {
+        const id = seriesDeSesion(s).find((c) => c.seccion === seccion && marcaDeSerie(c)?.clave === clave && marcaDeSerie(c)?.valor === valor)!.serie.id;
+        return mapearSeries({ ...s, es_dia_test: true }, (x) => (x.id === id ? { ...x, es_test } : x));
+      };
+      const primera = guardar(d, poner(copiaDe(d, fecha), true));
+      const nueva = primera.datos.referencias.find((r) => r.id === 'ref_otra')!;
+      expect(nueva).toMatchObject({ seccion, clave, valor });
+      primera.datos.referencias = primera.datos.referencias.map((r) => (r === nueva ? { ...r, nota: 'Viento a favor' } : r));
+      const sin = guardar(primera.datos, poner(primera.sesion!, false));
+      expect(sin.datos.referencias.find((r) => r.id === 'ref_otra')!.serie_id).toBeNull();
+      const con = bien(aplicarEdicion(sin.datos, poner(sin.sesion!, true), AHORA, { [nueva.serie_id!]: { metodo: 'real', serie_id: nueva.serie_id! } }, () => 'ref_repetida'));
+      expect(con.datos.referencias.map((r) => r.id)).toEqual(primera.datos.referencias.map((r) => r.id));
+      expect(con.datos.referencias.find((r) => r.id === 'ref_otra')).toMatchObject({ serie_id: nueva.serie_id, nota: 'Viento a favor', valor });
+    }
   });
 });
 

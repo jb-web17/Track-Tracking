@@ -6,12 +6,12 @@
 import { es } from '../textos/es';
 import { esCalistenia } from './catalogo';
 import { prsDeGimnasio, recalcularPR, type PRDeGimnasio } from './pr';
-import { marcarSeriesDeTest, marcasDeTests, serieDelEstimado, seriesDeTest, testCon, type EleccionesTest } from './marcasDeTest';
-import { camposDeTest, iniciosPorSerie, masReciente, rmVigente } from './referencias';
+import { marcarSeriesDeTest, marcasDeTests, recuperarMarcas, serieDelEstimado, seriesDeTest, testCon, type EleccionesTest } from './marcasDeTest';
+import { camposDeTest, iniciosPorSerie, masReciente, referenciasAlMover, rmVigente, usaRM } from './referencias';
 import { marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import { cerrarSesion, errorDeMomento, esAPosteriori, terminarSesion } from './sesion';
 import { semanaQueFalta } from './semanas';
-import type { Datos, EjercicioGym, Instante, Referencia, SemanaCarga, Sesion } from './tipos';
+import type { Datos, Instante, Referencia, SemanaCarga, Sesion } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
 
 /** Entrenos guardados cuyos pesos por % pasan a salir de otro RM. `rm: null`: se quedan sin él. */
@@ -124,8 +124,8 @@ interface Opciones {
 
 /** Cambia `original` por `nueva` (o lo borra, con `null`) y calcula todo lo que eso arrastra. */
 function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante, { conSemana, elecciones, nuevoId }: Opciones): ResultadoEdicion {
-  const seguidas = seguirSeries(datos, original, nueva, ahora);
-  const creadas = nueva ? marcasDeTests(nueva, datos, elecciones, ahora, nuevoId) : [];
+  const seguidas = referenciasDespues(datos, original, nueva, ahora);
+  const creadas = nueva ? marcasDeTests(nueva, { ...datos, referencias: seguidas }, elecciones, ahora, nuevoId) : [];
   const conTests = nueva && marcarSeriesDeTest(nueva, new Set([...seguidas, ...creadas].map((r) => r.serie_id)));
   const estaba = datos.sesiones.some((s) => s.id === original.id);
   const otras = datos.sesiones.filter((s) => s.id !== original.id);
@@ -214,11 +214,19 @@ function seguirSeries({ referencias, ejercicios }: Datos, original: Sesion, nuev
   });
 }
 
-// ---------- Lo que cambia fuera del entreno ----------
+/**
+ * Las referencias que ya había, tras el cambio: las de sus series las siguen, las
+ * sueltas vuelven a su test si se ha encendido otra vez y, si el entreno empieza
+ * a otra hora, conserva el RM que tenía. Las que no cambian son el mismo objeto.
+ */
+function referenciasDespues(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: Instante): Referencia[] {
+  const seguidas = seguirSeries(datos, original, nueva, ahora);
+  if (!nueva) return seguidas;
+  const recuperadas = recuperarMarcas(nueva, { ...datos, referencias: seguidas }, ahora);
+  return referenciasAlMover({ ...datos, referencias: recuperadas }, nueva).map((r, i) => (r === recuperadas[i] ? r : { ...r, actualizado_en: ahora }));
+}
 
-/** Si alguna serie de la sesión calcula con el RM de ese ejercicio, que puede no ser el suyo (4.5). */
-const usaRM = (sesion: Sesion, ejercicioId: string): boolean =>
-  seriesDeSesion(sesion).some((c) => c.seccion === 'gym' && (c.ejercicio as EjercicioGym).rm_de_id === ejercicioId);
+// ---------- Lo que cambia fuera del entreno ----------
 
 /**
  * Los entrenos guardados que calcularán con otro RM vigente de alguno de esos

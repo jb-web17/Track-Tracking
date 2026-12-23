@@ -7,8 +7,8 @@ import { inicioDeTemporada, limitesDelMes, lunesDe, primeroDelMes, sumarDias } f
 import { leerClave } from './marcas';
 import { ordenarSesiones } from './pr';
 import { cifra, media, semanaDeFecha, type Cifra } from './resumen';
-import { claveDeSerie, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
-import type { Fecha, SeccionId, SemanaCarga, SerieCarrera, SerieVert, Sesion } from './tipos';
+import { claveDeSerie, esMejor, marcaDeSerie, seriesDeSesion, type Marca, type SerieEnContexto } from './series';
+import type { Datos, Fecha, SeccionId, SemanaCarga, SerieCarrera, SerieVert, Sesion } from './tipos';
 import { aciertosPorAltura, mejorPorPertiga, type AciertoPorAltura, type MejorConPertiga } from './verticales';
 
 // ---------- Periodos ----------
@@ -95,7 +95,7 @@ function seriesDe(sesiones: readonly Sesion[], vista: Vista): SerieMirada[] {
     vista === 'rodajes' ? ctx.seccion === 'carrera' && esRodaje(ctx.serie as SerieCarrera) : ctx.seccion === vista.seccion && claveDeSerie(ctx) === vista.clave;
   return ordenarSesiones(sesiones.filter((s) => s.estado === 'guardada')).flatMap((sesion) => {
     const suyas = seriesDeSesion(sesion).filter(seMira);
-    const enTest = new Set(suyas.filter((c) => c.serie.es_test).map(claveDeSerie));
+    const enTest = new Set(suyas.filter((c) => c.serie.es_test && marcaDeSerie(c)).map(claveDeSerie));
     return suyas.filter((c) => CUENTAN.includes(c.serie.estado)).map((c) => ({ ...c, fecha: sesion.fecha, conTest: enTest.has(claveDeSerie(c)) }));
   });
 }
@@ -167,16 +167,22 @@ export interface FilaDetalle {
   cuenta: Cuenta;
   /** La cifra de `medidaDe` frente a la de los días con los que se compara. `juicio: null`: la diferencia va en gris. */
   cifra: Cifra;
+  /**
+   * Solo si en esos días no hubo más que tests: su marca, que se enseña en lugar
+   * de la cifra («Test · 18,10 s»). `cuenta` y `cifra` van vacías, sin media, sin
+   * diferencia y sin punto en el gráfico.
+   */
+  test: Marca | null;
 }
 
 export interface DetalleDeMarca {
-  /** Solo los tramos en los que hay alguna serie, en orden. */
+  /** Solo los tramos en los que hay alguna serie o algún test, en orden. */
   filas: FilaDetalle[];
-  /** Lo que suman todas las filas. */
+  /** Lo que suman todas las filas, sin los tests. */
   total: Cuenta;
   /** Solo en saltos verticales. */
   vertical: {
-    /** De las series de las filas. */
+    /** De todos los saltos del periodo, también los de un test: es cuando más alto se salta. */
     porAltura: AciertoPorAltura[];
     /** De siempre y también en los tests, como la mejor marca: no cambia con el periodo. Vacío si no es pértiga. */
     porPertiga: MejorConPertiga[];
@@ -194,9 +200,19 @@ function sentidoDe(vista: Vista, periodo: Periodo, a: Cuenta, b: Cuenta): 'mayor
   return vista !== 'rodajes' && periodo.tipo === 'ciclo' && intensidades.size === 1 ? 'menor' : null;
 }
 
+/** La marca de los tests de unos días: la mejor. En Rodajes, donde no se comparan entre sí, la del más largo; si empatan, el último. */
+function marcaDeTests(series: readonly SerieMirada[], vista: Vista): Marca | null {
+  const metros = (m: Marca) => leerClave('carrera', m.clave).distancia_m ?? 0;
+  const gana = (a: Marca, b: Marca) => (vista === 'rodajes' ? metros(a) >= metros(b) : esMejor(a.valor, b.valor, a.mejorEs));
+  return series
+    .flatMap((s) => (s.serie.es_test ? (marcaDeSerie(s) ?? []) : []))
+    .reduce<Marca | null>((mejor, m) => (mejor === null || gana(m, mejor) ? m : mejor), null);
+}
+
 /**
- * Las filas de un periodo y lo que suman. Los tests no entran, porque se hacen
- * descansado, y tampoco las demás series de su misma clave en ese entreno.
+ * Las filas de un periodo y lo que suman. Los tests no suman, porque se hacen
+ * descansado, y tampoco las demás series de su misma clave en ese entreno; si en
+ * esos días no hubo otra cosa, la fila enseña la marca del test.
  */
 export function detalleDe(sesiones: readonly Sesion[], vista: Vista, periodo: Periodo): DetalleDeMarca {
   const todas = seriesDe(sesiones, vista);
@@ -208,22 +224,45 @@ export function detalleDe(sesiones: readonly Sesion[], vista: Vista, periodo: Pe
 
   const filas = periodo.tramos.flatMap((tramo): FilaDetalle[] => {
     const suyas = entre(deFilas, tramo);
-    if (suyas.length === 0) return [];
     const cuenta = contar(suyas, vista);
+    if (suyas.length === 0) {
+      const test = marcaDeTests(entre(todas, tramo), vista);
+      return test ? [{ tramo, cuenta, cifra: cifra(null, null, null), test }] : [];
+    }
     const previa = contar(tramo.anterior ? entre(deFilas, tramo.anterior) : [], vista);
-    return [{ tramo, cuenta, cifra: cifra(valor(cuenta), valor(previa), sentidoDe(vista, periodo, cuenta, previa)) }];
+    return [{ tramo, cuenta, cifra: cifra(valor(cuenta), valor(previa), sentidoDe(vista, periodo, cuenta, previa)), test: null }];
   });
 
-  const delPeriodo = periodo.tramos.flatMap((t) => entre(deFilas, t));
+  const delPeriodo = (series: readonly SerieMirada[]) => periodo.tramos.flatMap((t) => entre(series, t));
   const saltos = (series: readonly SerieMirada[]) => series.map((s) => s.serie as SerieVert);
   return {
     filas,
-    total: contar(delPeriodo, vista),
-    vertical: vista !== 'rodajes' && vista.seccion === 'vert' ? { porAltura: aciertosPorAltura(saltos(delPeriodo)), porPertiga: mejorPorPertiga(saltos(todas)) } : null,
+    total: contar(delPeriodo(deFilas), vista),
+    vertical: vista !== 'rodajes' && vista.seccion === 'vert' ? { porAltura: aciertosPorAltura(saltos(delPeriodo(todas))), porPertiga: mejorPorPertiga(saltos(todas)) } : null,
   };
 }
 
 // ---------- Rodajes ----------
+
+/** Con estas veces, una distancia larga ya se puede comparar consigo misma. */
+const VECES_CON_LINEA = 3;
+
+/**
+ * Las distancias de rodaje que tienen su propia línea en Marcas y su propio
+ * filtro en el detalle, de menor a mayor: las que tienen una `Referencia` o se
+ * han corrido tres veces o más, con cualquier calzado. Las demás solo salen en
+ * «Rodajes». Sin ningún tiempo no hay marca que enseñar.
+ */
+export function distanciasConLinea({ sesiones, referencias }: Pick<Datos, 'sesiones' | 'referencias'>): number[] {
+  const conReferencia = referencias.flatMap((r) => (r.seccion === 'carrera' ? [leerClave('carrera', r.clave)] : [])).flatMap((c) => (esRodaje(c) ? [c.distancia_m!] : []));
+  const corridas = new Map<number, SerieCarrera[]>();
+  for (const { serie } of seriesDe(sesiones, 'rodajes')) {
+    const s = serie as SerieCarrera;
+    corridas.set(s.distancia_m!, [...(corridas.get(s.distancia_m!) ?? []), s]);
+  }
+  const repetidas = [...corridas].flatMap(([m, series]) => (series.length >= VECES_CON_LINEA && series.some((s) => s.tiempo_cs !== null) ? [m] : []));
+  return [...new Set([...conReferencia, ...repetidas])].sort((a, b) => a - b);
+}
 
 export interface Rodaje {
   distancia_m: number;

@@ -2,7 +2,7 @@
 // confirmarlas o deshacerlas (5.1 y 6), y los cálculos que enseña (8). Las
 // funciones que cambian el entreno devuelven uno nuevo o, si no hay nada que
 // cambiar, el mismo.
-import { iniciosPorSerie, pesoPlaneado, redondearA, rmVigente } from './referencias';
+import { iniciosPorSerie, pesoPlaneado, redondearA, referenciasAlMover, rmVigente } from './referencias';
 import { seriesDeSesion } from './series';
 import type { Datos, EjercicioGym, Seccion, SerieGym, Sesion } from './tipos';
 
@@ -220,11 +220,12 @@ export function siguientePendiente(sesion: Sesion, despuesDe: string | null = nu
 /**
  * El RM vigente en la fecha del entreno (4.6) de cada ejercicio, por su `id`.
  * Las marcas que salieron de este mismo entreno no cuentan: una referencia nueva
- * no cambia su sesión, tampoco si al editarla se mueve de día.
+ * no cambia su sesión, tampoco si al editarla se mueve de día. Y si se corrige
+ * su hora, propone ya los pesos con los que se quedará al guardar.
  */
 export function rmVigentes(datos: Pick<Datos, 'sesiones' | 'referencias'>, sesion: Sesion): (ejercicioId: string) => number | null {
   const suyas = new Set(seriesDeSesion(sesion).map((c) => c.serie.id));
-  const referencias = datos.referencias.filter((r) => r.serie_id === null || !suyas.has(r.serie_id));
+  const referencias = referenciasAlMover(datos, sesion).filter((r) => r.serie_id === null || !suyas.has(r.serie_id));
   const inicios = iniciosPorSerie(datos.sesiones);
   return (id) => rmVigente(referencias, id, sesion, inicios);
 }

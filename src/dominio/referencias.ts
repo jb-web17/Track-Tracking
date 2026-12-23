@@ -1,6 +1,6 @@
 // Referencias: cuál está vigente para una sesión (4.6), Epley y peso planeado (5.1).
 import { seriesDeSesion } from './series';
-import type { Fecha, Instante, MetodoRM, Referencia, SeccionId, SerieGym, SeriesDeTest, Sesion } from './tipos';
+import type { Datos, EjercicioGym, Fecha, Instante, MetodoRM, Referencia, SeccionId, SerieGym, SeriesDeTest, Sesion } from './tipos';
 
 /** Lo que hace falta de una sesión para saber qué referencias son anteriores a ella. */
 export interface MomentoSesion {
@@ -46,14 +46,14 @@ export function esReferenciaAnterior(ref: Referencia, sesion: MomentoSesion, ini
   return esAMano(ref) || momentoReferencia(ref, inicios) < sesion.inicio_ms;
 }
 
-/**
- * Lo que vale una marca en un momento: en un test de gimnasio, el RM de la
- * última elección que ya contaba (4.6). Así, cambiar de RM no toca los entrenos
- * que empezaron antes.
- */
+/** Con qué RM contaba una marca en un momento: el de la última elección de entonces (4.6). Sin elecciones, `null`. */
+const metodoEn = (ref: Referencia, momento: Instante): MetodoRM | null =>
+  ref.elecciones.filter((e) => e.desde_ms === null || e.desde_ms <= momento).at(-1)?.metodo ?? null;
+
+/** Lo que vale una marca en un momento. Así, cambiar de RM no toca los entrenos que empezaron antes. */
 export function valorEn(ref: Referencia, momento: Instante): number {
-  const eleccion = ref.elecciones.filter((e) => e.desde_ms === null || e.desde_ms <= momento).at(-1);
-  return (ref.test_gym && eleccion ? valorDeTest(ref.test_gym, eleccion.metodo) : null) ?? ref.valor;
+  const metodo = metodoEn(ref, momento);
+  return (ref.test_gym && metodo ? valorDeTest(ref.test_gym, metodo) : null) ?? ref.valor;
 }
 
 /** La última de una lista según `comparar`, o `null` si está vacía. */
@@ -100,6 +100,51 @@ export function referenciaVigente(
     inicios,
     sesion.inicio_ms,
   );
+}
+
+/** Si alguna serie de la sesión calcula con el RM de ese ejercicio, que puede no ser el suyo (4.5). */
+export const usaRM = (sesion: Sesion, ejercicioId: string): boolean =>
+  seriesDeSesion(sesion).some((c) => c.seccion === 'gym' && (c.ejercicio as EjercicioGym).rm_de_id === ejercicioId);
+
+/**
+ * Las elecciones de una marca si un entreno pasa de empezar en `de` a empezar en
+ * `a` y se lleva el RM que tenía. `inicios`: cuándo empiezan los demás, que
+ * también conservan el suyo.
+ * Ejemplo: se cambió a real a las 18:00, a mitad de un entreno, y su inicio pasa
+ * a las 17:50 → real desde las 17:50.
+ */
+function eleccionesAlMover(ref: Referencia, de: Instante, a: Instante, inicios: readonly Instante[]): Referencia['elecciones'] {
+  const [suya, despues] = [metodoEn(ref, de)!, metodoEn(ref, a + 1)!];
+  const [primera, ...otras] = ref.elecciones.filter((e) => e.desde_ms !== a && e.desde_ms !== a + 1);
+  const puestas = [...otras, { metodo: suya, desde_ms: a }, { metodo: despues, desde_ms: a + 1 }].sort((x, y) => x.desde_ms! - y.desde_ms!);
+  // Entre las dos horas solo se quedan las que usa algún entreno; la última es la que vale ahora.
+  const [desde, hasta] = [Math.min(de, a), Math.max(de, a) + 1];
+  const usadas = puestas.filter(({ desde_ms }, i) => {
+    const siguiente = puestas[i + 1]?.desde_ms;
+    if (siguiente == null || desde_ms! < desde || desde_ms! > hasta) return true;
+    return [a, ...inicios].some((t) => desde_ms! <= t && t < siguiente);
+  });
+  return [primera!, ...usadas].filter((e, i, todas) => i === 0 || e.metodo !== todas[i - 1]!.metodo);
+}
+
+/**
+ * Las marcas con las que un entreno guardado conserva su RM al corregir cuándo
+ * empezó (4.6), sea antes o después de un cambio de RM. `sesion` es la versión
+ * nueva; la guardada está en los datos. Las que no cambian son el mismo objeto.
+ * Solo toca las elecciones: si al cambiar de día el entreno queda antes del test,
+ * esa marca no cuenta para él y no hay nada que conservar.
+ */
+export function referenciasAlMover({ sesiones, referencias }: Pick<Datos, 'sesiones' | 'referencias'>, sesion: Sesion): Referencia[] {
+  const original = sesiones.find((s) => s.id === sesion.id);
+  if (!original || original.inicio_ms === sesion.inicio_ms) return referencias;
+  const otras = sesiones.filter((s) => s !== original);
+  const [antes, despues] = [iniciosPorSerie(sesiones), iniciosPorSerie([...otras, sesion])];
+  return referencias.map((ref) => {
+    const [de, a] = [original.inicio_ms, sesion.inicio_ms];
+    if (ref.seccion !== 'gym' || metodoEn(ref, de) === metodoEn(ref, a) || !usaRM(sesion, ref.clave)) return ref;
+    if (!esReferenciaAnterior(ref, original, antes) || !esReferenciaAnterior(ref, sesion, despues)) return ref;
+    return { ...ref, elecciones: eleccionesAlMover(ref, de, a, otras.map((s) => s.inicio_ms)) };
+  });
 }
 
 /** El RM de un ejercicio para una sesión: el de su referencia vigente, con la elección que valía al empezar (4.6). */

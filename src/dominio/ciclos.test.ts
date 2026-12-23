@@ -22,21 +22,27 @@ const leer = (datos: ReturnType<typeof conSemanas>, hoy: Fecha = SIN_FIN) =>
 const [C1, C2, C3, D] = ['Carga 1', 'Carga 2', 'Carga 3', 'Descarga'] as const;
 
 describe('ciclos deducidos: cuándo empieza uno', () => {
-  it('cuando el tipo vuelve atrás: de Descarga a Carga 1, y también de Carga 3 a Carga 2', () => {
+  it('al volver a Carga 1, el primer tipo de la lista', () => {
     expect(leer(conSemanas('2026-11-02', [C1, C2, C3, D, C1, C2]))).toEqual([
       ['2026-11', '11-02 11-09 11-16 11-23'],
       ['2026-12', '11-30 12-07'],
     ]);
-    expect(leer(conSemanas('2026-11-02', [C1, C3, C2, D])).map((c) => c[1])).toEqual(['11-02 11-09', '11-16 11-23']);
   });
 
-  it('el mismo tipo dos veces sigue en el mismo', () => {
-    expect(leer(conSemanas('2026-11-02', [C1, C2, C2, C3, D, D])).map((c) => c[1])).toEqual(['11-02 11-09 11-16 11-23 11-30 12-07']);
+  it('ningún otro tipo lo empieza, aunque vaya hacia atrás: las semanas cambian según las competiciones', () => {
+    expect(leer(conSemanas('2026-11-02', [C1, C2, D, C3, D])).map((c) => c[1])).toEqual(['11-02 11-09 11-16 11-23 11-30']);
+    expect(leer(conSemanas('2026-11-02', [C1, C3, C2, D, C1])).map((c) => c[1])).toEqual(['11-02 11-09 11-16 11-23', '11-30']);
   });
 
-  it('un tipo que ya no está en la lista no corta, pero volver atrás después de él, sí', () => {
+  it('dos Carga 1 seguidas son el mismo ciclo: hay que haber pasado por otro tipo', () => {
+    expect(leer(conSemanas('2026-11-02', [C1, C1, C2, D, D])).map((c) => c[1])).toEqual(['11-02 11-09 11-16 11-23 11-30']);
+    expect(leer(conSemanas('2026-11-02', [C1, null, C1, C2])).map((c) => c[1])).toEqual(['11-02 11-16 11-23']);
+  });
+
+  it('uno que no empezó por Carga 1 también termina al llegar a ella; un tipo que ya no está en la lista cuenta como otro', () => {
+    expect(leer(conSemanas('2026-11-02', [C3, D, C1])).map((c) => c[1])).toEqual(['11-02 11-09', '11-16']);
     expect(leer(conSemanas('2026-11-02', [C1, 'Competición', C2])).map((c) => c[1])).toEqual(['11-02 11-09 11-16']);
-    expect(leer(conSemanas('2026-11-02', [C2, 'Competición', C1])).map((c) => c[1])).toEqual(['11-02 11-09', '11-16']);
+    expect(leer(conSemanas('2026-11-02', [C1, 'Competición', C1])).map((c) => c[1])).toEqual(['11-02 11-09', '11-16']);
   });
 
   it('tras cuatro semanas sin definir; con tres, sigue', () => {
@@ -85,7 +91,9 @@ describe('ciclos guardados: mandan en las semanas que abarcan', () => {
     ]);
   });
 
-  it('sin fecha de fin, termina cuando el tipo vuelve atrás y ya no vuelve', () => {
+  it('sin fecha de fin, termina al volver a Carga 1 y ya no vuelve; un paso atrás no lo corta', () => {
+    const conPasoAtras = conSemanas('2026-11-30', [C1, C2, D, C3, C1], [{ nombre: 'Ciclo de ejemplo', fecha_inicio: '2026-11-30', fecha_fin: null }]);
+    expect(leer(conPasoAtras).map((c) => c[1])).toEqual(['11-30 12-07 12-14 12-21', '12-28']);
     const datos = conSemanas('2026-11-30', [C1, C2, C3, D, C1, C2, C3, D, C1], [{ nombre: 'Ciclo de ejemplo', fecha_inicio: '2026-11-30', fecha_fin: null }]);
     expect(leer(datos)).toEqual([
       ['Ciclo de ejemplo', '11-30 12-07 12-14 12-21'],

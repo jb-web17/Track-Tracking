@@ -4,7 +4,7 @@
 // Los rodajes, los tests y la pértiga, que no trae, se ponen en la propia prueba.
 import { datosDelEjemplo } from './ayuda-pruebas';
 import { ciclosHasta } from './ciclos';
-import { detalleDe, medidaDe, periodoDeCiclo, periodoDeTemporada, rodajeMasLargo, ultimoMes, type Vista } from './detalle';
+import { detalleDe, distanciasConLinea, medidaDe, periodoDeCiclo, periodoDeTemporada, rodajeMasLargo, ultimoMes, type Vista } from './detalle';
 import { sumarDias } from './fechas';
 import { seriesDeSesion } from './series';
 import type { Datos, Fecha, SerieCarrera, SerieVert, Sesion } from './tipos';
@@ -168,11 +168,35 @@ describe('las filas: qué cifra enseña cada una y con qué color', () => {
   });
 });
 
-describe('los tests no entran en las filas', () => {
+describe('los tests no suman en las filas', () => {
+  it('una semana que solo tiene un test no desaparece: sale su marca, sin media ni diferencia', () => {
+    const d = dosCiclos();
+    // El 150 m del 30 nov: 18,10 s, y es un test.
+    Object.assign(series<SerieCarrera>(d, '2026-11-30', (s) => s.distancia_m === 150)[0]!, { tiempo_cs: 1810, es_test: true });
+    const { filas, total } = enElCiclo(d, M150);
+    expect(filas).toHaveLength(1);
+    expect(filas[0]).toMatchObject({ tramo: { tipo: 'Carga 1' }, test: { clave: '150|1', valor: 1810 }, cuenta: { conMarca: 0, media: null, mejor: null } });
+    expect(filas[0]!.cifra).toEqual({ valor: null, anterior: null, diferencia: null, juicio: null });
+    expect(total).toMatchObject({ conMarca: 0, carrera: { distancia_m: 0 } });
+    // En la temporada, noviembre tiene además otro 150 m: no enseña el test. Si ese se corrió en octubre, sí.
+    const porMes = (x: Datos) => detalleDe(x.sesiones, M150, periodoDeTemporada(HOY, 9)).filas.map((f) => [f.tramo.desde, f.cifra.valor, f.test?.valor ?? null]);
+    expect(porMes(d)).toEqual([['2026-11-01', 1822, null]]);
+    expect(porMes(moverPrimeraSemana(d, -7))).toEqual([['2026-10-01', 1822, null], ['2026-11-01', null, 1810]]);
+  });
+
+  it('con varios tests, el mejor; en Rodajes, el más largo', () => {
+    const d = dosCiclos();
+    series<SerieCarrera>(d, '2026-11-30', (s) => s.distancia_m === 60).slice(0, 2).forEach((s, i) => Object.assign(s, { es_test: true, tiempo_cs: 745 - i }));
+    expect(enElCiclo(d, M60).filas[0]!.test).toMatchObject({ valor: 744 });
+    correr(d, '2026-11-30', 150, [{ distancia_m: 5000, tiempo_cs: 120_000, es_test: true }]);
+    correr(d, '2026-11-30', 300, [{ distancia_m: 3000, tiempo_cs: 66_000, es_test: true }]);
+    expect(enElCiclo(d, 'rodajes').filas[0]).toMatchObject({ test: { clave: '5000|0', valor: 120_000 }, cifra: { valor: null } });
+  });
+
   it('ni las demás series de su misma clave en ese entreno; las de otra clave, sí', () => {
     const d = dosCiclos();
     series(d, '2026-12-01', (s: { distancia_cm: number; es_test: boolean }) => s.distancia_cm === 652)[0]!.es_test = true;
-    expect(enElCiclo(d, LONGITUD).filas).toEqual([]);
+    expect(enElCiclo(d, LONGITUD).filas).toMatchObject([{ test: { valor: 652 }, cuenta: { conMarca: 0 } }]);
     expect(enElCiclo(d, vista('horiz', 'pre:salto-longitud|8|0')).filas[0]!.cuenta).toMatchObject({ conMarca: 4, media: 606 });
   });
 
@@ -242,6 +266,27 @@ describe('carrera larga y rodajes', () => {
     expect(enElCiclo(d, 'rodajes').total.carrera).toMatchObject({ distancia_m: 5000, ritmo_s: 300 });
   });
 
+  it('una distancia larga tiene su línea si hay una marca guardada o se ha corrido tres veces', () => {
+    const d = conRodajes(); // dos de 10 km y uno de 5 km
+    expect(distanciasConLinea(d)).toEqual([]);
+    const ref = { ...d.referencias[0]!, id: 'ref_5km', seccion: 'carrera' as const, clave: '5000|0', valor: 119_000 };
+    expect(distanciasConLinea({ ...d, referencias: [...d.referencias, ref] })).toEqual([5000]);
+    // Otro calzado es la misma distancia; con vallas, no; un nulo o una sin hacer no cuentan.
+    correr(d, '2026-11-30', 5000, [{ distancia_m: 10_000, clavos: true, tiempo_cs: null }]);
+    expect(distanciasConLinea(d)).toEqual([10_000]);
+    expect(distanciasConLinea({ ...d, referencias: [...d.referencias, ref] })).toEqual([5000, 10_000]);
+    expect(distanciasConLinea({ ...d, referencias: [...d.referencias, { ...ref, clave: '3000|1|28|914|8000' }] })).toEqual([10_000]);
+    correr(d, '2026-11-02', 10_000, [{ estado: 'no_realizada', tiempo_cs: null }]);
+    expect(distanciasConLinea(d)).toEqual([]);
+  });
+
+  it('sin ningún tiempo apuntado no hay nada que comparar', () => {
+    const d = conRodajes();
+    correr(d, '2026-11-30', 5000, [{ distancia_m: 10_000 }]);
+    d.sesiones.flatMap(seriesDeSesion).forEach((c) => (c.serie as SerieCarrera).distancia_m === 10_000 && Object.assign(c.serie, { tiempo_cs: null }));
+    expect(distanciasConLinea(d)).toEqual([]);
+  });
+
   it('el rodaje más largo; si empatan, el último, y un test también cuenta', () => {
     expect(rodajeMasLargo(datosDelEjemplo().sesiones)).toBeNull();
     const d = conRodajes();
@@ -275,7 +320,7 @@ describe('saltos verticales', () => {
     expect(total).toMatchObject({ conMarca: 6, sinMarca: 7 });
   });
 
-  it('pértiga: la mejor altura con cada una, de siempre y también en un test, que no entra en las filas', () => {
+  it('pértiga: la mejor altura con cada una, de siempre y también en un test', () => {
     const d = dosCiclos();
     const saltosDel = (fecha: Fecha) => series<SerieVert>(d, fecha, (s) => 'agarre' in s);
     const saltos = saltosDel('2026-12-01');
@@ -288,7 +333,9 @@ describe('saltos verticales', () => {
     ];
     expect(enElCiclo(d, ALTURA).vertical!.porPertiga).toEqual(PERTIGAS);
     saltos.find((s) => s.altura_cm === 185 && s.estado === 'salvado')!.es_test = true;
-    expect(enElCiclo(d, ALTURA)).toMatchObject({ filas: [], vertical: { porAltura: [], porPertiga: PERTIGAS } });
+    // Por altura, los saltos de un test cuentan igual, aunque la fila solo enseñe su marca.
+    const sinTest = enElCiclo(dosCiclos(), ALTURA).vertical!.porAltura;
+    expect(enElCiclo(d, ALTURA)).toMatchObject({ filas: [{ test: { valor: 185 }, cuenta: { conMarca: 0 } }], total: { conMarca: 0 }, vertical: { porAltura: sinTest, porPertiga: PERTIGAS } });
   });
 });
 

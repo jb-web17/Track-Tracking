@@ -603,7 +603,7 @@ Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, l
 | Semanas | Ciclo |
 |---|---|
 | 2 nov Carga 1 · 9 nov Carga 2 · 16 nov Carga 3 · 23 nov Descarga | Noviembre |
-| 30 nov Carga 1 (vuelve atrás: empieza otro) | Diciembre |
+| 30 nov Carga 1 (vuelve al primer tipo: empieza otro) | Diciembre |
 
 El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días contra 8.
 
@@ -618,9 +618,27 @@ El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días c
 
 - **Ritmo medio:** el tiempo total entre los metros. 5 km a 5:00 y 10 km a 4:30 son 4:40 /km, no 4:45.
 - **Una serie sin tiempo** suma metros, pero no entra en el ritmo.
-- **Rodajes:** todas las series de 3000 m o más, sin vallas. Arriba, el más largo.
+- **Rodajes:** todas las series de 3000 m o más, sin vallas. Arriba, el más largo. Un 10 km que has corrido 3 veces, o que tiene una marca guardada, tendrá además su propia línea.
 - **Saltos válidos por altura:** 1,80 m, 2 de 5 entre los dos entrenos.
-- **Un test no entra en las filas,** ni lo demás que se hizo igual en ese entreno. Lo que se hizo de otra forma (8 apoyos en vez de 12) sí.
+- **Un test no entra en las cuentas,** ni lo demás que se hizo igual en ese entreno. Lo que se hizo de otra forma (8 apoyos en vez de 12) sí. Si en la semana no hay otra cosa, su fila dice «Test · 18,10 s», sin diferencia. Los saltos por altura sí cuentan los de los tests.
+
+### 1.29 Versión 2: correcciones de los bloques 1 y 2 (sin publicar)
+
+Pedidas por el usuario el 23 dic, tras revisarlos.
+
+**Dos fallos, arreglados:**
+
+| Qué hacías | Antes | Ahora |
+|---|---|---|
+| Cambias a real a mitad del entreno del 22 dic, lo terminas y corriges su inicio 10 minutos antes | Pasaba de 110 a 124,75 kg sin avisar | Sigue con 110 kg. El cambio a real se mueve con él, y los demás entrenos conservan el suyo |
+| Quitas «Día de test» a un entreno, guardas, lo vuelves a poner y guardas | Dos marcas del mismo test | Una: recupera la suelta, con su nota y sus elecciones |
+
+- El segundo pasaba también en carrera, saltos y lanzamientos. Arreglado en todos.
+- **Lo que no puede reconocer:** si apagas el test, guardas, corriges los kg, vuelves a guardar y luego lo enciendes, la suelta ya no vale lo mismo que el test. Se propone una nueva y la antigua se queda en Marcas, donde la puedes borrar.
+
+**Tres reglas cambiadas,** ya puestas en los apartados 1.27 y 1.28: cuándo empieza un ciclo, qué distancias largas tienen su línea y qué se ve de un test en el detalle. Estas tres aún no se ven en la app: llegan con los bloques 4 y 5.
+
+**Ciclos.** Carga 1, Carga 2, Descarga, Carga 3, Descarga es ahora un solo ciclo. Antes salían dos.
 
 ---
 
@@ -666,7 +684,7 @@ El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días c
 **Versión 2: día de test, RIR y Marcas** (mensaje del usuario del 22 dic). La propuesta (`PROPUESTA_MARCAS_V2.md`) está **aprobada entera** desde el 23 dic; se borra cuando esté todo construido. Un commit por bloque, en `v2/marcas`:
 
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
-2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28).
+2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
 3. Iniciar entreno, test en gimnasio y Al terminar. **Es lo siguiente,** cuando el usuario responda a las 4 dudas de la sección 4.
 4. Lista de Marcas y detalle de gimnasio.
 5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
@@ -794,10 +812,14 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Una marca de antes del esquema 6** conserva su RM real, el de la serie que marcaste, hasta que corriges ese ejercicio. Entonces pasa a la más pesada.
     - **Un test que no guardas** vuelve a salir si editas ese entreno.
     - **En calistenia,** «Tests de hoy» dice «RM», sin estimado.
+    - **Mover un entreno a otro día** también conserva el RM elegido, no solo cambiarle la hora. Si queda antes del test, calcula con la marca anterior.
+    - **Un test que recupera su marca** no vuelve a preguntar nada al guardar.
 28. **Detalle por periodos** (para que lo revise el usuario):
     - **Si el mes anterior no tiene series,** no hay diferencia: no se compara con el último que las tenga.
     - **Una semana solo con nulos** tiene su fila, con «—» en la media.
     - **El ritmo, la distancia y el tiempo de arriba** no cuentan los tests, para que sumen lo mismo que las filas.
+    - **Las 3 veces de una distancia larga** son series hechas, con cualquier calzado y aunque sean del mismo día. Si ninguna tiene tiempo, no tiene línea: no habría nada que comparar.
+    - **Varios tests en una semana que solo tiene tests:** sale el mejor. En Rodajes, el más largo.
     - **«Mejor con cada pértiga»** es de siempre y cuenta los tests, como la mejor marca de arriba. No cambia con el periodo, igual que en el boceto.
     - **El rodaje más largo:** si empatan, el último, como en el boceto.
 
@@ -933,7 +955,7 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  53 passed (53)` y `Tests  818 passed (818)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  53 passed (53)` y `Tests  833 passed (833)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -943,7 +965,7 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 23 dic 2026:**
-- 818 pruebas en 53 archivos, y **pasan todas**: dominio 542, almacén 68, pantallas 203 y textos 5.
+- 833 pruebas en 53 archivos, y **pasan todas**: dominio 557, almacén 68, pantallas 203 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
