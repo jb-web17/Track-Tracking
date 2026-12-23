@@ -14,14 +14,14 @@ import type { Capa } from '../atras';
 import { Hoja, useAtras, useHojas } from '../comunes';
 import { Lista, type EstadoLista, type Posicion } from './Lista';
 import { HojaArchivados, HojaOpciones } from './Hojas';
-import { datosDeEjercicio, enFiltro, seMarca, type FiltroLista } from './logica';
+import { datosDeEjercicio, enFiltro, seMarca, type Filtro } from './logica';
 import { NuevoEjercicio } from './NuevoEjercicio';
 
 interface Props {
   ejercicios: readonly Ejercicio[];
   /** El entreno en curso o la copia de trabajo del que se edita. */
   sesion: Sesion;
-  filtroInicial: FiltroLista;
+  filtroInicial: Filtro;
   alAnadir: (ejercicios: Ejercicio[]) => void;
   /** Guarda el ejercicio nuevo en el catálogo. */
   alCrear: (ejercicio: Ejercicio) => Promise<ResultadoEscritura>;

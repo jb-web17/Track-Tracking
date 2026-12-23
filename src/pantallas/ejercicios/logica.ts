@@ -9,11 +9,7 @@ import { SECCIONES, TIPOS_EJERCICIO, type Ejercicio, type SeccionId, type TipoEj
 export type Filtro = 'todos' | SeccionId;
 export const FILTROS: readonly Filtro[] = ['todos', ...SECCIONES];
 
-/** `saltos`: los horizontales y los verticales, al venir de «Saltos» en Inicio. No tiene botón propio: salen pulsados los de los dos. */
-export type FiltroLista = Filtro | 'saltos';
-
-export const enFiltro = (filtro: FiltroLista, seccion: SeccionId): boolean =>
-  filtro === 'todos' || filtro === seccion || (filtro === 'saltos' && (seccion === 'horiz' || seccion === 'vert'));
+export const enFiltro = (filtro: Filtro, seccion: SeccionId): boolean => filtro === 'todos' || filtro === seccion;
 
 /** El de carrera entra una sola vez en cada entreno: dentro van todos sus bloques. Los demás se pueden repetir. */
 export const seMarca = (e: Ejercicio, enSesion: boolean): boolean => !(e.tipo === 'carrera' && enSesion);
@@ -39,7 +35,7 @@ export interface Grupo {
 }
 
 export interface Vista {
-  filtro: FiltroLista;
+  filtro: Filtro;
   busqueda: string;
   /** Los `id` de las bases con la familia desplegada, o `'todas'`. */
   abiertas: ReadonlySet<string> | 'todas';

@@ -4,9 +4,9 @@
 //
 // El teclado y cada hoja ocupan la misma y única entrada del historial: «atrás»
 // cierra lo que se vea, y pasar de una cosa a otra no añade entradas (atras.ts).
-import { useEffect, useMemo } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
-import { esCalistenia } from '../../dominio/catalogo';
 import { lunesDe } from '../../dominio/fechas';
 import { formatearCifraKg, formatearDuracion, formatearEntero, formatearKg } from '../../dominio/formato';
 import {
@@ -19,12 +19,15 @@ import {
   deshacerSerie,
   ejerciciosGym,
   eliminarSerie,
+  elegirRir,
   elegirRpe,
+  esTestGym,
   insertarSeries,
   planDePartida,
   planearSerie,
   puedeSerTest,
   quitarEjercicio,
+  RIR,
   rmVigentes,
   siguientePendiente,
   siguienteSinSeries,
@@ -36,9 +39,9 @@ import { semanaAnteriorConEntrenos, seriesDeLaSemanaAnterior } from '../../domin
 import { progresoSeccion } from '../../dominio/sesion';
 import type { EjercicioGym, SerieGym } from '../../dominio/tipos';
 import { useHojas } from '../comunes';
-import { BannerTest, CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsConLista } from '../seccion';
+import { CabeceraSeccion, PieSeccion, useSerieALaVista, Vacia, type PropsConLista } from '../seccion';
 import { HojaPlan, HojaQuitar, HojaSerie } from './Hojas';
-import { alConfirmar, NADA_ESCRITO, textoAnterior, textoHecha, textoPie, textoPlan, textoRM, textoTest, visible, type Escrito } from './logica';
+import { alConfirmar, estimadosDe, NADA_ESCRITO, textoAnterior, textoHecha, textoPie, textoPlan, textoRM, visible, type Escrito } from './logica';
 import { escribir, pulsar, valorDe, type Campo, type Tecla } from './teclado';
 import { TecladoNumerico } from './TecladoNumerico';
 
@@ -99,6 +102,9 @@ export function Gimnasio(p: Props) {
   const foco = hoja?.tipo === 'teclado' ? hoja : null;
   const lista = useSerieALaVista({ siguiente, foco: foco?.serieId ?? null, senalada: p.serieSenalada, aMedias: total.hechas > 0 });
 
+  /** La serie que está eligiendo su RIR: solo una a la vez. */
+  const [conRir, setConRir] = useState<string | null>(null);
+
   // ---------- Hojas ----------
 
   const verPlan = (indice: number, seguidas: boolean) => {
@@ -130,7 +136,7 @@ export function Gimnasio(p: Props) {
     const { transicion } = ficha(e);
     const r = alConfirmar(serie, escrito, kgPlanDe(e, serie), transicion);
     if ('falta' in r) return enfocar(serie.id, r.falta);
-    alCambiar((s) => confirmarSerie(s, serie.id, { ...r, rpe: escrito.rpe }));
+    alCambiar((s) => confirmarSerie(s, serie.id, { ...r, rpe: escrito.rpe, rir: escrito.rir }));
     alEscribir(serie.id, NADA_ESCRITO);
     p.alDescansar(e.descanso_s);
     if (!foco) return;
@@ -142,7 +148,7 @@ export function Gimnasio(p: Props) {
 
   /** Una serie hecha vuelve a pendiente con sus números, para corregirlos. */
   const deshacer = (serie: SerieGym) => {
-    alEscribir(serie.id, { reps: serie.reps === null ? null : escribir(serie.reps), kg: serie.kg === null ? null : escribir(serie.kg), rpe: serie.rpe });
+    alEscribir(serie.id, { reps: serie.reps === null ? null : escribir(serie.reps), kg: serie.kg === null ? null : escribir(serie.kg), rpe: serie.rpe, rir: serie.rir });
     alCambiar((s) => deshacerSerie(s, serie.id));
   };
 
@@ -186,8 +192,6 @@ export function Gimnasio(p: Props) {
     );
   };
 
-  const tests = ejercicios.flatMap((e) => e.series.filter((s) => s.es_test && puedeSerTest(s)).map((s) => ({ id: s.id, nombre: e.nombre, ...textoTest(s.reps ?? 0, s.kg ?? 0, esCalistenia(datos.ejercicios, e.ejercicio_id)) })));
-
   return (
     <div class="pantalla">
       <CabeceraSeccion
@@ -204,13 +208,13 @@ export function Gimnasio(p: Props) {
       />
 
       <div class="desplazable gimnasio-lista" ref={lista}>
-        {sesion.es_dia_test && <BannerTest texto={t.bannerTest} />}
-
         {ejercicios.map((e, i) => {
           const { modalidad, transicion, rm } = ficha(e);
           const pie = textoPie(e, rm);
+          const enTest = sesion.es_dia_test && !transicion && esTestGym(sesion, e.ejercicio_id);
+          const calistenia = modalidad === 'calistenia';
           return (
-            <section key={i} class="ejercicio" aria-label={e.nombre}>
+            <section key={i} class={`ejercicio${enTest ? ' en-test' : ''}`} aria-label={e.nombre}>
               <div class="ejercicio-cabecera">
                 <span class="ejercicio-nombre">{e.nombre}</span>
                 {transicion && <span class="etiqueta-transicion">{es.tiposGym.transicion}</span>}
@@ -231,6 +235,14 @@ export function Gimnasio(p: Props) {
                   {t.descanso(formatearDuracion(e.descanso_s))}
                 </button>
               </div>
+
+              {sesion.es_dia_test && !transicion && (
+                <InterruptorTest
+                  encendido={enTest}
+                  nota={enTest ? (calistenia ? t.testCalistenia : '') : rirGuardados(e)}
+                  alAlternar={() => alCambiar((s) => alternarTest(s, e.ejercicio_id))}
+                />
+              )}
 
               {e.series.length === 0 ? (
                 <span class="ejercicio-vacio">{t.sinSeries}</span>
@@ -257,7 +269,17 @@ export function Gimnasio(p: Props) {
                   foco={foco?.serieId === s.id ? foco.campo : null}
                   siguiente={s.id === siguiente}
                   senalada={s.id === p.serieSenalada}
-                  diaTest={sesion.es_dia_test}
+                  rir={
+                    enTest && !calistenia && puedeSerTest(s) ? (
+                      <Rir
+                        serie={s}
+                        numero={j + 1}
+                        abierto={conRir === s.id}
+                        alAbrir={() => setConRir(conRir === s.id ? null : s.id)}
+                        alElegir={(n) => alCambiar((x) => elegirRir(x, s.id, n))}
+                      />
+                    ) : null
+                  }
                   alAbrirMenu={() => ver({ tipo: 'serie', serieId: s.id })}
                   alTocar={(campo) => tocarCasilla(s, campo)}
                   alPulsarCheck={() => tocarCheck(e, s)}
@@ -274,21 +296,6 @@ export function Gimnasio(p: Props) {
 
         {ejercicios.length === 0 && <Vacia />}
 
-        {sesion.es_dia_test && (
-          <div class="tests-hoy">
-            <strong>{t.tests.titulo}</strong>
-            {tests.length === 0 && <span class="plan-nota">{t.tests.ninguno}</span>}
-            {tests.map((x) => (
-              <div key={x.id} class="tests-hoy-fila">
-                <span>
-                  <strong>{x.nombre}</strong> · {x.hecho}
-                </span>
-                <span class="tests-hoy-rm">{x.rm}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
         {p.opciones}
       </div>
 
@@ -304,10 +311,8 @@ export function Gimnasio(p: Props) {
           titulo={t.hojaSerie.titulo(enMenu.ejercicio.nombre, enMenu.posicion + 1, enMenu.ejercicio.series.length)}
           serie={enMenu.serie}
           {...ficha(enMenu.ejercicio)}
-          diaTest={sesion.es_dia_test}
           alPlanear={(cambio, siguientes) => alCambiar((s) => planearSerie(s, enMenu.serie.id, cambio, siguientes))}
           alElegirRpe={(rpe) => alCambiar((s) => elegirRpe(s, enMenu.serie.id, rpe))}
-          alAlternarTest={() => alCambiar((s) => alternarTest(s, enMenu.serie.id))}
           alInsertar={() => {
             const { reps_plan, modo_plan, valor_plan } = enMenu.serie;
             ver({ tipo: 'plan', indice: enMenu.indice, en: enMenu.posicion + 1, partida: { series: 1, plan: { reps_plan, modo_plan, valor_plan } }, seguidas: false });
@@ -357,6 +362,73 @@ export function Gimnasio(p: Props) {
   );
 }
 
+// ---------- El test ----------
+
+/** «3 RIR apuntados. Vuelven si lo enciendes.», con el test apagado. */
+function rirGuardados(e: EjercicioGym): string {
+  const cuantos = e.series.filter((s) => s.rir !== null).length;
+  return cuantos > 0 ? t.rirGuardados(cuantos) : '';
+}
+
+/** «Test de este ejercicio». Solo sale en un día de test. */
+function InterruptorTest({ encendido, nota, alAlternar }: { encendido: boolean; nota: string; alAlternar: () => void }) {
+  return (
+    <div class="interruptor-test">
+      <button role="switch" aria-checked={encendido} onClick={alAlternar}>
+        <span>{t.testEjercicio}</span>
+        <span class="interruptor" aria-hidden="true" />
+      </button>
+      {nota && <span class="plan-nota">{nota}</span>}
+    </div>
+  );
+}
+
+interface PropsRir {
+  serie: SerieGym;
+  numero: number;
+  /** Se están viendo los números. */
+  abierto: boolean;
+  alAbrir: () => void;
+  alElegir: (rir: number) => void;
+}
+
+/** Debajo de una serie de un ejercicio en test: «+ RIR» y, al ponerlo, sus dos RM estimados. */
+function Rir({ serie, numero, abierto, alAbrir, alElegir }: PropsRir) {
+  const boton = serie.rir === null ? t.masRir : t.rir(serie.rir);
+  const rm = estimadosDe(serie);
+  return (
+    <>
+      <div class="serie-rir">
+        <button class="boton-rir" aria-expanded={abierto} aria-label={t.rirAria(boton, numero)} onClick={alAbrir}>
+          {boton}
+        </button>
+        {rm && (
+          <span class="serie-rms">
+            <span>
+              {t.sinRir} <strong>{rm.sinRir}</strong>
+            </span>
+            <span class="con-rir">
+              {t.conRir} <strong>{rm.conRir}</strong>
+            </span>
+          </span>
+        )}
+      </div>
+      {abierto && (
+        <div class="elegir-rir" role="group" aria-label={t.rirPregunta}>
+          <span>{t.rirPregunta}</span>
+          <div>
+            {RIR.map((n) => (
+              <button key={n} aria-pressed={serie.rir === n} onClick={() => alElegir(n)}>
+                {formatearEntero(n)}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 // ---------- Una serie ----------
 
 interface PropsFila {
@@ -374,14 +446,14 @@ interface PropsFila {
   siguiente: boolean;
   /** Es la que se viene a corregir desde Marcas. */
   senalada: boolean;
-  /** Fuera de un día de test no hay ninguno, aunque se marcara antes. */
-  diaTest: boolean;
+  /** En un ejercicio en test, su RIR. */
+  rir: ComponentChildren;
   alAbrirMenu: () => void;
   alTocar: (campo: Campo) => void;
   alPulsarCheck: () => void;
 }
 
-function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, senalada, diaTest, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
+function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior, foco, siguiente, senalada, rir, alAbrirMenu, alTocar, alPulsarCheck }: PropsFila) {
   const { estado } = serie;
   const cumple = cumplePlan(serie, kgPlan);
   let tono = '';
@@ -430,11 +502,11 @@ function Fila({ serie, numero, ejercicio, transicion, kgPlan, escrito, anterior,
       </div>
       <div class="serie-debajo">
         <span>{estado === 'hecha' ? textoHecha(serie, kgPlan, transicion) : textoPlan(serie, kgPlan, transicion)}</span>
-        {diaTest && serie.es_test && estado === 'hecha' && <span class="serie-test">{t.test}</span>}
         <button aria-label={t.editarPlanAria(numero)} onClick={alAbrirMenu}>
           {t.editarPlan}
         </button>
       </div>
+      {rir}
     </div>
   );
 }

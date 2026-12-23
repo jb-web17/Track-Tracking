@@ -188,7 +188,9 @@ function deSuEjercicio(ref: Referencia, original: Sesion, nueva: Sesion, ejercic
   // Sin tocar el ejercicio no se recalcula: el RM real de una marca antigua es el de su serie, y solo cambia al corregirlo.
   if (JSON.stringify(series) === JSON.stringify(seriesDeTest(original, ref.clave))) return {};
   const cuentan = unica ? series : series.filter((s) => s.id === ref.serie_id && s.es_test);
-  const elegida = cuentan.find((s) => s.id === ref.serie_id && s.es_test) ?? serieDelEstimado(cuentan);
+  // Apagar y encender el test sin guardar le quita la señal a su serie, pero nadie ha elegido otra.
+  const otra = cuentan.some((s) => s.es_test && s.id !== ref.serie_id);
+  const elegida = cuentan.find((s) => s.id === ref.serie_id && (s.es_test || !otra)) ?? serieDelEstimado(cuentan);
   if (!elegida) return null;
   const suya = { serie_id: elegida.id, reps_test: elegida.reps };
   if (ref.metodo === 'manual') return { ...suya, valor: elegida.kg };

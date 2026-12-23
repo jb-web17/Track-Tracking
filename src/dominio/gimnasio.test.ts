@@ -2,7 +2,7 @@
 // «Pierna + saltos» del 1 dic (sentadilla 5×95, 95, 92,5, 92,5 y 90 con plan de
 // 5 al 80 % de 120 kg, y peso muerto rumano 3 × 8 × 80). Lo que el archivo no
 // trae (series pendientes, transición, RM de otro) se cambia en la propia prueba.
-import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo, ponerTest } from './ayuda-pruebas';
 import { esTransicion } from './catalogo';
 import { instanteLocal } from './fechas';
 import {
@@ -15,7 +15,9 @@ import {
   dejarSerie,
   deshacerSerie,
   ejerciciosGym,
+  elegirRir,
   elegirRpe,
+  esTestGym,
   eliminarSerie,
   insertarSeries,
   intensidadMedia,
@@ -157,16 +159,16 @@ describe('hacer las series (6)', () => {
   });
 
   it('deshacer: vuelve a pendiente sin números y sigue siendo un test si lo era', () => {
-    const conTest = alternarTest(del1dic(), S1);
-    serie(conTest, S1).rir = 1;
+    const conTest = del1dic();
+    Object.assign(ponerTest(conTest, S1), { rir: 1 });
     const s = deshacerSerie(conTest, S1);
     expect(serie(s, S1)).toMatchObject({ estado: 'pendiente', reps: null, kg: null, rpe: null, rir: null, es_test: true });
     expect(deshacerSerie(s, S1)).toBe(s); // ya estaba pendiente
   });
 
   it('«No realizada» y «Dejar pendiente»: sin números y deja de ser test', () => {
-    const conTest = alternarTest(del1dic(), S1);
-    serie(conTest, S1).rir = 1;
+    const conTest = del1dic();
+    Object.assign(ponerTest(conTest, S1), { rir: 1 });
     for (const estado of ['no_realizada', 'pendiente'] as const) {
       expect(serie(dejarSerie(conTest, S1, estado), S1)).toMatchObject({ estado, reps: null, kg: null, rpe: null, rir: null, es_test: false });
     }
@@ -190,22 +192,34 @@ describe('hacer las series (6)', () => {
     expect(serie(elegirRpe(sinHacer(), S1, 8), S1).rpe).toBeNull();
   });
 
-  it('un test se marca en una serie hecha con kg; ni pendiente ni con peso corporal', () => {
-    expect(serie(alternarTest(del1dic(), S1), S1).es_test).toBe(true);
-    expect(serie(alternarTest(alternarTest(del1dic(), S1), S1), S1).es_test).toBe(false);
-    expect(serie(alternarTest(sinHacer(), S1), S1).es_test).toBe(false);
+  it('RIR: de 0 a 4 en una serie hecha con kg; el mismo otra vez lo quita, y al corregir la serie se puede conservar', () => {
+    const s = elegirRir(del1dic(), S1, 0);
+    expect(serie(s, S1).rir).toBe(0);
+    expect(serie(elegirRir(s, S1, 2), S1).rir).toBe(2);
+    expect(serie(elegirRir(s, S1, 0), S1).rir).toBeNull();
+    expect(serie(elegirRir(sinHacer(), S1, 1), S1).rir).toBeNull();
     const sinLastre = del1dic();
     Object.assign(ej(sinLastre, 0).series[0]!, { kg: 0 });
-    expect(serie(alternarTest(sinLastre, S1), S1).es_test).toBe(false);
+    expect(serie(elegirRir(sinLastre, S1, 1), S1).rir).toBeNull();
+    expect(serie(confirmarSerie(deshacerSerie(s, S1), S1, { reps: 5, kg: 97.5, rir: 0 }), S1)).toMatchObject({ kg: 97.5, rir: 0, rpe: null });
   });
 
-  it('el ejercicio es un test mientras lo sea alguna de sus series (4.5)', () => {
+  it('«Test de este ejercicio»: solo ese, y las dos veces si sale dos veces (4.5)', () => {
     const esTest = (s: Sesion) => ejerciciosGym(s).map((e) => e.es_test);
-    const una = alternarTest(del1dic(), S1);
-    const dos = alternarTest(una, S2);
-    expect([esTest(del1dic()), esTest(una), esTest(dos)]).toEqual([[false, false], [true, false], [true, false]]);
-    expect(esTest(alternarTest(dos, S1))).toEqual([true, false]);
-    expect(esTest(alternarTest(una, S1))).toEqual([false, false]);
+    const s = del1dic();
+    const [SENTADILLA] = [ej(s, 0).ejercicio_id];
+    ejerciciosGym(s).push({ ...structuredClone(ej(s, 0)), series: [] });
+    const con = alternarTest(s, SENTADILLA);
+    expect([esTest(s), esTest(con), esTest(alternarTest(con, SENTADILLA))]).toEqual([[false, false, false], [true, false, true], [false, false, false]]);
+    expect([esTestGym(s, SENTADILLA), esTestGym(con, SENTADILLA)]).toEqual([false, true]);
+  });
+
+  it('apagarlo conserva los RIR, pero ninguna serie sigue siendo el test', () => {
+    const con = del1dic();
+    Object.assign(ponerTest(con, S1), { rir: 1 });
+    const sin = alternarTest(con, ej(con, 0).ejercicio_id);
+    expect(serie(sin, S1)).toMatchObject({ rir: 1, es_test: false });
+    expect(serie(alternarTest(sin, ej(con, 0).ejercicio_id), S1).rir).toBe(1);
   });
 });
 
@@ -309,7 +323,7 @@ describe('ejercicios del entreno', () => {
     const d = datosDelEjemplo();
     let s: Sesion = { ...sinHacer(), estado: 'borrador', fin_ms: null, duracion_s: null, es_dia_test: true };
     s = confirmarSerie(s, S1, { reps: 5, kg: 97.25 });
-    s = alternarTest(elegirRpe(s, S1, 9), S1);
+    s = alternarTest(elegirRir(elegirRpe(s, S1, 9), S1, 2), ej(s, 0).ejercicio_id);
     s = insertarSeries(s, 0, 2, cambiarModo(serie(s, S2), 'kg', 120), ['ser_a', 'ser_b']);
     s = dejarSerie(cambiarDescanso(s, 1), RUMANO_1, 'no_realizada');
     expect(validarDatos({ ...d, sesiones: d.sesiones.map((x) => (x.id === s.id ? s : x)) })).toEqual([]);

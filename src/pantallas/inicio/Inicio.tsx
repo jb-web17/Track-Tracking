@@ -25,18 +25,19 @@ import { progresoObjetivo } from '../../dominio/objetivo';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { cicloDeFecha, sugerirTipoSemana } from '../../dominio/semanas';
 import { errorDeMomento, horaPorDefecto, progresoSesion } from '../../dominio/sesion';
-import type { Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
-import { COLOR_SECCION, Hoja, useHojas } from '../comunes';
+import type { SeccionId, Datos, Fecha, Objetivo, Sesion } from '../../dominio/tipos';
+import { COLOR_SECCION, Hoja, Opciones, useHojas } from '../comunes';
 import { leerHora, valorHora } from '../sesion/edicion';
 import { colorTipoSemana, entrenosDeLaSemana, filasDelMes, guardadasPorDia, puntosDelDia, sesionesDelDia } from './calendario';
 import { mesesDelGesto, type Punto } from './deslizar';
 
-export type OpcionInicio = 'gym' | 'carrera' | 'saltos' | 'lanz' | 'libre';
+export type OpcionInicio = SeccionId | 'libre';
 
 const OPCIONES_INICIO: { opcion: OpcionInicio; color: string }[] = [
   { opcion: 'gym', color: COLOR_SECCION.gym },
   { opcion: 'carrera', color: COLOR_SECCION.carrera },
-  { opcion: 'saltos', color: COLOR_SECCION.horiz },
+  { opcion: 'horiz', color: COLOR_SECCION.horiz },
+  { opcion: 'vert', color: COLOR_SECCION.vert },
   { opcion: 'lanz', color: COLOR_SECCION.lanz },
   { opcion: 'libre', color: '#888780' },
 ];
@@ -52,7 +53,8 @@ interface Props {
   /** Primer día del mes que enseña el calendario; las flechas lo mueven. */
   mes: Fecha;
   alCambiarMes: (mes: Fecha) => void;
-  alIniciar: (opcion: OpcionInicio) => void;
+  /** `test`: es un día de test (4.4). */
+  alIniciar: (opcion: OpcionInicio, test: boolean) => void;
   alContinuar: () => void;
   /** Abre un entreno guardado en modo edición (4.4.1). */
   alEditar: (sesion: Sesion) => void;
@@ -296,27 +298,13 @@ export function Inicio(props: Props) {
       </div>
 
       {hoja?.tipo === 'inicio' && (
-        <Hoja titulo={es.inicio.hojaInicio.titulo} sub={es.inicio.hojaInicio.sub} alCerrar={cerrar} sinCruz>
-          {OPCIONES_INICIO.map(({ opcion, color }) => (
-            <button
-              key={opcion}
-              class="opcion"
-              onClick={() => {
-                hojas.cambiar(null);
-                alIniciar(opcion);
-              }}
-            >
-              <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span class="punto" style={{ background: color }} />
-                {es.inicio.hojaInicio[opcion].nombre}
-              </span>
-              <span class="opcion-nota">{es.inicio.hojaInicio[opcion].sub}</span>
-            </button>
-          ))}
-          <button class="boton-texto" onClick={cerrar}>
-            {es.navegacion.cancelar}
-          </button>
-        </Hoja>
+        <HojaIniciar
+          alIniciar={(opcion, test) => {
+            hojas.cambiar(null);
+            alIniciar(opcion, test);
+          }}
+          alCerrar={cerrar}
+        />
       )}
 
       {hoja?.tipo === 'hora' && (
@@ -539,5 +527,30 @@ function TarjetaObjetivo({ objetivo, datos }: { objetivo: Objetivo; datos: Datos
       </div>
       <div class="objetivo-progreso">{progreso}</div>
     </div>
+  );
+}
+
+/** «Iniciar entreno»: normal o de test, y con qué se empieza. Se abre siempre en Normal. */
+function HojaIniciar({ alIniciar, alCerrar }: { alIniciar: (opcion: OpcionInicio, test: boolean) => void; alCerrar: () => void }) {
+  const t = es.inicio.hojaInicio;
+  const [modo, setModo] = useState<'normal' | 'test'>('normal');
+  return (
+    <Hoja titulo={t.titulo} sub={modo === 'test' ? t.subTest : t.sub} alCerrar={alCerrar} sinCruz>
+      <div class="normal-test">
+        <Opciones valores={['normal', 'test'] as const} textos={t.modo} valor={modo} alElegir={setModo} />
+      </div>
+      {OPCIONES_INICIO.map(({ opcion, color }) => (
+        <button key={opcion} class="opcion" onClick={() => alIniciar(opcion, modo === 'test')}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span class="punto" style={{ background: color }} />
+            {t[opcion].nombre}
+          </span>
+          <span class="opcion-nota">{t[opcion].sub}</span>
+        </button>
+      ))}
+      <button class="boton-texto" onClick={alCerrar}>
+        {es.navegacion.cancelar}
+      </button>
+    </Hoja>
   );
 }

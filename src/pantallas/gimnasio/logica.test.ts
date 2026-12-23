@@ -2,7 +2,7 @@
 import { datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { ejerciciosGym } from '../../dominio/gimnasio';
 import type { SerieGym } from '../../dominio/tipos';
-import { alConfirmar, NADA_ESCRITO, textoAnadir, textoAnterior, textoHecha, textoOrigen, textoPie, textoPlan, textoRM, textoTest, textoVistaPrevia, visible } from './logica';
+import { alConfirmar, estimadosDe, NADA_ESCRITO, textoAnadir, textoAnterior, textoHecha, textoOrigen, textoPie, textoPlan, textoRM, textoVistaPrevia, visible } from './logica';
 
 // Intl separa número y unidad con un espacio especial: aquí se compara como espacio normal.
 const plano = (t: string) => t.replace(/\s/g, ' ');
@@ -33,10 +33,13 @@ describe('lo que dice cada serie', () => {
     expect([textoAnterior(undefined), textoAnterior({ ...s3, estado: 'no_realizada', reps: null, kg: null })]).toEqual(['–', '–']);
   });
 
-  it('un test: lo hecho y el 1RM estimado con Epley', () => {
-    expect(Object.values(textoTest(5, 95)).map(plano)).toEqual(['5 × 95 kg', '1RM est. 110,75 kg']);
-    expect(Object.values(textoTest(1, 125)).map(plano)).toEqual(['1 × 125 kg', 'RM 125 kg']);
-    expect(Object.values(textoTest(5, 20, true)).map(plano)).toEqual(['5 × 20 kg', 'RM 20 kg']); // calistenia
+  it('un test con RIR: sus dos RM estimados. Sin RIR, ninguno', () => {
+    const de = (reps: number, kg: number, rir: number | null) => Object.values(estimadosDe({ ...s1, reps, kg, rir }) ?? {}).map(plano);
+    expect(de(3, 110, 1)).toEqual(['121 kg', '124,75 kg']);
+    expect(de(3, 110, 0)).toEqual(['121 kg', '121 kg']);
+    expect(de(1, 100, 2)).toEqual(['100 kg', '110 kg']);
+    expect([de(3, 110, null), de(5, 0, 1)]).toEqual([[], []]);
+    expect(estimadosDe({ ...s1, estado: 'pendiente', reps: null, kg: null })).toBeNull();
   });
 });
 
@@ -75,7 +78,7 @@ describe('la tarjeta y la hoja «+ Series»', () => {
 describe('lo que guarda ✓', () => {
   it('lo del plan si no se ha escrito nada; si no, lo escrito', () => {
     expect(alConfirmar(s1, NADA_ESCRITO, 95, false)).toEqual({ reps: 5, kg: 95 });
-    expect(alConfirmar(s1, { reps: '4', kg: '97,3', rpe: null }, 95, false)).toEqual({ reps: 4, kg: 97.25 });
+    expect(alConfirmar(s1, { ...NADA_ESCRITO, reps: '4', kg: '97,3' }, 95, false)).toEqual({ reps: 4, kg: 97.25 });
     expect(alConfirmar(s1, NADA_ESCRITO, null, true)).toEqual({ reps: 5, kg: null }); // transición
   });
 

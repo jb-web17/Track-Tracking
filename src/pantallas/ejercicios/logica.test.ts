@@ -61,12 +61,6 @@ describe('lista de ejercicios: grupos y orden', () => {
   });
 });
 
-describe('lista de ejercicios: «Saltos», desde Inicio', () => {
-  it('salen los horizontales y los verticales, y nada más', () => {
-    expect(gruposDeLista(catalogo(), { ...VISTA, filtro: 'saltos' }).map((g) => g.seccion)).toEqual(['horiz', 'vert']);
-  });
-});
-
 describe('lista de ejercicios: rótulos de gimnasio', () => {
   const rotulos = (lista: readonly Ejercicio[], vista: Partial<Vista> = {}) =>
     gruposDeLista(lista, { ...VISTA, ...vista }).flatMap((g) => g.filas.flatMap((f) => (f.rotulo ? [[f.rotulo, f.ejercicio.nombre]] : [])));

@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). Faltan las pantallas. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas está el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30); faltan las de Marcas. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -281,7 +281,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - Una tarjeta por ejercicio, con su RM, su descanso y la columna de la semana anterior.
 - **✓ confirma la serie con el plan.** En una serie hecha, la devuelve a pendiente con sus números, para corregirla.
 - **Tocar los kg o las reps** abre un teclado propio. Al confirmar, salta a la serie siguiente.
-- **Tocar el número** abre el menú: plan, RPE, test, insertar, no realizada, eliminar.
+- **Tocar el número** abre el menú: plan, RPE, insertar, no realizada, eliminar.
 - **Un ejercicio recién añadido** abre solo su hoja «+ Series». Si son varios, uno detrás de otro.
 - Verde si la serie cumple el plan y ámbar si no. Sin color si no hay con qué comparar (un % sin RM).
 
@@ -291,7 +291,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 - «Mantener la pantalla encendida» es una opción de cada entreno, apagada de partida.
 - Solo en directo: no sale a posteriori ni al editar. No se guarda.
 
-**Los tests:** al guardar, si hay tests sin su marca, sale «Guardar tus tests en Marcas»: real, estimada (marcada de partida) o no guardar. Al editar un entreno pasado, avisa de los entrenos posteriores que calcularán con la marca nueva.
+**Los tests:** cambiados en la versión 2 (apartado 1.30). Al editar un entreno pasado, avisa de los entrenos posteriores que calcularán con la marca nueva.
 
 **Pruebas:** `gimnasio.test.ts`, `marcasDeTest.test.ts` y `temporizador.test.ts` (dominio); `teclado.test.ts` y `logica.test.ts` (`pantallas/gimnasio/`); y casos nuevos en `edicion.test.ts` (dominio y pantalla) y `almacen/entreno.test.ts`.
 
@@ -356,7 +356,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.16 Saltos horizontales (publicado el 20 dic)
 
-**Cómo se llega:** «Iniciar entreno» → «Saltos» abre la lista con los horizontales y los verticales. También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
+**Cómo se llega:** «Iniciar entreno» → «Saltos horizontales» abre la lista de esa sección. También con «+ Añadir ejercicio» o con la tarjeta «Saltos horizontales» de Sesión.
 
 **Cada ejercicio:**
 - Al añadirlo se abre solo «+ Intentos»: cuántos, apoyos (nº de saltos en multisaltos; nada en pies juntos) y calzado. Si son varios, uno detrás de otro.
@@ -385,7 +385,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 ### 1.17 Saltos verticales, con pértiga (publicado el 20 dic)
 
-**Cómo se llega:** «Iniciar entreno» → «Saltos», «+ Añadir ejercicio» o la tarjeta «Saltos verticales» de Sesión.
+**Cómo se llega:** «Iniciar entreno» → «Saltos verticales», «+ Añadir ejercicio» o la tarjeta «Saltos verticales» de Sesión.
 
 **Empezar un ejercicio:** al añadirlo se abre solo «Empezar».
 - **Los apoyos** salen de la última vez (apartado 1.23).
@@ -588,10 +588,6 @@ Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, l
 - La insignia dice cuál es, y con qué kg: «¡PR real! Sentadilla · 125 kg» al terminar, y «Sentadilla · PR real · 125 kg» en el Resumen. Es lo único que cambia ahí.
 - En las copias de ejemplo no cambia ningún PR.
 
-**Mientras no llegue el bloque 3:**
-- El test se sigue marcando serie a serie, en el menú de cada una, y no hay dónde apuntar el RIR.
-- Para sacar el estimado de otra serie de un entreno ya guardado, quita el test a una y ponlo a la otra.
-
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho: cambiar de RM con un entreno en curso, terminar con dos series marcadas y RIR, el Resumen y borrar la serie de un test guardado. El RIR lo puse a mano en los datos. Falta en el móvil.
 
 ### 1.28 Versión 2, bloque 2b: ciclos, periodos, ritmo y rodajes (sin publicar)
@@ -640,6 +636,35 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Ciclos.** Carga 1, Carga 2, Descarga, Carga 3, Descarga es ahora un solo ciclo. Antes salían dos.
 
+### 1.30 Versión 2, bloque 3: el día de test (sin publicar)
+
+**Un entreno normal no gana ni un toque.** Solo se ve algo nuevo al iniciar: «Normal | Test», con Normal puesto.
+
+**Iniciar entreno:** «Saltos» se parte en horizontales y verticales. «Sesión libre» queda la última.
+
+**En un día de test, en Gimnasio:**
+- Cada ejercicio lleva el interruptor «Test de este ejercicio», apagado. En los de transición no sale.
+- Encendido, cada serie hecha tiene «+ RIR»: «¿Cuántas más podrías haber hecho?», de 0 a 4. El mismo número lo quita.
+- Al ponerlo salen sus dos RM. Ejemplo, 5 × 97,5 kg con RIR 2: sin RIR 113,75 kg y con RIR 120,25 kg.
+- Al apagarlo, los RIR se guardan: «2 RIR apuntados. Vuelven si lo enciendes.»
+- En calistenia no hay «+ RIR»: cuenta el lastre más pesado.
+- Se han quitado «Marcar como test» del menú de la serie y el recuadro «Tests de hoy» del final.
+
+**Al terminar:** título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests, como siempre.
+- Una tarjeta por ejercicio, ya decidida: «Sentadilla a 90° · RM estimado con RIR · 5 × 97,5 kg · 120,25 kg · Tu 80 %: 95 kg». Lo normal es guardar sin tocar nada.
+- «Cambiar» se despliega dentro: con qué RM van los porcentajes, de qué serie sale el estimado y «No guardar este test».
+- Los tests de carrera, saltos y lanzamientos, y los de calistenia, llevan «Guardar | No guardar».
+- Si el entreno no es de hoy, el título es «Tus tests». Al editar uno guardado, el botón es «Guardar cambios».
+
+**De paso:**
+- A 320 px, el ✓ de cada serie se salía de la tarjeta. Arreglado.
+- Los avisos morados de Carrera, Saltos y Lanzamientos ahora ocupan una frase.
+- Apagar y encender un test guardado ya no cambia la serie de la que sale su estimado.
+
+**Pruebas:** `tarjetaTest.test.ts` (nuevo, en `pantallas/sesion/`) y casos en `gimnasio.test.ts` y `edicion.test.ts` (dominio) y `logica.test.ts` (`pantallas/gimnasio/`).
+
+**Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho y sin errores en la consola: iniciar en Test, sentadilla con RIR, dominadas con lastre y un 60 m; «Cambiar», «No guardar» y el «atrás» en cada paso; guardar y verlo en Marcas; y editar dos entrenos guardados, uno con la hoja «Esto cambia otros datos». Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -685,8 +710,8 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
-3. Iniciar entreno, test en gimnasio y Al terminar. **Es lo siguiente,** cuando el usuario responda a las 4 dudas de la sección 4.
-4. Lista de Marcas y detalle de gimnasio.
+3. Iniciar entreno, test en gimnasio y Al terminar: **hecho** (apartado 1.30).
+4. Lista de Marcas y detalle de gimnasio. **Parado:** antes, el usuario quiere simplificar cómo se inicia y se apunta un entreno.
 5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
 
 **Ideas de ese mensaje que no se construyen ahora:**
@@ -811,7 +836,6 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Dos cambios de RM en el mismo entreno:** solo cuenta el último.
     - **Una marca de antes del esquema 6** conserva su RM real, el de la serie que marcaste, hasta que corriges ese ejercicio. Entonces pasa a la más pesada.
     - **Un test que no guardas** vuelve a salir si editas ese entreno.
-    - **En calistenia,** «Tests de hoy» dice «RM», sin estimado.
     - **Mover un entreno a otro día** también conserva el RM elegido, no solo cambiarle la hora. Si queda antes del test, calcula con la marca anterior.
     - **Un test que recupera su marca** no vuelve a preguntar nada al guardar.
 28. **Detalle por periodos** (para que lo revise el usuario):
@@ -822,37 +846,22 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Varios tests en una semana que solo tiene tests:** sale el mejor. En Rodajes, el más largo.
     - **«Mejor con cada pértiga»** es de siempre y cuenta los tests, como la mejor marca de arriba. No cambia con el periodo, igual que en el boceto.
     - **El rodaje más largo:** si empatan, el último, como en el boceto.
+29. **Día de test** (para que lo revise el usuario):
+    - **Los colores de las secciones** son los que ya tenía la app, no los del boceto, para que coincidan con las demás pantallas.
+    - **«Serie para estimar»** no repite series iguales: tres de 5 × 95 kg salen una vez.
+    - **Si solo hay RM real** (1 × 120 sin RIR) y eliges una serie de más repeticiones, pasa al estimado de esa serie.
+    - **En un entreno antiguo,** si ya hay una marca posterior de ese ejercicio, no sale «Tu 80 %»: no sería el de ahora.
+    - **La frase bajo «Tus tests de hoy»** es «Si te vale lo que sale, guarda.» La del boceto explicaba los porcentajes, y eso ya lo dice la tarjeta.
 
 ---
 
 ## 4. Cosas abiertas o dudosas
 
-### Versión 2: dudas antes del bloque 3 (23 dic)
+### Versión 2: dudas de los bloques 4 y 5
 
-Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, que enseña estados que no están en las capturas. No hay nada construido.
+Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más adelante:** antes quiere simplificar cómo se inicia y se apunta un entreno, y eso puede cambiar estas pantallas. No se empieza el bloque 4 hasta entonces.
 
-**Las decide el usuario antes de empezar:**
-
-| Nº | Duda | Recomiendo |
-|---|---|---|
-| 1 | **¿Dónde va «Tus tests de hoy»?** En el boceto, «Terminar entreno» lleva directo a ella. Hoy, antes eliges el título, el comentario y el RPE. | Detrás: título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests, todo como hoy. |
-| 2 | **¿Se queda «Sesión libre»?** El boceto parte «Saltos» en horizontales y verticales, y ya no la dibuja. | Sí, la última. Es la única forma de empezar sin elegir sección. |
-| 3 | **¿Cambia la fila de cada serie?** En el boceto es un texto: «6 × 97,5 kg». La de hoy tiene las casillas de kg y reps, el plan y la semana anterior. | No. La fila de hoy y, debajo, «+ RIR» y los dos RM. |
-| 4 | **¿Se pliegan los ejercicios?** En la captura 2, «Press banca · Test · 2 series hechas» sale plegado. Hoy no se pliega ninguno. | Ahora no. Cambiaría todos los entrenos, no solo los de test. |
-
-**Si no dice nada, el bloque 3 se hace así:**
-- **«Test de este ejercicio»** va en su propia línea, debajo del nombre, y apagado de partida. Al lado, como en el boceto, no cabe con un nombre largo ni a 320 px.
-- **«Cambiar» se despliega dentro de la tarjeta,** como en el código del boceto: con qué RM, de qué serie y, al final, «No guardar este test». La tarjeta no desaparece: dice «No se guarda» y se puede volver atrás.
-- **Los tests de las demás secciones** llevan la misma tarjeta, con su marca y «Guardar | No guardar».
-- **Una variante cuyos % salen de otro ejercicio** no tiene «Tu 80 %». Pone «Sus % salen de Sentadilla a 90°», y en «Cambiar» solo se elige la serie.
-- **La primera vez sale el estimado.** En la captura 3, el press banca pone «RM real · 75 kg»; con la regla del mensaje saldrían 82,5 kg (3 × 75, RIR 0).
-- **Con RIR 0,** la serie enseña los dos RM, iguales, como en el boceto. Al elegir sale uno.
-- **Si corriges los kg de una serie,** su RIR se conserva, como el RPE.
-- **En un entreno que no es de hoy,** el título es «Tus tests», sin «de hoy».
-- **«Añadir entreno este día»** no lleva «Normal | Test»: se usa el botón «Día de test» del entreno.
-- **Se quitan** «Marcar como test» del menú de la serie y el recuadro «Tests de hoy» del final de Gimnasio. Los sustituyen el interruptor y los RM de cada serie.
-
-**Para el bloque 4** (no hace falta decidirlo todavía):
+**Para el bloque 4:**
 - **El filtro «Saltos» de Marcas:** el boceto tiene uno; hoy hay dos, horizontales y verticales. Recomiendo uno.
 - **El 10 km de la lista:** el boceto pone el ritmo donde va el cambio, y así no se ve cuánto has mejorado. Recomiendo el ritmo junto al calzado y la fecha: «Sin clavos · 18 oct · 4:41 /km».
 - **«Si lo cambias, vale desde hoy»:** lo acordado es «desde ese momento». Pondré «vale desde ahora».
@@ -955,7 +964,7 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  53 passed (53)` y `Tests  833 passed (833)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  54 passed (54)` y `Tests  843 passed (843)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -965,7 +974,7 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 23 dic 2026:**
-- 833 pruebas en 53 archivos, y **pasan todas**: dominio 557, almacén 68, pantallas 203 y textos 5.
+- 843 pruebas en 54 archivos, y **pasan todas**: dominio 559, almacén 68, pantallas 211 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -1027,7 +1036,7 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 3. Pulsa ✓ en la serie 1: verde, «según plan», y empieza el descanso de 3:00. Ve a Sesión y vuelve: sigue contando.
 4. Toca los kg de la serie 2, escribe `97,3`, «→», `4`, ✓. Queda en 97,25 (los kg van de 0,25 en 0,25), en ámbar, con «-1 rep», y el teclado pasa a la serie 3.
 5. Pulsa el ✓ de la serie 2: vuelve a pendiente con sus números. Confírmala otra vez.
-6. Activa «Día de test», toca el número de la serie 1 → «Marcar como test». Termina el entreno: sale «Guardar tus tests en Marcas».
+6. Activa «Día de test» y enciende «Test de este ejercicio». En la serie 1, «+ RIR» → 2: salen sus dos RM. «Terminar entreno» → elige título → «Siguiente»: sale «Tus tests de hoy», ya decidido.
 7. En el móvil: deja acabar un descanso con la app a la vista (vibra) y bloquéalo un minuto durante otro (al volver marca un minuto menos). Activa «Mantener la pantalla encendida» y comprueba que no se apaga.
 
 **Marcas, con `demo_corta.json` importada:**
@@ -1078,8 +1087,9 @@ Salen de revisar las 11 capturas de `boceto/v2/` y el código de sus pantallas, 
 2. Conecta el móvil con el cable. En el móvil sale «¿Permitir depuración por USB?» → «Permitir».
 3. En el Chrome del ordenador, abre `chrome://inspect/#devices` y marca «Discover USB devices». Debe salir el móvil. Si no sale, instala el controlador USB de la marca del móvil.
 4. Pulsa «Port forwarding…», añade el puerto `5173` con destino `localhost:5173`, marca «Enable port forwarding» y pulsa «Done».
-5. En el Chrome del móvil, abre `http://localhost:5173`. El móvil tiene su propia base de datos, vacía.
+5. En el Chrome del móvil, abre `http://localhost:5173`. Tiene su propia base de datos, vacía: **no toca la de la app publicada,** porque el navegador guarda los datos de cada dirección por separado.
 6. Para tener datos: abre `http://localhost:5173/pruebas/demo_corta.json` en el móvil, descárgalo (menú ⋮ → icono de descarga) e impórtalo en «Tus datos» → «Elegir archivo» → «Fusionar».
+   Para probar con los tuyos: en la app publicada, exporta una copia en «Tus datos» e impórtala en la de prueba. No importes en la publicada una copia hecha en la de prueba: es de una versión más nueva.
 7. Si algo falla, en `chrome://inspect` pulsa «inspect» bajo la pestaña del móvil: ves su consola en el ordenador.
 
 *Para la app instalada:* `npm.cmd run build` y `npm.cmd run preview` (puerto 4173), añade también el reenvío `4173` → `localhost:4173`, abre `http://localhost:4173` en el móvil y elige «Instalar app» en el menú ⋮. Tiene otra base de datos distinta de la del 5173.
@@ -1223,7 +1233,8 @@ dist/                  app compilada (se genera, fuera de git)
 - **`inicio/`:** `Inicio.tsx`, `calendario.ts` (las filas del calendario) y `deslizar.ts` (si un movimiento del dedo cambia de mes), los dos sin interfaz.
 - **`sesion/`:**
   - `Sesion.tsx`: entreno en directo, a posteriori y modo edición;
-  - `HojaTests.tsx`: «Guardar tus tests en Marcas»;
+  - `Tests.tsx`: «Tus tests de hoy», el paso antes de guardar;
+  - `tarjetaTest.ts`: qué dice la tarjeta de cada test y qué se puede cambiar, sin interfaz;
   - `logica.ts`: la fecha y la duración de la cabecera, tarjetas de sección, descripción de un PR y la regla de la hoja del título;
   - `edicion.ts`: frases de lo que cambia al guardar o borrar.
 - **`gimnasio/`:**

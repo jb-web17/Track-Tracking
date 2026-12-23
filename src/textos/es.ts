@@ -70,9 +70,12 @@ export const es = {
     hojaInicio: {
       titulo: '¿Con qué empiezas?',
       sub: 'Podrás añadir más bloques durante el entreno',
+      subTest: 'Hoy mides marcas. Gimnasio te dirá tu RM estimado.',
+      modo: { normal: 'Normal', test: 'Test' },
       gym: { nombre: 'Gimnasio', sub: 'pesas y calistenia' },
       carrera: { nombre: 'Carrera', sub: 'series, rodajes, cuestas' },
-      saltos: { nombre: 'Saltos', sub: 'multisaltos, técnica' },
+      horiz: { nombre: 'Saltos horizontales', sub: 'longitud, triple' },
+      vert: { nombre: 'Saltos verticales', sub: 'altura, pértiga' },
       lanz: { nombre: 'Lanzamientos', sub: 'técnica, multilanzamientos' },
       libre: { nombre: 'Sesión libre', sub: 'elijo sobre la marcha' },
     },
@@ -102,7 +105,7 @@ export const es = {
     hecho: 'Hecho',
     pr: 'PR',
     bannerTestNegrita: 'Día de test.',
-    bannerTest: 'Vale para todas las secciones: en cada pantalla podrás marcar un intento como test y se guardará en Marcas.',
+    bannerTest: 'En cada sección marcas qué es un test. Al terminar se guardan en Marcas.',
     vacia: 'Sesión vacía',
     vaciaSub: 'Añade tu primer ejercicio. La sección (gimnasio, carrera, saltos…) se crea sola según su tipo.',
     estadoSeccion: { pendiente: 'Pendiente', en_curso: 'En curso', hecha: 'Hecha ✓' },
@@ -158,14 +161,29 @@ export const es = {
       boton: 'Descartar entreno',
     },
     /** Al terminar, los tests que aún no tienen su marca (4.6). */
-    hojaTests: {
-      titulo: 'Guardar tus tests en Marcas',
-      sub: 'Elige la marca de cada uno. El estimado es tu 1RM calculado con Epley a partir de las repeticiones.',
-      /** Si ninguno se puede estimar: carrera, o 1 repetición. */
-      subSinEstimar: 'Cada marca guardada cuenta para tus próximos PR.',
+    tests: {
+      /** El botón de «Terminar entreno» que lleva a ellos. */
+      siguiente: 'Siguiente',
+      volver: 'Volver a terminar el entreno',
+      tituloHoy: 'Tus tests de hoy',
+      titulo: 'Tus tests',
+      sub: 'Si te vale lo que sale, guarda.',
+      rm: { real: 'RM real', estimado: 'RM estimado', epley: 'RM estimado sin RIR', epley_rir: 'RM estimado con RIR' },
+      /** En los botones, donde hay menos sitio. */
+      rmCorto: { real: 'Real', estimado: 'Estimado', epley: 'Est. sin RIR', epley_rir: 'Est. con RIR' },
+      detalle: (rm: string, hecho: string) => `${rm} · ${hecho}`,
+      /** Delante de los kg: «Tu 80 %: 100 kg». */
+      tuPorcentaje: (pct: string) => `Tu ${pct}:`,
+      salenDe: (nombre: string) => `Sus % salen de ${nombre}`,
+      cambiar: 'Cambiar',
+      listo: 'Listo',
+      cambiarAria: (boton: string, nombre: string) => `${boton}: ${nombre}`,
+      porcentajes: 'Porcentajes con',
+      serie: 'Serie para estimar',
+      noGuardar: 'No guardar este test',
+      noSeGuarda: 'No se guarda',
       guardar: 'Guardar',
       no: 'No guardar',
-      test: (nombre: string, hecho: string) => `${nombre} · ${hecho}`,
     },
     fin: {
       guardado: 'Entreno guardado',
@@ -330,7 +348,6 @@ export const es = {
       tuyos: 'Tuyos',
     },
     /** El filtro con el que se llega desde «Saltos», en Inicio. */
-    saltosTodos: 'Saltos',
     partes: (partes: readonly string[]) => partes.join(' · '),
     porcentajeDe: (nombre: string) => `% de ${nombre}`,
     datosCarrera: 'Bloques por distancia, tiempos y recuperaciones',
@@ -412,7 +429,7 @@ export const es = {
     partes: (partes: readonly string[]) => partes.join(' · '),
     intentos: 'Intentos',
     nulosCifra: 'Nulos',
-    bannerTest: 'Apunta la distancia y, en el menú del intento («✎ Editar»), márcalo como test. Al terminar eliges qué marca se guarda.',
+    bannerTest: 'Apunta la distancia y márcalo como test en «✎ Editar».',
     anadirSalto: '+ Añadir salto',
     // La tarjeta del ejercicio
     pr: (marca: string, como: string) => `PR ${marca} · ${como}`,
@@ -468,7 +485,7 @@ export const es = {
     partes: (partes: readonly string[]) => partes.join(' · '),
     intentos: 'Intentos',
     fallosCifra: 'Fallos',
-    bannerTest: 'En el menú de un intento salvado («✎ Editar»), márcalo como test. Al terminar eliges qué marca se guarda.',
+    bannerTest: 'Marca un intento salvado como test en «✎ Editar».',
     anadirSalto: '+ Añadir salto',
     /** Como en una competición: O, salvado; X, fallo; –, altura que no se salta. */
     simbolos: { salvado: 'O', fallo: 'X', pasado: '–' },
@@ -548,7 +565,6 @@ export const es = {
     volumen: 'Volumen',
     series: 'Series',
     hechas: (hechas: number, total: number) => `${numero.format(hechas)} / ${numero.format(total)}`,
-    bannerTest: 'Confirma la serie y, en su menú (toca el número), márcala como test. Al terminar eliges qué marca se guarda.',
     partes: (partes: readonly string[]) => partes.join(' · '),
     // Cada serie
     columnas: { serie: 'Serie', anterior: 'Anterior', kg: 'kg', reps: 'Reps', hecha: '✓' },
@@ -589,12 +605,16 @@ export const es = {
     mediaRM: (pct: string) => `${pct} medio del RM`,
     vacio: 'Sin ejercicios',
     vacioSub: 'Añade el primero con el botón de abajo.',
-    // Tests de hoy
-    tests: {
-      titulo: 'Tests de hoy',
-      ninguno: 'Aún no has marcado ninguno. Confirma una serie, toca su número y pulsa «Marcar como test».',
-    },
-    rmEstimado: (kg: string) => `1RM est. ${kg}`,
+    // En un día de test
+    testEjercicio: 'Test de este ejercicio',
+    rirGuardados: (n: number) => (reglasPlural.select(n) === 'one' ? '1 RIR apuntado. Vuelve si lo enciendes.' : `${numero.format(n)} RIR apuntados. Vuelven si lo enciendes.`),
+    masRir: '+ RIR',
+    rir: (n: number) => `RIR ${numero.format(n)}`,
+    rirAria: (boton: string, serie: number) => `${boton}, serie ${numero.format(serie)}`,
+    rirPregunta: '¿Cuántas más podrías haber hecho?',
+    sinRir: 'Sin RIR',
+    conRir: 'Con RIR',
+    testCalistenia: 'Cuenta el lastre más pesado. Sin lastre no hay marca.',
     // Teclado
     teclado: {
       contexto: (ejercicio: string, n: number, campo: 'kg' | 'reps') => `${ejercicio} · Serie ${numero.format(n)} · ${campo === 'kg' ? 'Peso (kg)' : 'Repeticiones'}`,
@@ -637,8 +657,6 @@ export const es = {
       rpePendiente: 'Esfuerzo percibido (RPE): confirma antes la serie',
       marcarTest: 'Marcar como test',
       esTest: '✓ Marcada como test',
-      testPendiente: 'Confirma la serie para poder marcarla como test',
-      testSinKg: 'Para ser un test necesita kg: con peso corporal no hay marca que guardar',
       insertar: '+ Insertar serie debajo',
       noRealizada: 'No realizada',
       pendiente: 'Dejar pendiente',
@@ -658,7 +676,7 @@ export const es = {
     partes: (partes: readonly string[]) => partes.join(' · '),
     distancia: 'Distancia',
     superficieAria: (superficie: string) => `Superficie: ${superficie}. Toca para cambiarla`,
-    bannerTest: 'Apunta el tiempo y, en el menú de la serie (toca la distancia), márcala como test. Al terminar eliges qué marca se guarda.',
+    bannerTest: 'Apunta el tiempo, toca la distancia y márcala como test.',
     vacio: 'Sin bloques',
     vacioSub: 'Crea el primero con «+ Bloque»: distancias, series y recuperaciones.',
     anadirBloque: '+ Bloque',

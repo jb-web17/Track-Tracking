@@ -28,7 +28,7 @@ import { Atras, type Capa } from './atras';
 import { AtrasContexto, Navegacion, useAhora, useAtras, type Pestana } from './comunes';
 import { BarraDescanso, OpcionPantalla, puedeSeguirEncendida, usePantallaEncendida, useVibrarAlAcabar } from './descanso';
 import { Ejercicios } from './ejercicios/Ejercicios';
-import type { Filtro, FiltroLista } from './ejercicios/logica';
+import type { Filtro } from './ejercicios/logica';
 import { Carrera } from './carrera/Carrera';
 import { Gimnasio, type Escritos } from './gimnasio/Gimnasio';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
@@ -126,7 +126,7 @@ type Ruta =
   | { nombre: 'marca'; abrir: Referencia | PartidaMarca; debajo: Capa | null }
   | { nombre: 'datos' }
   /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió; `desde`: la sección, si fue una. */
-  | { nombre: 'ejercicios'; filtro: FiltroLista; entreno: Entreno; debajo: Capa | null; desde: SeccionId | null };
+  | { nombre: 'ejercicios'; filtro: Filtro; entreno: Entreno; debajo: Capa | null; desde: SeccionId | null };
 
 /** En cada sección, la posición del primer ejercicio recién añadido, para abrir sola la hoja con la que se empieza. */
 type NuevosDesde = Readonly<Partial<Record<SeccionId, number>>>;
@@ -265,20 +265,19 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
    * «Iniciar entreno». Con «Gimnasio» y «Saltos» sigue hasta la lista de ejercicios y con «Carrera», hasta
    * «Nuevo bloque»; con «Lanzamientos», cuando exista su pantalla.
    */
-  const iniciar = (opcion: OpcionInicio) => {
+  const iniciar = (opcion: OpcionInicio, es_dia_test: boolean) => {
     if (!borradorRef.current) {
       const t = Date.now();
-      const nuevo = crearBorrador(crypto.randomUUID(), t, fechaLocal(t));
+      const nuevo = { ...crearBorrador(crypto.randomUUID(), t, fechaLocal(t)), es_dia_test };
       ponerBorrador(nuevo);
       setGuardado('guardando');
       auto.programar(nuevo);
       void auto.vaciar(); // el entreno existe en la base desde el primer momento
     }
     abrirPantalla({ nombre: 'sesion' });
-    if (opcion === 'gym') abrirLista('gym', 'sesion');
-    if (opcion === 'saltos') abrirLista('saltos', 'sesion');
-    if (opcion === 'lanz') abrirLista('lanz', 'sesion');
-    if (opcion === 'carrera') abrirPantalla({ nombre: 'seccion', seccion: 'carrera', entreno: 'sesion', nuevoBloque: true }, { nombre: 'sesion' });
+    if (opcion === 'libre') return;
+    if (opcion !== 'carrera') abrirLista(opcion, 'sesion');
+    else abrirPantalla({ nombre: 'seccion', seccion: 'carrera', entreno: 'sesion', nuevoBloque: true }, { nombre: 'sesion' });
   };
 
   /** «Añadir entreno este día» (4.4.1): un borrador con esa fecha y esa hora. Solo si no hay otro en curso. */
@@ -364,7 +363,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
   const cambiarEdicion = (cambio: (s: Sesion) => Sesion) => setEdicion((e) => (e ? { ...e, copia: cambio(e.copia) } : e));
   const cambiarEntreno: Record<Entreno, (cambio: (s: Sesion) => Sesion) => void> = { sesion: cambiarBorrador, editar: cambiarEdicion };
 
-  const abrirLista = (filtro: FiltroLista, entreno: Entreno, desde: SeccionId | null = null) =>
+  const abrirLista = (filtro: Filtro, entreno: Entreno, desde: SeccionId | null = null) =>
     abrirPantalla({ nombre: 'ejercicios', filtro, entreno, debajo: atras.arriba, desde }, desde ? { nombre: 'seccion', seccion: desde, entreno } : { nombre: entreno });
 
   const anadirAlEntreno = (entreno: Entreno, sesion: Sesion, nuevos: Ejercicio[]) => {

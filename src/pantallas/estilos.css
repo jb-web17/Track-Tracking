@@ -1948,6 +1948,26 @@ button:disabled {
   text-align: center;
 }
 
+/* En los móviles más estrechos (320 px) el ✓ se salía de la tarjeta. */
+@media (max-width: 359px) {
+  .serie-columnas,
+  .serie-fila {
+    gap: 5px;
+  }
+
+  .serie-anterior {
+    width: 54px;
+  }
+
+  .serie-kg {
+    width: 61px;
+  }
+
+  .serie-reps {
+    width: 46px;
+  }
+}
+
 .serie {
   display: flex;
   flex-direction: column;
@@ -2126,41 +2146,94 @@ button:disabled {
   background: var(--gris-chip);
 }
 
-.tests-hoy {
+/* El test de un ejercicio: el interruptor y, en cada serie, su RIR. */
+.ejercicio.en-test {
+  border-color: #cecbf6;
+}
+
+.interruptor-test {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  background: #fff;
-  border: 1px solid #cecbf6;
-  border-radius: 14px;
-  padding: 12px 14px;
-  font-size: 13px;
+  gap: 2px;
 }
 
-.tests-hoy > strong {
-  font-size: 13.5px;
-  color: var(--morado-texto);
-}
-
-.tests-hoy-fila {
+.interruptor-test button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid #f0efe9;
+  gap: 10px;
+  min-height: 40px;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  background: none;
+}
+
+.serie-rir {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 36px;
+}
+
+.boton-rir {
+  flex-shrink: 0;
+  min-height: 36px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--morado-texto);
+  background: var(--morado-claro);
+}
+
+.serie-rms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  font-size: 12px;
   color: var(--suave);
 }
 
-.tests-hoy-fila strong {
+.serie-rms strong {
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
   color: var(--texto);
 }
 
-.tests-hoy-rm {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 600;
+.serie-rms .con-rir strong {
   color: var(--morado-texto);
+}
+
+.elegir-rir {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 0 2px;
+  font-size: 12.5px;
+}
+
+.elegir-rir div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.elegir-rir button {
+  min-height: 44px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--gris-chip);
+}
+
+.elegir-rir button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--morado);
 }
 
 /* Teclado propio */
@@ -2395,29 +2468,185 @@ button:disabled {
   color: var(--rojo);
 }
 
+/* «Tus tests de hoy»: una tarjeta por test, ya decidida. */
+.tests-lista {
+  padding: 4px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .test {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 4px 0 8px;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--borde-campo);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.test-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.test-textos {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .test-nombre {
-  font-size: 13.5px;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.test-detalle {
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.test-valor {
+  flex-shrink: 0;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--morado-texto);
+}
+
+.test-cambios {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.test-rotulo {
+  font-size: 13px;
   font-weight: 600;
 }
 
-.test .opciones button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 12px;
+.test-metodos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-bottom: 5px;
 }
 
-.test .opciones strong {
+.test-series {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.test-metodos button,
+.test-series button {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--borde-campo);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.test-metodos button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-height: 60px;
+  padding: 6px 2px;
+  font-size: 11.5px;
+}
+
+.test-metodos strong {
+  font-size: 14.5px;
+}
+
+.test-series button {
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+.test-series span {
+  color: var(--suave);
+}
+
+.test-metodos button[aria-pressed='true'],
+.test-series button[aria-pressed='true'] {
+  border-color: var(--morado);
+  box-shadow: inset 0 0 0 1px var(--morado);
+}
+
+.test-no {
+  align-self: flex-start;
+  min-height: 40px;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rojo);
+  background: none;
+}
+
+.test-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+  font-size: 13px;
+}
+
+.test-cambiar,
+.test-guardar button {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: none;
+  border-radius: 10px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--morado-texto);
+  background: var(--morado-claro);
+}
+
+.test-guardar {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.test-guardar button[aria-pressed='false'] {
+  color: var(--texto);
+  background: var(--gris-chip);
+}
+
+.test-guardar button[aria-pressed='true'] {
+  color: #fff;
+  background: var(--morado);
+}
+
+/* «Normal | Test», al iniciar. */
+.normal-test .opciones {
+  gap: 4px;
+  border-radius: 13px;
+  padding: 4px;
+  background: var(--gris-chip);
+}
+
+.normal-test .opciones button {
+  min-height: 42px;
   font-size: 14px;
+  font-weight: 700;
+}
+
+.normal-test .opciones button:last-child[aria-pressed='true'] {
+  background: var(--morado);
 }
 
 /* ---------- Descanso y pantalla encendida ---------- */
@@ -2526,6 +2755,10 @@ button:disabled {
 
 [aria-checked='true'] > .interruptor::after {
   left: 21px;
+}
+
+.interruptor-test [aria-checked='true'] > .interruptor {
+  background: var(--morado);
 }
 
 /* ---------- Tus datos ---------- */

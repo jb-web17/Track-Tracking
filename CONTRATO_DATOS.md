@@ -752,7 +752,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 17. **Saltos horizontales: cerrada** por el usuario el 2026-12-20:
     - **Tests:** como en carrera, los marca el usuario (4.4). Al terminar, la app propone guardarlos en Marcas.
     - **Colores:** verde, ámbar hasta un 3 % por debajo y rojo más abajo; los tests, sin color (5.3).
-    - **«Saltos» en Inicio** abre la lista con los horizontales y los verticales.
+    - **En Inicio,** «Saltos horizontales» y «Saltos verticales» van por separado (desde la v2; antes, juntos en «Saltos»).
     - **Excel:** columna «Objetivo (m)» en la hoja `Saltos horizontales` (11.3).
     - **Marcas:** fecha y enlace al entreno también en las que no vienen de un test, en carrera, saltos y lanzamientos (4.6).
     - **Límites de la pantalla:** de 1 a 12 intentos de una vez, de 1 a 60 apoyos (al menos 2 en multisaltos) y 99,99 m.
@@ -769,7 +769,8 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **El peso se elige de la lista del ejercicio** o se escribe otro. Sin los botones − y + del boceto, para no acabar con un peso que no existe (6,25 kg) y que tendría sus propios PR. `paso_g` (4.2) no se usa en la v1.
     - **Los lanzamientos de balón que se miden por distancia** siguen a la espera de que el usuario diga cuáles y con qué pesos. Hoy está el «Balón medicinal (atrás)».
 20. **Versión 2, día de test, RIR y Marcas: cerrada** por el usuario el 2026-12-23. Las reglas están en 4.3, 4.5, 4.6, 7 y 8. Además:
-    - **Iniciar entreno** lleva arriba «Normal | Test», con Normal de partida. Dentro se puede seguir cambiando.
+    - **Iniciar entreno** lleva arriba «Normal | Test», con Normal de partida. Dentro se puede seguir cambiando. Un entreno normal no gana ni un toque.
+    - **Al terminar:** título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests por decidir, ese paso no sale.
     - **El Resumen no se toca,** salvo el texto de los PR de gimnasio («PR real · 120 kg»): la serie marcada puede no ser la del RM real.
     - **La lista de Marcas:** en saltos y lanzamientos, una línea por ejercicio, con lo usado más recientemente; en carrera, una por distancia con el calzado más reciente, y las de vallas aparte. El cambio compara, en gimnasio, con el test anterior y el mismo tipo de RM; en lo demás, con la mejor marca que había antes.
     - **Tabla de porcentajes:** 70, 75, 80, 85, 90 y 95 %, redondeados a 2,5 kg. Si los % salen de otro ejercicio, usa ese RM y lo dice.

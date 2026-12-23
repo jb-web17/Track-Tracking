@@ -18,7 +18,7 @@ import { normalizarNombre } from '../../dominio/catalogo';
 import { hayCambios, hayCambiosFuera, type ResultadoEdicion } from '../../dominio/edicion';
 import { esFechaValida, horaLocal, instanteLocal } from '../../dominio/fechas';
 import { formatearEntero, formatearFechaMedia, formatearHace, formatearMinutos } from '../../dominio/formato';
-import { testsSinMarca, type EleccionesTest, type TestSinMarca } from '../../dominio/marcasDeTest';
+import { eleccionesDePartida, testsSinMarca, type EleccionesTest } from '../../dominio/marcasDeTest';
 import { prsDeGimnasio } from '../../dominio/pr';
 import { semanaDeFecha } from '../../dominio/resumen';
 import { seriesDeSesion } from '../../dominio/series';
@@ -37,8 +37,8 @@ import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../domini
 import type { Capa } from '../atras';
 import { Cifra, COLOR_SECCION, Hoja, useAtras, useHojas } from '../comunes';
 import { leerHora, leerMinutos, lineaSemanaNueva, lineasRepercusion, valorHora, valorMinutos } from './edicion';
-import { HojaTests } from './HojaTests';
 import { cuando, describirPR, escribirTitulo, estadoDeSeccion, minutosDe, resumenEjercicios, textoInicialTitulo, usarTitulo } from './logica';
+import { Tests } from './Tests';
 
 export type EstadoGuardado = 'guardado' | 'guardando' | 'error';
 
@@ -91,12 +91,11 @@ type Fin =
 type HojaSesion =
   | { tipo: 'titulo' | 'descartar' | 'salir' }
   | { tipo: 'borrar'; lineas: string[] }
-  | { tipo: 'tests'; tests: TestSinMarca[] }
   | { tipo: 'confirmar'; lineas: string[]; elecciones: EleccionesTest };
 
 export function Sesion(props: Props) {
   const { sesion, datos, hoy, ahora, edicion } = props;
-  const [vista, setVista] = useState<'panel' | 'terminar'>(props.soloTerminar ? 'terminar' : 'panel');
+  const [vista, setVista] = useState<'panel' | 'terminar' | 'tests'>(props.soloTerminar ? 'terminar' : 'panel');
   const hojas = useHojas<HojaSesion>();
   const { hoja } = hojas;
   const [fin, setFin] = useState<Fin | null>(null);
@@ -104,6 +103,9 @@ export function Sesion(props: Props) {
   const [error, setError] = useState<string | null>(null);
   const atras = useAtras();
   const capaVista = useRef<Capa>({ alQuitar: () => setVista('panel') });
+  const capaTests = useRef<Capa>({ alQuitar: () => setVista('terminar') });
+  /** Lo que se ha cambiado en «Tus tests», por el `id` de cada test: se conserva si se vuelve atrás. */
+  const [elegidas, setElegidas] = useState<EleccionesTest>({});
 
   const desde = props.desde ?? null;
   /** Sale del entreno de una vez, a la pantalla desde la que se abrió. */
@@ -159,12 +161,16 @@ export function Sesion(props: Props) {
     setError(mensaje);
   };
 
-  /** «Guardar entreno» y «Guardar cambios». Si hay tests sin su marca, primero se elige cuál se guarda (4.6). */
+  /** Los tests por decidir (4.6). Un entreno guardado que no se ha tocado no pregunta nada. */
+  const tests = vista === 'panel' || (edicion && !cambiada) ? [] : testsSinMarca(sesion, datos);
+  const elecciones: EleccionesTest = { ...eleccionesDePartida(tests), ...elegidas };
+  /** «Guardar entreno» y «Guardar cambios» o, si hay tests, «Siguiente». */
   const pedirGuardar = () => {
     if (edicion && !cambiada) return salir();
-    const tests = testsSinMarca(sesion, datos);
-    if (tests.length > 0) hojas.abrir({ tipo: 'tests', tests });
-    else guardar({});
+    if (tests.length === 0) return guardar({});
+    setError(null);
+    setVista('tests');
+    atras.abrir(capaTests.current);
   };
   const guardar = (elecciones: EleccionesTest) => void (edicion ? guardarEdicion(elecciones, false) : terminar(elecciones));
 
@@ -187,7 +193,7 @@ export function Sesion(props: Props) {
       if (!previa.ok) return fallar(previa.error);
       if (hayCambiosFuera(previa.repercusion)) {
         const confirmar: HojaSesion = { tipo: 'confirmar', lineas: lineasRepercusion(previa.repercusion, datos), elecciones };
-        return hoja ? hojas.cambiar(confirmar) : hojas.abrir(confirmar); // ocupa la entrada de la hoja de los tests
+        return hojas.abrir(confirmar);
       }
     }
     // La hoja «Sí, guardar» sigue a la vista mientras se escribe; si falla, se cierra y se ve el error.
@@ -239,9 +245,24 @@ export function Sesion(props: Props) {
             atras.abrir(capaVista.current);
           }}
         />
+      ) : vista === 'tests' ? (
+        <Tests
+          sesion={sesion}
+          datos={datos}
+          deHoy={sesion.fecha === hoy}
+          tests={tests}
+          elecciones={elecciones}
+          alElegir={(id, e) => setElegidas((x) => ({ ...x, [id]: e }))}
+          boton={edicion ? es.edicion.guardarCambios : es.sesion.guardar}
+          ocupado={ocupado}
+          error={error}
+          alGuardar={() => guardar(elecciones)}
+          alVolver={() => atras.atras()}
+        />
       ) : (
         <Terminar
           {...props}
+          conTests={tests.length > 0}
           sesion={sesion}
           minutos={minutos}
           enDirecto={enDirecto}
@@ -301,17 +322,6 @@ export function Sesion(props: Props) {
             {es.navegacion.cancelar}
           </button>
         </Hoja>
-      )}
-
-      {hoja?.tipo === 'tests' && (
-        <HojaTests
-          ejercicios={datos.ejercicios}
-          tests={hoja.tests}
-          boton={ocupado ? es.sesion.guardandoEntreno : edicion ? es.edicion.guardarCambios : es.sesion.guardar}
-          ocupado={ocupado}
-          alGuardar={guardar}
-          alCerrar={cerrarHoja}
-        />
       )}
 
       {hoja?.tipo === 'confirmar' && (
@@ -471,6 +481,8 @@ interface PropsTerminar extends Props {
   alElegirTitulo: () => void;
   alPedirDescartar: () => void;
   alPedirBorrar: () => void;
+  /** Antes de guardar queda «Tus tests». */
+  conTests: boolean;
   alGuardar: () => void;
 }
 
@@ -638,7 +650,7 @@ function Terminar(p: PropsTerminar) {
           disabled={!titulo || p.ocupado || duracionMal || momentoMal !== null}
           onClick={p.alGuardar}
         >
-          {p.ocupado ? es.sesion.guardandoEntreno : edicion ? es.edicion.guardarCambios : es.sesion.guardar}
+          {p.ocupado ? es.sesion.guardandoEntreno : p.conTests ? es.sesion.tests.siguiente : edicion ? es.edicion.guardarCambios : es.sesion.guardar}
         </button>
       </div>
     </div>

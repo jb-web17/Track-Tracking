@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { formatearEntero, formatearKg, formatearPorcentaje } from '../../dominio/formato';
-import { cambiarModo, LIMITE_SERIES, moverReps, moverValor, puedeSerTest, type Plan } from '../../dominio/gimnasio';
+import { cambiarModo, LIMITE_SERIES, moverReps, moverValor, type Plan } from '../../dominio/gimnasio';
 import { pesoPlaneado } from '../../dominio/referencias';
 import type { SerieGym } from '../../dominio/tipos';
 import { Contador, Hoja } from '../comunes';
@@ -68,10 +68,8 @@ interface PropsHojaSerie {
   transicion: boolean;
   rm: number | null;
   rmDe: string | null;
-  diaTest: boolean;
   alPlanear: (cambio: (plan: Plan) => Plan, siguientes: boolean) => void;
   alElegirRpe: (rpe: number) => void;
-  alAlternarTest: () => void;
   alInsertar: () => void;
   alDejar: (estado: 'pendiente' | 'no_realizada') => void;
   alEliminar: () => void;
@@ -82,10 +80,6 @@ export function HojaSerie(p: PropsHojaSerie) {
   const { serie, transicion } = p;
   const [siguientes, setSiguientes] = useState(true);
   const hecha = serie.estado === 'hecha';
-  let test: string = t.hojaSerie.marcarTest;
-  if (!hecha) test = t.hojaSerie.testPendiente;
-  else if (serie.es_test) test = t.hojaSerie.esTest;
-  else if (!puedeSerTest(serie)) test = t.hojaSerie.testSinKg;
 
   return (
     <Hoja titulo={p.titulo} alCerrar={p.alCerrar}>
@@ -98,12 +92,6 @@ export function HojaSerie(p: PropsHojaSerie) {
       </div>
 
       <ElegirRpe rpe={serie.rpe} hecha={hecha} alElegir={p.alElegirRpe} />
-
-      {!transicion && p.diaTest && (
-        <button class="boton-test" aria-pressed={hecha && serie.es_test} disabled={!hecha || (!serie.es_test && !puedeSerTest(serie))} onClick={p.alAlternarTest}>
-          {test}
-        </button>
-      )}
 
       <FinalMenuSerie estado={serie.estado} alInsertar={p.alInsertar} alDejar={p.alDejar} alEliminar={p.alEliminar} alCerrar={p.alCerrar} />
     </Hoja>

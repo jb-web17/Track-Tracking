@@ -114,7 +114,7 @@ describe('editar un entreno guardado (4.4.1)', () => {
 
   it('quitar el test: la marca queda suelta, con su método, y no cambia los pesos de su entreno', () => {
     const d = datosDeDemo();
-    const copia = alternarTest(copiaDe(d, '2026-12-09'), TEST_125);
+    const copia = alternarTest(copiaDe(d, '2026-12-09'), 'pre:sentadilla');
     const r = bien(aplicarEdicion(d, copia, AHORA));
     const m = r.repercusion.marcas[0]!;
     expect(m.desenlazada).toBe(true);
@@ -198,6 +198,13 @@ describe('editar un entreno guardado (4.4.1)', () => {
       test_gym: { real: { kg: 125, reps: 1 }, estimado: { kg: 95, reps: 5, rir: null } },
     });
     expect([serie(r.sesion!, TEST_125).es_test, serie(r.sesion!, otra)]).toMatchObject([false, { es_test: true, pr: true }]); // 125 real sigue superando los 120
+  });
+
+  it('apagar y encender el test sin guardar no cambia de qué serie sale el estimado', () => {
+    const d = datosDeDemo();
+    const elegido = bien(aplicarEdicion(d, estimarCon(copiaDe(d, '2026-12-09'), 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8'), AHORA));
+    const vuelta = alternarTest(alternarTest(elegido.sesion!, 'pre:sentadilla'), 'pre:sentadilla');
+    expect(bien(aplicarEdicion(elegido.datos, vuelta, AHORA)).cambios.guardar.referencias).toEqual([]);
   });
 
   it('dos marcas del mismo ejercicio en un entreno (de antes del esquema 6): cada una sigue solo a su serie', () => {

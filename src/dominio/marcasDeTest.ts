@@ -90,6 +90,8 @@ export interface TestGym {
   series: SerieDeTest[];
   /** En calistenia solo hay RM real: los kg son el lastre. */
   soloReal: boolean;
+  /** El otro ejercicio de cuyo RM salen sus %, o `null` si salen del suyo (4.5). */
+  rmDe: string | null;
   /** Lo que sale ya decidido. */
   partida: EleccionTest;
 }
@@ -143,8 +145,9 @@ function testsSinEnlace(sesion: Sesion, datos: DatosDeTests): TestSinMarca[] {
     const elegida = serieDelEstimado(series);
     if (!elegida) return [];
     const soloReal = esCalistenia(datos.ejercicios, id);
+    const { rm_de_id } = ejercicio as EjercicioGym;
     const metodo = metodoPara(testCon(series, elegida, soloReal), ultimaEleccion(datos.referencias, id));
-    return [{ seccion, id, nombre: ejercicio.nombre, series, soloReal, partida: { metodo, serie_id: elegida.id } }];
+    return [{ seccion, id, nombre: ejercicio.nombre, series, soloReal, rmDe: rm_de_id === id ? null : rm_de_id, partida: { metodo, serie_id: elegida.id } }];
   });
 }
 
@@ -214,6 +217,13 @@ export function recuperarMarcas(sesion: Sesion, datos: DatosDeTests, ahora: Inst
 
 // ---------- Las marcas nuevas ----------
 
+/** Lo que se guarda de un test de gimnasio con esa elección. Si con esa serie no se puede ese RM, el más parecido. */
+export function testElegido(t: TestGym, elegido: EleccionTest): { serie: SerieDeTest; test: SeriesDeTest; metodo: MetodoRM } {
+  const serie = t.series.find((s) => s.id === elegido.serie_id) ?? serieDelEstimado(t.series)!;
+  const test = testCon(t.series, serie, t.soloReal);
+  return { serie, test, metodo: metodoPara(test, elegido.metodo) };
+}
+
 /** Las marcas que se crean con esas elecciones, con la fecha del entreno y enlazadas a su serie. */
 export function marcasDeTests(
   sesion: Sesion,
@@ -229,10 +239,9 @@ export function marcasDeTests(
     if (t.seccion !== 'gym') {
       return [{ ...comun, seccion: t.seccion, clave: t.clave, valor: t.valor, metodo: 'real', reps_test: null, serie_id: t.id, test_gym: null, elecciones: [] }];
     }
-    const serie = t.series.find((s) => s.id === elegido.serie_id) ?? serieDelEstimado(t.series)!;
-    const test = testCon(t.series, serie, t.soloReal);
+    const { serie, test, metodo } = testElegido(t, elegido);
     // La marca es del ejercicio, aunque sus % salgan del RM de otro (7, regla 7).
-    return [{ ...comun, seccion: 'gym', clave: t.id, reps_test: serie.reps, serie_id: serie.id, ...camposDeTest(test, [{ metodo: metodoPara(test, elegido.metodo), desde_ms: null }]) }];
+    return [{ ...comun, seccion: 'gym', clave: t.id, reps_test: serie.reps, serie_id: serie.id, ...camposDeTest(test, [{ metodo, desde_ms: null }]) }];
   });
 }
 

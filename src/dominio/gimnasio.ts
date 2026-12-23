@@ -89,7 +89,7 @@ export function insertarSeries(sesion: Sesion, indice: number, en: number, plan:
     (id): SerieGym => ({
       id,
       estado: 'pendiente',
-      es_test: false, // se marca después de confirmarla (4.4)
+      es_test: false, // al terminar, la que da el estimado (4.5)
       nota: null,
       pr: false,
       reps_plan: plan.reps_plan,
@@ -168,13 +168,21 @@ export function cambiarModo(plan: Plan, modo: Plan['modo_plan'], rm: number | nu
 
 // ---------- Hacer las series ----------
 
+interface Hecho {
+  reps: number;
+  /** `null` en transición. */
+  kg: number | null;
+  /** Los que tenía, si se había deshecho para corregirla. */
+  rpe?: number | null;
+  rir?: number | null;
+}
+
 /**
- * Confirma una serie pendiente: pasa a `hecha` con esas reps y esos kg (`null`
- * en transición). Si ya no está pendiente (un doble toque) o son 0 reps, no hace nada.
+ * Confirma una serie pendiente: pasa a `hecha` con esas reps y esos kg. Si ya no está pendiente (un doble toque) o son 0 reps, no hace nada.
  */
-export function confirmarSerie(sesion: Sesion, serieId: string, hecho: { reps: number; kg: number | null; rpe?: number | null | undefined }): Sesion {
+export function confirmarSerie(sesion: Sesion, serieId: string, hecho: Hecho): Sesion {
   if (hecho.reps < 1 || buscarSerie(sesion, serieId)?.serie.estado !== 'pendiente') return sesion;
-  return cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', reps: hecho.reps, kg: hecho.kg, rpe: hecho.rpe ?? null, rir: null }));
+  return cambiarSerie(sesion, serieId, (s) => ({ ...s, estado: 'hecha', reps: hecho.reps, kg: hecho.kg, rpe: hecho.rpe ?? null, rir: hecho.rir ?? null }));
 }
 
 /**
@@ -201,11 +209,23 @@ export function puedeSerTest(serie: SerieGym): boolean {
   return serie.estado === 'hecha' && serie.kg !== null && serie.kg > 0;
 }
 
-/** «Marcar como test» y quitarlo. El ejercicio es un test mientras lo sea alguna de sus series (4.5). */
-export function alternarTest(sesion: Sesion, serieId: string): Sesion {
-  const nueva = cambiarSerie(sesion, serieId, (s) => (s.es_test || puedeSerTest(s) ? { ...s, es_test: !s.es_test } : s));
-  const donde = buscarSerie(nueva, serieId);
-  return donde === null ? nueva : cambiarEjercicio(nueva, donde.indice, (e) => ({ ...e, es_test: e.series.some((s) => s.es_test) }));
+/** Si ese ejercicio es un test en este entreno. Si sale dos veces, es un solo test (4.5). */
+export const esTestGym = (sesion: Sesion, ejercicioId: string): boolean => ejerciciosGym(sesion).some((e) => e.ejercicio_id === ejercicioId && e.es_test);
+
+/** «Test de este ejercicio». Al apagarlo, los RIR apuntados se quedan y vuelven al encenderlo (4.5). */
+export function alternarTest(sesion: Sesion, ejercicioId: string): Sesion {
+  const es_test = !esTestGym(sesion, ejercicioId);
+  return cambiarGym(sesion, (ejs) =>
+    ejs.map((e) => (e.ejercicio_id !== ejercicioId ? e : { ...e, es_test, series: es_test ? e.series : e.series.map((s) => (s.es_test ? { ...s, es_test: false } : s)) })),
+  );
+}
+
+/** Cuántas repeticiones más podrías haber hecho (5.1). */
+export const RIR = [0, 1, 2, 3, 4] as const;
+
+/** El RIR de una serie hecha con kg; el mismo otra vez lo quita. */
+export function elegirRir(sesion: Sesion, serieId: string, rir: number): Sesion {
+  return cambiarSerie(sesion, serieId, (s) => (puedeSerTest(s) ? { ...s, rir: s.rir === rir ? null : rir } : s));
 }
 
 /** La primera serie pendiente o, si se da una, la primera que viene detrás, aunque sea de otro ejercicio. `null` si no hay más. */

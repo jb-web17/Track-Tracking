@@ -2,7 +2,7 @@
 import { es } from '../../textos/es';
 import { formatearCifraKg, formatearDiferencia, formatearDiferenciaKg, formatearEntero, formatearKg, formatearPorcentaje } from '../../dominio/formato';
 import { intensidadMedia, volumenDe, type Plan } from '../../dominio/gimnasio';
-import { valorDesdeTest } from '../../dominio/referencias';
+import { testDeUnaSerie, valorDeTest } from '../../dominio/referencias';
 import type { EjercicioGym, SerieGym } from '../../dominio/tipos';
 import { valorDe, type Campo } from './teclado';
 
@@ -14,8 +14,10 @@ export interface Escrito {
   kg: string | null;
   /** El RPE que tenía, si se ha deshecho para corregirla. */
   rpe: number | null;
+  /** El RIR que tenía: igual. */
+  rir: number | null;
 }
-export const NADA_ESCRITO: Escrito = { reps: null, kg: null, rpe: null };
+export const NADA_ESCRITO: Escrito = { reps: null, kg: null, rpe: null, rir: null };
 
 /** El número que se ve en una casilla de una serie pendiente: lo escrito o lo del plan. `null`: «—» (o no lleva kg). */
 export function visible(serie: Plan, escrito: Escrito, kgPlan: number | null, campo: Campo): number | null {
@@ -96,8 +98,9 @@ export function textoOrigen(plan: Plan, rm: number | null, kgPlan: number | null
   return t.origen.pct(pct(plan), rmDe, formatearKg(rm), formatearKg(kgPlan ?? 0));
 }
 
-/** Un test de hoy: «5 × 95 kg» y «1RM est. 110,75 kg»; con 1 repetición, o en calistenia (`soloReal`), no hay nada que estimar. */
-export function textoTest(reps: number, kg: number, soloReal = false): { hecho: string; rm: string } {
-  const hecho = t.porKg(reps, formatearKg(kg));
-  return { hecho, rm: reps > 1 && !soloReal ? t.rmEstimado(formatearKg(valorDesdeTest(kg, reps, 'epley'))) : t.rm(formatearKg(kg)) };
+/** Los dos RM estimados de una serie con RIR: 3 × 110 kg con RIR 1 → 121 y 124,75 kg. Sin RIR, `null`: así el calentamiento queda limpio (4.6). */
+export function estimadosDe({ estado, reps, kg, rir }: SerieGym): { sinRir: string; conRir: string } | null {
+  if (estado !== 'hecha' || reps === null || !kg || rir === null) return null;
+  const test = testDeUnaSerie({ kg, reps, rir });
+  return { sinRir: formatearKg(valorDeTest(test, 'epley')!), conRir: formatearKg(valorDeTest(test, 'epley_rir')!) };
 }
