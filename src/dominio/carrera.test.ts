@@ -26,10 +26,12 @@ import {
   distanciasUsadas,
   distanciaTotal,
   elegirRpeCarrera,
+  esRodaje,
   eliminarBloque,
   eliminarSerieCarrera,
   grupoDe,
   insertarSeriesCarrera,
+  llevaRitmo,
   marcarHechaSinTiempo,
   moverRecuperacion,
   moverVallas,
@@ -39,6 +41,7 @@ import {
   puedeSerTestCarrera,
   repetirBloque,
   resumenCarrera,
+  ritmo,
   seriesCarrera,
   siguientePendienteCarrera,
   superficieDe,
@@ -214,6 +217,16 @@ describe('diferencia con tu mejor marca (8)', () => {
 });
 
 describe('cifras y resumen (8)', () => {
+  it('ritmo: 46:50 en 10 km son 4:41 /km, y 3:20 en 1000 m, 3:20 /km', () => {
+    expect([ritmo(281_000, 10_000), ritmo(20_000, 1000)]).toEqual([281, 200]);
+    expect([999, 1000].map(llevaRitmo)).toEqual([false, true]);
+  });
+
+  it('un rodaje: desde 3000 m y sin vallas', () => {
+    expect([2999, 3000, null].map((distancia_m) => esRodaje({ distancia_m, vallas: null }))).toEqual([false, true, false]);
+    expect(esRodaje({ distancia_m: 3000, vallas: { n: 28, altura_mm: 914, separacion_cm: 8000 } })).toBe(false);
+  });
+
   it('760 m el 23 nov, 600 m el 28 y 1.110 m el 30', () => {
     expect(['2026-11-23', '2026-11-28', '2026-11-30'].map((f) => distanciaTotal(deFecha(datosDelEjemplo(), f)))).toEqual([760, 600, 1110]);
   });

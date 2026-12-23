@@ -378,6 +378,19 @@ export const vallasDePartida = (sesiones: readonly Sesion[], sesion: Sesion): Va
 
 // ---------- Cálculos (8) ----------
 
+/** Desde aquí, un tiempo se enseña con su ritmo por km. */
+const DESDE_RITMO_M = 1000;
+/** Desde aquí, una serie es un rodaje. */
+const DESDE_RODAJE_M = 3000;
+
+/** El ritmo, en segundos por km: 46:50 en 10 km son 281, «4:41 /km». */
+export const ritmo = (tiempo_cs: number, distancia_m: number): number => (tiempo_cs / distancia_m) * 10;
+
+export const llevaRitmo = (distancia_m: number): boolean => distancia_m >= DESDE_RITMO_M;
+
+/** Vale cualquier distancia desde 3000 m y cualquier calzado, pero sin vallas. */
+export const esRodaje = ({ distancia_m, vallas }: QueSeCorre): boolean => vallas === null && (distancia_m ?? 0) >= DESDE_RODAJE_M;
+
 /** Metros de las series hechas. */
 export function distanciaTotal(sesion: Sesion): number {
   return seriesCarrera(sesion).reduce((m, s) => (s.estado === 'hecha' ? m + (s.distancia_m ?? 0) : m), 0);

@@ -103,6 +103,12 @@ export function serieHojaDeCalculo(fecha: Fecha): number {
   return aUTC(fecha).getTime() / 86_400_000 + 25_569;
 }
 
+/** El día en que empieza la temporada de una fecha. Con inicio en septiembre, «2027-03-10» → «2026-09-01». */
+export function inicioDeTemporada(fecha: Fecha, mesInicio: number): Fecha {
+  const mes = aUTC(fecha).getUTCMonth() + 1;
+  return primeroDelMes(fecha, -((mes - mesInicio + 12) % 12));
+}
+
 /**
  * Temporada de una fecha, nombrada por sus dos años (4.1).
  * Con inicio en septiembre: «2026-12-02» → «2026-27» y «2027-03-10» → «2026-27».

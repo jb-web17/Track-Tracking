@@ -181,7 +181,8 @@ function agregar(datos: Pick<Datos, 'ejercicios' | 'referencias'>, sesiones: rea
   return { porSeccion, contexto };
 }
 
-const media = (v: number[]) => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : null);
+/** `null` sin ningún valor: no es lo mismo que 0. */
+export const media = (v: readonly number[]): number | null => (v.length ? v.reduce((x, y) => x + y, 0) / v.length : null);
 
 /** Mejor y media de un agregado, según la sección (secciones 8 y 9). */
 function mejorYMedia(a: Agregado): { mejor: number | null; media: number | null; n: number } {
@@ -209,6 +210,7 @@ const SENTIDO: Record<SeccionId, { mejor: 'mayor' | 'menor'; media: 'mayor' | 'm
   lanz: { mejor: 'mayor', media: 'mayor' },
 };
 
+/** Un valor frente al anterior. `sentido`: qué es mejorar; `null`, sin juicio. */
 export function cifra(valor: number | null, anterior: number | null, sentido: 'mayor' | 'menor' | null): Cifra {
   const diferencia = valor !== null && anterior !== null ? valor - anterior : null;
   let juicio: Juicio = null;

@@ -1,4 +1,4 @@
-import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, horaLocal, instanteLocal, limitesDelMes, lunesDe, primeroDelMes, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
+import { diaSemana, diasEntre, esFechaValida, esLunes, fechaLocal, horaLocal, inicioDeTemporada, instanteLocal, limitesDelMes, lunesDe, primeroDelMes, sumarDias, temporadaDe, inicioDelDiaSiguiente } from './fechas';
 
 describe('fechas', () => {
   it('valida el formato AAAA-MM-DD y que el día exista', () => {
@@ -28,6 +28,12 @@ describe('fechas', () => {
     expect(temporadaDe('2027-03-10', 9)).toBe('2026-27');
     expect(temporadaDe('2027-08-31', 9)).toBe('2026-27');
     expect(temporadaDe('2027-09-01', 9)).toBe('2027-28');
+  });
+
+  it('el día en que empieza la temporada de una fecha', () => {
+    expect(['2026-09-01', '2026-12-31', '2027-03-10', '2027-08-31'].map((f) => inicioDeTemporada(f, 9))).toEqual(Array(4).fill('2026-09-01'));
+    expect(inicioDeTemporada('2027-09-01', 9)).toBe('2027-09-01');
+    expect(inicioDeTemporada('2027-08-31', 1)).toBe('2027-01-01');
   });
 });
 

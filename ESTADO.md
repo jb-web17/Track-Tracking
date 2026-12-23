@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y el cálculo de los tests de gimnasio (1.27). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). Faltan las pantallas. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -594,6 +594,34 @@ Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, l
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho: cambiar de RM con un entreno en curso, terminar con dos series marcadas y RIR, el Resumen y borrar la serie de un test guardado. El RIR lo puse a mano en los datos. Falta en el móvil.
 
+### 1.28 Versión 2, bloque 2b: ciclos, periodos, ritmo y rodajes (sin publicar)
+
+**En la app no cambia nada:** son los cálculos que usará el detalle de Marcas (bloque 5). Se comprueban con sus pruebas: `npx.cmd vitest run src/dominio/ciclos.test.ts src/dominio/detalle.test.ts`.
+
+**Ciclos, deducidos de las semanas.** Ejemplo:
+
+| Semanas | Ciclo |
+|---|---|
+| 2 nov Carga 1 · 9 nov Carga 2 · 16 nov Carga 3 · 23 nov Descarga | Noviembre |
+| 30 nov Carga 1 (vuelve atrás: empieza otro) | Diciembre |
+
+El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días contra 8.
+
+**El detalle de una marca, por ciclo, último mes o temporada.** Con `ejemplo_v1.json`, si los entrenos del 23 nov fueran del 2 nov:
+
+| Marca | Carga 1 de noviembre | Carga 1 de diciembre | Diferencia |
+|---|---|---|---|
+| 60 m con clavos | 7,56 s de media | 7,53 s | -0,03 s, en verde |
+| 150 m con clavos | 18,22 s, al 85 % | 18,35 s, al 90 % | +0,13 s, en gris: otra intensidad |
+| Longitud, 12 apoyos | 6,30 m · 3 nulos | 6,38 m · 1 nulo | +8 cm, en verde |
+| Altura, 9 apoyos | 1,80 m · 5 de 11 | 1,85 m · 7 de 14 | +5 cm, en verde |
+
+- **Ritmo medio:** el tiempo total entre los metros. 5 km a 5:00 y 10 km a 4:30 son 4:40 /km, no 4:45.
+- **Una serie sin tiempo** suma metros, pero no entra en el ritmo.
+- **Rodajes:** todas las series de 3000 m o más, sin vallas. Arriba, el más largo.
+- **Saltos válidos por altura:** 1,80 m, 2 de 5 entre los dos entrenos.
+- **Un test no entra en las filas,** ni lo demás que se hizo igual en ese entreno. Lo que se hizo de otra forma (8 apoyos en vez de 12) sí.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -638,8 +666,8 @@ Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, l
 **Versión 2: día de test, RIR y Marcas** (mensaje del usuario del 22 dic). La propuesta (`PROPUESTA_MARCAS_V2.md`) está **aprobada entera** desde el 23 dic; se borra cuando esté todo construido. Un commit por bloque, en `v2/marcas`:
 
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
-2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura. **Es lo siguiente.**
-3. Iniciar entreno, test en gimnasio y Al terminar.
+2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28).
+3. Iniciar entreno, test en gimnasio y Al terminar. **Es lo siguiente.**
 4. Lista de Marcas y detalle de gimnasio.
 5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
 
@@ -761,6 +789,17 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Al deshacer una serie** con ✓ se pierde su RPE, si lo tenía; el tiempo no.
 26. **Marcas de altura por apoyos** (para que lo revise el usuario):
     - **«Altura con carrera corta» y «Salto de altura» con 5 apoyos** son dos ejercicios distintos, cada uno con sus marcas. Conviene usar siempre el mismo para la carrera corta. Pasa igual en pértiga.
+27. **Tests de gimnasio** (para que lo revise el usuario):
+    - **Dos cambios de RM en el mismo entreno:** solo cuenta el último.
+    - **Una marca de antes del esquema 6** conserva su RM real, el de la serie que marcaste, hasta que corriges ese ejercicio. Entonces pasa a la más pesada.
+    - **Un test que no guardas** vuelve a salir si editas ese entreno.
+    - **En calistenia,** «Tests de hoy» dice «RM», sin estimado.
+28. **Detalle por periodos** (para que lo revise el usuario):
+    - **Si el mes anterior no tiene series,** no hay diferencia: no se compara con el último que las tenga.
+    - **Una semana solo con nulos** tiene su fila, con «—» en la media.
+    - **El ritmo, la distancia y el tiempo de arriba** no cuentan los tests, para que sumen lo mismo que las filas.
+    - **«Mejor con cada pértiga»** es del periodo que miras y sí cuenta los tests. Si no, arriba saldría 3,80 m y debajo, con esa misma pértiga, 3,70 m.
+    - **El rodaje más largo:** si empatan, el más rápido.
 
 ---
 
@@ -857,7 +896,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  51 passed (51)` y `Tests  774 passed (774)`, en unos 10 s. |
+| `npm.cmd test` | `Test Files  53 passed (53)` y `Tests  818 passed (818)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -867,7 +906,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 23 dic 2026:**
-- 774 pruebas en 51 archivos, y **pasan todas**: dominio 498, almacén 68, pantallas 203 y textos 5.
+- 818 pruebas en 53 archivos, y **pasan todas**: dominio 542, almacén 68, pantallas 203 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -1068,11 +1107,13 @@ dist/                  app compilada (se genera, fuera de git)
   - `pr.ts`: cálculo y recálculo de los PR, cuál es en gimnasio (real o estimado) y la mejor marca anterior de cada serie;
   - `referencias.ts`: referencia y RM vigentes, momento de una marca, Epley, los tres RM de un test, entre cuáles se elige y el peso planeado;
   - `objetivo.ts`: progreso hacia el objetivo de los ajustes (la tarjeta del Inicio);
-  - `resumen.ts`: comparación semanal y columna «anterior».
+  - `resumen.ts`: comparación semanal y columna «anterior»;
+  - `ciclos.ts`: los ciclos, deducidos de las semanas;
+  - `detalle.ts`: los periodos del detalle de una marca, sus filas y con qué se comparan, y el rodaje más largo.
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
-  - `carrera.ts`: bloques, objetivos, tiempos, colores y resumen de carrera;
+  - `carrera.ts`: bloques, objetivos, tiempos, colores, ritmo y resumen de carrera;
   - `intentos.ts`: lo común a los intentos de saltos y lanzamientos (añadir, insertar, comentar, eliminar, el siguiente);
   - `distancias.ts`: lo común a los que se miden por distancia: apuntar, nulos, tests, colores y resumen;
   - `horizontales.ts`, `verticales.ts` y `lanzamientos.ts`: lo propio de cada sección;

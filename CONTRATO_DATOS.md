@@ -122,7 +122,8 @@ Campos según el tipo:
 - Empieza un ciclo cuando el tipo **vuelve atrás** en `tipos_semana` (de Descarga a Carga 1, pero también de Carga 3 a Carga 2), o tras **cuatro semanas seguidas sin definir**.
 - El mismo tipo dos veces sigue en el mismo ciclo. Un tipo que ya no está en la lista no corta.
 - **Nombre:** el mes en que cae la mayor parte de sus días; si empatan, el primero. Mientras es más corto que la lista de tipos, se cuenta como si fuera a durar tantas semanas como tipos hay. Así el nombre no cambia a mitad. Ejemplo: uno que empieza el 23 nov se llama «Diciembre» desde el primer día (20 días contra 8).
-- **Un `Ciclo` guardado manda** sobre los deducidos en las semanas que abarca. Si no tiene `fecha_fin`, termina cuando el tipo vuelve atrás; si no, duraría para siempre.
+- **Un `Ciclo` guardado manda** sobre los deducidos en las semanas que abarca. Si no tiene `fecha_fin`, termina cuando empezaría uno deducido, y ya no vuelve; si no, duraría para siempre.
+- Las semanas que aún no han empezado no cuentan, aunque ya tengan tipo.
 
 ### 4.4 Sesion
 
@@ -210,7 +211,7 @@ El PR de gimnasio **sale del test** (sección 7). **Al terminar el entreno** (o 
 - **Qué RM se usa:** lo último que eligió el usuario en ese ejercicio; la primera vez, el estimado (con RIR si lo hay). Solo cuenta como elección si había algo que elegir.
 - El usuario puede cambiar las dos cosas o no guardar el test.
 
-Se escribe en la misma transacción que el entreno y los `pr`. Si no la crea, ese ejercicio no cuenta para el PR. En carrera es por serie, sin nada que estimar: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado, con `metodo: "real"` y `reps_test: null`. Y en saltos horizontales, la de ese ejercicio, esos apoyos y ese calzado, con el `valor` en cm; en verticales, la de ese ejercicio y ese calzado, con la altura salvada; en lanzamientos, la de ese ejercicio, ese peso y ese gesto.
+Se escribe en la misma transacción que el entreno y los `pr`. Si no la crea, ese ejercicio no cuenta para el PR. En carrera es por serie, sin nada que estimar: una serie `hecha` con `es_test = true` propone crear la `Referencia` de esa distancia y calzado, con `metodo: "real"` y `reps_test: null`. Y en saltos horizontales, la de ese ejercicio, esos apoyos y ese calzado, con el `valor` en cm; en verticales, la de ese ejercicio, esos apoyos y ese calzado, con la altura salvada; en lanzamientos, la de ese ejercicio, ese peso y ese gesto.
 
 **Referencia vigente.** Todo cálculo que use una referencia (peso planeado e intensidad media, en gimnasio) usa la **vigente para esa sesión**: la más reciente de las que cuentan para ella.
 
@@ -226,7 +227,7 @@ Ejemplo: llegas sin RM, a mitad del entreno escribes 120 kg y luego haces un tes
 
 Otro ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de diciembre siguen calculándose con 120 y el Resumen de diciembre no cambia. Para saber si hay **PR** se compara con la mejor de las referencias que cuentan para esa sesión, sea cual sea su fecha.
 
-**Momento de una referencia el mismo día.** Solo hace falta para las que no están escritas a mano. Si viene de una serie, su momento es el `inicio_ms` de la sesión de esa serie: es anterior a las sesiones de ese día que empezaron después. Si ha perdido su serie (marca suelta), es su `creado_en`. Motivo: en un entreno añadido a posteriori, `creado_en` es de hoy aunque el test fuera hace días; con `creado_en`, un test del 2 de diciembre a las 10:00 no contaría para otro entreno de ese día a las 18:00. Si un entreno tiene varios tests del mismo ejercicio, sus marcas tienen el mismo momento: la vigente es la mejor.
+**Momento de una referencia el mismo día.** Solo hace falta para las que no están escritas a mano. Si viene de una serie, su momento es el `inicio_ms` de la sesión de esa serie: es anterior a las sesiones de ese día que empezaron después. Si ha perdido su serie (marca suelta), es su `creado_en`. Motivo: en un entreno añadido a posteriori, `creado_en` es de hoy aunque el test fuera hace días; con `creado_en`, un test del 2 de diciembre a las 10:00 no contaría para otro entreno de ese día a las 18:00. Si un entreno tiene varias marcas del mismo ejercicio (de antes del esquema 6), tienen el mismo momento: la vigente es la mejor, con el RM que cada una tuviera elegido entonces.
 
 **Cambiar de RM vale desde ese momento.** Al cambiar en Marcas entre real y estimado se añade una elección:
 
@@ -286,7 +287,7 @@ Peso planeado: si `modo_plan = "kg"`, es `valor_plan`. Si `modo_plan = "pct"` y 
 
 Estructura del ejercicio: `superficie` (`"pista"` o `"calle"`) y `bloques`, cada uno con `intensidad_pct`, `recuperacion_bloque_s` y `series`.
 
-`intensidad_pct` es la **sensación de esfuerzo** que el usuario le pone al bloque. Es un dato: no entra en ningún cálculo. Un 85 % no es «tu marca ÷ 0,85».
+`intensidad_pct` es la **sensación de esfuerzo** que el usuario le pone al bloque. Es un dato: no entra en ningún cálculo. Solo decide si la diferencia entre dos semanas lleva color (8). Un 85 % no es «tu marca ÷ 0,85».
 
 | Campo de la serie | Notas |
 |---|---|
@@ -457,10 +458,13 @@ Todos usan solo series `hecha` o `salvado`.
 | **Temporada** | Una por mes, de septiembre a agosto | El mes anterior; septiembre, con ninguno |
 
 - **Se abre en Ciclo.** Sin ninguno, la opción no sale y se abre en Último mes. Se puede ir a ciclos y temporadas anteriores. Los entrenos de una semana sin tipo no salen en Ciclo; en los otros dos, sí.
+- **Qué cifra enseña y compara cada fila:** la media; en carrera desde 1000 m y en Rodajes, el ritmo; en saltos verticales, la mejor altura.
+- **Una semana o un mes sin series de esa marca no tiene fila.** La diferencia es siempre con la semana o el mes que toca: si ahí no hubo series, no hay diferencia. Tampoco se busca más atrás.
+- **Las cifras de todo el periodo** (ritmo, distancia y tiempo, y saltos válidos por altura) suman lo mismo que las filas.
 - **Los tests no entran en las filas ni en el gráfico,** porque se hacen descansado, y tampoco las demás series de su misma clave en ese entreno. Sí cuentan en la mejor marca de arriba.
 - **Color:** verde si mejora, ámbar si empeora, nunca rojo. En carrera, solo si todas las series de las dos semanas llevan la misma `intensidad_pct`; si no, gris. En Temporada, carrera va siempre en gris.
-- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo. Diferencias siempre en gris. En la lista de Marcas, las distancias de 3000 m o más sin ninguna `Referencia` van en una sola línea «Rodajes».
-- **Saltos verticales:** sin media. La mejor altura salvada y cuántos saltos válidos de cuántos; y, por altura, el porcentaje y los intentos («45 % · 5/11»). En pértiga, la mejor altura con cada pértiga y el agarre de ese salto.
+- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo de todos; si empatan, el más rápido. Diferencias siempre en gris. En la lista de Marcas, las distancias de 3000 m o más sin ninguna `Referencia` van en una sola línea «Rodajes».
+- **Saltos verticales:** sin media. La mejor altura salvada y cuántos saltos válidos de cuántos; y, por altura, el porcentaje y los intentos («45 % · 5/11»). En pértiga, la mejor altura del periodo con cada pértiga y el agarre de ese salto (si se repite, el de la última vez). Ahí los tests sí cuentan, como en la mejor marca.
 
 ---
 
@@ -807,7 +811,8 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | **4** | 2026-12-20 | **Sube `version_esquema` a 4.** Las marcas y los PR de saltos verticales se separan también por apoyos (5.4, 7, 9 y decisión 18), pedido por el usuario. La migración pone los apoyos en las marcas guardadas y recalcula los PR (13). |
 | 4 | 2026-12-20 | Resumen con una sección por desplegable (decisión 13). Los datos no cambian. |
 | 5 | 2026-12-20 | Pesos oficiales de todas las categorías en los lanzamientos predefinidos (anexo A y 13) y «+ Otro peso» en las tres pantallas donde se elige (5.5). |
-| **6** | 2026-12-23 | **Sube `version_esquema` a 6.** Versión 2 (decisión 20): `rir` en las series de gimnasio (5.1), `es_test` por ejercicio (4.5), `test_gym` y `elecciones` en las `Referencia` y `metodo: "epley_rir"` (4.6), con su validación (12), su migración (13) y sus columnas del Excel (11.3). **Escrito antes de construir; el código aún no lo cumple** (`ESTADO.md`): ciclos deducidos (4.3), ritmo, periodos y rodajes (8) y las pantallas. |
+| **6** | 2026-12-23 | **Sube `version_esquema` a 6.** Versión 2 (decisión 20): `rir` en las series de gimnasio (5.1), `es_test` por ejercicio (4.5), `test_gym` y `elecciones` en las `Referencia` y `metodo: "epley_rir"` (4.6), con su validación (12), su migración (13) y sus columnas del Excel (11.3). **Escrito antes de construir:** faltan las pantallas (`ESTADO.md`). |
+| 6 | 2026-12-23 | Precisiones al construir los cálculos, con el boceto v2 delante: qué cifra compara cada fila, las filas vacías, lo que suma el periodo, los empates y los tests en pértiga (8), y cuándo acaba un ciclo guardado sin fecha de fin (4.3). No cambia los datos: no sube `version_esquema`. |
 
 ---
 

@@ -9,6 +9,7 @@ import { anadirEjercicios, crearBorrador, terminarSesion } from './sesion';
 import type { SerieVert, Sesion } from './tipos';
 import { validarDatos } from './validacion';
 import {
+  aciertosPorAltura,
   alternarTestVert,
   anadirIntentoVert,
   anadirPertiga,
@@ -27,6 +28,7 @@ import {
   guardarPropuesto,
   insertarDebajo,
   marcarResultado,
+  mejorPorPertiga,
   moverAgarre,
   moverAltura,
   moverApoyosVert,
@@ -302,11 +304,41 @@ describe('cálculos (8)', () => {
     expect(mejor(datosDeDemo(), '2026-12-09', '9|1')).toBe(165);
   });
 
+  it('por altura: salvados de cuántos intentos, de la más baja a la más alta', () => {
+    const texto = (s: Sesion) => aciertosPorAltura(series(s)).map((a) => `${a.altura_cm} ${a.salvados}/${a.intentos}`);
+    expect(texto(nov24())).toEqual(['160 1/2', '165 1/2', '170 1/2', '175 1/2', '180 1/3']);
+    expect(texto(saltar('O-XO'))).toEqual(['160 1/1', '170 1/2']); // la de 1,65 se pasó
+    // Los dos entrenos juntos: 1,80 se salvó 2 veces de 5.
+    expect(aciertosPorAltura([...series(nov24()), ...series(dic1())]).find((a) => a.altura_cm === 180)).toEqual({ altura_cm: 180, salvados: 2, intentos: 5 });
+  });
+
+  it('la mejor altura con cada pértiga y el agarre de ese salto', () => {
+    const base = series(nov24())[0]!;
+    const salto = (altura_cm: number, pertiga: string | null, agarre: number | null, estado: SerieVert['estado'] = 'salvado'): SerieVert => ({ ...base, altura_cm, pertiga, agarre, estado });
+    expect(
+      mejorPorPertiga([
+        salto(360, '4,30 m · 130 lb', 14),
+        salto(370, '4,40 m · 140 lb', 14),
+        salto(380, '4,40 m · 140 lb', 14.5),
+        salto(390, '4,40 m · 140 lb', 15, 'fallo'),
+        salto(350, '4,40 m · 140 lb', 15),
+        salto(360, '4,30 M · 130 LB', 14.5), // la misma, escrita de otra forma: la última vez
+        salto(400, null, 15),
+      ]),
+    ).toEqual([
+      { pertiga: '4,40 m · 140 lb', altura_cm: 380, agarre: 14.5 },
+      { pertiga: '4,30 M · 130 LB', altura_cm: 360, agarre: 14.5 },
+    ]);
+    expect(mejorPorPertiga(series(dic1()))).toEqual([]);
+  });
+
   it('ningún cálculo cambia los datos que recibe', () => {
     const s = dic1();
     const copia: SerieVert[] = structuredClone(series(s));
     conPropuesto(s, idTras);
     resumenVert(series(s));
+    aciertosPorAltura(series(s));
+    mejorPorPertiga(series(s));
     notacion(ejerciciosVert(s)[0]!);
     expect(series(s)).toEqual(copia);
   });

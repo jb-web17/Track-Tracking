@@ -44,6 +44,22 @@ export function claveLanz(ejercicioId: string, s: Pick<SerieLanz, 'peso_g' | 'ge
   return `${ejercicioId}|${s.peso_g}|${s.gesto === 'completo' ? 'c' : 'p'}`;
 }
 
+/** La clave de una serie, tenga marca o no: también la de un nulo. `null` si aún le falta la distancia o el peso. */
+export function claveDeSerie({ seccion, serie, ejercicio }: Pick<SerieEnContexto, 'seccion' | 'serie' | 'ejercicio'>): string | null {
+  switch (seccion) {
+    case 'gym':
+      return ejercicio.ejercicio_id;
+    case 'carrera':
+      return claveCarrera(serie as SerieCarrera);
+    case 'horiz':
+      return claveHoriz(ejercicio.ejercicio_id, serie as SerieHoriz);
+    case 'vert':
+      return claveVert(ejercicio.ejercicio_id, serie as SerieVert);
+    case 'lanz':
+      return claveLanz(ejercicio.ejercicio_id, serie as SerieLanz);
+  }
+}
+
 /** El `ejercicio_id` que va dentro de una clave (todas las secciones menos carrera). */
 export function ejercicioDeClave(seccion: SeccionId, clave: string): string | null {
   if (seccion === 'carrera') return null;

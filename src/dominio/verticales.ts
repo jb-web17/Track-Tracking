@@ -253,6 +253,46 @@ export function resumenVert(series: readonly SerieVert[]): ResumenVert[] {
   return lineas;
 }
 
+export interface AciertoPorAltura {
+  altura_cm: number;
+  salvados: number;
+  /** Salvados y fallos: las alturas pasadas no son intentos (6). */
+  intentos: number;
+}
+
+/** Cuántas veces se ha salvado cada altura, de la más baja a la más alta. */
+export function aciertosPorAltura(series: readonly SerieVert[]): AciertoPorAltura[] {
+  const porAltura = new Map<number, AciertoPorAltura>();
+  for (const { estado, altura_cm } of series) {
+    if ((estado !== 'salvado' && estado !== 'fallo') || altura_cm === null) continue;
+    const { salvados, intentos } = porAltura.get(altura_cm) ?? { salvados: 0, intentos: 0 };
+    porAltura.set(altura_cm, { altura_cm, salvados: salvados + Number(estado === 'salvado'), intentos: intentos + 1 });
+  }
+  return [...porAltura.values()].sort((a, b) => a.altura_cm - b.altura_cm);
+}
+
+export interface MejorConPertiga {
+  pertiga: string;
+  altura_cm: number;
+  /** El de ese salto. `null` si no se apuntó. */
+  agarre: number | null;
+}
+
+/**
+ * La mejor altura salvada con cada pértiga, de la más alta a la más baja. Las
+ * series van de la más antigua a la más reciente: si una altura se repite,
+ * cuenta la última vez. Los saltos sin pértiga apuntada no salen.
+ */
+export function mejorPorPertiga(series: readonly SerieVert[]): MejorConPertiga[] {
+  const mejores = new Map<string, MejorConPertiga>();
+  for (const { estado, altura_cm, pertiga, agarre } of series) {
+    if (estado !== 'salvado' || altura_cm === null || pertiga === null) continue;
+    const cual = normalizarNombre(pertiga); // casi igual escrita, es la misma (`anadirPertiga`)
+    if (altura_cm >= (mejores.get(cual)?.altura_cm ?? 0)) mejores.set(cual, { pertiga, altura_cm, agarre });
+  }
+  return [...mejores.values()].sort((a, b) => b.altura_cm - a.altura_cm);
+}
+
 /**
  * Lo que se enseña de la semana anterior (9): la mejor altura y los intentos con
  * los apoyos y el calzado de hoy. Si aquel día no se saltó así, con los mismos
