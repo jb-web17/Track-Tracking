@@ -17,7 +17,7 @@ const conTest = (): Sesion => alternarTest(structuredClone(datosDelEjemplo().ses
 
 describe('tests sin marca', () => {
   it('la serie de test hecha que aún no tiene su marca', () => {
-    expect(testsSinMarca(conTest(), REFS())).toEqual([{ seccion: 'gym', serie_id: S1, ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla', reps: 5, kg: 95 }]);
+    expect(testsSinMarca(conTest(), REFS())).toEqual([{ seccion: 'gym', serie_id: S1, ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla', reps: 5, kg: 95, rir: null }]);
   });
 
   it('si ya la tiene, no se vuelve a proponer (demo: el test de 125 kg del 9 dic)', () => {
@@ -50,6 +50,8 @@ describe('la marca que crea cada test', () => {
         origen: 'test',
         fecha: '2026-12-01',
         nota: null,
+        test_gym: { real: { kg: 95, reps: 5 }, estimado: { kg: 95, reps: 5, rir: null } },
+        elecciones: [{ metodo: 'epley', desde_ms: null }],
       },
     ]);
   });

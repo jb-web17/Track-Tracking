@@ -10,6 +10,7 @@ import { es } from '../textos/es';
 import { serieHojaDeCalculo, temporadaDe } from './fechas';
 import { objetivoDeLanz } from './lanzamientos';
 import { ordenarSesiones } from './pr';
+import { valorDeTest } from './referencias';
 import { semanaDeFecha } from './resumen';
 import { ejercicioDeClave, seriesDeSesion, type SerieEnContexto } from './series';
 import type {
@@ -19,6 +20,7 @@ import type {
   EjercicioLanz,
   EjercicioVert,
   Fecha,
+  MetodoRM,
   Referencia,
   SeccionId,
   SerieCarrera,
@@ -177,6 +179,7 @@ const COLUMNAS_GYM: DefColumna<FilaSerie<SerieGym>>[] = [
   { titulo: c.reps, formato: FORMATOS.entero, valor: (f) => f.serie.reps },
   { titulo: c.peso, formato: FORMATOS.kg, valor: (f) => f.serie.kg },
   { titulo: c.rpe, formato: FORMATOS.entero, valor: (f) => f.serie.rpe },
+  { titulo: c.rir, formato: FORMATOS.entero, valor: (f) => f.serie.rir },
   nota(),
 ];
 
@@ -295,6 +298,8 @@ function parteNumerica(f: FilaMarca, secciones: readonly string[], indice: numbe
   return Number.isFinite(n) ? n : null;
 }
 
+const rmDeTest = ({ r }: FilaMarca, metodo: MetodoRM): number | null => (r.test_gym ? valorDeTest(r.test_gym, metodo) : null);
+
 // Esta hoja mezcla secciones: las columnas de la clave que no aplican a una sección van vacías.
 const COLUMNAS_MARCAS: DefColumna<FilaMarca>[] = [
   { titulo: c.fecha, formato: FORMATOS.fecha, valor: (f) => (f.r.fecha ? serieHojaDeCalculo(f.r.fecha) : null) },
@@ -325,6 +330,11 @@ const COLUMNAS_MARCAS: DefColumna<FilaMarca>[] = [
   { titulo: c.unidad, formato: null, valor: (f) => UNIDAD_MARCA[f.r.seccion] },
   { titulo: c.metodo, formato: null, valor: (f) => es.metodos[f.r.metodo] },
   { titulo: c.repsTest, formato: FORMATOS.entero, valor: (f) => f.r.reps_test },
+  // Los tres RM de un test de gimnasio. Cuál da los % lo dice «Método», y su valor es «Valor».
+  { titulo: c.rir, formato: FORMATOS.entero, valor: (f) => f.r.test_gym?.estimado?.rir ?? null },
+  { titulo: c.rmReal, formato: FORMATOS.dosDecimales, valor: (f) => rmDeTest(f, 'real') },
+  { titulo: c.rmSinRir, formato: FORMATOS.dosDecimales, valor: (f) => rmDeTest(f, 'epley') },
+  { titulo: c.rmConRir, formato: FORMATOS.dosDecimales, valor: (f) => rmDeTest(f, 'epley_rir') },
   // Aquí sí: es un dato guardado de la marca y lo único que distingue una de competición.
   { titulo: c.origen, formato: null, valor: (f) => es.origenes[f.r.origen] },
   { titulo: c.nota, formato: null, valor: (f) => f.r.nota || null },

@@ -47,9 +47,9 @@ describe('añadir ejercicios del catálogo al entreno (4.4 y 4.5)', () => {
       {
         tipo: 'gym',
         ejercicios: [
-          { ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla a 90°', descanso_s: 180, rm_de_id: 'pre:sentadilla', series: [] },
+          { ejercicio_id: 'pre:sentadilla', nombre: 'Sentadilla a 90°', descanso_s: 180, rm_de_id: 'pre:sentadilla', es_test: false, series: [] },
           // En transición no se usa, pero tampoco es null (4.5).
-          { ejercicio_id: 'pre:saltos-cajon', nombre: 'Saltos al cajón', descanso_s: 120, rm_de_id: 'pre:saltos-cajon', series: [] },
+          { ejercicio_id: 'pre:saltos-cajon', nombre: 'Saltos al cajón', descanso_s: 120, rm_de_id: 'pre:saltos-cajon', es_test: false, series: [] },
         ],
       },
     ]);

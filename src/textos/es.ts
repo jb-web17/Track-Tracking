@@ -292,6 +292,9 @@ export const es = {
     prGana: (ejercicio: string, fecha: string, detalle: string) => `Pasa a ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
     prPierde: (ejercicio: string, fecha: string, detalle: string) => `Deja de ser PR: ${ejercicio} del ${fecha} (${detalle}).`,
     marcaCambia: (nombre: string, antes: string, despues: string) => `Tu marca de ${nombre} pasa de ${antes} a ${despues}.`,
+    /** Otra distancia, otros apoyos, otro calzado… «Tu marca de 7,48 s pasa de 60 m con clavos a 60 m sin clavos.» */
+    marcaCambiaClave: (nombre: string, antes: string, nuevo: string, despues: string) =>
+      `Tu marca de ${antes} pasa de ${nombre} a ${nuevo}${despues === antes ? '' : `, con ${despues}`}.`,
     marcaNueva: (nombre: string, valor: string, fecha: string) => `Nueva marca de ${nombre}: ${valor}, del ${fecha}.`,
     marcaSeMueve: (nombre: string, valor: string, fecha: string) => `Tu marca de ${nombre} (${valor}) pasa al ${fecha}.`,
     marcaSuelta: (nombre: string, valor: string) =>
@@ -986,7 +989,7 @@ export const es = {
 
   superficies: { pista: 'Pista', calle: 'Calle' },
   gestos: { completo: 'Completo', parado: 'Parado' },
-  metodos: { real: 'Real', epley: 'Epley', manual: 'Manual' },
+  metodos: { real: 'Real', epley: 'Epley', epley_rir: 'Epley con RIR', manual: 'Manual' },
   origenes: { entreno: 'Entreno', test: 'Test', competicion: 'Competición' },
 
   /**
@@ -1031,6 +1034,8 @@ export const es = {
       recuperacion: 'un entero de 0 a 1200 (segundos)',
       intensidad: 'un entero del 1 al 150',
       rpe: 'un entero del 1 al 10 o null',
+      rir: 'un entero del 0 al 4 o null',
+      testGym: 'las series del test (kg, reps y RIR) o null',
       kgPlan: 'un número ≥ 0 y múltiplo de 0,25',
       kgONulo: 'un número ≥ 0 y múltiplo de 0,25, o null',
       kgReferencia: 'un número de kg positivo y múltiplo de 0,25',
@@ -1067,6 +1072,16 @@ export const es = {
     hechaSinReps: 'una serie hecha necesita al menos 1 repetición',
     hechaSinKg: 'una serie hecha necesita los kg (0 = peso corporal)',
     prGymSinTest: 'en gimnasio solo puede ser PR una serie de test',
+    testSinEjercicio: 'una serie de test necesita que su ejercicio también sea un test',
+    rirSinHacer: 'solo una serie hecha puede llevar RIR',
+    testGymFuera: 'solo lo llevan los tests de gimnasio, nunca una marca escrita a mano',
+    testSinElecciones: 'un test de gimnasio necesita al menos una elección de RM',
+    eleccionesSinTest: 'sin las series del test no puede haber elecciones de RM',
+    conRirSinTest: 'un estimado con RIR necesita las series del test',
+    eleccionImposible: 'ese RM no se puede calcular con las series del test',
+    primeraEleccion: 'la primera elección cuenta desde el test: debe ser null',
+    eleccionesDesordenadas: 'las elecciones deben ir en orden, sin dos del mismo momento',
+    valorDeOtraEleccion: 'el valor y el método deben ser los de la última elección',
     salvadoSinAltura: 'una altura salvada necesita su altura',
     validoSinMarca: 'un intento válido necesita su marca',
     nuloConMarca: 'un nulo no tiene marca (debe ser null)',
@@ -1253,6 +1268,7 @@ export const es = {
       reps: 'Reps',
       peso: 'Peso (kg)',
       rpe: 'RPE',
+      rir: 'RIR',
       apoyos: 'Apoyos',
       marca: 'Marca (m)',
       altura: 'Altura (m)',
@@ -1268,6 +1284,9 @@ export const es = {
       unidad: 'Unidad',
       metodo: 'Método',
       repsTest: 'Reps test',
+      rmReal: 'RM real (kg)',
+      rmSinRir: 'RM estimado sin RIR (kg)',
+      rmConRir: 'RM estimado con RIR (kg)',
     },
   },
 } as const;

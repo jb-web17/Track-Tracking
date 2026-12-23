@@ -1,7 +1,7 @@
 // Los tests que crean su marca al terminar el entreno
 // o al guardar una edición (4.6), sin interfaz.
 import { puedeSerTest } from './gimnasio';
-import { valorDesdeTest } from './referencias';
+import { camposDeTest, testDeUnaSerie } from './referencias';
 import { marcaDeSerie, seriesDeSesion } from './series';
 import type { Instante, Referencia, SeccionId, SerieGym, Sesion } from './tipos';
 
@@ -12,6 +12,7 @@ export interface TestGym {
   nombre: string;
   reps: number;
   kg: number;
+  rir: number | null;
 }
 
 /** Donde la marca es lo hecho, sin nada que estimar. */
@@ -42,9 +43,9 @@ export function testsSinMarca(sesion: Sesion, referencias: readonly Referencia[]
       const m = marcaDeSerie(ctx);
       return m && !m.conVallas ? [{ seccion, serie_id: serie.id, clave: m.clave, valor: m.valor }] : []; // con vallas, nunca (7, regla 6)
     }
-    const { reps, kg } = serie as SerieGym;
+    const { reps, kg, rir } = serie as SerieGym;
     if (!puedeSerTest(serie as SerieGym) || reps === null || kg === null) return [];
-    return [{ seccion, serie_id: serie.id, ejercicio_id: ejercicio.ejercicio_id, nombre: ejercicio.nombre, reps, kg }];
+    return [{ seccion, serie_id: serie.id, ejercicio_id: ejercicio.ejercicio_id, nombre: ejercicio.nombre, reps, kg, rir }];
   });
 }
 
@@ -76,9 +77,8 @@ export function marcasDeTests(
         seccion: t.seccion,
         // En gimnasio, el PR es de cada ejercicio, aunque use el RM de otro (7, regla 7).
         ...(t.seccion === 'gym'
-          ? { clave: t.ejercicio_id, valor: valorDesdeTest(t.kg, t.reps, metodo), reps_test: t.reps }
-          : { clave: t.clave, valor: t.valor, reps_test: null }),
-        metodo,
+          ? { clave: t.ejercicio_id, reps_test: t.reps, ...camposDeTest(testDeUnaSerie(t), [{ metodo, desde_ms: null }]) }
+          : { clave: t.clave, valor: t.valor, reps_test: null, metodo, test_gym: null, elecciones: [] }),
         serie_id: t.serie_id,
         origen: 'test',
         fecha: sesion.fecha,

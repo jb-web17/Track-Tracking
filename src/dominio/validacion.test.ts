@@ -1,6 +1,6 @@
 import { es } from '../textos/es';
 import { cargarEjemplo } from './ayuda-pruebas';
-import type { Ejercicio, EjercicioGym, SerieGym, SerieHoriz } from './tipos';
+import type { Ejercicio, EjercicioGym, Referencia, SerieGym, SerieHoriz } from './tipos';
 import { validarCopia, type ErrorValidacion } from './validacion';
 
 // Todas las pruebas parten de pruebas/ejemplo_v1.json. Las de error cambian un
@@ -179,5 +179,81 @@ describe('errores que la validación detecta', () => {
     const copia = cargarEjemplo();
     copia.sesiones[1]!.id = copia.sesiones[0]!.id;
     expect(rutas(validarCopia(copia))).toContain('sesiones[1].id');
+  });
+});
+
+describe('RIR, tests por ejercicio y los tres RM (esquema v6)', () => {
+  const SERIE = 'sesiones[1].secciones[0].ejercicios[0].series[0]';
+
+  it('el RIR va de 0 a 4 o es null, y solo en una serie hecha', () => {
+    for (const rir of [0, 4, null]) {
+      const { copia, sentadilla } = partes();
+      sentadilla.series[0]!.rir = rir;
+      expect(validarCopia(copia), String(rir)).toEqual([]);
+    }
+    for (const rir of [5, -1, 1.5, undefined]) {
+      const { copia, sentadilla } = partes();
+      Object.assign(sentadilla.series[0]!, { rir });
+      expect(rutas(validarCopia(copia)), String(rir)).toEqual([`${SERIE}.rir`]);
+    }
+    const { copia, sentadilla } = partes();
+    Object.assign(sentadilla.series[0]!, { estado: 'no_realizada', reps: null, kg: null, rir: 1 });
+    expect(validarCopia(copia)).toEqual([{ ruta: `${SERIE}.rir`, mensaje: es.validacion.rirSinHacer }]);
+  });
+
+  it('una serie de test necesita que su ejercicio lo sea; al revés, no', () => {
+    const { copia, pierna, sentadilla } = partes();
+    const ej = pierna.secciones[0]!.ejercicios[0] as EjercicioGym;
+    ej.es_test = true;
+    expect(validarCopia(copia)).toEqual([]);
+    sentadilla.series[0]!.es_test = true;
+    expect(validarCopia(copia)).toEqual([]);
+    ej.es_test = false;
+    expect(validarCopia(copia)).toEqual([{ ruta: `${SERIE}.es_test`, mensaje: es.validacion.testSinEjercicio }]);
+  });
+
+  describe('la marca de un test', () => {
+    /** La marca de sentadilla del ejemplo como un 3 × 110 con RIR 1, estimado con RIR hasta el instante 1000 y real después. */
+    function con(cambios: Partial<Referencia>) {
+      const copia = cargarEjemplo();
+      Object.assign(copia.referencias[0]!, {
+        valor: 110,
+        metodo: 'real',
+        reps_test: 3,
+        test_gym: { real: { kg: 110, reps: 3 }, estimado: { kg: 110, reps: 3, rir: 1 } },
+        elecciones: [{ metodo: 'epley_rir', desde_ms: null }, { metodo: 'real', desde_ms: 1000 }],
+        ...cambios,
+      });
+      return validarCopia(copia);
+    }
+    const error = (campo: string, mensaje: string) => [{ ruta: `referencias[0].${campo}`, mensaje }];
+    const sinRir = { real: { kg: 110, reps: 3 }, estimado: { kg: 110, reps: 3, rir: null } };
+
+    it('es válida con sus elecciones en orden, y el valor y el método son los de la última', () => {
+      expect(con({})).toEqual([]);
+      expect(con({ metodo: 'epley_rir', valor: 124.75, elecciones: [{ metodo: 'epley_rir', desde_ms: null }] })).toEqual([]);
+      expect(con({ valor: 124.75 })).toEqual(error('valor', es.validacion.valorDeOtraEleccion));
+      expect(con({ metodo: 'epley' })).toEqual(error('valor', es.validacion.valorDeOtraEleccion));
+    });
+
+    it('la primera elección cuenta desde el test, y las demás van en orden', () => {
+      const real = (desde_ms: number | null) => ({ metodo: 'real' as const, desde_ms });
+      expect(con({ elecciones: [real(1000)] })).toEqual(error('elecciones[0].desde_ms', es.validacion.primeraEleccion));
+      expect(con({ elecciones: [real(null), real(2000), real(1000)] })).toEqual(error('elecciones[2].desde_ms', es.validacion.eleccionesDesordenadas));
+      expect(con({ elecciones: [real(null), real(null)] }).map((e) => e.ruta)).toEqual(['referencias[0].elecciones[1].desde_ms']);
+      expect(con({ elecciones: [] })).toEqual(error('elecciones', es.validacion.testSinElecciones));
+    });
+
+    it('no se puede elegir «con RIR» si no se apuntó', () => {
+      expect(con({ test_gym: sinRir })).toEqual(error('elecciones[0].metodo', es.validacion.eleccionImposible));
+      expect(con({ test_gym: null, elecciones: [], metodo: 'epley_rir' })).toEqual(error('test_gym', es.validacion.conRirSinTest));
+    });
+
+    it('solo en gimnasio y nunca escrita a mano; sin las series del test, sin elecciones', () => {
+      expect(con({ metodo: 'manual' })).toEqual(error('test_gym', es.validacion.testGymFuera));
+      expect(con({ test_gym: null })).toEqual(error('elecciones', es.validacion.eleccionesSinTest));
+      expect(con({ test_gym: null, elecciones: [] })).toEqual([]);
+      expect(con({ test_gym: { real: { kg: 110.1, reps: 3 }, estimado: null } }).map((e) => e.ruta)).toEqual(['referencias[0].test_gym']);
+    });
   });
 });

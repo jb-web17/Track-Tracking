@@ -1,5 +1,5 @@
 import { es } from '../textos/es';
-import { datosDeDemo, datosDelEjemplo } from '../dominio/ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo, ponerTest } from '../dominio/ayuda-pruebas';
 import { instanteLocal } from '../dominio/fechas';
 import { aplicarPR } from '../dominio/pr';
 import { seriesDeSesion } from '../dominio/series';
@@ -45,8 +45,8 @@ describe('terminar el entreno', () => {
   it('los tests elegidos crean su marca en la misma escritura, y entra en el PR (4.6)', async () => {
     const almacen = await abrirAlmacenDePrueba();
     const { datos, borrador } = conBorrador();
-    const test = seriesDeSesion(borrador).find((c) => c.seccion === 'gym')!.serie as SerieGym;
-    Object.assign(test, { es_test: true, kg: 105 }); // 5 × 105 kg: Epley 122,5, más que los 120 de antes
+    const test = ponerTest(borrador, seriesDeSesion(borrador).find((c) => c.seccion === 'gym')!.serie.id);
+    test.kg = 105; // 5 × 105 kg: Epley 122,5, más que los 120 de antes
     await almacen.reemplazarDatos(datos, AHORA);
     const escribir = vi.spyOn(almacen, 'aplicarCambios');
 
@@ -165,7 +165,7 @@ describe('descartar el entreno', () => {
 describe('referencias y PR', () => {
   const marcaAMano: Referencia = {
     id: 'ref_a_mano', seccion: 'carrera', clave: '60|1', valor: 740, metodo: 'manual', reps_test: null, serie_id: null,
-    origen: 'competicion', fecha: null, nota: 'Mejor marca de pista cubierta', creado_en: AHORA, actualizado_en: AHORA,
+    origen: 'competicion', fecha: null, nota: 'Mejor marca de pista cubierta', test_gym: null, elecciones: [], creado_en: AHORA, actualizado_en: AHORA,
   };
   const SERIE_742 = 'ser_8f2c6ec8-cc41-69a3-ae3a-2b7fdfe01893';
 
@@ -220,7 +220,7 @@ describe('editar, añadir a posteriori y borrar entrenos (4.4.1)', () => {
     await almacen.reemplazarDatos(d, AHORA);
     const copia = del9(d);
     const otra = 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8'; // 5 × 95 kg
-    serieGym(copia, otra).es_test = true;
+    ponerTest(copia, otra);
     const r = await guardarEdicion(almacen, copia, HOY, { [otra]: 'real' });
     expect(r.ok).toBe(true);
     const refs = (await almacen.cargarDatos())!.referencias;

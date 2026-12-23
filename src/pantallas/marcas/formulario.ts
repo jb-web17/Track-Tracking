@@ -178,6 +178,8 @@ export function marcaDelFormulario(f: FormularioMarca, hoy: Fecha, id: string, a
     origen: f.origen,
     fecha,
     nota: f.nota.trim() === '' ? null : f.nota.trim(),
+    test_gym: igual ? original.test_gym : null,
+    elecciones: igual ? original.elecciones : [],
   };
 }
 

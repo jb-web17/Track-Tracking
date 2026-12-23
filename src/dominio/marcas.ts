@@ -6,7 +6,7 @@ import { rmDe } from './catalogo';
 import { cambiosDePR, entrenosAfectados, type CambioPR, type EntrenosAfectados } from './edicion';
 import { ejerciciosGym, rmVigentes } from './gimnasio';
 import { recalcularPR } from './pr';
-import { iniciosPorSerie, masReciente, pesoPlaneado, valorDesdeTest } from './referencias';
+import { camposDeTest, iniciosPorSerie, masReciente, pesoPlaneado, testDeUnaSerie } from './referencias';
 import { claveCarrera, claveHoriz, claveLanz, claveVert, ejercicioDeClave, esMejor, marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import type { Datos, Ejercicio, Fecha, Gesto, Instante, Referencia, SeccionId, SerieGym, Sesion, Vallas } from './tipos';
 import { validarDatos, type ErrorValidacion } from './validacion';
@@ -161,9 +161,9 @@ export function serieDeMarca(ref: Pick<Referencia, 'serie_id'>, sesiones: readon
 }
 
 /** «Real» o «Estimada» en la marca de un test de gimnasio: el valor se recalcula de su serie (4.6). */
-export function conMetodo(ref: Referencia, serie: Pick<SerieGym, 'kg' | 'reps'>, metodo: 'real' | 'epley'): Referencia {
-  if (serie.kg === null || serie.reps === null) return ref;
-  return { ...ref, metodo, valor: valorDesdeTest(serie.kg, serie.reps, metodo) };
+export function conMetodo(ref: Referencia, { kg, reps, rir }: Pick<SerieGym, 'kg' | 'reps' | 'rir'>, metodo: 'real' | 'epley'): Referencia {
+  if (kg === null || reps === null) return ref;
+  return { ...ref, ...camposDeTest(testDeUnaSerie({ kg, reps, rir }), [{ metodo, desde_ms: null }]) };
 }
 
 // ---------- Guardar y borrar, y lo que cambia fuera ----------

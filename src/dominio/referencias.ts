@@ -1,6 +1,6 @@
 // Referencias: cuál está vigente para una sesión (4.6), Epley y peso planeado (5.1).
 import { seriesDeSesion } from './series';
-import type { Fecha, Instante, Referencia, SeccionId, SerieGym, Sesion } from './tipos';
+import type { Fecha, Instante, MetodoRM, Referencia, SeccionId, SerieGym, SeriesDeTest, Sesion } from './tipos';
 
 /** Lo que hace falta de una sesión para saber qué referencias son anteriores a ella. */
 export interface MomentoSesion {
@@ -106,6 +106,35 @@ export function redondearA(valor: number, paso: number): number {
 export function valorDesdeTest(kg: number, reps: number, metodo: 'real' | 'epley'): number {
   if (metodo === 'real' || reps <= 1) return kg;
   return redondearA(epley(kg, reps), 0.25);
+}
+
+/** El RM de un test con ese método (4.6). `null` si le falta el dato: el estimado, o el RIR. */
+export function valorDeTest({ real, estimado }: SeriesDeTest, metodo: MetodoRM): number | null {
+  if (metodo === 'real') return real.kg;
+  if (estimado === null) return null;
+  if (metodo === 'epley') return valorDesdeTest(estimado.kg, estimado.reps, 'epley');
+  return estimado.rir === null ? null : valorDesdeTest(estimado.kg, estimado.reps + estimado.rir, 'epley');
+}
+
+/** El test que da una sola serie: la más pesada y la del estimado son la misma. */
+export function testDeUnaSerie({ kg, reps, rir }: { kg: number; reps: number; rir: number | null }): SeriesDeTest {
+  return { real: { kg, reps }, estimado: { kg, reps, rir } };
+}
+
+/** El método más parecido que se puede calcular con ese test: sin RIR apuntado, el estimado sin RIR; sin estimado, el real. */
+function metodoPosible(test: SeriesDeTest, metodo: MetodoRM): MetodoRM {
+  if (valorDeTest(test, metodo) !== null) return metodo;
+  return metodo === 'epley_rir' && valorDeTest(test, 'epley') !== null ? 'epley' : 'real';
+}
+
+/**
+ * Los campos de una marca cuando cambia lo hecho en su test (se corrigen los
+ * kg, las reps o el RIR): las mismas elecciones, con los datos nuevos.
+ */
+export function camposDeTest(test: SeriesDeTest, elecciones: Referencia['elecciones']): Pick<Referencia, 'test_gym' | 'elecciones' | 'metodo' | 'valor'> {
+  const nuevas = elecciones.map((e) => ({ ...e, metodo: metodoPosible(test, e.metodo) }));
+  const { metodo } = nuevas.at(-1)!;
+  return { test_gym: test, elecciones: nuevas, metodo, valor: valorDeTest(test, metodo)! };
 }
 
 /**

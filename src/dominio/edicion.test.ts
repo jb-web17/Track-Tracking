@@ -3,7 +3,7 @@
 // una: el test de sentadilla de 125 kg del 9-dic, que es PR sobre los 120 kg
 // escritos a mano). Los cambios de cada prueba se hacen sobre una copia.
 import { es } from '../textos/es';
-import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo, ponerMetodo, ponerTest } from './ayuda-pruebas';
 import { aplicarEdicion, aplicarTerminar, borrarSesion, hayCambios, hayCambiosFuera } from './edicion';
 import { instanteLocal } from './fechas';
 import { rmVigentes } from './gimnasio';
@@ -133,11 +133,41 @@ describe('editar un entreno guardado (4.4.1)', () => {
 
   it('con método Epley, la marca se recalcula con Epley redondeado a 0,25', () => {
     const d = datosDeDemo();
-    REF_125(d).metodo = 'epley'; // cambio de la prueba: el test se guardó con Epley
+    ponerMetodo(REF_125(d), 'epley'); // cambio de la prueba: el test se guardó con Epley
     const copia = copiaDe(d, '2026-12-09');
     Object.assign(serie(copia, TEST_125), { kg: 110, reps: 5 });
     const r = bien(aplicarEdicion(d, copia, AHORA));
     expect(r.repercusion.marcas[0]!.despues).toMatchObject({ valor: 128.25, reps_test: 5, metodo: 'epley' }); // 110 × (1 + 5/30) = 128,33
+  });
+
+  it('corregir el RIR o los kg de un test recalcula sus tres RM y conserva sus elecciones (4.6)', () => {
+    const d = datosDeDemo();
+    const ref = REF_125(d);
+    Object.assign(d.sesiones.flatMap((s) => seriesDeSesion(s)).find((c) => c.serie.id === TEST_125)!.serie, { kg: 110, reps: 3, rir: 1 });
+    Object.assign(ref, { reps_test: 3, test_gym: { real: { kg: 110, reps: 3 }, estimado: { kg: 110, reps: 3, rir: 1 } } });
+    ponerMetodo(ref, 'epley_rir');
+    const elecciones = [...ref.elecciones, { metodo: 'real' as const, desde_ms: AHORA }];
+    Object.assign(ref, { metodo: 'real', valor: 110, elecciones });
+
+    const copia = copiaDe(d, '2026-12-09');
+    copia.comentario = 'Sin tocar el test';
+    expect(bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas).toEqual([]);
+
+    Object.assign(serie(copia, TEST_125), { kg: 112.5, rir: null });
+    const { despues } = bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas[0]!;
+    expect(despues).toMatchObject({
+      valor: 112.5,
+      test_gym: { real: { kg: 112.5, reps: 3 }, estimado: { kg: 112.5, reps: 3, rir: null } },
+      elecciones: [{ metodo: 'epley', desde_ms: null }, { metodo: 'real', desde_ms: AHORA }], // sin RIR no hay «con RIR»
+    });
+  });
+
+  it('una marca de calistenia, solo con su RM real, no gana un estimado al editar su entreno', () => {
+    const d = datosDeDemo();
+    REF_125(d).test_gym!.estimado = null;
+    const copia = copiaDe(d, '2026-12-09');
+    copia.comentario = 'Sin tocar el test';
+    expect(bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas).toEqual([]);
   });
 
   it('lo pendiente pasa a no realizado; sin título no se guarda', () => {
@@ -203,7 +233,7 @@ describe('los tests crean su marca al guardar (4.6)', () => {
     const datos = datosDelEjemplo();
     const borrador = datos.sesiones.find((s) => s.fecha === '2026-12-01')!;
     Object.assign(borrador, { estado: 'borrador', fin_ms: null, duracion_s: null, creado_en: borrador.inicio_ms, es_dia_test: true });
-    for (const id of tests) serie(borrador, id).es_test = true;
+    for (const id of tests) ponerTest(borrador, id);
     return { datos, borrador, fin: borrador.inicio_ms + 3_600_000 };
   }
 
@@ -249,7 +279,7 @@ describe('los tests crean su marca al guardar (4.6)', () => {
     const d = datosDelEjemplo();
     const test = 'ser_6b4cb242-4a23-d596-2217-beaddbc496cb'; // 24 nov, 5 × 90
     const copia = copiaDe(d, '2026-11-24');
-    serie(copia, test).es_test = true;
+    ponerTest(copia, test);
     const r = bien(aplicarEdicion(d, copia, AHORA, { [test]: 'epley' })); // 105 kg
     expect(r.repercusion.marcas).toEqual([]);
     expect(r.repercusion.nuevas.map((n) => [n.marca.valor, n.marca.fecha, n.afectados])).toEqual([[105, '2026-11-24', [{ rm: 105, entrenos: 1 }]]]); // el 1 dic

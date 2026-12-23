@@ -1,6 +1,6 @@
 import { cargarEjemplo } from './ayuda-pruebas';
 import { calcularPR } from './pr';
-import { epley, iniciosPorSerie, momentoReferencia, pesoPlaneado, redondearA, referenciaVigente, valorDesdeTest } from './referencias';
+import { camposDeTest, epley, iniciosPorSerie, momentoReferencia, pesoPlaneado, redondearA, referenciaVigente, testDeUnaSerie, valorDesdeTest, valorDeTest } from './referencias';
 import { mapearSeries } from './series';
 import type { Referencia, SerieGym, Sesion } from './tipos';
 
@@ -34,7 +34,7 @@ describe('referencia vigente (4.6)', () => {
   /** Test de sentadilla a 125 kg creado `minutos` después de empezar el entreno del 1-dic. */
   const test125 = (minutos: number): Referencia => ({
     id: 'ref_125', seccion: 'gym', clave: 'pre:sentadilla', valor: 125, metodo: 'real', reps_test: 1,
-    serie_id: null, origen: 'test', fecha: '2026-12-01', nota: null,
+    serie_id: null, origen: 'test', fecha: '2026-12-01', nota: null, test_gym: null, elecciones: [],
     creado_en: sesion1dic.inicio_ms + minutos * 60000, actualizado_en: sesion1dic.inicio_ms + minutos * 60000,
   });
 
@@ -89,7 +89,7 @@ describe('momento de una referencia que viene de una serie: el inicio de su sesi
     Object.assign(serie, { es_test: true, reps: 1, kg, estado: 'hecha' });
     return {
       id: idRef, seccion: 'gym', clave: 'pre:sentadilla', valor: kg, metodo: 'real', reps_test: 1,
-      serie_id: serie.id, origen: 'test', fecha: sesion.fecha, nota: null, creado_en: HOY, actualizado_en: HOY,
+      serie_id: serie.id, origen: 'test', fecha: sesion.fecha, nota: null, test_gym: null, elecciones: [], creado_en: HOY, actualizado_en: HOY,
     };
   }
 
@@ -129,7 +129,7 @@ describe('momento de una referencia que viene de una serie: el inicio de su sesi
   /** Un RM de sentadilla escrito a mano con esa fecha, en ese instante. */
   const aMano = (valor: number, fecha: string | null, creado_en: number): Referencia => ({
     id: `ref_mano_${valor}`, seccion: 'gym', clave: 'pre:sentadilla', valor, metodo: 'manual', reps_test: null,
-    serie_id: null, origen: 'entreno', fecha, nota: null, creado_en, actualizado_en: creado_en,
+    serie_id: null, origen: 'entreno', fecha, nota: null, test_gym: null, elecciones: [], creado_en, actualizado_en: creado_en,
   });
   const DIA_SIGUIENTE = { fecha: '2026-12-03', inicio_ms: new Date(2026, 11, 3, 18, 0).getTime() };
 
@@ -166,5 +166,41 @@ describe('momento de una referencia que viene de una serie: el inicio de su sesi
   it('si la serie de la referencia ya no está, cuenta su creado_en', () => {
     const { test125 } = escenario();
     expect(momentoReferencia(test125, new Map())).toBe(HOY);
+  });
+});
+
+describe('los tres RM de un test (4.6)', () => {
+  const test = (kg: number, reps: number, rir: number | null) => testDeUnaSerie({ kg, reps, rir });
+  const rms = (kg: number, reps: number, rir: number | null) => (['real', 'epley', 'epley_rir'] as const).map((m) => valorDeTest(test(kg, reps, rir), m));
+
+  it('3 × 110 con RIR 1: 110 kg, 121 kg y 124,75 kg', () => {
+    expect(rms(110, 3, 1)).toEqual([110, 121, 124.75]);
+  });
+
+  it('con 1 repetición y RIR 2 sí se estima; si entre las dos es 1, son los kg', () => {
+    expect(rms(100, 1, 2)).toEqual([100, 100, 110]);
+    expect(rms(100, 1, 0)).toEqual([100, 100, 100]);
+  });
+
+  it('con RIR 0 los dos estimados coinciden; sin apuntarlo, no hay estimado con RIR', () => {
+    expect(rms(110, 3, 0)).toEqual([110, 121, 121]);
+    expect(rms(110, 3, null)).toEqual([110, 121, null]);
+  });
+
+  it('sin estimado (calistenia) solo queda el real', () => {
+    const lastre = { real: { kg: 20, reps: 5 }, estimado: null };
+    expect((['real', 'epley', 'epley_rir'] as const).map((m) => valorDeTest(lastre, m))).toEqual([20, null, null]);
+  });
+
+  it('al corregir el test se conservan las elecciones, con los kg nuevos', () => {
+    const elecciones = [{ metodo: 'epley_rir' as const, desde_ms: null }, { metodo: 'real' as const, desde_ms: 1000 }];
+    expect(camposDeTest(test(112.5, 3, 1), elecciones)).toEqual({ test_gym: test(112.5, 3, 1), elecciones, metodo: 'real', valor: 112.5 });
+    expect(camposDeTest(test(112.5, 3, 1), elecciones.slice(0, 1))).toMatchObject({ metodo: 'epley_rir', valor: 127.5 });
+  });
+
+  it('si se quita el RIR, «con RIR» pasa a «sin RIR»; sin estimado, a real', () => {
+    const conRir = [{ metodo: 'epley_rir' as const, desde_ms: null }];
+    expect(camposDeTest(test(110, 3, null), conRir)).toMatchObject({ metodo: 'epley', valor: 121, elecciones: [{ metodo: 'epley', desde_ms: null }] });
+    expect(camposDeTest({ real: { kg: 20, reps: 5 }, estimado: null }, conRir)).toMatchObject({ metodo: 'real', valor: 20 });
   });
 });

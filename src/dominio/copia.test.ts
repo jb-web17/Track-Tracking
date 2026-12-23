@@ -151,7 +151,7 @@ describe('choques al fusionar (11.2)', () => {
     horiz.ejercicios[1]!.ejercicio_id = 'usr:vallas-movil';
     const ref: Referencia = {
       id: 'ref_vallas', seccion: 'horiz', clave: 'usr:vallas-movil|8|0', valor: 600, metodo: 'manual', reps_test: null,
-      serie_id: null, origen: 'entreno', fecha: null, nota: null, creado_en: AHORA - 5000, actualizado_en: AHORA - 5000,
+      serie_id: null, origen: 'entreno', fecha: null, nota: null, test_gym: null, elecciones: [], creado_en: AHORA - 5000, actualizado_en: AHORA - 5000,
     };
     local.referencias.push(ref);
 
@@ -173,7 +173,7 @@ describe('choques al fusionar (11.2)', () => {
     const local = datosEnDispositivo();
     const entrante = datosEjemplo();
     entrante.ejercicios.push({ ...entrante.ejercicios[1]!, id: 'usr:mi-sentadilla', nombre: 'SENTADILLA A 90', predefinido: false, actualizado_en: AHORA - 1 });
-    entrante.referencias.push({ ...entrante.referencias[0]!, id: 'ref_mia', clave: 'usr:mi-sentadilla', valor: 115, actualizado_en: AHORA - 1 });
+    entrante.referencias.push({ ...entrante.referencias[0]!, id: 'ref_mia', clave: 'usr:mi-sentadilla', valor: 115, metodo: 'manual', test_gym: null, elecciones: [], actualizado_en: AHORA - 1 });
     const r = importarFusionando(local, entrante, AHORA);
     if (!r.ok) throw new Error(JSON.stringify(r.errores));
     expect(r.informe.choques).toEqual([{ entidad: 'ejercicios', ganador: 'pre:sentadilla', descartado: 'usr:mi-sentadilla' }]);

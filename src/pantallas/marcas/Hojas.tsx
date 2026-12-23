@@ -32,7 +32,7 @@ export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, 
   const [nueva, setNueva] = useState(marca);
   const origen = serieDeMarca(marca, datos.sesiones);
   const serie = origen?.ctx.seccion === 'gym' ? (origen.ctx.serie as SerieGym) : null;
-  const { kg, reps } = serie ?? { kg: null, reps: null };
+  const { kg, reps, rir } = serie ?? { kg: null, reps: null, rir: null };
   const conKg = kg !== null && reps !== null;
   const hecho = conKg ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.valor);
   const nota = (nueva.nota ?? '').trim() || null;
@@ -47,7 +47,7 @@ export function HojaMarcaDeTest({ marca, datos, hoy, ocupado, error, alGuardar, 
         <div class="test">
           <div class="opciones">
             {(['real', 'epley'] as const).map((m) => (
-              <button key={m} aria-pressed={nueva.metodo === m} onClick={() => setNueva((r) => conMetodo(r, { kg, reps }, m))}>
+              <button key={m} aria-pressed={nueva.metodo === m} onClick={() => setNueva((r) => conMetodo(r, { kg, reps, rir }, m))}>
                 <span>{m === 'real' ? es.sesion.hojaTests.real : es.sesion.hojaTests.estimada}</span>
                 <strong>{formatearKg(valorDesdeTest(kg, reps, m))}</strong>
               </button>

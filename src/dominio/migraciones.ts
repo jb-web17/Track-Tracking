@@ -169,11 +169,81 @@ export const migrar_4_a_5: Migracion = (copia) => ({
   }),
 });
 
+// ---------- 5 → 6 (23 dic 2026) ----------
+
+/** Epley redondeado a 0,25, como en la v5. Fijo: el cálculo de la app puede cambiar después. */
+const estimado_v5 = (kg: number, reps: number) => (reps <= 1 ? kg : Math.round((kg * (1 + reps / 30)) / 0.25) * 0.25);
+
+/**
+ * Los kg y las repeticiones del test de una marca de gimnasio, o `null` si no se
+ * saben. Salen de su serie o, si la ha perdido, de su valor y sus repeticiones:
+ * dos pesos distintos nunca dan el mismo estimado, así que deshacer Epley da el
+ * peso exacto. Solo valen si dan el `valor` que ya tenía la marca.
+ */
+function hechoEnElTest(r: CopiaSinTipo, series: ReadonlyMap<unknown, CopiaSinTipo>): { kg: number; reps: number } | null {
+  const { valor, metodo, reps_test } = r;
+  if (typeof valor !== 'number' || (metodo !== 'real' && metodo !== 'epley')) return null;
+  const serie = series.get(r.serie_id);
+  const candidatos: [unknown, unknown][] = serie ? [[serie.kg, serie.reps]] : [];
+  const reps = Number(reps_test);
+  const kg = metodo === 'real' || reps <= 1 ? valor : Math.round(valor / (1 + reps / 30) / 0.25) * 0.25;
+  candidatos.push(...[kg, kg - 0.25, kg + 0.25].map((k): [number, unknown] => [k, reps_test]));
+  for (const [k, n] of candidatos) {
+    if (typeof k !== 'number' || k <= 0 || !Number.isInteger(n) || (n as number) < 1) continue;
+    if ((metodo === 'real' ? k : estimado_v5(k, n as number)) === valor) return { kg: k, reps: n as number };
+  }
+  return null;
+}
+
+/**
+ * Esquema v6 (contrato, 4.5, 4.6, 5.1 y 13): test por ejercicio, RIR y los tres
+ * RM de cada test.
+ * - Cada serie de gimnasio lleva `rir: null` (no apuntado).
+ * - Un ejercicio de gimnasio es test si alguna de sus series lo era. Su entreno
+ *   pasa a ser un día de test: fuera de él, los tests de gimnasio no cuentan.
+ * - Las marcas llevan `test_gym` y `elecciones`. Su `valor` y su `metodo` no
+ *   cambian: la elección que tenían cuenta desde el test.
+ *
+ * Varios tests del mismo ejercicio en un entreno se quedan como están, cada
+ * marca con su serie.
+ */
+export const migrar_5_a_6: Migracion = (copia) => {
+  const series = new Map<unknown, CopiaSinTipo>();
+  const sesiones = cambiarCada(copia.sesiones, (s) => {
+    let conTest = false;
+    const secciones = cambiarCada(s.secciones, (sec) => {
+      if (sec.tipo !== 'gym') return sec;
+      const ejercicios = cambiarCada(sec.ejercicios, (ej) => {
+        const suyas = objetosDe(ej.series);
+        for (const x of suyas) series.set(x.id, x);
+        const es_test = suyas.some((x) => x.es_test === true);
+        conTest ||= es_test;
+        return { ...ej, es_test, series: cambiarCada(ej.series, (x) => ({ ...x, rir: null })) };
+      });
+      return { ...sec, ejercicios };
+    });
+    return { ...s, secciones, ...(conTest ? { es_dia_test: true } : {}) };
+  });
+
+  const calistenia = new Set(objetosDe(copia.ejercicios).flatMap((e) => (e.modalidad === 'calistenia' ? [e.id] : [])));
+  return {
+    ...copia,
+    sesiones,
+    referencias: cambiarCada(copia.referencias, (r) => {
+      const hecho = r.seccion === 'gym' ? hechoEnElTest(r, series) : null;
+      if (!hecho) return { ...r, test_gym: null, elecciones: [] };
+      // En calistenia no hay estimado, salvo en las marcas que ya se guardaron con él.
+      const estimado = calistenia.has(r.clave) && r.metodo === 'real' ? null : { ...hecho, rir: null };
+      return { ...r, test_gym: { real: hecho, estimado }, elecciones: [{ metodo: r.metodo, desde_ms: null }] };
+    }),
+  };
+};
+
 /**
  * `MIGRACIONES[N]` es `migrar_N_a_N+1`. Al subir `version_esquema` se añade aquí
  * la función, su prueba y un archivo de ejemplo de la versión nueva en `pruebas/`.
  */
-export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3, 3: migrar_3_a_4, 4: migrar_4_a_5 };
+export const MIGRACIONES: Readonly<Record<number, Migracion>> = { 1: migrar_1_a_2, 2: migrar_2_a_3, 3: migrar_3_a_4, 4: migrar_4_a_5, 5: migrar_5_a_6 };
 
 export type ResultadoMigracion = { ok: true; copia: CopiaSinTipo; desde: number } | { ok: false; error: string };
 

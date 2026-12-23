@@ -6,7 +6,9 @@
 import demo from '../../pruebas/demo_corta.json';
 import ejemplo from '../../pruebas/ejemplo_v1.json';
 import { migrarCopia, type CopiaSinTipo } from './migraciones';
-import type { CopiaSeguridad, Datos } from './tipos';
+import { valorDeTest } from './referencias';
+import { seriesDeSesion } from './series';
+import type { CopiaSeguridad, Datos, EjercicioGym, MetodoRM, Referencia, SerieGym, Sesion } from './tipos';
 
 function migrada(copia: unknown): CopiaSeguridad {
   const r = migrarCopia(copia as CopiaSinTipo); // no toca la original: trabaja sobre un clon
@@ -33,6 +35,19 @@ export function datosDelEjemplo(): Datos {
 /** El archivo tal cual (esquema v1), como texto, para probar la lectura de copias. */
 export function textoEjemplo(): string {
   return JSON.stringify(ejemplo);
+}
+
+/** Marca como test una serie de gimnasio y su ejercicio, sobre la misma sesión. Devuelve la serie. */
+export function ponerTest(sesion: Sesion, serieId: string): SerieGym {
+  const ctx = seriesDeSesion(sesion).find((c) => c.serie.id === serieId)!;
+  (ctx.ejercicio as EjercicioGym).es_test = true;
+  ctx.serie.es_test = true;
+  return ctx.serie as SerieGym;
+}
+
+/** La marca de un test como si se hubiera elegido ese RM desde el principio, sobre la misma marca. */
+export function ponerMetodo(ref: Referencia, metodo: MetodoRM): Referencia {
+  return Object.assign(ref, { metodo, valor: valorDeTest(ref.test_gym!, metodo)!, elecciones: [{ metodo, desde_ms: null }] });
 }
 
 /** Los datos de la prueba corta (demo_corta.json), sin la cabecera de la copia. */

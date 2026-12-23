@@ -90,7 +90,7 @@ function seccionCon(e: Ejercicio, catalogo: readonly Ejercicio[]): Seccion {
   const comun = { ejercicio_id: e.id, nombre: e.nombre, descanso_s: e.descanso_s };
   switch (seccionDeTipo(e.tipo)) {
     case 'gym':
-      return { tipo: 'gym', ejercicios: [{ ...comun, rm_de_id: rmDe(e, catalogo), series: [] }] };
+      return { tipo: 'gym', ejercicios: [{ ...comun, rm_de_id: rmDe(e, catalogo), es_test: false, series: [] }] };
     case 'carrera':
       return { tipo: 'carrera', ejercicios: [{ ...comun, superficie: 'pista', bloques: [] }] };
     case 'horiz':

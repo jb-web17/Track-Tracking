@@ -1,9 +1,9 @@
-import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
-import { aplicarEdicion, borrarSesion } from '../../dominio/edicion';
+import { datosDeDemo, datosDelEjemplo, ponerTest } from '../../dominio/ayuda-pruebas';
+import { aplicarEdicion, borrarSesion, hayCambiosFuera } from '../../dominio/edicion';
 import { instanteLocal } from '../../dominio/fechas';
 import { seriesDeSesion } from '../../dominio/series';
 import { moverInicio } from '../../dominio/sesion';
-import type { SerieGym } from '../../dominio/tipos';
+import type { SerieGym, SerieHoriz } from '../../dominio/tipos';
 import { leerHora, leerMinutos, lineaSemanaNueva, lineasRepercusion, nombreMarca, valorHora, valorMarca, valorMinutos } from './edicion';
 
 const AHORA = new Date(2026, 11, 13, 21, 0).getTime();
@@ -24,6 +24,33 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const r = aplicarEdicion(d, copia, AHORA);
     if (!r.ok) throw new Error(r.error);
     expect(lineasRepercusion(r.repercusion, d)).toEqual(['Tu marca de sentadilla a 90° pasa de 125 kg a 120 kg.']);
+  });
+
+  it('corregir solo las repeticiones con el RM real: la marca se reescribe, pero no hay nada que avisar', () => {
+    const d = datosDeDemo();
+    const copia = structuredClone(d.sesiones.find((s) => s.fecha === '2026-12-09')!);
+    (seriesDeSesion(copia).find((c) => c.serie.id === TEST_125)!.serie as SerieGym).reps = 2;
+    const r = aplicarEdicion(d, copia, AHORA);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.cambios.guardar.referencias).toMatchObject([{ serie_id: TEST_125, valor: 125, reps_test: 2, test_gym: { real: { kg: 125, reps: 2 } } }]);
+    expect(hayCambiosFuera(r.repercusion)).toBe(false);
+    expect(lineasRepercusion(r.repercusion, d)).toEqual([]);
+  });
+
+  it('cambiar el calzado de un test: dice de qué es ahora la marca, con la misma distancia o con otra', () => {
+    const d = datosDelEjemplo();
+    const salto = d.sesiones.flatMap((s) => seriesDeSesion(s).map((c) => ({ c, s }))).find(({ c }) => c.seccion === 'horiz' && (c.serie as SerieHoriz).distancia_cm === 652)!;
+    salto.c.serie.es_test = true;
+    d.referencias.push({ ...d.referencias[0]!, id: 'ref_salto', seccion: 'horiz', clave: 'pre:salto-longitud|12|1', valor: 652, metodo: 'real', reps_test: null, test_gym: null, elecciones: [], serie_id: salto.c.serie.id, origen: 'test', fecha: salto.s.fecha });
+    const lineas = (cambios: Partial<SerieHoriz>) => {
+      const copia = structuredClone(salto.s);
+      Object.assign(seriesDeSesion(copia).find((c) => c.serie.id === salto.c.serie.id)!.serie, cambios);
+      const r = aplicarEdicion(d, copia, AHORA);
+      if (!r.ok) throw new Error(r.error);
+      return lineasRepercusion(r.repercusion, d)[0];
+    };
+    expect(lineas({ clavos: false })).toBe('Tu marca de 6,52 m pasa de salto de longitud (12 apoyos · con clavos) a salto de longitud (12 apoyos · sin clavos).');
+    expect(lineas({ apoyos: 10, distancia_cm: 650 })).toBe('Tu marca de 6,52 m pasa de salto de longitud (12 apoyos · con clavos) a salto de longitud (10 apoyos · con clavos), con 6,50 m.');
   });
 
   it('mover ese entreno al 1-dic: la marca se mueve y otro entreno calcula con ella', () => {
@@ -53,7 +80,7 @@ describe('lo que se enseña antes de guardar o borrar (sección 7, regla 5)', ()
     const d = datosDelEjemplo();
     const copia = structuredClone(d.sesiones.find((s) => s.fecha === '2026-11-24')!);
     const test = seriesDeSesion(copia)[0]!.serie; // sentadilla, 5 × 90 kg
-    test.es_test = true;
+    ponerTest(copia, test.id);
     const r = aplicarEdicion(d, copia, AHORA, { [test.id]: 'epley' });
     if (!r.ok) throw new Error(r.error);
     expect(lineasRepercusion(r.repercusion, d)).toEqual(['Nueva marca de sentadilla a 90°: 105 kg, del 24 nov.', '1 entreno calculará sus pesos con 105 kg.']);

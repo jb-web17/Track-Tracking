@@ -5,7 +5,7 @@ App web instalable (PWA) para registrar entrenamientos de atletismo en el móvil
 ## Antes de tocar nada, lee
 
 1. `CONTRATO_DATOS.md`: modelo de datos, unidades, estados, claves de PR, exportar/importar, capas. **Manda sobre todo lo demás.**
-2. `boceto/`: las 9 pantallas diseñadas (`.dc.html`, 390 × 844). Es la referencia de **cómo se ve y se comporta** cada pantalla. Sus nombres de campo son cortos y distintos entre pantallas: tradúcelos con la tabla de la sección 15 del contrato. Sus datos de ejemplo no son coherentes entre sí: no los uses como pruebas. Son unas 5.600 líneas: **no lo leas entero**, abre solo la pantalla que vayas a construir.
+2. `boceto/`: las 9 pantallas de la v1 (`.dc.html`, 390 × 844) y, en `boceto/v2/`, las 11 de la versión 2, con una captura de cada una en `boceto/v2/capturas/` (mira primero las capturas). Es la referencia de **cómo se ve y se comporta** cada pantalla. Sus nombres de campo son cortos y distintos entre pantallas: tradúcelos con la tabla de la sección 15 del contrato. Sus datos de ejemplo no son coherentes entre sí: no los uses como pruebas. Son unas 5.600 líneas: **no lo leas entero**, abre solo la pantalla que vayas a construir.
 3. `pruebas/ejemplo_v1.json`: copia de seguridad de ejemplo con datos realistas. Úsala para probar el Resumen, el PR y la importación.
 4. `ESTADO.md`: dónde está el proyecto (qué está hecho, qué falta, decisiones, dudas y cómo probarlo). **Actualízalo al terminar cada bloque, en el mismo commit.**
 
@@ -24,7 +24,7 @@ App web instalable (PWA) para registrar entrenamientos de atletismo en el móvil
 
 - **Responde siempre en español.**
 - **Git desde el primer día.** Inicia un repositorio y haz un commit por cada bloque terminado y probado, con un mensaje en español que diga qué cambió. Así cualquier paso se puede deshacer.
-- **Por capas.** Construye v1, comprueba que funciona y solo entonces pasa a v1.1. No adelantes funciones de capas posteriores.
+- **Por capas** (contrato, sección 14). La v1 está hecha. Ahora toca la v2 (día de test, RIR y Marcas), por bloques: termina y comprueba uno antes de empezar el siguiente. No adelantes funciones de capas posteriores.
 - **Primero lo que no es pantalla:** tipos, validación, cálculo de PR, comparación semanal, exportar/importar y migraciones, **con pruebas automáticas** (son funciones puras y es donde más caro sale un error). Luego, las pantallas.
 - Móvil primero (390 px de ancho). Textos en español de España, coma decimal, sin emoji. Funciona sin conexión.
 - **Textos y formatos:** todos los textos que ve el usuario van en `src/textos/es.ts` y las pantallas los piden por nombre (`es.secciones.gym`), nunca escritos dentro del componente. Los números y las fechas se formatean con `Intl` (`Intl.NumberFormat`, `Intl.DateTimeFormat`) en el idioma de `es.ts`, no a mano: la coma decimal y los miles salen de ahí (`src/dominio/formato.ts`).

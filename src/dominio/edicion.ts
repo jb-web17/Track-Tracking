@@ -6,7 +6,7 @@
 import { es } from '../textos/es';
 import { recalcularPR } from './pr';
 import { marcasDeTests, type EleccionesTest } from './marcasDeTest';
-import { iniciosPorSerie, masReciente, referenciaVigente, valorDesdeTest } from './referencias';
+import { camposDeTest, iniciosPorSerie, masReciente, referenciaVigente, testDeUnaSerie } from './referencias';
 import { marcaDeSerie, seriesDeSesion, type SerieEnContexto } from './series';
 import { cerrarSesion, errorDeMomento, esAPosteriori, terminarSesion } from './sesion';
 import { semanaQueFalta } from './semanas';
@@ -45,6 +45,7 @@ export interface CambioPR {
 
 /** Lo que un cambio altera fuera del entreno editado, para enseñarlo antes de guardar (7, regla 5). */
 export interface Repercusion {
+  /** Solo las que cambian de valor, fecha o clave, pierden su serie o cambian el RM de otro entreno. */
   marcas: CambioMarca[];
   /** Una por ejercicio: si hay varios tests suyos, la que queda vigente. */
   nuevas: MarcaNueva[];
@@ -139,7 +140,7 @@ function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: In
   const marcas = refsCambiadas.map((r) => {
     const antes = datos.referencias.find((x) => x.id === r.id)!;
     return { antes, despues: r, desenlazada: antes.serie_id !== null && r.serie_id === null, afectados: afectados(r, antes.clave, r.clave) };
-  });
+  }).filter(seNota);
   const nuevas = vigentesPorClave(creadas, sesiones).map((marca) => ({ marca, afectados: afectados(marca, marca.clave) }));
   return {
     ok: true,
@@ -153,6 +154,10 @@ function aplicar(datos: Datos, original: Sesion, nueva: Sesion | null, ahora: In
   };
 }
 
+/** Si hay algo que avisar. Con el RM real, corregir solo las repeticiones reescribe la marca, pero vale lo mismo. */
+const seNota = ({ antes, despues, desenlazada, afectados }: CambioMarca): boolean =>
+  desenlazada || antes.valor !== despues.valor || antes.fecha !== despues.fecha || antes.clave !== despues.clave || afectados.length > 0;
+
 /** De las marcas de un mismo entreno, la que queda vigente de cada ejercicio. */
 function vigentesPorClave(creadas: readonly Referencia[], sesiones: readonly Sesion[]): Referencia[] {
   const inicios = iniciosPorSerie(sesiones);
@@ -161,16 +166,24 @@ function vigentesPorClave(creadas: readonly Referencia[], sesiones: readonly Ses
 
 // ---------- Referencias que siguen a su serie (4.6) ----------
 
-/** Clave, valor y repeticiones que da una serie de test válida, o `null` si ya no lo es. */
-function datosDeTest(ctx: SerieEnContexto, ref: Referencia): { clave: string; valor: number; reps_test: number | null } | null {
+/** Lo que una marca copia de su serie. */
+type DatosDeTest = Pick<Referencia, 'clave' | 'valor' | 'reps_test' | 'metodo' | 'test_gym' | 'elecciones'>;
+
+/** La clave, el valor y lo demás que da una serie de test válida, o `null` si ya no lo es. */
+function datosDeTest(ctx: SerieEnContexto, ref: Referencia): DatosDeTest | null {
   if (!ctx.serie.es_test || ctx.seccion !== ref.seccion) return null;
   if (ctx.seccion === 'gym') {
     const s = ctx.serie as SerieGym;
     if (s.estado !== 'hecha' || s.kg === null || s.kg <= 0 || s.reps === null || s.reps < 1) return null;
-    return { clave: ctx.ejercicio.ejercicio_id, valor: valorDesdeTest(s.kg, s.reps, ref.metodo === 'epley' ? 'epley' : 'real'), reps_test: s.reps };
+    const comun = { clave: ctx.ejercicio.ejercicio_id, reps_test: s.reps };
+    if (ref.metodo === 'manual') return { ...comun, valor: s.kg, metodo: 'manual', test_gym: null, elecciones: [] };
+    const test = testDeUnaSerie({ kg: s.kg, reps: s.reps, rir: s.rir });
+    if (ref.test_gym?.estimado === null) test.estimado = null; // calistenia: solo tiene RM real
+    return { ...comun, ...camposDeTest(test, ref.elecciones.length > 0 ? ref.elecciones : [{ metodo: ref.metodo, desde_ms: null }]) };
   }
   const m = marcaDeSerie(ctx);
-  return m ? { clave: m.clave, valor: m.valor, reps_test: ref.reps_test } : null;
+  const { reps_test, metodo, test_gym, elecciones } = ref;
+  return m ? { clave: m.clave, valor: m.valor, reps_test, metodo, test_gym, elecciones } : null;
 }
 
 /**
@@ -188,7 +201,7 @@ function seguirSeries(referencias: readonly Referencia[], seriesAfectadas: Reado
     const d = donde.get(ref.serie_id);
     const test = d ? datosDeTest(d.ctx, ref) : null;
     if (!d || !test) return { ...ref, serie_id: null, actualizado_en: ahora };
-    const igual = ref.clave === test.clave && ref.valor === test.valor && ref.reps_test === test.reps_test && ref.fecha === d.sesion.fecha;
+    const igual = ref.fecha === d.sesion.fecha && (Object.keys(test) as (keyof DatosDeTest)[]).every((k) => JSON.stringify(ref[k]) === JSON.stringify(test[k]));
     return igual ? ref : { ...ref, ...test, fecha: d.sesion.fecha, actualizado_en: ahora };
   });
 }

@@ -1,6 +1,6 @@
 # Propuesta · Versión 2: día de test, RIR y Marcas
 
-**Estado:** propuesta del 22 dic 2026, sin construir nada. Espera tu visto bueno. Cuando esté hecha, este archivo se borra y lo decidido queda en el contrato.
+**Estado:** propuesta del 22 dic 2026, **aprobada entera el 23 dic**. Por dónde va está en `ESTADO.md`. Cuando esté todo hecho, este archivo se borra y lo decidido queda en el contrato.
 
 **Fuentes:** tu mensaje del 22 dic, el contrato entero y el código de tests, marcas, PR, semanas, Resumen y Excel.
 

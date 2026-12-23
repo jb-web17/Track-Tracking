@@ -35,6 +35,8 @@ export function lineasRepercusion(r: Repercusion, datos: Pick<Datos, 'ejercicios
     const nombre = nombreMarca(m.antes, datos);
     if (m.desenlazada) {
       lineas.push(es.edicion.marcaSuelta(nombre, valorMarca(m.antes)));
+    } else if (m.antes.clave !== m.despues.clave) {
+      lineas.push(es.edicion.marcaCambiaClave(nombre, valorMarca(m.antes), nombreMarca(m.despues, datos), valorMarca(m.despues)));
     } else if (m.antes.valor !== m.despues.valor) {
       lineas.push(es.edicion.marcaCambia(nombre, valorMarca(m.antes), valorMarca(m.despues)));
     } else if (m.antes.fecha !== m.despues.fecha && m.despues.fecha) {

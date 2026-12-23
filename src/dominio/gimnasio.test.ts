@@ -158,15 +158,17 @@ describe('hacer las series (6)', () => {
 
   it('deshacer: vuelve a pendiente sin números y sigue siendo un test si lo era', () => {
     const conTest = alternarTest(del1dic(), S1);
+    serie(conTest, S1).rir = 1;
     const s = deshacerSerie(conTest, S1);
-    expect(serie(s, S1)).toMatchObject({ estado: 'pendiente', reps: null, kg: null, rpe: null, es_test: true });
+    expect(serie(s, S1)).toMatchObject({ estado: 'pendiente', reps: null, kg: null, rpe: null, rir: null, es_test: true });
     expect(deshacerSerie(s, S1)).toBe(s); // ya estaba pendiente
   });
 
   it('«No realizada» y «Dejar pendiente»: sin números y deja de ser test', () => {
     const conTest = alternarTest(del1dic(), S1);
+    serie(conTest, S1).rir = 1;
     for (const estado of ['no_realizada', 'pendiente'] as const) {
-      expect(serie(dejarSerie(conTest, S1, estado), S1)).toMatchObject({ estado, reps: null, kg: null, rpe: null, es_test: false });
+      expect(serie(dejarSerie(conTest, S1, estado), S1)).toMatchObject({ estado, reps: null, kg: null, rpe: null, rir: null, es_test: false });
     }
   });
 
@@ -196,6 +198,15 @@ describe('hacer las series (6)', () => {
     Object.assign(ej(sinLastre, 0).series[0]!, { kg: 0 });
     expect(serie(alternarTest(sinLastre, S1), S1).es_test).toBe(false);
   });
+
+  it('el ejercicio es un test mientras lo sea alguna de sus series (4.5)', () => {
+    const esTest = (s: Sesion) => ejerciciosGym(s).map((e) => e.es_test);
+    const una = alternarTest(del1dic(), S1);
+    const dos = alternarTest(una, S2);
+    expect([esTest(del1dic()), esTest(una), esTest(dos)]).toEqual([[false, false], [true, false], [true, false]]);
+    expect(esTest(alternarTest(dos, S1))).toEqual([true, false]);
+    expect(esTest(alternarTest(una, S1))).toEqual([false, false]);
+  });
 });
 
 describe('planear las series', () => {
@@ -204,7 +215,7 @@ describe('planear las series', () => {
   it('insertar debajo: pendiente, con su plan, y las demás no se mueven', () => {
     const s = insertarSeries(del1dic(), 0, 1, plan, ['ser_nueva']);
     expect(ej(s, 0).series.map((x) => x.id)).toEqual([S1, 'ser_nueva', S2, S3, S4, S5]);
-    expect(serie(s, 'ser_nueva')).toEqual({ id: 'ser_nueva', estado: 'pendiente', es_test: false, nota: null, pr: false, ...plan, reps: null, kg: null, rpe: null });
+    expect(serie(s, 'ser_nueva')).toEqual({ id: 'ser_nueva', estado: 'pendiente', es_test: false, nota: null, pr: false, ...plan, reps: null, kg: null, rpe: null, rir: null });
   });
 
   it('el plan se aplica a esta serie y, si se pide, a las siguientes pendientes de su ejercicio', () => {

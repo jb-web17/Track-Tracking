@@ -5,7 +5,8 @@
 import { es } from '../textos/es';
 import { ESTADOS_POR_SECCION, IDS_PREDEFINIDOS, normalizarNombre, PREDEFINIDOS, seccionDeTipo } from './catalogo';
 import { esFechaValida, esLunes } from './fechas';
-import { FORMATO_COPIA, GESTOS, MODALIDADES, ORIGENES, TIPOS_GYM, SECCIONES, TIPOS_EJERCICIO, type SeccionId, type TipoEjercicio } from './tipos';
+import { valorDeTest } from './referencias';
+import { FORMATO_COPIA, GESTOS, MODALIDADES, ORIGENES, TIPOS_GYM, SECCIONES, TIPOS_EJERCICIO, type MetodoRM, type SeccionId, type SeriesDeTest, type TipoEjercicio } from './tipos';
 
 const msj = es.validacion;
 const esp = msj.esperado;
@@ -28,7 +29,8 @@ const esBooleano = (v: unknown): v is boolean => typeof v === 'boolean';
 /** Múltiplo de 0,25: en binario 0,25 es exacto, así que `v × 4` da un entero sin error. */
 const esMultiplo025 = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && Number.isInteger(v * 4);
 
-const METODOS = ['real', 'epley', 'manual'];
+const METODOS_RM = ['real', 'epley', 'epley_rir'];
+const METODOS = [...METODOS_RM, 'manual'];
 
 /** Recoge errores y lleva las comprobaciones de tipo más repetidas. */
 class Revisor {
@@ -68,6 +70,7 @@ class Revisor {
 const textoONulo = (v: unknown) => v === null || esTexto(v);
 const enteroPositivoONulo = (v: unknown) => v === null || esEnteroPositivo(v);
 const rpeValido = (v: unknown) => v === null || (esEntero(v) && v >= 1 && v <= 10);
+const rirValido = (v: unknown) => v === null || (esEntero(v) && v >= 0 && v <= 4);
 const recuperacionValida = (v: unknown) => esEntero(v) && v >= 0 && v <= 1200;
 
 /** Lo que la validación necesita saber del catálogo: tipo y familia de cada ejercicio. */
@@ -316,7 +319,11 @@ function validarSesiones(r: Revisor, sesiones: unknown[], catalogo: Map<string, 
                 r.error(`${re}.rm_de_id`, msj.ejercicioDeOtraSeccion(ej.rm_de_id as string, seccionDeTipo(suyo.tipo), tipo));
               }
             }
-            validarSeriesDe(ej.series, `${re}.series`, (s, rs2) => validarSerieGym(r, s, rs2, info?.esTransicion === true));
+            r.campo(ej, re, 'es_test', esBooleano, esp.booleano);
+            validarSeriesDe(ej.series, `${re}.series`, (s, rs2) => {
+              validarSerieGym(r, s, rs2, info?.esTransicion === true);
+              if (s.es_test === true && ej.es_test === false) r.error(`${rs2}.es_test`, msj.testSinEjercicio);
+            });
             break;
           }
           case 'carrera': {
@@ -377,6 +384,7 @@ function validarSerieGym(r: Revisor, s: Obj, ruta: string, esTransicion: boolean
   r.campo(s, ruta, 'reps', (v) => v === null || esEnteroNoNegativo(v), esp.enteroNoNegativoONulo);
   r.campo(s, ruta, 'kg', (v) => v === null || (esMultiplo025(v) && v >= 0), esp.kgONulo);
   r.campo(s, ruta, 'rpe', rpeValido, esp.rpe);
+  if (r.campo(s, ruta, 'rir', rirValido, esp.rir) && s.rir !== null && s.estado !== 'hecha') r.error(`${ruta}.rir`, msj.rirSinHacer);
   if (esTransicion && s.kg !== null && s.kg !== undefined) r.error(`${ruta}.kg`, msj.transicionConPeso);
   if (s.estado === 'hecha') {
     if (!(esEntero(s.reps) && s.reps >= 1)) r.error(`${ruta}.reps`, msj.hechaSinReps);
@@ -444,6 +452,7 @@ function validarReferencias(r: Revisor, referencias: unknown[], catalogo: Map<st
     r.campo(ref, ruta, 'nota', textoONulo, esp.textoONulo);
     if (!r.enumerado(ref, ruta, 'seccion', SECCIONES)) return;
     const seccion = ref.seccion as SeccionId;
+    validarTestGym(r, ref, ruta);
 
     if (seccion === 'gym') r.campo(ref, ruta, 'valor', (v) => esMultiplo025(v) && v > 0, esp.kgReferencia);
     else r.campo(ref, ruta, 'valor', esEnteroPositivo, seccion === 'carrera' ? esp.centesimas : esp.cm);
@@ -452,6 +461,38 @@ function validarReferencias(r: Revisor, referencias: unknown[], catalogo: Map<st
     const problema = problemaDeClave(seccion, ref.clave as string, catalogo);
     if (problema) r.error(`${ruta}.clave`, problema);
   });
+}
+
+const esSerieDeTest = (v: unknown): v is Obj => esObjeto(v) && esMultiplo025(v.kg) && v.kg > 0 && esEnteroPositivo(v.reps);
+const esTestGym = (v: unknown): v is SeriesDeTest & Obj => esObjeto(v) && esSerieDeTest(v.real) && (v.estimado === null || (esSerieDeTest(v.estimado) && rirValido(v.estimado.rir)));
+
+/**
+ * Lo hecho en el test y con qué RM se calculan los % (4.6). Las dos cosas van
+ * juntas: solo en gimnasio, y nunca en una marca escrita a mano. `valor` y
+ * `metodo` son los de la última elección.
+ */
+function validarTestGym(r: Revisor, ref: Obj, ruta: string) {
+  const { test_gym: test, elecciones } = ref;
+  if (!r.campo(ref, ruta, 'test_gym', (v) => v === null || esTestGym(v), esp.testGym)) return;
+  if (!Array.isArray(elecciones)) return r.error(`${ruta}.elecciones`, msj.debeSerLista);
+  if (test === null) {
+    if (elecciones.length > 0) r.error(`${ruta}.elecciones`, msj.eleccionesSinTest);
+    if (ref.metodo === 'epley_rir') r.error(`${ruta}.test_gym`, msj.conRirSinTest);
+    return;
+  }
+  if (ref.seccion !== 'gym' || ref.metodo === 'manual') return r.error(`${ruta}.test_gym`, msj.testGymFuera);
+  if (elecciones.length === 0) return r.error(`${ruta}.elecciones`, msj.testSinElecciones);
+  const instante = (e: Obj, i: number) => (i === 0 ? e.desde_ms === null : esEnteroNoNegativo(e.desde_ms));
+  elecciones.forEach((e, i) => {
+    const re = `${ruta}.elecciones[${i}]`;
+    if (!esObjeto(e)) return r.error(re, msj.debeSerObjeto);
+    if (r.enumerado(e, re, 'metodo', METODOS_RM) && valorDeTest(test as SeriesDeTest, e.metodo as MetodoRM) === null) r.error(`${re}.metodo`, msj.eleccionImposible);
+    if (!instante(e, i)) return r.error(`${re}.desde_ms`, i === 0 ? msj.primeraEleccion : msj.debeSer(esp.instante, e.desde_ms));
+    if (i > 1 && (e.desde_ms as number) <= Number(elecciones[i - 1]?.desde_ms)) r.error(`${re}.desde_ms`, msj.eleccionesDesordenadas);
+  });
+  const ultima: unknown = elecciones.at(-1);
+  if (!esObjeto(ultima) || !METODOS_RM.includes(ultima.metodo as string)) return;
+  if (ref.metodo !== ultima.metodo || ref.valor !== valorDeTest(test as SeriesDeTest, ultima.metodo as MetodoRM)) r.error(`${ruta}.valor`, msj.valorDeOtraEleccion);
 }
 
 /** Comprueba la forma de una clave (sección 7) y que su ejercicio exista. Devuelve el problema o `null`. */

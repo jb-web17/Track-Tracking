@@ -1,5 +1,5 @@
 import contrato from '../../CONTRATO_DATOS.md?raw';
-import { datosDelEjemplo } from './ayuda-pruebas';
+import { datosDelEjemplo, ponerMetodo } from './ayuda-pruebas';
 import { anchoColumna, hojasExcel, nombreArchivoExcel, sombreadoPorSesion, type Celda, type HojaExcel } from './excel';
 import { serieHojaDeCalculo } from './fechas';
 import { ejerciciosLanz } from './lanzamientos';
@@ -222,6 +222,7 @@ describe('Excel: hojas de series', () => {
       Reps: 5,
       'Peso (kg)': 92.5,
       RPE: null,
+      RIR: null,
       Nota: null,
     });
   });
@@ -273,10 +274,26 @@ describe('Excel: hoja Marcas', () => {
       Unidad: 's',
       Método: 'Manual',
       'Reps test': null,
+      RIR: null,
+      'RM real (kg)': null,
+      'RM estimado sin RIR (kg)': null,
+      'RM estimado con RIR (kg)': null,
       Origen: 'Competición',
       Nota: 'Mejor marca anterior a la app',
     });
     expect(f[1]).toMatchObject({ Sección: 'Gimnasio', Ejercicio: 'Sentadilla a 90°', Valor: 120, Unidad: 'kg', Método: 'Real', 'Reps test': 1, Origen: 'Test', Clavos: null, 'Distancia (m)': null });
+  });
+
+  it('un test de gimnasio lleva sus tres RM y su RIR; cuál da los % lo dice el método', () => {
+    const datos = datosDelEjemplo();
+    const test_gym = { real: { kg: 110, reps: 3 }, estimado: { kg: 110, reps: 3, rir: 1 } };
+    const ref = Object.assign(datos.referencias[0]!, { reps_test: 3, test_gym });
+    const fila = () => filas(libro(datos).marcas)[1]!;
+    const tres = { 'Reps test': 3, RIR: 1, 'RM real (kg)': 110, 'RM estimado sin RIR (kg)': 121, 'RM estimado con RIR (kg)': 124.75 };
+    ponerMetodo(ref, 'epley_rir');
+    expect(fila()).toMatchObject({ Valor: 124.75, Método: 'Epley con RIR', ...tres });
+    ponerMetodo(ref, 'real');
+    expect(fila()).toMatchObject({ Valor: 110, Método: 'Real', ...tres });
   });
 
   it('una marca con vallas lleva sus tres columnas, con las unidades de la hoja Carrera', () => {

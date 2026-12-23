@@ -96,7 +96,7 @@ describe('PR de gimnasio: solo por test y con su referencia (sección 7, regla 7
     if (crearReferencia) {
       const ref: Referencia = {
         id: 'ref_test', seccion: 'gym', clave: 'pre:sentadilla', valor: kg, metodo: 'real', reps_test: 1,
-        serie_id: serie.id, origen: 'test', fecha: sesion.fecha, nota: null,
+        serie_id: serie.id, origen: 'test', fecha: sesion.fecha, nota: null, test_gym: null, elecciones: [],
         creado_en: sesion.inicio_ms + 600000, actualizado_en: sesion.inicio_ms + 600000,
       };
       copia.referencias.push(ref);

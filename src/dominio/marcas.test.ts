@@ -1,6 +1,6 @@
 // Marcas (4.6), sobre ejemplo_v1.json y demo_corta.json. Lo que no traen (dos
 // marcas el mismo día, un entreno en curso) se cambia dentro de cada prueba.
-import { datosDeDemo, datosDelEjemplo } from './ayuda-pruebas';
+import { datosDeDemo, datosDelEjemplo, ponerMetodo } from './ayuda-pruebas';
 import { aplicarEdicion } from './edicion';
 import { instanteLocal } from './fechas';
 import { cumplePlan } from './gimnasio';
@@ -14,7 +14,7 @@ const AHORA = instanteLocal('2026-12-13', 21, 0);
 
 const aMano = (cambios: Partial<Referencia>): Referencia => ({
   id: 'ref_nueva', creado_en: AHORA, actualizado_en: AHORA, seccion: 'gym', clave: 'pre:sentadilla', valor: 125, metodo: 'manual',
-  reps_test: null, serie_id: null, origen: 'entreno', fecha: '2026-12-13', nota: null, ...cambios,
+  reps_test: null, serie_id: null, origen: 'entreno', fecha: '2026-12-13', nota: null, test_gym: null, elecciones: [], ...cambios,
 });
 
 const tarjeta = (d: Datos, clave: string) => tarjetasDeMarcas(d).find((x) => x.clave === clave)!;
@@ -124,16 +124,17 @@ describe('la marca de un test', () => {
   });
 
   it('de estimada a real con 5 × 95: de 110,75 a 95 kg, y sigue enlazada', () => {
-    const ref = aMano({ valor: 110.75, metodo: 'epley', reps_test: 5, serie_id: 'ser_x' });
-    const real = conMetodo(ref, { reps: 5, kg: 95 }, 'real');
-    expect(real).toMatchObject({ valor: 95, metodo: 'real', serie_id: 'ser_x' });
-    expect(conMetodo(real, { reps: 5, kg: 95 }, 'epley')).toEqual(ref);
+    const test_gym = { real: { kg: 95, reps: 5 }, estimado: { kg: 95, reps: 5, rir: null } };
+    const ref = aMano({ valor: 110.75, metodo: 'epley', reps_test: 5, serie_id: 'ser_x', test_gym, elecciones: [{ metodo: 'epley', desde_ms: null }] });
+    const real = conMetodo(ref, { reps: 5, kg: 95, rir: null }, 'real');
+    expect(real).toMatchObject({ valor: 95, metodo: 'real', serie_id: 'ser_x', test_gym, elecciones: [{ metodo: 'real', desde_ms: null }] });
+    expect(conMetodo(real, { reps: 5, kg: 95, rir: null }, 'epley')).toEqual(ref);
   });
 
   it('corregir la serie en su entreno mueve la marca: 5 × 100 estimado es 116,75 kg', () => {
     const d = datosDeDemo();
     const ref = delTest(d);
-    Object.assign(ref, { metodo: 'epley' });
+    ponerMetodo(ref, 'epley');
     const copia = structuredClone(serieDeMarca(ref, d.sesiones)!.sesion);
     Object.assign(seriesDeSesion(copia).find((c) => c.serie.id === ref.serie_id)!.serie, { reps: 5, kg: 100 });
     const r = aplicarEdicion(d, copia, AHORA);
@@ -180,7 +181,7 @@ describe('guardar y borrar una marca: lo que cambia en los entrenos (7, regla 5)
     const d = datosDelEjemplo();
     const rm = d.referencias.find((r) => r.clave === 'pre:sentadilla')!;
     // El rumano de los dos entrenos no tenía RM: ahora calcula con 120. La sentadilla se queda sin él.
-    expect(bien(d, { guardar: { ...rm, clave: 'pre:peso-muerto-rumano', metodo: 'manual', reps_test: null } }).repercusion.afectados).toEqual([
+    expect(bien(d, { guardar: { ...rm, clave: 'pre:peso-muerto-rumano', metodo: 'manual', reps_test: null, test_gym: null, elecciones: [] } }).repercusion.afectados).toEqual([
       { rm: null, entrenos: 2 },
       { rm: 120, entrenos: 2 },
     ]);

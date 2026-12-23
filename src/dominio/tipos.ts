@@ -2,7 +2,7 @@
 // Unidades base (sección 2): tiempos en centésimas (_cs), marcas en cm (_cm),
 // pesos de artefacto en gramos (_g), recuperaciones y descansos en segundos (_s).
 
-export const VERSION_ESQUEMA = 5;
+export const VERSION_ESQUEMA = 6;
 export const FORMATO_COPIA = 'entreno-atletismo';
 
 /** Fecha local sin zona horaria, `AAAA-MM-DD`. */
@@ -131,6 +131,8 @@ export interface SerieGym extends SerieBase {
   /** Con mancuernas, el peso de cada una, no el del par (5.1). */
   kg: number | null;
   rpe: number | null;
+  /** Cuántas más podrías haber hecho, de 0 a 4. `null`: no se apuntó, que no es lo mismo que 0. Solo en series hechas. */
+  rir: number | null;
 }
 
 export interface Vallas {
@@ -190,6 +192,8 @@ export interface EjercicioGym extends EjercicioEnSesionBase {
    * resuelto (nunca `null`), para que cambiarlo después no altere el pasado.
    */
   rm_de_id: string;
+  /** Este ejercicio es un test en este entreno. Su marca sale de la serie con `es_test` (4.6). */
+  es_test: boolean;
   series: SerieGym[];
 }
 
@@ -246,19 +250,41 @@ export interface Sesion extends Registro {
 
 // ---------- Referencia (4.6) ----------
 
+/** De dónde sale el RM de un test: el peso levantado, Epley sin contar el RIR o contándolo. */
+export type MetodoRM = 'real' | 'epley' | 'epley_rir';
+
+/** Lo hecho en un test de gimnasio, para poder enseñar sus tres RM aunque pierda su serie. */
+export interface SeriesDeTest {
+  /** La serie más pesada. */
+  real: { kg: number; reps: number };
+  /** La serie de la que sale el estimado. `null` en calistenia: Epley no cuenta el peso corporal. */
+  estimado: { kg: number; reps: number; rir: number | null } | null;
+}
+
+/** Con qué RM se calculan los %, y desde qué momento. `desde_ms: null`: desde el test. */
+export interface EleccionRM {
+  metodo: MetodoRM;
+  desde_ms: Instante | null;
+}
+
 export interface Referencia extends Registro {
   seccion: SeccionId;
   /** Clave de la sección 7 (gimnasio: `ejercicio_id`; carrera: `distancia_m|clavos`). */
   clave: string;
   /** kg (gimnasio), centésimas (carrera) o cm (saltos y lanzamientos). */
   valor: number;
-  metodo: 'real' | 'epley' | 'manual';
+  /** En un test de gimnasio, el de la última de sus `elecciones`; `valor` también. */
+  metodo: MetodoRM | 'manual';
   reps_test: number | null;
   serie_id: string | null;
   origen: Origen;
   /** `null` si no se recuerda: cuenta como anterior a todo. */
   fecha: Fecha | null;
   nota: string | null;
+  /** Solo en los tests de gimnasio. `null` en lo demás, en las escritas a mano y si no se sabe de qué serie salió. */
+  test_gym: SeriesDeTest | null;
+  /** En orden: la primera cuenta desde el test. Vacía si no hay `test_gym`. */
+  elecciones: EleccionRM[];
 }
 
 // ---------- Competicion (4.7, reservada para v1.2) ----------
