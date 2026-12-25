@@ -76,15 +76,13 @@ export function moverApoyos(f: FormularioMarca, pasos: number, minimo: number): 
   return { ...f, apoyos: Math.min(LIMITE_APOYOS.max, Math.max(minimo, f.apoyos + pasos)) };
 }
 
-// ---------- Abrir una marca que ya existe ----------
+// ---------- Abrir una marca que ya existe, u otra como ella ----------
 
-const textoDelValor = (ref: Referencia): string =>
-  ref.seccion === 'carrera' ? cifrasDeTiempo(ref.valor) : ref.seccion === 'gym' ? cifraParaCampo(ref.valor, 2) : cifraParaCampo(ref.valor / 100, 2);
-
-export function formularioDe(ref: Referencia, hoy: Fecha): FormularioMarca {
-  const c = leerClave(ref.seccion, ref.clave);
+/** Una nueva con lo que distingue a una clave ya puesto: el ejercicio o la distancia, el calzado, las vallas… */
+export function marcaDeClave(seccion: SeccionId, clave: string, fecha: Fecha): FormularioMarca {
+  const c = leerClave(seccion, clave);
   return {
-    ...marcaVacia(ref.seccion, ref.fecha ?? hoy),
+    ...marcaVacia(seccion, fecha),
     ejercicio_id: c.ejercicio_id,
     distancia: c.distancia_m === null ? '' : String(c.distancia_m),
     clavos: c.clavos,
@@ -94,6 +92,15 @@ export function formularioDe(ref: Referencia, hoy: Fecha): FormularioMarca {
     ...(c.vallas
       ? { conVallas: true, vallas_n: String(c.vallas.n), vallas_altura: cifraParaCampo(c.vallas.altura_mm / 10, 1), vallas_separacion: cifraParaCampo(c.vallas.separacion_cm / 100, 2) }
       : {}),
+  };
+}
+
+const textoDelValor = (ref: Referencia): string =>
+  ref.seccion === 'carrera' ? cifrasDeTiempo(ref.valor) : ref.seccion === 'gym' ? cifraParaCampo(ref.valor, 2) : cifraParaCampo(ref.valor / 100, 2);
+
+export function formularioDe(ref: Referencia, hoy: Fecha): FormularioMarca {
+  return {
+    ...marcaDeClave(ref.seccion, ref.clave, ref.fecha ?? hoy),
     valor: textoDelValor(ref),
     sinFecha: ref.fecha === null,
     origen: ref.origen,

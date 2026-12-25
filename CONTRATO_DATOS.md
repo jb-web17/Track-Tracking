@@ -234,6 +234,7 @@ Otro ejemplo: si en enero subes la sentadilla de 120 a 130 kg, las sesiones de d
 - Cada sesión usa la última elección con `desde_ms` anterior o igual a su `inicio_ms`. Los entrenos **guardados** siguen con el RM que tenían, aunque se abran o se editen después.
 - `desde_ms` es el `inicio_ms` del entreno en curso o, si no hay, ahora. Así el entreno en curso sí cambia, como con una marca escrita a mano (ver más abajo).
 - Si el entreno en curso es **a posteriori**, `desde_ms` es ahora: contar desde su inicio cambiaría entrenos ya guardados. Ese entreno sigue con el RM que valía en su fecha.
+- **Solo queda una elección por cada RM que usó algún entreno.** Si se cambia otra vez sin haber entrenado entre medias, la última sustituye a la anterior; volver al RM de antes no deja rastro.
 - **Corregir cuándo empezó un entreno guardado no le cambia el RM.** Al mover su hora o su día, se ajustan los `desde_ms` para que él y todos los demás conserven el que tenían. Si queda antes del test, esa marca ya no cuenta para él.
 - **Corregir un error es otra cosa:** cambiar los kg, las reps o el RIR del test, o de qué serie sale el estimado, recalcula **todas** las elecciones y, con ellas, los entrenos posteriores, con el aviso de siempre (7, regla 5).
 
@@ -773,7 +774,8 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Un día de test sin título se llama «Test»,** y se puede cambiar. Se escribe al guardar: si antes se apaga el día de test, vuelve a faltar el título.
     - **Al terminar:** título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests por decidir, ese paso no sale.
     - **El Resumen no se toca,** salvo el texto de los PR de gimnasio («PR real · 120 kg»): la serie marcada puede no ser la del RM real.
-    - **La lista de Marcas:** en saltos y lanzamientos, una línea por ejercicio, con lo usado más recientemente; en carrera, una por distancia con el calzado más reciente, y las de vallas aparte. El cambio compara, en gimnasio, con el test anterior y el mismo tipo de RM; en lo demás, con la mejor marca que había antes.
+    - **La lista de Marcas:** en saltos y lanzamientos, una línea por ejercicio, con lo usado más recientemente; en carrera, una por distancia con el calzado más reciente, y las de vallas aparte. El cambio compara, en gimnasio, con el test anterior y el mismo tipo de RM; en lo demás, con la mejor marca que había antes. Desde 1000 m, el ritmo va junto al calzado y la fecha. Un solo filtro, «Saltos», para horizontales y verticales.
+    - **El detalle de gimnasio:** «Tus porcentajes salen de» (vale desde ahora), la tabla, la evolución (los seis últimos tests) y todos los tests. Con un RM escrito a mano, sin selector ni gráfico; con un solo test, sin gráfico; en calistenia, solo el lastre.
     - **Tabla de porcentajes:** 70, 75, 80, 85, 90 y 95 %, redondeados a 2,5 kg. Si los % salen de otro ejercicio, usa ese RM y lo dice.
     - **Límites de Carrera:** 50 km y 9:59:59,99. Los tiempos van sin «,00» desde 1000 m y con horas desde 60 minutos.
     - **Gráficos** en SVG propio, sin librería.
@@ -818,6 +820,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | **6** | 2026-12-23 | **Sube `version_esquema` a 6.** Versión 2 (decisión 20): `rir` en las series de gimnasio (5.1), `es_test` por ejercicio (4.5), `test_gym` y `elecciones` en las `Referencia` y `metodo: "epley_rir"` (4.6), con su validación (12), su migración (13) y sus columnas del Excel (11.3). **Escrito antes de construir:** faltan las pantallas (`ESTADO.md`). |
 | 6 | 2026-12-23 | Precisiones al construir los cálculos, con el boceto v2 delante: qué cifra compara cada fila, las filas vacías, lo que suma el periodo, los empates y los tests en pértiga (8), y cuándo acaba un ciclo guardado sin fecha de fin (4.3). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-23 | Tras la revisión del usuario: un ciclo empieza solo al volver al primer tipo (4.3); mover un entreno no le cambia el RM y un test que se vuelve a encender recupera su marca (4.6); qué distancias largas tienen línea propia, filas que solo tienen un test y saltos por altura con los de los tests (8). No cambia los datos: no sube `version_esquema`. |
+| 6 | 2026-12-25 | Bloque 4: título «Test» de un día de test, detalle de gimnasio y lista de Marcas (decisión 20), y elecciones de RM que ningún entreno usó (4.6). No cambia los datos: no sube `version_esquema`. |
 
 ---
 

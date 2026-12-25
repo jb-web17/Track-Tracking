@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Actualizado:** 23 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
+**Actualizado:** 25 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
@@ -298,6 +298,8 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 **Comprobado en el navegador del ordenador** (19 dic) con `demo_corta.json`, a 390 × 844 y a 360 × 640: todo lo de arriba, y el «atrás» con el teclado, las hojas y la pantalla final. Falta en el móvil (sección 4, «Sin comprobar»).
 
 ### 1.14 Marcas (publicado el 20 dic)
+
+*La lista cambia en la versión 2 (apartado 1.31).*
 
 - `9ccab79` Lógica de Marcas: tarjetas, formulario y lo que cambia fuera, con pruebas
 - `ed7db6b` Pantalla de Marcas: lista, alta a mano, corregir un test y «Escribir RM» desde Gimnasio
@@ -666,6 +668,28 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho y sin errores en la consola: iniciar en Test, sentadilla con RIR, dominadas con lastre y un 60 m; «Cambiar», «No guardar» y el «atrás» en cada paso; guardar y verlo en Marcas; y editar dos entrenos guardados, uno con la hoja «Esto cambia otros datos». Falta en el móvil.
 
+### 1.31 Versión 2, bloque 4: la lista de Marcas y el detalle de gimnasio (sin publicar)
+
+**La lista:** una línea por ejercicio o distancia, con lo que la distingue, la marca y lo que ha cambiado. Filtros: Todas, Gimnasio, Carrera, Saltos y Lanzamientos. Al tocar una línea se abre su detalle, y al volver la lista sigue donde estaba.
+- **Gimnasio:** el RM que da los %. «Estimado con RIR · real 145 kg», 178,75 kg, +0,25 kg. Sin test anterior, «Primer test».
+- **Carrera:** «Con clavos · 23 dic», 7,22 s, -0,03 s. Desde 1000 m, con el ritmo: «Sin clavos · 18 oct · 4:41 /km».
+- **Saltos y lanzamientos:** «12 apoyos · con clavos», 6,40 m, +0,09 m.
+
+**El detalle de gimnasio,** de arriba abajo: «Tus porcentajes salen de», la tabla del 70 al 95 %, la evolución y los tests.
+- Al tocar otro RM, la tabla cambia al momento y queda guardado. Los entrenos guardados no cambian.
+- 3 × 110 kg con RIR 0: con 121 kg, 85 · 90 · 97,5 · 102,5 · 110 · 115; con 110 kg, 77,5 · 82,5 · 87,5 · 92,5 · 100 · 105.
+- RM escrito a mano: sin selector ni gráfico. Un solo test: sin gráfico. Calistenia: solo el lastre.
+- Una variante sin RM propio usa el de su base y lo dice: «% sobre Zancada».
+- Tocar un test abre la hoja de siempre: RM, nota, «Corregir en el entreno» y borrar.
+
+**El detalle de lo demás** es provisional hasta el bloque 5: las marcas guardadas y la mejor de los entrenos, para no perder nada. «+ Añadir» sale en todos los detalles, con el ejercicio o la distancia ya puestos.
+
+**De paso:** en calistenia ya no sale «¿No sabes tu RM?».
+
+**Pruebas nuevas:** `listaDeMarcas.test.ts` y `detalleGimnasio.test.ts` (dominio) y `grafico.test.ts` (`pantallas/marcas/`), y casos en `marcas`, `formato`, `formulario` y `logica`.
+
+**Comprobado en el navegador del ordenador** (25 dic), a 390 y a 320 de ancho, sin cifras cortadas ni errores en la consola: con una temporada inventada de 16 semanas, la lista, los filtros, volver al mismo sitio, cambiar de RM, la variante, «Corregir en el entreno» y volver; con `demo_corta.json`, saltos, lanzamientos y borrar la última marca de un detalle. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -712,8 +736,8 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
 3. Iniciar entreno, test en gimnasio y Al terminar: **hecho** (apartado 1.30).
-4. Lista de Marcas y detalle de gimnasio. **Parado:** antes, el usuario quiere simplificar cómo se inicia y se apunta un entreno.
-5. Detalle con gráfico. **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
+4. Lista de Marcas y detalle de gimnasio: **hecho** (apartado 1.31). Falta el visto bueno del usuario.
+5. Detalle con gráfico. **No se empieza hasta ese visto bueno.** **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
 
 **Ideas de ese mensaje que no se construyen ahora:**
 - **Series de arrastre en carrera.** Habrá que guardar el peso, y no se comparan con las normales de la misma distancia.
@@ -853,26 +877,37 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Si solo hay RM real** (1 × 120 sin RIR) y eliges una serie de más repeticiones, pasa al estimado de esa serie.
     - **En un entreno antiguo,** si ya hay una marca posterior de ese ejercicio, no sale «Tu 80 %»: no sería el de ahora.
     - **La frase bajo «Tus tests de hoy»** es «Si te vale lo que sale, guarda.» La del boceto explicaba los porcentajes, y eso ya lo dice la tarjeta.
+30. **Lista de Marcas y detalle de gimnasio** (para que lo revise el usuario):
+    - **Con el filtro «Saltos»** siguen saliendo dos grupos, horizontales y verticales, cada uno con su color.
+    - **El estimado va en el marrón de Gimnasio y el real, en el verde de la app,** con línea discontinua. Lo que empeora sale en gris, no en rojo.
+    - **El cambio de la lista compara el mismo tipo de RM.** Si el último test no lleva RIR y el anterior sí, compara los dos sin RIR: 151,25 frente a 137 (+14,25 kg), aunque en el gráfico el anterior sea 145, con RIR.
+    - **Los porcentajes** solo salen con el RM elegido: la tabla no compara los dos.
 
 ---
 
 ## 4. Cosas abiertas o dudosas
 
-### Versión 2: dudas de los bloques 4 y 5
+### Versión 2: respuestas del usuario para el bloque 5 (25 dic)
 
-Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más adelante:** antes quiere simplificar cómo se inicia y se apunta un entreno, y eso puede cambiar estas pantallas. No se empieza el bloque 4 hasta entonces.
+- **Dos ciclos con el mismo nombre:** «Diciembre» y «Diciembre 2».
+- **El ciclo deducido** va también en el Excel. Inicio y el Resumen, cuando se rediseñe el Resumen.
+- **Flechas ‹ ›:** en la línea del título de la tabla, solo en Ciclo y en Temporada. Sin periodo al que ir, la flecha no sale.
+- **«Marcas guardadas · 3»:** al final y plegado, con «+ Añadir» dentro. Tocar una abre la hoja de siempre.
+- **Vallas:** la pantalla de una carrera corta, con la altura y la separación donde van las distancias.
+- **La tabla de cada semana:** una fila de dos líneas. «Carga 1 · Media 20,41 s» y debajo «6 series · 85 % · −0,33 s».
+  - El título lo dice una vez: «Cada carga, frente a noviembre». Si ninguna fila tiene con qué comparar, «Cada carga».
+  - Sin con qué comparar, el hueco queda vacío: ni «–» ni «Sin datos».
+  - Una semana solo con test: «Test · 18,10 s», en gris.
 
-**Para el bloque 4:**
-- **El filtro «Saltos» de Marcas:** el boceto tiene uno; hoy hay dos, horizontales y verticales. Recomiendo uno.
-- **El 10 km de la lista:** el boceto pone el ritmo donde va el cambio, y así no se ve cuánto has mejorado. Recomiendo el ritmo junto al calzado y la fecha: «Sin clavos · 18 oct · 4:41 /km».
-- **«Si lo cambias, vale desde hoy»:** lo acordado es «desde ese momento». Pondré «vale desde ahora».
-- **Calistenia:** al escribir una marca a mano sale «¿No sabes tu RM?», que estima con Epley. Recomiendo quitarlo ahí.
-- **El gráfico de Evolución** dibuja tres tests. A 390 px caben unos seis con sus cifras. Recomiendo enseñar los seis últimos; la lista de debajo los tiene todos.
+| Sección | Cifra de la fila | Segunda línea |
+|---|---|---|
+| Carrera hasta 999 m | Media | series · intensidad |
+| Carrera desde 1000 m y Rodajes | Ritmo por km | veces · tiempo · intensidad |
+| Saltos horizontales y lanzamientos | Media | válidos · nulos |
+| Altura y pértiga | Mejor altura | válidos de cuántos |
 
-**Para el bloque 5:**
-- **No están dibujadas** las «Marcas guardadas», las flechas ‹ › de ciclos y temporadas anteriores, «+ Añadir» dentro del detalle ni las vallas.
-- **Dos ciclos cortos seguidos pueden llamarse igual.** Ejemplo: Carga 1 y 2 desde el 30 nov y otra vez Carga 1 el 14 dic: los dos son «Diciembre». Recomiendo «Diciembre» y «Diciembre 2».
-- **Los ciclos deducidos solo salen en el detalle.** Inicio, el Resumen y la columna «Ciclo» del Excel leen los guardados, que la app no deja crear: sin importar uno, esa columna sale vacía. Recomiendo poner el deducido en el Excel, y dejar Inicio y el Resumen para cuando se rediseñe el Resumen.
+- **Sin datos en el periodo:** una frase corta en lugar del gráfico y la tabla. La mejor marca de arriba se queda.
+- **Colores de sección, los de la app.** Nada de textos de ayuda largos.
 
 ### Fallos y límites conocidos
 
@@ -965,7 +1000,7 @@ Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  54 passed (54)` y `Tests  844 passed (844)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  57 passed (57)` y `Tests  877 passed (877)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -975,7 +1010,7 @@ Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 25 dic 2026:**
-- 844 pruebas en 54 archivos, y **pasan todas**: dominio 560, almacén 68, pantallas 211 y textos 5.
+- 877 pruebas en 57 archivos, y **pasan todas**: dominio 582, almacén 68, pantallas 222 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -1161,6 +1196,7 @@ dist/                  app compilada (se genera, fuera de git)
 - **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
 - **`ejemplo_v2.json`**, **`ejemplo_v3.json`**, **`ejemplo_v4.json`**, **`ejemplo_v5.json`** y **`ejemplo_v6.json`:** la misma, ya en los esquemas 2, 3, 4, 5 y 6. Las generan las migraciones; no se editan a mano.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
+- **`temporada_velocista.json` y `demo_temporada.json`:** una temporada inventada para mirar las pantallas. Fuera de git; las pruebas no la usan.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.
 - **Si un resultado no coincide** con lo que trae una copia, explica por qué antes de cambiar nada.
@@ -1180,6 +1216,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `objetivo.ts`: progreso hacia el objetivo de los ajustes (la tarjeta del Inicio);
   - `resumen.ts`: comparación semanal y columna «anterior»;
   - `ciclos.ts`: los ciclos, deducidos de las semanas;
+  - `listaDeMarcas.ts`: las líneas de la lista de Marcas, su marca y lo que ha cambiado;
+  - `detalleGimnasio.ts`: de qué RM salen los % de un ejercicio, su tabla y su evolución;
   - `detalle.ts`: los periodos del detalle de una marca, sus filas y con qué se comparan, y el rodaje más largo.
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
@@ -1255,6 +1293,9 @@ dist/                  app compilada (se genera, fuera de git)
 - **`verticales/`** y **`lanzamientos/`:** los mismos tres archivos, cada uno con lo suyo.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
+  - `Detalle.tsx` y `DetalleGimnasio.tsx`: el detalle de una línea;
+  - `Evolucion.tsx` y `grafico.ts`: el gráfico, y dónde va cada punto, sin interfaz;
+  - `acciones.tsx`: abrir, guardar, corregir y borrar una marca desde cualquier detalle;
   - `Marca.tsx`: «Nueva marca» y «Editar marca»;
   - `Hojas.tsx`: la marca de un test, estimar el RM y las confirmaciones;
   - `formulario.ts`: de lo escrito a la marca que se guarda, sin interfaz;

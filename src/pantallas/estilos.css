@@ -1787,15 +1787,366 @@ button:disabled {
   color: var(--suave);
 }
 
-/* «+ Añadir marca», encima de la barra de pestañas. */
-.marcas-pie {
-  flex-shrink: 0;
-  display: flex;
-  padding: 8px 16px;
+/* La lista: una línea por ejercicio o distancia. */
+.marcas-cabecera {
+  justify-content: space-between;
 }
 
-.marcas-pie .boton {
+.marcas-titulo {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.marcas-anadir {
+  min-height: 44px;
+  padding: 0 16px;
+}
+
+.marcas-filtros {
+  flex-shrink: 0;
+  padding: 6px 16px 8px;
+}
+
+.marcas-filtros .filtros button {
+  min-height: 44px;
+  padding: 0 14px;
+}
+
+.marcas-lista {
+  padding: 4px 16px 20px;
+  gap: 18px;
+}
+
+.marcas-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.marcas-grupo h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.marcas-tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 0 14px;
+}
+
+.marcas-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 9px 0;
+  background: none;
+  border: none;
+  text-align: left;
+}
+
+.marcas-fila + .marcas-fila {
+  border-top: 1px solid var(--linea);
+}
+
+.marcas-fila-textos {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.marcas-nombre {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.marcas-datos {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--suave);
+  overflow-wrap: anywhere;
+}
+
+.marcas-datos .insignia {
+  margin-left: 6px;
+}
+
+.marcas-cifras {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.marcas-valor {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.marcas-cambio {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--suave);
+}
+
+.marcas-cambio.mejora {
+  color: var(--acento-oscuro);
+}
+
+/* El detalle de una línea. `--seccion`: su color (COLOR_SECCION). */
+.detalle {
+  padding: 8px 16px 24px;
+  gap: 18px;
+}
+
+.detalle > * {
+  flex-shrink: 0;
+}
+
+.detalle h2 {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.detalle-nombre {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.detalle-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.detalle-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.detalle-texto {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--suave);
+}
+
+.boton-anadir-marca {
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0 4px;
+  background: none;
+  border: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--acento);
+}
+
+/* Los RM entre los que se elige, o el único que hay. */
+.elegir-rm {
+  display: flex;
+  gap: 8px;
+}
+
+.elegir-rm > * {
+  flex: 1;
+  min-width: 0;
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  background: #fff;
+  border: 1px solid var(--borde-campo);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.elegir-rm strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.elegir-rm span {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.elegir-rm > [aria-pressed='true'] {
+  border-color: var(--seccion);
+  box-shadow: inset 0 0 0 1px var(--seccion);
+  background: color-mix(in srgb, var(--seccion) 9%, #fff);
+  color: var(--seccion);
+}
+
+.tabla-pct {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0;
+  padding: 12px 6px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tabla-pct dt {
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.tabla-pct dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.evolucion {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.evolucion svg {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.evolucion line {
+  stroke: var(--borde-campo);
+}
+
+.evolucion text {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  /* Un borde blanco: la cifra se lee aunque una línea pase por detrás. */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.evolucion .evolucion-fecha {
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--suave);
+}
+
+.evolucion polyline {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.evolucion polyline.linea-estimado {
+  stroke: var(--seccion);
+}
+
+.linea-estimado circle,
+.linea-estimado text {
+  fill: var(--seccion);
+}
+
+.evolucion polyline.linea-real {
+  stroke: var(--acento);
+  stroke-dasharray: 6 5;
+}
+
+.linea-real circle,
+.linea-real text {
+  fill: var(--acento);
+}
+
+.evolucion-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.evolucion-leyenda span::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 7px;
+  vertical-align: middle;
+  border-top: 3px solid var(--seccion);
+}
+
+.evolucion-leyenda .leyenda-real::before {
+  border-top: 3px dashed var(--acento);
+}
+
+.test-hecho {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.test-valores {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-size: 12.5px;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.test-valores strong {
+  color: var(--texto);
+}
+
+/* En los móviles más estrechos, las cifras no se cortan ni encogen demasiado. */
+@media (max-width: 359px) {
+  .tabla-pct {
+    padding: 12px 2px;
+  }
+
+  .tabla-pct dd {
+    font-size: 14.5px;
+  }
+
+  .elegir-rm strong {
+    font-size: 16px;
+  }
+
+  .elegir-rm span {
+    font-size: 11.5px;
+  }
+
+  .evolucion text {
+    font-size: 14.5px;
+  }
+
+  .evolucion .evolucion-fecha {
+    font-size: 14px;
+  }
 }
 
 .marca-fecha {

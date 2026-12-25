@@ -42,7 +42,7 @@ const nombreRM = (nombres: Readonly<Record<MetodoRM | 'estimado', string>>, meto
 
 /** `fecha`: la del entreno. Si ya hay una marca posterior, esta no cambia los pesos de ahora y no se habla de ellos. */
 export function tarjetaDeTest(x: TestSinMarca, elegido: EleccionTest, fecha: Fecha, datos: Pick<Datos, 'ejercicios' | 'referencias'>): TarjetaTest {
-  if (x.seccion !== 'gym') return { nombre: tituloDeClave(x.seccion, x.clave, datos.ejercicios), valor: textoValor(x.seccion, x.valor), detalle: '', pie: null, metodos: [], series: [] };
+  if (x.seccion !== 'gym') return { nombre: tituloDeClave(x.seccion, x.clave, datos.ejercicios), valor: textoValor(x.seccion, x.clave, x.valor), detalle: '', pie: null, metodos: [], series: [] };
 
   const { serie, test, metodo } = testElegido(x, elegido);
   const elegibles = metodosElegibles(test);

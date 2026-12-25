@@ -1,8 +1,23 @@
 import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
-import { tarjetasDeMarcas } from '../../dominio/marcas';
-import { testDeUnaSerie } from '../../dominio/referencias';
-import type { Ejercicio, Referencia, SeccionId } from '../../dominio/tipos';
-import { claveEnFrase, detalleDeMarca, gruposDeMarcas, opcionesRM, textoAviso, textoEnEntreno, textoPrincipal, textoUsan, textoValor, tituloDeClave } from './logica';
+import { lineasDeMarcas, type LineaMarcas } from '../../dominio/listaDeMarcas';
+import { camposDeTest, testDeUnaSerie } from '../../dominio/referencias';
+import type { Datos, Ejercicio, MetodoRM, Referencia, SeccionId } from '../../dominio/tipos';
+import {
+  claveEnFrase,
+  detalleDeMarca,
+  escribirLinea,
+  filaDeMarca,
+  gruposDeMarcas,
+  nombreDeLinea,
+  opcionesDeDetalle,
+  opcionesRM,
+  textoAviso,
+  textoEnEntreno,
+  textoPrincipal,
+  textoUsan,
+  textoValor,
+  tituloDeClave,
+} from './logica';
 
 const HOY = '2026-12-13';
 
@@ -22,38 +37,70 @@ describe('cómo se llama una marca', () => {
   });
 
   it('su valor, con la unidad de la sección', () => {
-    expect([textoValor('gym', 110.75), textoValor('carrera', 10823), textoValor('horiz', 652)]).toEqual(['110,75 kg', '1:48,23', '6,52 m']);
+    expect([textoValor('gym', 'x', 110.75), textoValor('carrera', '800|1', 10823), textoValor('carrera', '10000|0', 281_000), textoValor('horiz', 'x|1|1', 652)]).toEqual(['110,75 kg', '1:48,23', '46:50', '6,52 m']);
   });
 });
 
+/** Los espacios de no separación que pone Intl, como espacios normales. */
+const liso = (x: string) => x.replace(/\s/g, ' ');
+
 describe('la lista de Marcas', () => {
-  const marca = (seccion: SeccionId, clave: string): Referencia => ({ ...datosDeDemo().referencias[0]!, id: clave, seccion, clave, serie_id: null });
-  const claves = (refs: Referencia[], filtro: Parameters<typeof gruposDeMarcas>[2] = 'todos') => {
-    const d = datosDelEjemplo();
-    return gruposDeMarcas(tarjetasDeMarcas({ ...d, sesiones: [], referencias: refs }), d.ejercicios, filtro).map((g) => [g.seccion, g.tarjetas.map((x) => x.clave)]);
+  const marca = (seccion: SeccionId, clave: string, cambios: Partial<Referencia> = {}): Referencia => ({ ...datosDeDemo().referencias.find((r) => r.metodo === 'manual')!, id: clave, seccion, clave, ...cambios });
+  const conRefs = (referencias: Referencia[]): Datos => ({ ...datosDelEjemplo(), sesiones: [], referencias });
+  const grupos = (d: Datos, filtro: Parameters<typeof gruposDeMarcas>[2] = 'todos') => gruposDeMarcas(lineasDeMarcas(d), d.ejercicios, filtro);
+  const escrita = (d: Datos, x: LineaMarcas) => {
+    const l = escribirLinea(x, d.ejercicios, HOY);
+    return [l.nombre, l.datos, l.valor, l.cambio, l.mejora].map((v) => (typeof v === 'string' ? liso(v) : v));
   };
+  const lineas = (d: Datos, filtro: Parameters<typeof gruposDeMarcas>[2] = 'todos') => grupos(d, filtro).flatMap((g) => g.lineas.map((x) => escrita(d, x)));
 
-  it('demo: sentadilla y press en el orden de la lista, 60 m con su marca a mano, y lo que solo sale de entrenos', () => {
-    const d = datosDeDemo();
-    const grupos = gruposDeMarcas(tarjetasDeMarcas(d), d.ejercicios, 'todos');
-    expect(grupos.map((g) => [g.seccion, g.tarjetas.map((x) => textoPrincipal(x))])).toEqual([
-      ['gym', ['RM 125 kg', 'RM 80 kg']],
-      ['carrera', ['7,48 s', '18,10 s']],
-      ['horiz', ['6,40 m']],
-      ['vert', ['1,70 m']],
-      ['lanz', ['14,02 m']],
+  it('demo: una línea por ejercicio o distancia, en el orden de la lista de ejercicios', () => {
+    expect(lineas(datosDeDemo())).toEqual([
+      ['Sentadilla a 90°', 'Real', '125 kg', '+5 kg', true],
+      ['Press banca', 'Real', '80 kg', 'Primer test', false],
+      ['60 m', 'Con clavos · 7 dic', '7,42 s', '-0,06 s', true],
+      ['150 m', 'Con clavos · 7 dic', '18,10 s', '-0,22 s', true],
+      ['Salto de longitud', '12 apoyos · con clavos', '6,40 m', '+0,09 m', true],
+      ['Salto de altura', '9 apoyos · con clavos', '1,70 m', '+0,05 m', true],
+      ['Lanzamiento de peso', '6 kg · completo', '14,02 m', '+0,32 m', true],
     ]);
-    expect(gruposDeMarcas(tarjetasDeMarcas(d), d.ejercicios, 'carrera').map((g) => g.seccion)).toEqual(['carrera']);
-    expect(gruposDeMarcas(tarjetasDeMarcas({ ...d, sesiones: [] }), d.ejercicios, 'lanz')).toEqual([]);
   });
 
-  it('carrera, por distancia: sin vallas antes que con vallas, y con clavos antes que sin ellos', () => {
-    const refs = ['150|1', '60|1|5|914|850', '60|0', '1000|0', '60|1'].map((c) => marca('carrera', c));
-    expect(claves(refs)).toEqual([['carrera', ['60|1', '60|0', '60|1|5|914|850', '150|1', '1000|0']]]);
+  it('un solo filtro para los saltos, con sus dos grupos', () => {
+    expect(grupos(datosDeDemo(), 'saltos').map((g) => g.seccion)).toEqual(['horiz', 'vert']);
+    expect(grupos(datosDeDemo(), 'carrera').map((g) => g.seccion)).toEqual(['carrera']);
+    expect(grupos({ ...datosDeDemo(), sesiones: [] }, 'lanz')).toEqual([]);
   });
 
-  it('un mismo salto, por apoyos', () => {
-    expect(claves([marca('horiz', 'pre:salto-longitud|12|1'), marca('horiz', 'pre:salto-longitud|8|1')])).toEqual([['horiz', ['pre:salto-longitud|8|1', 'pre:salto-longitud|12|1']]]);
+  it('gimnasio: de qué RM salen los %, y el otro', () => {
+    const con = (kg: number, reps: number, rir: number | null, metodo: MetodoRM) => {
+      const d = datosDeDemo();
+      const ref = d.referencias.find((r) => r.clave === 'pre:sentadilla' && r.fecha === '2026-12-09')!;
+      Object.assign(ref, camposDeTest(testDeUnaSerie({ kg, reps, rir }), [{ metodo, desde_ms: null }]));
+      return lineas(d, 'gym')[0]!.slice(1, 4);
+    };
+    expect(con(110, 3, 1, 'epley_rir')).toEqual(['Estimado con RIR · real 110 kg', '124,75 kg', '+1 kg']); // sin RIR, como el de antes: 121 y 120
+    expect(con(110, 3, 1, 'epley')).toEqual(['Estimado sin RIR · real 110 kg', '121 kg', '+1 kg']);
+    expect(con(110, 3, 0, 'epley_rir')).toEqual(['Estimado · real 110 kg', '121 kg', '+1 kg']);
+    expect(con(110, 3, null, 'real')).toEqual(['Real · estimado 121 kg', '110 kg', '-10 kg']);
+    expect(lineas(conRefs([marca('gym', 'pre:sentadilla', { valor: 120, metodo: 'manual' })]))).toEqual([['Sentadilla a 90°', 'Escrito a mano', '120 kg', 'Primera marca', false]]);
+  });
+
+  it('desde 1000 m, el ritmo al lado del calzado, y a la derecha lo que mejora', () => {
+    const d = conRefs([marca('carrera', '10000|0', { valor: 281_000, fecha: '2026-10-18' }), marca('carrera', '10000|0', { id: 'antes', valor: 289_000, fecha: '2026-03-01' })]);
+    expect(lineas(d)).toEqual([['10 km', 'Sin clavos · 18 oct · 4:41 /km', '46:50', '-1:20', true]]);
+  });
+
+  it('carrera, por distancia: sin vallas antes que con vallas', () => {
+    const d = conRefs(['150|1', '60|1|5|914|850', '60|0', '1000|0', '60|1'].map((c) => marca('carrera', c)));
+    expect(grupos(d)[0]!.lineas.map((x) => nombreDeLinea(x, d.ejercicios))).toEqual(['60 m', '60 m vallas', '150 m', '1000 m']);
+    expect(lineas(d)[1]![1]).toBe('5 × 91,4 cm, a 8,50 m · con clavos · 14 feb');
+  });
+
+  it('dentro, arriba va la mejor de las guardadas y de los entrenos', () => {
+    const d = datosDeDemo();
+    const de60 = lineasDeMarcas(d).find((x) => x.id === 'carrera#60')!;
+    expect(textoPrincipal(de60.tarjetas[0]!)).toBe('7,42 s');
   });
 
   it('el detalle de cada marca', () => {
@@ -71,6 +118,42 @@ describe('la lista de Marcas', () => {
     expect(textoUsan([])).toBeNull();
     expect(textoUsan(['A', 'B', 'C'].map(e))).toBe('Da los % de: A, B y C.');
     expect(textoUsan(['A', 'B', 'C', 'D', 'E'].map(e))).toBe('Da los % de: A, B y 3 más.');
+  });
+});
+
+describe('el detalle de gimnasio', () => {
+  const ref = (serie: Parameters<typeof testDeUnaSerie>[0], cambios: Partial<Referencia> = {}): Referencia => ({
+    ...datosDeDemo().referencias.find((r) => r.serie_id !== null)!,
+    ...camposDeTest(testDeUnaSerie(serie), [{ metodo: 'real', desde_ms: null }]),
+    ...cambios,
+  });
+  const fila = (r: Referencia, calistenia = false) => {
+    const f = filaDeMarca(r, calistenia, HOY);
+    return [f.hecho, f.detalle, ...f.valores.map((v) => `${v.nombre} ${v.valor}`)].map(liso);
+  };
+
+  it('con RIR 0 se elige entre dos, y se dice; con otro, entre tres', () => {
+    const nombres = (rir: number | null) => opcionesDeDetalle(testDeUnaSerie({ kg: 110, reps: 3, rir })).map((o) => o.nombre);
+    expect([nombres(0), nombres(null), nombres(1)]).toEqual([['Real', 'Estimado · RIR 0'], ['Real', 'Estimado'], ['Real', 'Estimado sin RIR', 'Estimado con RIR']]);
+  });
+
+  it('cada test: la serie, el RIR y sus dos estimados', () => {
+    expect(fila(ref({ kg: 110, reps: 3, rir: 0 }))).toEqual(['3 × 110 kg · RIR 0', '9 dic', 'Con RIR 121 kg', 'Sin RIR 121 kg']);
+    expect(fila(ref({ kg: 102.5, reps: 3, rir: 1 }, { nota: 'con cinturón' }))).toEqual(['3 × 102,5 kg · RIR 1', '9 dic · con cinturón', 'Con RIR 116,25 kg', 'Sin RIR 112,75 kg']);
+    expect(fila(ref({ kg: 110, reps: 3, rir: null }))).toEqual(['3 × 110 kg', '9 dic', 'Estimado 121 kg']);
+    expect(fila(ref({ kg: 125, reps: 1, rir: null }))).toEqual(['1 × 125 kg', '9 dic', 'Real 125 kg']);
+  });
+
+  it('si el RM real sale de otra serie, se dice cuál es', () => {
+    const test_gym = { real: { kg: 115, reps: 1 }, estimado: { kg: 105, reps: 5, rir: 1 } };
+    expect(fila(ref({ kg: 1, reps: 1, rir: null }, { test_gym }))).toEqual(['5 × 105 kg · RIR 1', '9 dic · real 115 kg', 'Con RIR 126 kg', 'Sin RIR 122,5 kg']);
+  });
+
+  it('a mano, de un test sin su serie y en calistenia', () => {
+    const suelta = { test_gym: null, elecciones: [], serie_id: null };
+    expect(fila(ref({ kg: 1, reps: 1, rir: null }, { ...suelta, metodo: 'manual', valor: 120, origen: 'competicion' }))).toEqual(['Escrito a mano', '9 dic · competición', 'RM 120 kg']);
+    expect(fila(ref({ kg: 1, reps: 1, rir: null }, { ...suelta, metodo: 'epley', valor: 116.75, reps_test: 5 }))).toEqual(['5 reps', '9 dic', 'Estimado sin RIR 116,75 kg']);
+    expect(fila(ref({ kg: 20, reps: 5, rir: null }), true)).toEqual(['5 × 20 kg', '9 dic', 'Lastre 20 kg']);
   });
 });
 

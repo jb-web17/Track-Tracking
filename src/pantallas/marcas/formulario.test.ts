@@ -2,7 +2,7 @@ import { datosDeDemo, datosDelEjemplo } from '../../dominio/ayuda-pruebas';
 import { completarPredefinidos } from '../../dominio/catalogo';
 import { aplicarMarca } from '../../dominio/marcas';
 import type { Datos, Referencia } from '../../dominio/tipos';
-import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDelFormulario, marcaVacia, moverApoyos, rmEstimado, type FormularioMarca } from './formulario';
+import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDeClave, marcaDelFormulario, marcaVacia, moverApoyos, rmEstimado, type FormularioMarca } from './formulario';
 
 const HOY = '2026-12-13';
 const AHORA = new Date(2026, 11, 13, 21, 0).getTime();
@@ -29,6 +29,12 @@ describe('del formulario a la marca (4.6)', () => {
     const ref = crear(f)!;
     expect(ref).toMatchObject({ clave, valor, metodo: 'manual', reps_test: null, serie_id: null, origen: 'entreno', fecha: HOY, nota: null });
     expect(aplicarMarca(d, { guardar: ref }, AHORA).ok).toBe(true);
+  });
+
+  it('desde un detalle, con lo que distingue a esa marca ya puesto', () => {
+    expect(crear({ ...marcaDeClave('carrera', '110|0|10|1067|914', HOY), valor: '1450' })).toMatchObject({ clave: '110|0|10|1067|914', valor: 1450, fecha: HOY });
+    expect(crear({ ...marcaDeClave('lanz', 'pre:lanz-peso|6000|p', HOY), valor: '13,4' })).toMatchObject({ clave: 'pre:lanz-peso|6000|p', valor: 1340 });
+    expect(marcaDeClave('gym', 'pre:sentadilla', HOY)).toEqual({ ...marcaVacia('gym', HOY), ejercicio_id: 'pre:sentadilla' });
   });
 
   it('lanzamiento, con el peso y el gesto del ejercicio', () => {

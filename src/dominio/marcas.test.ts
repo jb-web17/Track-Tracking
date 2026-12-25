@@ -4,7 +4,7 @@ import { datosDeDemo, datosDelEjemplo, ponerMetodo } from './ayuda-pruebas';
 import { aplicarEdicion } from './edicion';
 import { instanteLocal } from './fechas';
 import { cumplePlan } from './gimnasio';
-import { aplicarMarca, avisosRM, claveDe, elegirRM, leerClave, momentoDeEleccion, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca } from './marcas';
+import { aplicarMarca, avisosRM, claveDe, elegirRM, elegirRMDesdeAhora, leerClave, momentoDeEleccion, serieDeMarca, tarjetasDeMarcas, type CambioDeMarca } from './marcas';
 import { camposDeTest, pesoPlaneado } from './referencias';
 import { seriesDeSesion } from './series';
 import type { Datos, Referencia, SeccionId, SerieCarrera, SerieGym, Sesion } from './tipos';
@@ -111,6 +111,19 @@ describe('las tarjetas', () => {
     d.ejercicios = [base, variante('usr:a', {}), variante('usr:b', { rm_propio: true }), variante('usr:c', { archivado: true })];
     expect(tarjeta(d, 'pre:sentadilla').usan.map((e) => e.id)).toEqual(['usr:a']);
   });
+});
+
+it('cambiar de RM varias veces sin entrenar entre medias deja solo la última elección', () => {
+  const d = datosDeDemo();
+  const test_gym = { real: { kg: 95, reps: 5 }, estimado: { kg: 95, reps: 5, rir: null } };
+  const ref = aMano({ reps_test: 5, ...camposDeTest(test_gym, [{ metodo: 'epley', desde_ms: null }]) });
+  const real = elegirRMDesdeAhora(ref, 'real', d.sesiones, null, AHORA);
+  expect([real.valor, real.elecciones]).toEqual([95, [{ metodo: 'epley', desde_ms: null }, { metodo: 'real', desde_ms: AHORA }]]);
+  // Vuelve al de antes sin dejar rastro.
+  expect(elegirRMDesdeAhora(real, 'epley', d.sesiones, null, AHORA + 5000)).toEqual(ref);
+  // Con un entreno entre medias, ese sigue con el real.
+  const entreno = { ...d.sesiones[0]!, inicio_ms: AHORA + 1000 };
+  expect(elegirRMDesdeAhora(real, 'epley', [...d.sesiones, entreno], null, AHORA + 5000).elecciones).toHaveLength(3);
 });
 
 describe('la marca de un test', () => {

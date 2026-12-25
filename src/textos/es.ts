@@ -785,10 +785,26 @@ export const es = {
 
   marcas: {
     todas: 'Todas',
-    anadir: '+ Añadir marca',
+    saltosFiltro: 'Saltos',
+    anadir: '+ Añadir',
+    anadirAria: 'Añadir marca',
     vacia: 'Aún no hay marcas',
     vaciaSub: 'Escribe tu RM para calcular los pesos, o tu mejor tiempo para saber cuándo haces un PR.',
-    vaciaSeccion: (seccion: string) => `Aún no hay marcas de ${seccion}.`,
+    vaciaSeccion: (seccion: string) => `Aún no hay marcas de ${seccion.toLocaleLowerCase(IDIOMA)}.`,
+    vaciaDetalle: 'Aquí ya no queda ninguna marca.',
+    abrirAria: (nombre: string, valor: string, datos: string) => `${nombre}: ${valor}. ${datos}`,
+    rodajes: 'Rodajes',
+    masLargo: 'El más largo',
+    ritmo: (minutos: string) => `${minutos} /km`,
+    primerTest: 'Primer test',
+    primeraMarca: 'Primera marca',
+    aMano: 'Escrito a mano',
+    lastre: 'Lastre',
+    yReal: (kg: string) => `real ${kg}`,
+    yEstimado: (kg: string) => `estimado ${kg}`,
+    rm: 'RM',
+    conRir: 'Con RIR',
+    sinRir: 'Sin RIR',
     partes: (partes: readonly string[]) => partes.join(' · '),
     conVallas: (distancia: string) => `${distancia} vallas`,
     vallas: (n: number, altura: string, separacion: string) => `${numero.format(n)} × ${altura}, a ${separacion}`,
@@ -803,6 +819,22 @@ export const es = {
     daLosPct: (nombres: readonly string[], mas: number) =>
       `Da los % de: ${mas > 0 ? `${nombres.join(', ')} y ${numero.format(mas)} más` : lista.format(nombres)}.`,
     editarAria: (titulo: string, valor: string) => `${titulo}: ${valor}. Toca para corregirla`,
+
+    /** El detalle de un ejercicio de gimnasio. */
+    gym: {
+      salenDe: 'Tus porcentajes salen de',
+      tuLastre: 'Tu lastre',
+      siLoCambias: 'Si lo cambias, vale desde ahora. Tus pesos en kg:',
+      tusPesos: 'Tus pesos en kg:',
+      sobre: (nombre: string) => `% sobre ${nombre}`,
+      sinRMDe: (nombre: string) => `${nombre} aún no tiene RM.`,
+      evolucion: 'Evolución',
+      /** Lo que leen los lectores de pantalla en lugar del gráfico: un test por frase. */
+      puntoAria: (fecha: string, valores: readonly string[]) => `${fecha}, ${valores.join(', ')}`,
+      evolucionAria: (puntos: readonly string[]) => `Evolución de tu RM: ${puntos.join('; ')}.`,
+      tests: 'Tests',
+      guardadas: 'Marcas guardadas',
+    },
 
     nueva: 'Nueva marca',
     editar: 'Editar marca',

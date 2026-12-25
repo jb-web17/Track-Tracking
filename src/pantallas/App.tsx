@@ -16,6 +16,7 @@ import { borrarEntreno, cambiarMarca, guardarBorrador, guardarEdicion, terminarE
 import { aplicarEdicion, borrarSesion, hayCambios, type ResultadoEdicion } from '../dominio/edicion';
 import { seccionDeTipo } from '../dominio/catalogo';
 import { seHaUsado } from '../dominio/ejercicios';
+import type { LineaMarcas } from '../dominio/listaDeMarcas';
 import type { CambioDeMarca, ResultadoMarca } from '../dominio/marcas';
 import type { EleccionesTest } from '../dominio/marcasDeTest';
 import { fechaLocal, inicioDelDiaSiguiente, primeroDelMes } from '../dominio/fechas';
@@ -34,6 +35,8 @@ import { Gimnasio, type Escritos } from './gimnasio/Gimnasio';
 import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Lanzamientos } from './lanzamientos/Lanzamientos';
 import { Marca, type PartidaMarca } from './marcas/Marca';
+import { Detalle } from './marcas/Detalle';
+import { seccionesDe, type FiltroMarcas } from './marcas/logica';
 import { Marcas } from './marcas/Marcas';
 import { Resumen } from './resumen/Resumen';
 import { Saltos } from './saltos/Saltos';
@@ -122,7 +125,9 @@ type Ruta =
   | { nombre: Entreno; soloTerminar?: boolean }
   /** `serie`: la que se viene a corregir desde Marcas, que sale señalada. `nuevoBloque`: en Carrera, se abre «Nuevo bloque» al entrar, si no hay ninguno. */
   | { nombre: 'seccion'; seccion: SeccionId; entreno: Entreno; serie?: string; nuevoBloque?: boolean }
-  /** Nueva marca o corregir una. `debajo`: la pantalla desde la que se abrió (Marcas o Gimnasio). */
+  /** El detalle de una línea de Marcas. */
+  | { nombre: 'detalle'; linea: LineaMarcas }
+  /** Nueva marca o corregir una. `debajo`: la pantalla desde la que se abrió (Marcas, un detalle o Gimnasio). */
   | { nombre: 'marca'; abrir: Referencia | PartidaMarca; debajo: Capa | null }
   | { nombre: 'datos' }
   /** Lista de ejercicios, para añadirlos a `entreno`. `debajo`: la pantalla desde la que se abrió; `desde`: la sección, si fue una. */
@@ -169,7 +174,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
   /** La pantalla desde la que se abrió la edición, si no fue Inicio: al acabar se vuelve a ella. */
   const edicionDesde = useRef<Capa | null>(null);
   // De Marcas: el filtro y cuánto se ha bajado en la lista. Al abrir una marca y volver, siguen igual.
-  const [filtroMarcas, setFiltroMarcas] = useState<Filtro>('todos');
+  const [filtroMarcas, setFiltroMarcas] = useState<FiltroMarcas>('todos');
   const posicionMarcas = useRef(0);
   // La semana que enseña el Resumen (su lunes) y cuánto se ha bajado. `null`: la última con entrenos.
   const [semanaResumen, setSemanaResumen] = useState<Fecha | null>(null);
@@ -351,9 +356,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
     }
   };
 
-  /** «Corregir en el entreno»: lo abre en edición y, si su sección ya tiene pantalla, en su serie. «Atrás» desde el entreno vuelve a Marcas. */
-  const corregirEnEntreno = (sesion: Sesion, serie: string) => {
-    abrirEdicion(sesion, { nombre: 'marcas' });
+  /** «Corregir en el entreno»: lo abre en edición y, si su sección ya tiene pantalla, en su serie. «Atrás» desde el entreno vuelve al detalle. */
+  const corregirEnEntreno = (sesion: Sesion, serie: string, detalle: Ruta) => {
+    abrirEdicion(sesion, detalle);
     const seccion = seriesDeSesion(sesion).find((c) => c.serie.id === serie)?.seccion;
     if (seccion) abrirPantalla({ nombre: 'seccion', seccion, entreno: 'editar', serie }, { nombre: 'editar' });
   };
@@ -642,18 +647,32 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
       pantalla = (
         <Marcas
           datos={datos}
-          enCurso={borrador}
           hoy={hoy}
           filtro={filtroMarcas}
           alFiltrar={setFiltroMarcas}
           posicion={posicionMarcas}
-          alAnadir={() => abrirMarca({ seccion: filtroMarcas === 'todos' ? 'gym' : filtroMarcas, ejercicio_id: null, fecha: hoy }, { nombre: 'marcas' })}
-          alEditar={(marca) => abrirMarca(marca, { nombre: 'marcas' })}
-          alCorregir={corregirEnEntreno}
-          alEscribir={escribirMarca}
+          alAnadir={() => abrirMarca({ seccion: seccionesDe(filtroMarcas)[0]!, ejercicio_id: null, fecha: hoy }, { nombre: 'marcas' })}
+          alAbrir={(linea) => abrirPantalla({ nombre: 'detalle', linea }, { nombre: 'marcas' })}
         />
       );
       break;
+    case 'detalle': {
+      const { linea } = ruta;
+      pantalla = (
+        <Detalle
+          linea={linea}
+          datos={datos}
+          enCurso={borrador}
+          hoy={hoy}
+          alAnadir={(clave) => abrirMarca({ seccion: linea.seccion, ejercicio_id: null, fecha: hoy, ...(clave === undefined ? {} : { clave }) }, ruta)}
+          alEditar={(marca) => abrirMarca(marca, ruta)}
+          alCorregir={(sesion, serie) => corregirEnEntreno(sesion, serie, ruta)}
+          alEscribir={escribirMarca}
+          alVolver={volver}
+        />
+      );
+      break;
+    }
     case 'marca': {
       const { abrir, debajo } = ruta;
       pantalla = <Marca datos={datos} enCurso={borrador} hoy={hoy} abrir={abrir} alEscribir={escribirMarca} alGuardarEjercicio={(e) => void guardarEjercicio(e)} alVolver={volver} alAcabar={() => atras.volverA(debajo)} />;

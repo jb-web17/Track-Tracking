@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { es } from '../../textos/es';
 import { cifraParaCampo, formatearDiaMesAnio, formatearKg } from '../../dominio/formato';
-import { avisosRM, elegirRM, momentoDeEleccion, serieDeMarca } from '../../dominio/marcas';
+import { avisosRM, elegirRMDesdeAhora, serieDeMarca } from '../../dominio/marcas';
 import type { Datos, Fecha, Referencia, SerieGym, Sesion } from '../../dominio/tipos';
 import { Hoja } from '../comunes';
 import { rmEstimado } from './formulario';
@@ -30,17 +30,17 @@ interface PropsTest {
 /** Una marca que sigue a su serie: aquí se elige el RM de los % y la nota; los kg, las reps y la fecha, en el entreno. */
 export function HojaMarcaDeTest({ marca, datos, enCurso, hoy, ocupado, error, alGuardar, alCorregir, alBorrar, alCerrar }: PropsTest) {
   const [nueva, setNueva] = useState(marca);
-  const [desde] = useState(() => momentoDeEleccion(enCurso, Date.now()));
+  const [ahora] = useState(Date.now);
   const origen = serieDeMarca(marca, datos.sesiones);
   const serie = origen?.ctx.seccion === 'gym' ? (origen.ctx.serie as SerieGym) : null;
   const { kg, reps } = serie ?? { kg: null, reps: null };
-  const hecho = kg !== null && reps !== null ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.valor);
+  const hecho = kg !== null && reps !== null ? es.gimnasio.porKg(reps, formatearKg(kg)) : textoValor(marca.seccion, marca.clave, marca.valor);
   const opciones = marca.test_gym ? opcionesRM(marca.test_gym) : [];
   const nota = (nueva.nota ?? '').trim() || null;
   const mismoRM = nueva.metodo === marca.metodo;
   return (
     <Hoja
-      titulo={t.partes([tituloDeClave(marca.seccion, marca.clave, datos.ejercicios), textoValor(nueva.seccion, nueva.valor)])}
+      titulo={t.partes([tituloDeClave(marca.seccion, marca.clave, datos.ejercicios), textoValor(nueva.seccion, nueva.clave, nueva.valor)])}
       {...(origen ? { sub: t.deTest.de(origen.sesion.titulo || t.deTest.sinTitulo, formatearDiaMesAnio(origen.sesion.fecha, hoy), hecho) } : {})}
       alCerrar={alCerrar}
     >
@@ -48,7 +48,7 @@ export function HojaMarcaDeTest({ marca, datos, enCurso, hoy, ocupado, error, al
         <div class="test">
           <div class="opciones">
             {opciones.map((o) => (
-              <button key={o.metodo} aria-pressed={nueva.metodo === o.metodo} onClick={() => setNueva((r) => ({ ...elegirRM(marca, o.metodo, desde), nota: r.nota }))}>
+              <button key={o.metodo} aria-pressed={nueva.metodo === o.metodo} onClick={() => setNueva((r) => ({ ...(o.metodo === marca.metodo ? marca : elegirRMDesdeAhora(marca, o.metodo, datos.sesiones, enCurso, ahora)), nota: r.nota }))}>
                 <span>{o.nombre}</span>
                 <strong>{o.valor}</strong>
               </button>
@@ -158,7 +158,7 @@ export function HojaConfirmar({ lineas, ocupado, alAceptar, alCerrar }: PropsCon
 export function HojaBorrarMarca({ marca, datos, lineas, ocupado, alAceptar, alCerrar }: PropsConfirmar & { marca: Referencia; datos: Datos }) {
   const nombre = tituloDeClave(marca.seccion, marca.clave, datos.ejercicios);
   return (
-    <Hoja titulo={t.hojaBorrar.titulo} sub={t.hojaBorrar.sub(nombre, textoValor(marca.seccion, marca.valor))} alCerrar={alCerrar} sinCruz peligro>
+    <Hoja titulo={t.hojaBorrar.titulo} sub={t.hojaBorrar.sub(nombre, textoValor(marca.seccion, marca.clave, marca.valor))} alCerrar={alCerrar} sinCruz peligro>
       <Lineas lineas={marca.serie_id === null ? lineas : [t.hojaBorrar.deTest, ...lineas]} />
       <button class="boton boton-peligro" disabled={ocupado} onClick={alAceptar}>
         {t.borrar}

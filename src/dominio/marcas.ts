@@ -180,6 +180,17 @@ export function elegirRM(ref: Referencia, metodo: MetodoRM, desde_ms: Instante):
   return { ...ref, ...camposDeTest(ref.test_gym, previas.at(-1)?.metodo === metodo ? previas : [...previas, { metodo, desde_ms }]) };
 }
 
+/**
+ * Lo mismo, desde el momento que toca (`momentoDeEleccion`). Si se cambia varias
+ * veces sin entrenar entre medias, solo queda la última: las demás no las usó
+ * ningún entreno.
+ */
+export function elegirRMDesdeAhora(ref: Referencia, metodo: MetodoRM, sesiones: readonly Sesion[], enCurso: Sesion | null, ahora: Instante): Referencia {
+  const ultima = ref.elecciones.at(-1)?.desde_ms ?? null;
+  const usada = ultima === null || [...sesiones, ...(enCurso ? [enCurso] : [])].some((s) => s.inicio_ms >= ultima);
+  return elegirRM(usada ? ref : { ...ref, elecciones: ref.elecciones.slice(0, -1) }, metodo, momentoDeEleccion(enCurso, ahora));
+}
+
 // ---------- Guardar y borrar, y lo que cambia fuera ----------
 
 /** Lo que cambia en los entrenos guardados al tocar una marca (sección 7, regla 5). */

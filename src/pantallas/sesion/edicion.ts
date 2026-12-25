@@ -13,7 +13,7 @@ import { describirPR } from './logica';
 export const nombreMarca = (ref: Referencia, datos: Pick<Datos, 'ejercicios'>): string => claveEnFrase(ref.seccion, ref.clave, datos.ejercicios);
 
 /** El valor de una marca con su unidad: «125 kg», «7,45 s», «6,52 m». */
-export const valorMarca = (ref: Referencia): string => textoValor(ref.seccion, ref.valor);
+export const valorMarca = (ref: Referencia): string => textoValor(ref.seccion, ref.clave, ref.valor);
 
 function lineaPR(p: CambioPR, datos: Pick<Datos, 'ejercicios'>): string {
   const { ejercicio, detalle, insignia } = describirPR(p.serie, datos.ejercicios, p.gym);

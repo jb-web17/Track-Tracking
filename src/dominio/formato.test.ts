@@ -7,7 +7,9 @@ import {
   formatearRangoDias,
   formatearDiferencia,
   formatearDiferenciaKg,
+  formatearDiferenciaMetros,
   formatearDiferenciaTiempo,
+  formatearDiferenciaTiempoLargo,
   formatearDistancia,
   formatearEntero,
   formatearFechaCorta,
@@ -25,6 +27,7 @@ import {
   formatearMarca,
   formatearPesoArtefacto,
   formatearTiempo,
+  formatearTiempoLargo,
   formatearViento,
   leerKg,
   leerMarca,
@@ -44,6 +47,15 @@ describe('formatos de pantalla', () => {
     expect(formatearTiempo(6005)).toBe('1:00,05');
     expect(formatearTiempo(-6)).toBe('-0,06 s');
     expect(formatearTiempo(-6100)).toBe('-1:01,00');
+  });
+
+  it('tiempos desde 1000 m: sin «,00» y con horas', () => {
+    expect([formatearTiempoLargo(281_000), formatearTiempoLargo(16_532), formatearTiempoLargo(435_000), formatearTiempoLargo(360_500)]).toEqual(['46:50', '2:45,32', '1:12:30', '1:00:05']);
+    expect([formatearDiferenciaTiempoLargo(-8000), formatearDiferenciaTiempoLargo(6100), formatearDiferenciaTiempoLargo(-3500)]).toEqual(['-1:20', '+1:01', '-35,00 s']);
+  });
+
+  it('lo que cambia una marca, en metros', () => {
+    expect([formatearDiferenciaMetros(8), formatearDiferenciaMetros(-12)]).toEqual(['+0,08 m', '-0,12 m']);
   });
 
   it('marcas, alturas y separaciones en cm', () => {

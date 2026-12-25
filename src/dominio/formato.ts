@@ -33,6 +33,19 @@ export function formatearTiempo(cs: number): string {
   return `${signo}${nf({}).format(min)}:${nf({ minimumIntegerDigits: 2, ...decimales(2) }).format(seg)}`;
 }
 
+/**
+ * El tiempo de una carrera desde 1000 m: sin decimales si son «,00» y con horas
+ * desde 60 minutos: «46:50», «2:45,32», «1:12:30».
+ */
+export function formatearTiempoLargo(cs: number): string {
+  const v = Math.abs(cs);
+  if (v < 6000) return formatearTiempo(cs);
+  const dosCifras = nf({ minimumIntegerDigits: 2 });
+  const seg = nf({ minimumIntegerDigits: 2, ...decimales(v % 100 === 0 ? 0 : 2) }).format((v % 6000) / 100);
+  const [h, min] = [Math.floor(v / 360_000), Math.floor(v / 6000) % 60];
+  return `${cs < 0 ? simbolo('minusSign') : ''}${h > 0 ? `${nf({}).format(h)}:${dosCifras.format(min)}` : nf({}).format(min)}:${seg}`;
+}
+
 /** Centímetros → «6,52 m». También sirve para alturas de listón y separación de vallas. */
 export function formatearMarca(cm: number): string {
   return nf(unidad('meter', 2)).format(cm / 100);
@@ -111,6 +124,16 @@ export function formatearDiferenciaTiempo(cs: number): string {
 /** Centímetros de más o de menos: «+7 cm», «-12 cm». */
 export function formatearDiferenciaMarca(cm: number): string {
   return nf({ ...unidad('centimeter', 0), signDisplay: 'exceptZero' }).format(cm);
+}
+
+/** Lo que cambia un tiempo de 1000 m o más: «-35,00 s» o, desde un minuto, «-1:20». */
+export function formatearDiferenciaTiempoLargo(cs: number): string {
+  return Math.abs(cs) < 6000 ? formatearDiferenciaTiempo(cs) : `${cs > 0 ? '+' : ''}${formatearTiempoLargo(cs)}`;
+}
+
+/** Centímetros de más o de menos, en metros: «+0,08 m». */
+export function formatearDiferenciaMetros(cm: number): string {
+  return nf({ ...unidad('meter', 2), signDisplay: 'exceptZero' }).format(cm / 100);
 }
 
 /** Fracción de 0 a 1 → «63 %». */

@@ -3,7 +3,7 @@
 // lo que sale de ahí están en formulario.ts.
 import { useMemo, useState } from 'preact/hooks';
 import { es } from '../../textos/es';
-import { rmDe, seccionDeTipo } from '../../dominio/catalogo';
+import { esCalistenia, rmDe, seccionDeTipo } from '../../dominio/catalogo';
 import { llevaApoyos } from '../../dominio/ejercicios';
 import { formatearEntero } from '../../dominio/formato';
 import { ofrecerPeso } from '../../dominio/lanzamientos';
@@ -14,7 +14,7 @@ import { ElegirEjercicio } from '../ejercicios/ElegirEjercicio';
 import { ElegirPeso } from '../ejercicios/pesos';
 import { lineasDeMarca } from '../sesion/edicion';
 import { cifrasDe, textoTiempo } from '../tiempo';
-import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDelFormulario, marcaVacia, moverApoyos, type FormularioMarca } from './formulario';
+import { elegirEjercicio, elegirSeccion, formularioDe, loQueFalta, marcaDeClave, marcaDelFormulario, marcaVacia, moverApoyos, type FormularioMarca } from './formulario';
 import { HojaBorrarMarca, HojaConfirmar, HojaEpley } from './Hojas';
 import { textoAviso } from './logica';
 
@@ -25,6 +25,8 @@ export interface PartidaMarca {
   seccion: FormularioMarca['seccion'];
   ejercicio_id: string | null;
   fecha: Fecha;
+  /** Desde un detalle: la clave que se está viendo, para empezar con ella puesta. */
+  clave?: string;
 }
 
 interface Props {
@@ -48,6 +50,7 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alGuardarEjercic
   const original = 'id' in abrir ? abrir : null;
   const [f, setF] = useState<FormularioMarca>(() => {
     if ('id' in abrir) return formularioDe(abrir, hoy);
+    if (abrir.clave !== undefined) return marcaDeClave(abrir.seccion, abrir.clave, abrir.fecha);
     const vacia = marcaVacia(abrir.seccion, abrir.fecha);
     const e = datos.ejercicios.find((x) => x.id === abrir.ejercicio_id);
     return e ? elegirEjercicio(vacia, e) : vacia;
@@ -237,7 +240,8 @@ export function Marca({ datos, enCurso, hoy, abrir, alEscribir, alGuardarEjercic
                 onInput={(e) => poner({ valor: (e.target as HTMLInputElement).value })}
               />
             )}
-            {seccion === 'gym' && (
+            {/* En calistenia los kg son el lastre: Epley no cuenta el peso corporal. */}
+            {seccion === 'gym' && !(ejercicio && esCalistenia(datos.ejercicios, ejercicio.id)) && (
               <button class="enlace-acento" onClick={() => hojas.abrir({ tipo: 'epley' })}>
                 {t.epley.boton}
               </button>
