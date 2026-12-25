@@ -18,6 +18,7 @@ import {
   progresoSesion,
   prsProvisionales,
   terminarSesion,
+  tituloDe,
   tituloParecido,
   titulosUsados,
 } from './sesion';
@@ -124,6 +125,18 @@ describe('terminar un entreno', () => {
     const sinTitulo = { ...borradorDel1Dic(), titulo: '   ' };
     expect(terminarSesion(sinTitulo, 0)).toEqual({ ok: false, error: es.guardar.sinTitulo });
     expect(terminarSesion(cargarEjemplo().sesiones[0]!, 0).ok).toBe(false);
+  });
+
+  it('un día de test sin título se guarda como «Test»; con el suyo, con el suyo', () => {
+    const b = { ...borradorDel1Dic(), titulo: ' ' };
+    const guardado = (s: Sesion) => {
+      const r = terminarSesion(s, s.inicio_ms + 1000);
+      return r.ok ? r.sesion.titulo : r.error;
+    };
+    expect(guardado({ ...b, es_dia_test: true })).toBe('Test');
+    expect(guardado({ ...b, es_dia_test: true, titulo: 'Test de fuerza' })).toBe('Test de fuerza');
+    // No se queda escrito: al apagar el día de test, vuelve a faltar.
+    expect([tituloDe({ ...b, es_dia_test: true }), tituloDe({ ...b, es_dia_test: false })]).toEqual(['Test', '']);
   });
 
   it('quita las secciones que se quedaron sin ejercicios', () => {

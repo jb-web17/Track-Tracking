@@ -644,13 +644,14 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **En un día de test, en Gimnasio:**
 - Cada ejercicio lleva el interruptor «Test de este ejercicio», apagado. En los de transición no sale.
-- Encendido, cada serie hecha tiene «+ RIR»: «¿Cuántas más podrías haber hecho?», de 0 a 4. El mismo número lo quita.
+- Encendido, cada serie hecha tiene «+ RIR»: «¿Cuántas más podrías haber hecho?», de 0 a 4. El mismo número lo quita. Al elegir, la fila de números se cierra; «RIR 2» la vuelve a abrir (25 dic).
 - Al ponerlo salen sus dos RM. Ejemplo, 5 × 97,5 kg con RIR 2: sin RIR 113,75 kg y con RIR 120,25 kg.
 - Al apagarlo, los RIR se guardan: «2 RIR apuntados. Vuelven si lo enciendes.»
 - En calistenia no hay «+ RIR»: cuenta el lastre más pesado.
 - Se han quitado «Marcar como test» del menú de la serie y el recuadro «Tests de hoy» del final.
 
 **Al terminar:** título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests, como siempre.
+- Sin título, un día de test sale con «Test» puesto, y se puede cambiar (25 dic). Si apagas el día de test, vuelve a faltar el título.
 - Una tarjeta por ejercicio, ya decidida: «Sentadilla a 90° · RM estimado con RIR · 5 × 97,5 kg · 120,25 kg · Tu 80 %: 95 kg». Lo normal es guardar sin tocar nada.
 - «Cambiar» se despliega dentro: con qué RM van los porcentajes, de qué serie sale el estimado y «No guardar este test».
 - Los tests de carrera, saltos y lanzamientos, y los de calistenia, llevan «Guardar | No guardar».
@@ -964,7 +965,7 @@ Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  54 passed (54)` y `Tests  843 passed (843)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  54 passed (54)` y `Tests  844 passed (844)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -973,8 +974,8 @@ Salen de revisar las 11 capturas de `boceto/v2/`. **El usuario las responde más
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 23 dic 2026:**
-- 843 pruebas en 54 archivos, y **pasan todas**: dominio 559, almacén 68, pantallas 211 y textos 5.
+**Estado a 25 dic 2026:**
+- 844 pruebas en 54 archivos, y **pasan todas**: dominio 560, almacén 68, pantallas 211 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.

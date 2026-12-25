@@ -233,12 +233,13 @@ describe('editar un entreno guardado (4.4.1)', () => {
     expect(bien(aplicarEdicion(d, copia, AHORA)).repercusion.marcas[0]!.despues).toMatchObject({ valor: 122.5, test_gym: { real: { kg: 122.5, reps: 3 }, estimado: null } });
   });
 
-  it('lo pendiente pasa a no realizado; sin título no se guarda', () => {
+  it('lo pendiente pasa a no realizado; sin título no se guarda, salvo un día de test', () => {
     const d = datosDeDemo();
     const copia = copiaDe(d, '2026-12-09');
     serie(copia, 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8').estado = 'pendiente';
     expect(serie(bien(aplicarEdicion(d, copia, AHORA)).sesion!, 'ser_d4f398ee-4b5c-1a95-33d9-18086edd77d8').estado).toBe('no_realizada');
-    expect(aplicarEdicion(d, { ...copia, titulo: '  ' }, AHORA)).toEqual({ ok: false, error: es.guardar.sinTitulo });
+    expect(aplicarEdicion(d, { ...copia, titulo: '  ', es_dia_test: false }, AHORA)).toEqual({ ok: false, error: es.guardar.sinTitulo });
+    expect(bien(aplicarEdicion(d, { ...copia, titulo: '  ' }, AHORA)).sesion!.titulo).toBe('Test');
   });
 
   it('nunca a un día futuro ni a una hora posterior a ahora', () => {

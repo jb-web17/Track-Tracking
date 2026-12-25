@@ -276,7 +276,10 @@ export function Gimnasio(p: Props) {
                         numero={j + 1}
                         abierto={conRir === s.id}
                         alAbrir={() => setConRir(conRir === s.id ? null : s.id)}
-                        alElegir={(n) => alCambiar((x) => elegirRir(x, s.id, n))}
+                        alElegir={(n) => {
+                          alCambiar((x) => elegirRir(x, s.id, n));
+                          setConRir(null);
+                        }}
                       />
                     ) : null
                   }

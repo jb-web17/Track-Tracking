@@ -31,6 +31,7 @@ import {
   progresoSeccion,
   progresoSesion,
   prsProvisionales,
+  tituloDe,
   titulosUsados,
 } from '../../dominio/sesion';
 import type { Datos, Fecha, SeccionId, Sesion as TipoSesion } from '../../dominio/tipos';
@@ -277,7 +278,7 @@ export function Sesion(props: Props) {
       )}
 
       {hoja?.tipo === 'titulo' && (
-        <HojaTitulo actual={sesion.titulo} sesiones={datos.sesiones} hoy={hoy} alElegir={elegirTitulo} alEscribir={escribirTituloNuevo} alCerrar={cerrarHoja} />
+        <HojaTitulo actual={tituloDe(sesion)} sesiones={datos.sesiones} hoy={hoy} alElegir={elegirTitulo} alEscribir={escribirTituloNuevo} alCerrar={cerrarHoja} />
       )}
 
       {hoja?.tipo === 'descartar' && (
@@ -361,7 +362,7 @@ function Panel(p: PropsPanel) {
   const { sesion, datos, hoy, guardado, minutos, enDirecto, edicion, alCambiar, alAbrirSeccion, alAnadirEjercicio } = p;
   const total = progresoSesion(sesion);
   const prs = useMemo(() => prsProvisionales(datos.sesiones, datos.referencias, sesion), [datos, sesion]);
-  const titulo = sesion.titulo.trim();
+  const titulo = tituloDe(sesion);
   const nombre = edicion ? es.edicion.titulo : !enDirecto ? es.edicion.entrenoPasado : sesion.fecha === hoy ? es.sesion.entrenoDeHoy : es.sesion.entrenoEnCurso;
 
   return (
@@ -491,7 +492,7 @@ function Terminar(p: PropsTerminar) {
   // El texto del campo de duración, tal cual se escribe; se guarda solo si vale.
   const [textoDuracion, setTextoDuracion] = useState(() => valorMinutos(sesion.duracion_s));
   const pendientes = contarPendientes(sesion);
-  const titulo = sesion.titulo.trim();
+  const titulo = tituloDe(sesion);
   const duracionMal = !enDirecto && leerMinutos(textoDuracion) === undefined;
   const momentoMal = enDirecto ? null : errorDeMomento(sesion.fecha, sesion.inicio_ms, ahora);
   const donde = sesion.secciones

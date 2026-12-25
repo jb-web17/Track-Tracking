@@ -127,6 +127,8 @@ export const es = {
     pendientesDeSeccion: (seccion: string, n: number) => `${seccion} (${numero.format(n)})`,
     tituloSesion: 'Título de la sesión',
     elegirTituloCampo: 'Elegir título',
+    /** El de un día de test, si no se elige otro. */
+    tituloDeTest: 'Test',
     ayudaTitulo: 'Con el mismo título la app compara esta sesión con las anteriores: «Pierna + saltos» contra «Pierna + saltos».',
     comentario: 'Comentario general',
     opcional: '(opcional)',

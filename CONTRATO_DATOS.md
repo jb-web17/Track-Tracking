@@ -130,7 +130,7 @@ Campos según el tipo:
 | Campo | Tipo | Notas |
 |---|---|---|
 | `fecha` | `AAAA-MM-DD` | |
-| `titulo` | texto | Obligatorio al guardar. Es la **clave de comparación** entre semanas («Pierna + saltos»). |
+| `titulo` | texto | Obligatorio al guardar. Es la **clave de comparación** entre semanas («Pierna + saltos»). En un día de test sin título se guarda «Test». |
 | `estado` | `"borrador"` o `"guardada"` | Solo puede haber **un borrador**. |
 | `inicio_ms`, `fin_ms` | enteros | `fin_ms` es `null` mientras es borrador. |
 | `duracion_s` | entero o `null` | Se calcula y se guarda al terminar (`fin − inicio`). En un entreno añadido a posteriori la escribe el usuario y puede quedar en `null` (4.4.1). |
@@ -770,6 +770,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Los lanzamientos de balón que se miden por distancia** siguen a la espera de que el usuario diga cuáles y con qué pesos. Hoy está el «Balón medicinal (atrás)».
 20. **Versión 2, día de test, RIR y Marcas: cerrada** por el usuario el 2026-12-23. Las reglas están en 4.3, 4.5, 4.6, 7 y 8. Además:
     - **Iniciar entreno** lleva arriba «Normal | Test», con Normal de partida. Dentro se puede seguir cambiando. Un entreno normal no gana ni un toque.
+    - **Un día de test sin título se llama «Test»,** y se puede cambiar. Se escribe al guardar: si antes se apaga el día de test, vuelve a faltar el título.
     - **Al terminar:** título, comentario y RPE → «Siguiente» → «Tus tests de hoy» → «Guardar entreno». Sin tests por decidir, ese paso no sale.
     - **El Resumen no se toca,** salvo el texto de los PR de gimnasio («PR real · 120 kg»): la serie marcada puede no ser la del RM real.
     - **La lista de Marcas:** en saltos y lanzamientos, una línea por ejercicio, con lo usado más recientemente; en carrera, una por distancia con el calzado más reciente, y las de vallas aparte. El cambio compara, en gimnasio, con el test anterior y el mismo tipo de RM; en lo demás, con la mejor marca que había antes.

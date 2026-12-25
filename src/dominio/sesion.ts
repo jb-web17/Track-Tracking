@@ -26,6 +26,15 @@ export function crearBorrador(id: string, ahora: Instante, fecha: Fecha): Sesion
   };
 }
 
+/**
+ * El título de un entreno: el suyo o, si no tiene y es un día de test, «Test».
+ * No se escribe en el entreno hasta guardarlo: si se apaga el día de test, se va
+ * con él. Vacío, si falta por elegir.
+ */
+export function tituloDe({ titulo, es_dia_test }: Pick<Sesion, 'titulo' | 'es_dia_test'>): string {
+  return titulo.trim() || (es_dia_test ? es.sesion.tituloDeTest : '');
+}
+
 /** Hora de inicio que se propone al añadir un entreno a posteriori (4.4.1). */
 export const HORA_POR_DEFECTO = 18;
 
@@ -194,18 +203,19 @@ export type ResultadoTerminar = { ok: true; sesion: Sesion } | { ok: false; erro
 
 /**
  * Las reglas de cerrar un entreno, al terminarlo o al guardar una edición
- * (4.4.1): título obligatorio, `pendiente` → `no_realizada` y fuera las
+ * (4.4.1): título obligatorio («Test» si es un día de test sin él), `pendiente` → `no_realizada` y fuera las
  * secciones que se quedaron sin ejercicios.
  */
 export function cerrarSesion(sesion: Sesion, ahora: Instante): ResultadoTerminar {
-  if (sesion.titulo.trim() === '') return { ok: false, error: es.guardar.sinTitulo };
+  const titulo = tituloDe(sesion);
+  if (titulo === '') return { ok: false, error: es.guardar.sinTitulo };
   const sinPendientes = mapearSeries(sesion, (serie) => (serie.estado === 'pendiente' ? { ...serie, estado: 'no_realizada' } : serie));
   return {
     ok: true,
     sesion: {
       ...sinPendientes,
       secciones: sinPendientes.secciones.filter((s) => s.ejercicios.length > 0),
-      titulo: sesion.titulo.trim(),
+      titulo,
       actualizado_en: ahora,
     },
   };
