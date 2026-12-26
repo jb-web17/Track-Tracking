@@ -175,10 +175,16 @@ export function valoresDeTest(rm: SeriesDeTest): { nombre: string; valor: string
 /** «1,70 m» y «XO». */
 export const filaDeAltura = ({ altura_cm, resultados }: TarjetaAlturas['filas'][number]) => ({
   altura: formatearMarca(altura_cm),
-  resultado: resultados.map((r) => es.verticales.simbolos[r]).join(''),
-  aria: t.partes([formatearMarca(altura_cm), ...resultados.map((r) => es.estados[r])]),
-  salvada: resultados.includes('salvado'),
+  saltos: resultados.map((r) => ({ simbolo: es.verticales.simbolos[r], salvado: r === 'salvado' })),
+  cuantos: cuantosSaltos(resultados),
+  aria: t.partes([formatearMarca(altura_cm), ...resultados.map((r) => es.estados[r]), ...(cuantosSaltos(resultados) ? [cuantosSaltos(resultados)] : [])]),
 });
+
+/** «3 de 4»: salvados y saltos. Vacío si la altura solo se pasó, porque no se saltó. */
+function cuantosSaltos(resultados: TarjetaAlturas['filas'][number]['resultados']): string {
+  const saltos = resultados.filter((r) => r !== 'pasado');
+  return saltos.length === 0 ? '' : t.salvadosDe(saltos.filter((r) => r === 'salvado').length, saltos.length);
+}
 
 /** «Serie 3: molestia en el gemelo». */
 export const textoNota = ({ seccion }: Tarjeta, { puesto, texto }: { puesto: number; texto: string }): string =>

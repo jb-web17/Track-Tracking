@@ -279,6 +279,7 @@ export const es = {
     numSeries: (n: number) => cuenta(n, 'serie', 'series'),
     sinTiempo: (n: number) => `${numero.format(n)} sin tiempo`,
     validos: (salvados: number, intentos: number) => `${numero.format(salvados)} de ${cuenta(intentos, 'salto válido', 'saltos válidos')}`,
+    salvadosDe: (salvados: number, saltos: number) => `${numero.format(salvados)} de ${numero.format(saltos)}`,
     elDia: (fecha: string) => `El ${fecha}`,
     aquelDia: (dia: string, series: string) => `${dia}: ${series}`,
     igualQue: (fecha: string) => `Igual que el ${fecha}`,

@@ -460,6 +460,7 @@ Solo enseña: no guarda nada ni cambia ningún dato.
 - **Series:** las hechas, con los nulos y los fallos. No cuentan las `no_realizada`, las alturas `pasado` ni las transiciones.
 - **Una tarjeta por cada clave de comparación** (sección 7), en el orden en que aparecen: en carrera, distancia, calzado y vallas; en gimnasio, el ejercicio. Las transiciones, en una línea al final de su sección.
 - **Media y mejor:** como arriba. Una serie sin tiempo no entra en la media ni en el gráfico; un nulo ocupa su sitio. La mejor, en verde, salvo en gimnasio, donde no se marca ninguna. Con una sola serie no hay gráfico.
+- **Saltos verticales:** una fila por altura con todos sus saltos y cuántos se salvaron: «1,80 m · O X O O · 3 de 4». En un entreno se puede repetir una altura ya salvada. Una altura `pasado` no cuenta como salto.
 - **Con qué se compara:** con el entreno del **mismo título** (sin mirar mayúsculas ni acentos) en la **misma carga del ciclo anterior**, la misma pareja que en los periodos. Con varios de ese título en la semana, por orden: el segundo con el segundo.
 - **Un día de test** ni se compara ni sirve para comparar. Sin pareja, o sin esa clave en el otro entreno, no hay comparación ni aviso.
 - **Qué se compara:** en carrera, saltos horizontales y lanzamientos, la media; en saltos verticales, la mejor altura; en gimnasio, las series escritas, sin juicio. Las medias se redondean antes de restar, como en el Resumen.

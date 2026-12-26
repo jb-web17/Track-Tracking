@@ -4411,7 +4411,8 @@ button.resumen-seccion-cabecera {
 .ver-alturas li {
   position: relative;
   display: flex;
-  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
   padding: 9px 0;
   border-top: 1px solid var(--linea);
 }
@@ -4420,13 +4421,23 @@ button.resumen-seccion-cabecera {
   border-top: none;
 }
 
-.ver-alturas li > :last-child {
-  letter-spacing: 1.5px;
+/* Un signo por salto. Si se repite mucho una altura, siguen en otra línea. */
+.ver-saltos {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 9px;
   color: var(--suave);
 }
 
-.ver-alturas li > .mejor:last-child {
-  color: var(--acento-oscuro);
+.ver-cuantos {
+  min-width: 44px;
+  font-size: 12.5px;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--suave);
 }
 
 /* Solo lo leen los lectores de pantalla. */

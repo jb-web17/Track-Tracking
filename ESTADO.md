@@ -698,7 +698,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 - **Carrera:** «60 m · Media 8,15 s · -0,25 s», «4 series · 85 % · sin clavos» y el gráfico con los tiempos en orden.
 - **Gimnasio:** cada serie («12 × 102,5») y «Igual que el 17 nov» o lo que hiciste aquel día. En un test, el RIR y los dos RM.
 - **Saltos horizontales y lanzamientos:** la mejor, la media y el gráfico, con los nulos en su sitio.
-- **Altura y pértiga:** la mejor y una fila por altura: O, XO, XXX.
+- **Altura y pértiga:** la mejor y una fila por altura, con cada salto y cuántos salvaste: «1,80 m · O X O O · 3 de 4».
 
 **La cuenta del usuario sale igual:** el 14 dic frente al 16 nov, 60 m 8,15 s (-0,25), 120 m 15,33 (-0,37), 180 m 23,68 (-0,61) y 80 m 10,53 (-0,24).
 
@@ -903,6 +903,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Con más de 6 series,** un nulo es una × en el gráfico y «Nulo» en la línea de texto.
     - **Si aquel día hiciste más o menos series,** cada línea acaba donde acabó.
     - **La pértiga y el agarre** no salen en la fila de cada altura.
+    - **Al apuntar, tras un salto válido el listón sube solo** y la altura se cambia tocando su cifra: vale repetir, subir más o bajar. El usuario descartó unos botones «Repetir / Subir» (26 dic), porque a veces se quiere subir más o menos.
     - **Una cifra del gráfico baja** al otro lado de su punto si la línea le pasaría por encima.
 
 ---

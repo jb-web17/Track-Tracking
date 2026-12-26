@@ -82,11 +82,19 @@ describe('las tarjetas', () => {
   it('altura: cuántos saltos válidos y una fila por altura', () => {
     const altura = del('2026-12-09').visto.tarjetas.find((x) => x.tipo === 'alturas')!;
     expect(escribirTarjeta(altura, datos.ejercicios)).toMatchObject({ detalle: '9 apoyos · con clavos · 2 de 6 saltos válidos', cifra: { nombre: 'Mejor', valor: '1,70 m' } });
-    expect(altura.filas.map(filaDeAltura).map((f) => [f.altura, f.resultado, f.salvada])).toEqual([
-      ['1,65 m', 'O', true],
-      ['1,70 m', 'XO', true],
-      ['1,75 m', 'XXX', false],
+    const escribirFila = (f: Parameters<typeof filaDeAltura>[0]) => {
+      const { altura, saltos, cuantos } = filaDeAltura(f);
+      return [altura, saltos.map((s) => s.simbolo).join(' '), cuantos];
+    };
+    expect(altura.filas.map(escribirFila)).toEqual([
+      ['1,65 m', 'O', '1 de 1'],
+      ['1,70 m', 'X O', '1 de 2'],
+      ['1,75 m', 'X X X', '0 de 3'],
     ]);
+    // En un entreno se repite una altura ya salvada. Pasarla no es un salto.
+    expect(escribirFila({ altura_cm: 180, resultados: ['salvado', 'fallo', 'salvado', 'salvado'] })).toEqual(['1,80 m', 'O X O O', '3 de 4']);
+    expect(escribirFila({ altura_cm: 185, resultados: ['pasado'] })).toEqual(['1,85 m', '–', '']);
+    expect(filaDeAltura({ altura_cm: 185, resultados: ['pasado', 'fallo'] }).cuantos).toBe('0 de 1');
   });
 });
 

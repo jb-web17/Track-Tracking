@@ -176,8 +176,15 @@ const Alturas = ({ tarjeta }: { tarjeta: TarjetaAlturas }) => (
       <li key={f.altura}>
         <span class="solo-lectores">{f.aria}</span>
         <span aria-hidden="true">{f.altura}</span>
-        <span aria-hidden="true" class={f.salvada ? 'mejor' : undefined}>
-          {f.resultado}
+        <span aria-hidden="true" class="ver-saltos">
+          {f.saltos.map((s, i) => (
+            <span key={i} class={s.salvado ? 'mejor' : undefined}>
+              {s.simbolo}
+            </span>
+          ))}
+        </span>
+        <span aria-hidden="true" class="ver-cuantos">
+          {f.cuantos}
         </span>
       </li>
     ))}
