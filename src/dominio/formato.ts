@@ -46,6 +46,16 @@ export function formatearTiempoLargo(cs: number): string {
   return `${cs < 0 ? simbolo('minusSign') : ''}${h > 0 ? `${nf({}).format(h)}:${dosCifras.format(min)}` : nf({}).format(min)}:${seg}`;
 }
 
+/** Un tiempo sin su unidad, para donde ya se sabe cuál es: «8,05», «1:48,23». */
+export function formatearCifraTiempo(cs: number): string {
+  return Math.abs(cs) < 6000 ? nf(decimales(2)).format(cs / 100) : formatearTiempo(cs);
+}
+
+/** Una marca en metros sin su unidad: «6,40». */
+export function formatearCifraMarca(cm: number): string {
+  return nf(decimales(2)).format(cm / 100);
+}
+
 /** Centímetros → «6,52 m». También sirve para alturas de listón y separación de vallas. */
 export function formatearMarca(cm: number): string {
   return nf(unidad('meter', 2)).format(cm / 100);
@@ -156,6 +166,12 @@ export function formatearMinutos(minutos: number): string {
   return resto === 0 ? horas : `${horas} ${min}`;
 }
 
+/** Lo mismo, más corto: «45 min», «1 h», «1 h 55». */
+export function formatearMinutosCorto(minutos: number): string {
+  const [h, resto] = [Math.floor(minutos / 60), minutos % 60];
+  return h === 0 || resto === 0 ? formatearMinutos(minutos) : `${formatearMinutos(h * 60)} ${nf({}).format(resto)}`;
+}
+
 // ---------- Fechas ----------
 
 const formateadoresFecha = new Map<string, Intl.DateTimeFormat>();
@@ -186,6 +202,11 @@ export function formatearFechaLarga(fecha: string): string {
 /** «miércoles, 2 dic». */
 export function formatearFechaMedia(fecha: string): string {
   return fechaCon(fecha, { weekday: 'long', day: 'numeric', month: 'short' });
+}
+
+/** «miércoles, 2 dic» o, si no es de este año, «miércoles, 2 dic 2025». */
+export function formatearFechaMediaAnio(fecha: string, hoy: string): string {
+  return fecha.slice(0, 4) === hoy.slice(0, 4) ? formatearFechaMedia(fecha) : fechaCon(fecha, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** «mié, 2 dic». */

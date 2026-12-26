@@ -1,5 +1,6 @@
 import type { PuntoEvolucion } from '../../dominio/detalleGimnasio';
-import { dibujarEvolucion, LIENZO, trazo } from './grafico';
+import { trazo } from '../graficos/lienzo';
+import { dibujarEvolucion, LIENZO } from './grafico';
 
 const punto = (id: string, estimado: number | null, real: number | null): PuntoEvolucion => ({ id, fecha: '2026-12-09', estimado, conRir: true, real });
 

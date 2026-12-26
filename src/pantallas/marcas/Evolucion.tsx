@@ -3,7 +3,8 @@
 import { es } from '../../textos/es';
 import type { PuntoEvolucion } from '../../dominio/detalleGimnasio';
 import { formatearCifraKg, formatearDiaMes, formatearKg } from '../../dominio/formato';
-import { dibujarEvolucion, LIENZO, trazo, type PuntoDibujado } from './grafico';
+import { trazo } from '../graficos/lienzo';
+import { dibujarEvolucion, LIENZO, type PuntoDibujado } from './grafico';
 
 const t = es.marcas;
 

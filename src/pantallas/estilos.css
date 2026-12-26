@@ -4161,3 +4161,295 @@ button.resumen-seccion-cabecera {
   padding-top: 10px;
   border-top: 1px solid var(--linea);
 }
+
+/* ---------- Ver un entreno ---------- */
+
+.ver-titulo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ver-editar {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 18px;
+  background: #fff;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ver {
+  padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+  gap: 12px;
+}
+
+.ver > * {
+  flex-shrink: 0;
+}
+
+.ver-cifras {
+  display: flex;
+  margin: 0;
+  padding: 11px 4px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.ver-cifras > div {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.ver-cifras dt {
+  font-size: 12px;
+  color: var(--suave);
+}
+
+.ver-cifras dd {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ver-comentario,
+.ver-explicacion {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ver-explicacion {
+  color: var(--suave);
+}
+
+/* `--seccion`: su color (COLOR_SECCION). */
+.ver-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+
+.ver-tarjeta-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+}
+
+.ver-tarjeta h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.ver-cifra {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ver-tarjeta-cabecera .ver-cifra {
+  font-size: 13.5px;
+}
+
+.ver-tarjeta-cabecera .resumen-diferencia {
+  font-size: 13.5px;
+}
+
+.ver-detalle {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--suave);
+  overflow-wrap: anywhere;
+}
+
+.ver-detalle strong {
+  color: var(--texto);
+}
+
+.ver-detalle strong.con-rir {
+  color: var(--morado-texto);
+}
+
+.ver-detalle .resumen-diferencia {
+  font-size: 12.5px;
+}
+
+.ver-tarjeta .mejor {
+  color: var(--acento-oscuro);
+}
+
+.ver-todas {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.ver-todas > span {
+  white-space: nowrap;
+}
+
+.ver-todas .mejor {
+  font-weight: 700;
+}
+
+.grafico-series {
+  display: block;
+  width: 100%;
+}
+
+.grafico-series polyline {
+  fill: none;
+  stroke: var(--seccion);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafico-series polyline.anterior {
+  stroke: #8a8a84;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 5;
+}
+
+.grafico-series circle {
+  fill: var(--seccion);
+}
+
+.grafico-series circle.anterior {
+  fill: #8a8a84;
+}
+
+.grafico-series circle.mejor {
+  fill: var(--acento-oscuro);
+}
+
+.grafico-series text {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--seccion);
+  /* Un borde blanco: la cifra se lee aunque una línea pase por detrás. */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+}
+
+.grafico-series text.mejor {
+  fill: var(--acento-oscuro);
+}
+
+.grafico-series text.nulo {
+  fill: var(--suave);
+}
+
+.grafico-series path.nulo {
+  fill: none;
+  stroke: var(--suave);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.ver-series {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ver-series li {
+  padding: 11px 0;
+  border-radius: 10px;
+  color: #712b13;
+  background: color-mix(in srgb, var(--seccion) 11%, #fff);
+}
+
+.ver-series li.de-test {
+  color: var(--morado-texto);
+  background: var(--morado-claro);
+}
+
+.ver-alturas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ver-alturas li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.ver-alturas li:first-child {
+  border-top: none;
+}
+
+.ver-alturas li > :last-child {
+  letter-spacing: 1.5px;
+  color: var(--suave);
+}
+
+.ver-alturas li > .mejor:last-child {
+  color: var(--acento-oscuro);
+}
+
+/* Solo lo leen los lectores de pantalla. */
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* En los móviles más estrechos, el dibujo encoge: las cifras no tanto. */
+@media (max-width: 359px) {
+  .grafico-series text {
+    font-size: 14.5px;
+  }
+
+  .ver-cifras dd {
+    font-size: 14.5px;
+  }
+
+  .ver-cifras dt {
+    font-size: 11.5px;
+  }
+}

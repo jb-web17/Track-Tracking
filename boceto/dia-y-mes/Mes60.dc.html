@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>60 m en diciembre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit;color:inherit;cursor:pointer}
+a{color:#0f6e56}a:hover{color:#085041}
+</style>
+</helmet>
+<div style="width: 390px; height: 900px; box-sizing: border-box; background: #fafaf8; color: #1f2421; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 12px; font-variant-numeric: tabular-nums">
+<sc-if value="{{enDia}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 6px">
+<button aria-label="Volver" onClick="{{alMes}}" style="border: none; background: none; width: 30px; height: 44px; padding: 0; font-size: 28px; color: #4b4f4c; text-align: left">‹</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-size: 19px; line-height: 1.2; font-weight: 700">{{titulo}}</h1><span style="font-size: 13.5px; color: #5b5f5c">{{cuando}}</span></div>
+<button style="border: 1px solid #c9c6bb; border-radius: 999px; background: #ffffff; min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700">Editar</button>
+</div>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 12px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<sc-for list="{{datos}}" as="d" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><strong style="font-size: 16px; white-space: nowrap">{{d.valor}}</strong><span style="font-size: 12.5px; color: #5b5f5c">{{d.nombre}}</span></div>
+</sc-for>
+</div>
+<span style="font-size: 13.5px; line-height: 1.4; color: #4b4f4c">{{frente}}</span>
+<sc-for list="{{distancias}}" as="x" hint-placeholder-count="4">
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 12px 14px 8px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><strong style="font-size: 17px">{{x.nombre}}</strong><span style="font-size: 14px">Media <strong>{{x.media}}</strong> <strong style="color: {{x.color}}">{{x.dif}}</strong></span></div>
+<span style="font-size: 13px; color: #5b5f5c">{{x.sub}}</span>
+<svg viewBox="0 0 330 92" width="100%" role="img" aria-label="{{x.aria}}" style="display: block">
+<polyline points="{{x.antes}}" fill="none" stroke="#85857f" stroke-width="1.8" stroke-dasharray="5 5"></polyline>
+<polyline points="{{x.linea}}" fill="none" stroke="#0c447c" stroke-width="2.4"></polyline>
+<sc-for list="{{x.puntos}}" as="q" hint-placeholder-count="4">
+<g text-anchor="middle"><circle cx="{{q.x}}" cy="{{q.y}}" r="{{q.r}}" fill="{{q.color}}"></circle><text x="{{q.x}}" y="{{q.yt}}" font-size="13" font-weight="700" fill="{{q.color}}">{{q.t}}</text></g>
+</sc-for>
+</svg>
+</div>
+</sc-for>
+<sc-for list="{{ejercicios}}" as="e" hint-placeholder-count="0">
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<strong style="font-size: 16px">{{e.nombre}}</strong>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{e.series}}" as="s" hint-placeholder-count="3"><span style="background: #f6e9e3; color: #712b13; border-radius: 10px; min-height: 42px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700">{{s.t}}</span></sc-for>
+</div>
+<span style="font-size: 13px; color: #5b5f5c">{{e.antes}}</span>
+</div>
+</sc-for>
+</sc-if>
+<sc-if value="{{enMes}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 6px">
+<span aria-hidden="true" style="width: 30px; font-size: 28px; color: #4b4f4c">‹</span>
+<h1 style="margin: 0; flex: 1; font-size: 20px; font-weight: 700">60 m</h1>
+<span style="border: 1px solid #c9c6bb; border-radius: 999px; background: #ffffff; min-height: 42px; padding: 0 14px; display: flex; align-items: center; font-size: 13.5px; font-weight: 600">Con clavos</span>
+</div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Mejor marca</span><span style="font-size: 13px; color: #5b5f5c">23 dic</span></span><strong style="font-size: 28px; color: #0f6e56">7,22 s</strong></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: #f1efe8; border-radius: 13px; padding: 4px">
+<sc-for list="{{periodos}}" as="p" hint-placeholder-count="2"><button aria-pressed="{{p.puesto}}" onClick="{{p.elegir}}" style="border: none; border-radius: 10px; min-height: 44px; font-size: 14px; font-weight: 700; background: {{p.fondo}}; color: {{p.texto}}">{{p.nombre}}</button></sc-for>
+</div>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<svg viewBox="0 0 330 200" width="100%" role="img" aria-label="Media y series de cada día. Más arriba, más rápido" style="display: block">
+<line x1="0" y1="176" x2="330" y2="176" stroke="#d8d6ce"></line>
+<rect x="{{sx}}" y="4" width="{{sw}}" height="172" rx="8" fill="#e6eef6"></rect>
+<polyline points="{{linea}}" fill="none" stroke="#0c447c" stroke-width="2.4"></polyline>
+<sc-for list="{{series}}" as="q" hint-placeholder-count="8"><circle cx="{{q.x}}" cy="{{q.y}}" r="3" fill="#85aace"></circle></sc-for>
+<sc-for list="{{medias}}" as="q" hint-placeholder-count="4"><circle cx="{{q.x}}" cy="{{q.y}}" r="{{q.r}}" fill="#0c447c"></circle></sc-for>
+<sc-for list="{{fechas}}" as="q" hint-placeholder-count="4"><text x="{{q.x}}" y="194" text-anchor="middle" font-size="12.5" fill="#4b4f4c">{{q.t}}</text></sc-for>
+<sc-for list="{{zonas}}" as="q" hint-placeholder-count="4"><rect role="button" aria-label="{{q.aria}}" x="{{q.x}}" y="0" width="{{q.w}}" height="200" fill="transparent" onClick="{{q.elegir}}" style="cursor: pointer"></rect></sc-for>
+</svg>
+<div style="display: flex; gap: 16px; font-size: 13px; color: #4b4f4c"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 11px; height: 11px; border-radius: 50%; background: #0c447c"></span>Media del día</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #85aace"></span>Cada serie</span></div>
+<div style="border-top: 1px solid #efede6; padding-top: 10px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 4px">
+<button aria-label="Día anterior" disabled="{{sinAntes}}" onClick="{{antes}}" style="border: none; background: none; width: 44px; height: 44px; font-size: 24px; color: {{colorAntes}}">‹</button>
+<span style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px"><strong style="font-size: 15.5px">{{diaNombre}}</strong><span style="font-size: 13px; color: #5b5f5c">{{diaSub}}</span></span>
+<button aria-label="Día siguiente" disabled="{{sinDespues}}" onClick="{{despues}}" style="border: none; background: none; width: 44px; height: 44px; font-size: 24px; color: {{colorDespues}}">›</button>
+</div>
+<span style="text-align: center; font-size: 16px; font-weight: 700">{{diaTiempos}}</span>
+<button onClick="{{verDia}}" style="border: 1px solid #c9c6bb; border-radius: 12px; background: #ffffff; min-height: 46px; font-size: 14.5px; font-weight: 700; color: #0f6e56">Ver el entreno</button>
+</div>
+</div>
+<h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 700">{{tituloTabla}}</h2>
+<div style="background: #ffffff; border: 1px solid #e5e3dc; border-radius: 14px; padding: 0 14px; display: flex; flex-direction: column">
+<sc-for list="{{filas}}" as="f" hint-placeholder-count="4">
+<div style="border-top: {{f.borde}}; min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14.5px">{{f.nombre}}</strong><span style="font-size: 13px; color: #5b5f5c">{{f.sub}}</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span style="font-size: 14.5px">Media <strong>{{f.media}}</strong></span><strong style="font-size: 13px; color: {{f.color}}">{{f.dif}}</strong></span></div>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const DIAS = {"2026-09-09":{"titulo":"Series cortas","carga":"Carga 1","min":80,"rpe":7,"series":[[30,422,1],[30,427,1],[30,428,1],[60,739,1],[60,null,1],[60,742,1],[80,962,1],[80,965,1],[80,955,1]],"pct":95},"2026-09-16":{"titulo":"Series cortas","carga":"Carga 2","min":95,"rpe":8,"series":[[30,427,1],[30,424,1],[30,427,1],[30,425,1],[60,747,1],[60,747,1],[60,751,1],[60,747,1],[80,954,1],[80,957,1],[80,962,1],[80,959,1]],"pct":95},"2026-09-23":{"titulo":"Series cortas","carga":"Carga 3","min":115,"rpe":9,"series":[[30,423,1],[30,424,1],[30,426,1],[30,424,1],[60,745,1],[60,741,1],[60,740,1],[60,742,1],[80,958,1],[80,954,1],[80,965,1],[80,968,1],[50,647,1],[50,653,1],[50,651,1]],"pct":95},"2026-09-30":{"titulo":"Salidas de tacos","carga":"Descarga","min":65,"rpe":6,"series":[[50,637,1],[50,638,1],[50,645,1],[60,745,1],[60,746,1],[60,748,1]],"pct":95},"2026-10-07":{"titulo":"Series cortas","carga":"Carga 1","min":80,"rpe":7,"series":[[30,420,1],[30,422,1],[30,425,1],[60,744,1],[60,745,1],[60,739,1],[80,952,1],[80,959,1],[80,953,1]],"pct":95,"previo":"2026-09-09"},"2026-10-14":{"titulo":"Series cortas","carga":"Carga 2","min":95,"rpe":8,"series":[[30,426,1],[30,422,1],[30,427,1],[30,423,1],[60,740,1],[60,747,1],[60,739,1],[60,740,1],[80,961,1],[80,957,1],[80,966,1],[80,958,1]],"pct":95,"previo":"2026-09-16"},"2026-10-21":{"titulo":"Series cortas","carga":"Carga 3","min":115,"rpe":9,"series":[[30,424,1],[30,424,1],[30,422,1],[30,423,1],[60,736,1],[60,746,1],[60,743,1],[60,746,1],[80,951,1],[80,956,1],[80,956,1],[80,965,1],[50,652,1],[50,648,1],[50,649,1]],"pct":95,"previo":"2026-09-23"},"2026-10-28":{"titulo":"Salidas de tacos","carga":"Descarga","min":65,"rpe":6,"series":[[50,634,1],[50,637,1],[50,634,1],[60,733,1],[60,736,1],[60,738,1]],"pct":95,"previo":"2026-09-30"},"2026-11-04":{"titulo":"Series cortas","carga":"Carga 1","min":80,"rpe":7,"series":[[30,420,1],[30,425,1],[30,425,1],[60,738,1],[60,744,1],[60,736,1],[80,946,1],[80,948,1],[80,956,1]],"pct":95,"previo":"2026-10-07"},"2026-11-16":{"titulo":"Resistencia a la velocidad","carga":"Carga 3","min":115,"rpe":9,"series":[[60,831,0],[120,1549,0],[180,2400,0],[80,1068,0],[60,839,0],[120,1563,0],[180,2422,0],[80,1077,0],[60,844,0],[120,1581,0],[180,2446,0],[80,1077,0],[60,847,0],[120,1588,0],[180,2447,0],[80,1084,0]],"pct":85},"2026-11-17":{"titulo":"Gimnasio A","carga":"Carga 3","min":70,"rpe":9,"ej":[["Sentadilla a 90°",[[12,102.5],[12,102.5],[12,102.5]]],["Hip thrust",[[12,132.5],[12,132.5],[11,132.5]]],["Arrancada",[[12,52.5],[12,52.5],[11,52.5]]],["Jalón al pecho",[[12,60],[12,60],[11,60]]]]},"2026-11-18":{"titulo":"Series cortas","carga":"Carga 3","min":115,"rpe":9,"series":[[30,426,1],[30,428,1],[30,428,1],[30,429,1],[60,754,1],[60,749,1],[60,747,1],[60,748,1],[80,970,1],[80,963,1],[80,963,1],[80,968,1],[50,660,1],[50,657,1],[50,657,1]],"pct":95,"previo":"2026-10-21"},"2026-11-25":{"titulo":"Salidas de tacos","carga":"Descarga","min":65,"rpe":6,"series":[[50,631,1],[50,637,1],[50,638,1],[60,731,1],[60,736,1],[60,741,1]],"pct":95,"previo":"2026-10-28"},"2026-12-02":{"titulo":"Series cortas","carga":"Carga 1","min":80,"rpe":7,"series":[[30,419,1],[30,417,1],[30,416,1],[60,725,1],[60,732,1],[60,727,1],[80,939,1],[80,936,1],[80,940,1]],"pct":95,"previo":"2026-11-04"},"2026-12-09":{"titulo":"Series cortas","carga":"Carga 2","min":95,"rpe":8,"series":[[30,417,1],[30,422,1],[30,419,1],[30,424,1],[60,735,1],[60,732,1],[60,741,1],[60,739,1],[80,942,1],[80,945,1],[80,949,1],[80,953,1]],"pct":95},"2026-12-14":{"titulo":"Resistencia a la velocidad","carga":"Carga 3","min":115,"rpe":9,"series":[[60,805,0],[120,1517,0],[180,2351,0],[80,1049,0],[60,815,0],[120,1530,0],[180,2372,0],[80,1053,0],[60,813,0],[120,1533,0],[180,2360,0],[80,1051,0],[60,827,0],[120,1552,0],[180,2387,0],[80,1058,0]],"pct":85,"previo":"2026-11-16"},"2026-12-15":{"titulo":"Gimnasio A","carga":"Carga 3","min":70,"rpe":9,"ej":[["Sentadilla a 90°",[[12,102.5],[12,102.5],[12,102.5]]],["Hip thrust",[[12,132.5],[12,132.5],[12,132.5]]],["Arrancada",[[12,52.5],[12,52.5],[12,52.5]]],["Jalón al pecho",[[12,57.5],[12,57.5],[12,57.5]]]],"previo":"2026-11-17"},"2026-12-16":{"titulo":"Series cortas","carga":"Carga 3","min":115,"rpe":9,"series":[[30,415,1],[30,414,1],[30,417,1],[30,418,1],[60,726,1],[60,727,1],[60,733,1],[60,730,1],[80,939,1],[80,939,1],[80,941,1],[80,946,1],[50,634,1],[50,640,1],[50,638,1]],"pct":95,"previo":"2026-11-18"},"2026-12-23":{"titulo":"Salidas de tacos","carga":"Descarga","min":65,"rpe":6,"series":[[50,625,1],[50,622,1],[50,621,1],[60,728,1],[60,723,1],[60,722,1]],"pct":95,"previo":"2026-11-25"}};
+class Component extends DCLogic {
+  state = {"vista": "mes", "periodo": "ciclo", "sel": "2026-12-16", "dia": "2026-12-16"};
+  renderVals() {
+    const S = this.state, set = (x) => this.setState(x), V = '#0f6e56', A = '#854f0b';
+    const media = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+    const s2 = (cs) => (Math.round(cs) / 100).toFixed(2).replace('.', ',');
+    const difer = (a, b) => { if (b == null) return ['', V]; const x = Math.round(a) - Math.round(b); return [(x < 0 ? '−' : x > 0 ? '+' : '') + s2(Math.abs(x)) + ' s', x < 0 ? V : x > 0 ? A : '#4b4f4c']; };
+    const M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'], ML = { 9: 'Septiembre', 10: 'Octubre', 11: 'Noviembre', 12: 'Diciembre' }, D = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const mes = (f) => Number(f.slice(5, 7)), corta = (f) => Number(f.slice(8)) + ' ' + M[mes(f) - 1], larga = (f) => D[new Date(f + 'T12:00:00Z').getUTCDay()] + ', ' + corta(f), num = (f) => Date.parse(f + 'T00:00:00Z') / 864e5;
+
+    // un día
+    const d = DIAS[S.dia], p = d.previo ? DIAS[d.previo] : null, gym = !!d.ej;
+    const grupos = gym ? [] : [...new Set(d.series.map((z) => z[0] + '|' + z[2]))].map((k) => {
+      const [m, c] = k.split('|'), de = (x) => x ? x.series.filter((z) => z[0] + '|' + z[2] === k && z[1]).map((z) => z[1]) : [];
+      const t = de(d), a = de(p), todo = [...t, ...a], lo = Math.min(...todo), hi = Math.max(...todo), sp = Math.max(hi - lo, lo * 0.02);
+      const n = Math.max(t.length, a.length), X = (i) => n === 1 ? 165 : 28 + (274 * i) / (n - 1), Y = (v) => 28 + (48 * (v - lo)) / sp, mejor = Math.min(...t);
+      const [dif, color] = difer(media(t), a.length ? media(a) : null);
+      return { nombre: m + ' m', media: s2(media(t)) + ' s', dif, color, sub: t.length + (t.length === 1 ? ' serie · ' : ' series · ') + d.pct + ' % · ' + (c === '1' ? 'con clavos' : 'sin clavos'), aria: m + ' m: ' + t.map(s2).join(', '),
+        antes: a.map((v, i) => X(i) + ',' + Y(v)).join(' '), linea: t.map((v, i) => X(i) + ',' + Y(v)).join(' '), puntos: t.map((v, i) => ({ x: X(i), y: Y(v), yt: Y(v) - 10, r: v === mejor ? 5.5 : 4, color: v === mejor ? V : '#0c447c', t: s2(v) })) };
+    });
+    const kg = (x) => String(x).replace('.', ','), km = gym ? 0 : d.series.reduce((a, z) => a + z[0], 0) / 1000, h = Math.floor(d.min / 60);
+    const dur = h ? h + ' h ' + (d.min % 60) : d.min + ' min', nser = gym ? d.ej.reduce((a, e) => a + e[1].length, 0) : d.series.length;
+    const vol = gym ? d.ej.reduce((a, e) => a + e[1].reduce((b, z) => b + z[0] * z[1], 0), 0) : 0;
+
+    // el mes o la temporada
+    const todos = Object.keys(DIAS).filter((f) => !DIAS[f].ej && DIAS[f].series.some((z) => z[0] === 60 && z[2] === 1 && z[1])).sort();
+    const ciclo = S.periodo === 'ciclo', ds = ciclo ? todos.filter((f) => f >= '2026-11-30') : todos, t60 = (f) => DIAS[f].series.filter((z) => z[0] === 60 && z[2] === 1 && z[1]).map((z) => z[1]);
+    const ini = ciclo ? num('2026-11-30') : num(ds[0]) - 3, fin = ciclo ? num('2026-12-27') : num(ds[ds.length - 1]) + 3, X = (f) => 12 + (306 * (num(f) - ini)) / (fin - ini);
+    const vals = ds.flatMap(t60), lo = Math.min(...vals), hi = Math.max(...vals), Y = (v) => 16 + (144 * (v - lo)) / (hi - lo);
+    const sel = ds.includes(S.sel) ? S.sel : ds[ds.length - 1], i = ds.indexOf(sel), w = ciclo ? 44 : 20, tt = t60(sel);
+    const deCarga = (c, a, b) => todos.filter((f) => f >= a && f <= b && DIAS[f].carga === c).flatMap(t60);
+    const filas = ciclo
+      ? ['Carga 1', 'Carga 2', 'Carga 3', 'Descarga'].map((c) => { const x = deCarga(c, '2026-11-30', '2026-12-27'), y = deCarga(c, '2026-11-02', '2026-11-29'); return [c, x, y]; })
+      : [9, 10, 11, 12].map((m, k, l) => [ML[m], todos.filter((f) => mes(f) === m).flatMap(t60), k ? todos.filter((f) => mes(f) === l[k - 1]).flatMap(t60) : []]);
+    return {
+      enDia: S.vista === 'dia', enMes: S.vista === 'mes', alMes: () => set({ vista: 'mes' }),
+      titulo: d.titulo, cuando: larga(S.dia) + ' · ' + d.carga,
+      datos: [{ valor: dur, nombre: 'Duración' }, gym ? { valor: Math.round(vol).toLocaleString('es-ES') + ' kg', nombre: 'Volumen' } : { valor: kg(Number(km.toFixed(2))) + ' km', nombre: 'Distancia' }, { valor: nser, nombre: 'Series' }, { valor: d.rpe, nombre: 'RPE' }],
+      frente: p ? 'Comparado con el ' + corta(d.previo) + ', tu ' + d.carga + ' anterior' + (gym ? '.' : ' (línea gris). Más arriba, más rápido.') : gym ? '' : 'Más arriba, más rápido.',
+      distancias: grupos,
+      ejercicios: !gym ? [] : d.ej.map(([nombre, ser]) => { const a = p?.ej.find((e) => e[0] === nombre)?.[1], tx = (l) => l.map((z) => z[0] + ' × ' + kg(z[1])).join(' · '); return { nombre, series: ser.map((z) => ({ t: z[0] + ' × ' + kg(z[1]) })), antes: !a ? '' : tx(a) === tx(ser) ? 'Igual que el ' + corta(d.previo) : 'El ' + corta(d.previo) + ': ' + tx(a) }; }),
+      periodos: [['ciclo', 'Diciembre'], ['temporada', 'Temporada']].map(([k, nombre]) => ({ nombre, puesto: S.periodo === k, elegir: () => set({ periodo: k }), fondo: S.periodo === k ? '#16796b' : 'transparent', texto: S.periodo === k ? '#ffffff' : '#4b4f4c' })),
+      sx: X(sel) - w / 2, sw: w, linea: ds.map((f) => X(f) + ',' + Y(media(t60(f)))).join(' '),
+      series: ds.flatMap((f) => t60(f).map((v) => ({ x: X(f), y: Y(v) }))), medias: ds.map((f) => ({ x: X(f), y: Y(media(t60(f))), r: f === sel ? 6 : 4.5 })),
+      fechas: ciclo ? ds.map((f) => ({ x: X(f), t: corta(f) })) : [9, 10, 11, 12].map((m) => { const l = ds.filter((f) => mes(f) === m); return { x: media(l.map(X)), t: M[m - 1] }; }),
+      zonas: ds.map((f, k) => { const a = k ? (X(ds[k - 1]) + X(f)) / 2 : 0, b = k < ds.length - 1 ? (X(f) + X(ds[k + 1])) / 2 : 330; return { x: a, w: b - a, aria: corta(f), elegir: () => set({ sel: f }) }; }),
+      sinAntes: i === 0, sinDespues: i === ds.length - 1, colorAntes: i === 0 ? '#c9c6bb' : '#1f2421', colorDespues: i === ds.length - 1 ? '#c9c6bb' : '#1f2421', antes: () => i && set({ sel: ds[i - 1] }), despues: () => i < ds.length - 1 && set({ sel: ds[i + 1] }),
+      diaNombre: larga(sel), diaSub: DIAS[sel].carga + ' · ' + DIAS[sel].pct + ' % · Media ' + s2(media(tt)) + ' s', diaTiempos: tt.map(s2).join(' · '), verDia: () => set({ vista: 'dia', dia: sel }),
+      tituloTabla: ciclo ? 'Cada carga, frente a noviembre' : 'Cada mes, frente al anterior',
+      filas: filas.map(([nombre, x, y], k) => { const [dif, color] = difer(media(x), y.length ? media(y) : null); return { nombre, media: s2(media(x)) + ' s', sub: x.length + ' series', dif, color: ciclo ? color : '#4b4f4c', borde: k ? '1px solid #efede6' : 'none' }; }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-**Actualizado:** 25 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
+**Actualizado:** 26 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas está el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30); faltan las de Marcas. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas están el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30), la lista de Marcas con el detalle de gimnasio (1.31) y ver un entreno guardado (1.32); falta el detalle de lo demás. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -690,6 +690,22 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Comprobado en el navegador del ordenador** (25 dic), a 390 y a 320 de ancho, sin cifras cortadas ni errores en la consola: con una temporada inventada de 16 semanas, la lista, los filtros, volver al mismo sitio, cambiar de RM, la variante, «Corregir en el entreno» y volver; con `demo_corta.json`, saltos, lanzamientos y borrar la última marca de un detalle. Falta en el móvil.
 
+### 1.32 Versión 2, bloque 5a: ver un entreno (sin publicar)
+
+**Al tocar un entreno guardado,** en el calendario o en el Resumen, se ve cómo fue. «Editar», arriba a la derecha, abre lo de siempre. Al guardar o salir se vuelve aquí con los datos al día; si se borra, a donde se estaba antes. «Corregir en el entreno», en Marcas, sigue yendo directo a la edición.
+
+**Qué enseña:** la cabecera con sus cifras, el comentario y una tarjeta por cada cosa, en el orden del entreno. Las reglas están en el contrato (8, «Ver un entreno»).
+- **Carrera:** «60 m · Media 8,15 s · -0,25 s», «4 series · 85 % · sin clavos» y el gráfico con los tiempos en orden.
+- **Gimnasio:** cada serie («12 × 102,5») y «Igual que el 17 nov» o lo que hiciste aquel día. En un test, el RIR y los dos RM.
+- **Saltos horizontales y lanzamientos:** la mejor, la media y el gráfico, con los nulos en su sitio.
+- **Altura y pértiga:** la mejor y una fila por altura: O, XO, XXX.
+
+**La cuenta del usuario sale igual:** el 14 dic frente al 16 nov, 60 m 8,15 s (-0,25), 120 m 15,33 (-0,37), 180 m 23,68 (-0,61) y 80 m 10,53 (-0,24).
+
+**Pruebas nuevas:** `verEntreno.test.ts` (dominio), `graficos/series.test.ts`, `entreno/logica.test.ts` y casos en `atras.test.ts`.
+
+**Comprobado en el navegador del ordenador** (26 dic): los 198 entrenos de `demo_temporada.json`, `demo_saltos_y_lanzamientos.json` y `demo_corta.json` a 320 de ancho, y los de la primera también a 390, sin cifras cortadas ni encimadas ni errores en la consola; un día con 16 series de la misma distancia; editar, guardar, salir sin guardar y borrar, desde Inicio y desde el Resumen. Falta en el móvil.
+
 ---
 
 ## 2. Qué falta de la v1 (orden propuesto)
@@ -736,8 +752,8 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 1. Contrato, esquema 6 y migración: **hecho** (apartado 1.26).
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
 3. Iniciar entreno, test en gimnasio y Al terminar: **hecho** (apartado 1.30).
-4. Lista de Marcas y detalle de gimnasio: **hecho** (apartado 1.31). Falta el visto bueno del usuario.
-5. Detalle con gráfico. **No se empieza hasta ese visto bueno.** **5a.** Saltos horizontales y lanzamientos. **5b.** Carrera: ritmo, rodajes y límites nuevos (50 km y 9:59:59,99). **5c.** Saltos verticales y pértiga.
+4. Lista de Marcas y detalle de gimnasio: **hecho** (apartado 1.31), con el visto bueno del usuario.
+5. **5a.** Ver un entreno: **hecho** (apartado 1.32). Falta el visto bueno del usuario. **5b.** El detalle de carrera, saltos y lanzamientos, con el gráfico día a día. **No se empieza hasta ese visto bueno.** Lo pedido está en la sección 4.
 
 **Ideas de ese mensaje que no se construyen ahora:**
 - **Series de arrastre en carrera.** Habrá que guardar el peso, y no se comparan con las normales de la misma distancia.
@@ -882,6 +898,12 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **El estimado va en el marrón de Gimnasio y el real, en el verde de la app,** con línea discontinua. Lo que empeora sale en gris, no en rojo.
     - **El cambio de la lista compara el mismo tipo de RM.** Si el último test no lleva RIR y el anterior sí, compara los dos sin RIR: 151,25 frente a 137 (+14,25 kg), aunque en el gráfico el anterior sea 145, con RIR.
     - **Los porcentajes** solo salen con el RM elegido: la tabla no compara los dos.
+31. **Ver un entreno** (para que lo revise el usuario):
+    - **En un día de test** no salen ni la distancia ni el volumen, solo duración, tests, series y RPE.
+    - **Con más de 6 series,** un nulo es una × en el gráfico y «Nulo» en la línea de texto.
+    - **Si aquel día hiciste más o menos series,** cada línea acaba donde acabó.
+    - **La pértiga y el agarre** no salen en la fila de cada altura.
+    - **Una cifra del gráfico baja** al otro lado de su punto si la línea le pasaría por encima.
 
 ---
 
@@ -908,6 +930,20 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 
 - **Sin datos en el periodo:** una frase corta en lugar del gráfico y la tabla. La mejor marca de arriba se queda.
 - **Colores de sección, los de la app.** Nada de textos de ayuda largos.
+
+### Versión 2: el gráfico del bloque 5b, día a día (26 dic)
+
+Si choca con lo del 25 dic, gana esto. Boceto: `boceto/dia-y-mes/`, capturas 3, 4 y 7.
+
+1. **Un punto por día** con la media, y las series en puntos claros. En Ciclo y en Temporada, con el eje de calendario. Carrera desde 1000 m y Rodajes: el ritmo. Altura y pértiga: la mejor altura, sin puntos claros. Los nulos no salen.
+2. **Al tocar un día** se marca y debajo salen la fecha, la carga, la intensidad, la media y todos sus tiempos, con flechas ‹ ›. De partida, el último.
+3. **«Ver el entreno»** abre la pantalla del 5a. Al volver, el gráfico sigue en ese día.
+4. **La tabla no cambia:** la del 25 dic.
+5. **Los tests salen en el gráfico,** en morado y huecos, sin unirse a la línea ni entrar en las medias. Se pueden tocar. Cambia la regla del 22 dic (contrato, 8).
+6. **Una distancia que solo tiene tests** (100 m) los une con una línea, y la tabla enseña el mejor de cada fila, sin diferencia.
+7. **«Último mes»** solo sale si no hay ciclo.
+
+Para comprobarlo, 60 m con clavos en diciembre: 2 dic 7,28 · 9 dic 7,37 · 16 dic 7,29 · 23 dic 7,24 s.
 
 ### Fallos y límites conocidos
 
@@ -1000,7 +1036,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  57 passed (57)` y `Tests  877 passed (877)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  60 passed (60)` y `Tests  914 passed (914)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -1009,21 +1045,21 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 25 dic 2026:**
-- 877 pruebas en 57 archivos, y **pasan todas**: dominio 582, almacén 68, pantallas 222 y textos 5.
+**Estado a 26 dic 2026:**
+- 914 pruebas en 60 archivos, y **pasan todas**: dominio 602, almacén 68, pantallas 239 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
 
 1. **Importar:** «Tus datos» → «Elegir archivo» → `pruebas/demo_corta.json` → «Fusionar». En un dispositivo vacío sale «4 entrenos nuevos, 2 semanas nuevas, 4 marcas nuevas, 1 ciclo nuevo».
 2. **Editar y mover un entreno:**
-   - En Inicio, toca el 9 dic → «Fuerza + saltos». Se abre «Editar entreno».
+   - En Inicio, toca el 9 dic → «Fuerza + saltos». Se ve el entreno: 18 series y una tarjeta por ejercicio. Pulsa «Editar».
    - Pulsa «Terminar edición» en el pie. No guarda: abre la vista donde están la fecha y la hora.
    - Cambia la fecha al 1 dic y pulsa «Guardar cambios», abajo.
    - Sale la hoja «Esto cambia otros datos» con dos frases: «Tu marca de sentadilla a 90° (125 kg) pasa al 1 dic.» y «1 entreno calculará sus pesos con 125 kg.»
-   - Confirma con «Sí, guardar»: sale «Cambios guardados».
+   - Confirma con «Sí, guardar»: sale «Cambios guardados». «Volver al entreno» lo enseña ya con la fecha nueva, y ‹ lleva a Inicio.
 3. **Borrar un entreno:**
-   - Toca el 30 nov → «Velocidad» y pulsa «Terminar edición». En esa vista está el enlace rojo «Borrar entreno».
+   - Toca el 30 nov → «Velocidad» → «Editar» y pulsa «Terminar edición». En esa vista está el enlace rojo «Borrar entreno».
    - Pulsa «Borrar entreno». La hoja roja debe decir: «Deja de ser PR: Series y rodajes del 7 dic (18,10 s · 150 m · con clavos).»
    - Confirma con «Borrar entreno»: sale «Entreno borrado».
 4. **Añadir a posteriori:**
@@ -1044,16 +1080,16 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 1. **Pestañas:** Marcas → Resumen → «atrás»: vuelves a Inicio, no a Marcas.
 2. **Hoja:** toca «Iniciar entreno» → «atrás»: se cierra la hoja y sigues en Inicio.
 3. **Hoja que lleva a otra pantalla:** «Iniciar entreno» → «Gimnasio» abre la lista de ejercicios. Un «atrás» lleva al entreno; otro, a Inicio (con «Continuar entreno»), no a la hoja.
-4. **Título:** abre «Fuerza + saltos» del 9 dic, toca el título y escribe «velocidad».
+4. **Título:** abre «Fuerza + saltos» del 9 dic, pulsa «Editar», toca el título y escribe «velocidad».
    - Sale el aviso «Se parece a «Velocidad»…», pero el título ya dice «velocidad».
    - Cierra con «atrás», con el velo o con la ✕: el título sigue siendo «velocidad».
    - Vuelve a abrir la hoja: el campo enseña «velocidad». Solo «Usar» lo cambia a «Velocidad».
 5. **Salir sin guardar:** con ese cambio, «atrás» desde el panel → «¿Salir sin guardar?».
    - «Seguir editando»: sigues en la edición con el cambio. Otro «atrás» vuelve a preguntar.
    - **«Atrás» otra vez con la pregunta abierta:** sales de la app, a la página anterior. Vuelve con «adelante»: arranca en Inicio y «Fuerza + saltos» sigue igual.
-   - Repite y pulsa «Salir sin guardar»: vuelves a Inicio, sin el cambio.
-6. **Enlace «Descartar cambios»:** cambia algo, «Terminar edición» → «Descartar cambios» → «Seguir editando»: solo se cierra la hoja. Repite con «Salir sin guardar»: vas a Inicio.
-7. **Pantalla final:** cambia el comentario y pulsa «Guardar cambios» → «Cambios guardados» → «atrás»: vas a Inicio de una vez.
+   - Repite y pulsa «Salir sin guardar»: vuelves a ver el entreno, sin el cambio.
+6. **Enlace «Descartar cambios»:** cambia algo, «Terminar edición» → «Descartar cambios» → «Seguir editando»: solo se cierra la hoja. Repite con «Salir sin guardar»: vuelves a ver el entreno.
+7. **Pantalla final:** cambia el comentario y pulsa «Guardar cambios» → «Cambios guardados» → «atrás»: vuelves a ver el entreno de una vez. Otro «atrás», a Inicio.
 8. **Doble toque:** en «Terminar entreno», abre «Descartar este entreno» y toca dos veces seguidas «Cancelar»: se cierra la hoja y sigues en «Terminar entreno».
 9. **Recargar dentro:** en la vista «Terminar edición», recarga (F5): arranca en Inicio. Un solo «atrás» sale de la app.
 10. **«Tus datos»:** la flecha ‹ y «atrás» vuelven a Inicio.
@@ -1100,7 +1136,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 **Resumen, con `ejemplo_v1.json` importada:**
 1. «Resumen»: sale Carga 2 frente a Carga 1, con las secciones plegadas. Toca «Carrera»: en 60 m, 7,42 s y «-0,06 s» en verde; en 150 m, «+0,10 s» en ámbar; 300 m, «Nuevo».
 2. ‹ lleva a Carga 1, la primera: sin diferencias.
-3. Baja y toca «Pierna + saltos»: se abre para editar. «Atrás» vuelve al mismo sitio del Resumen.
+3. Baja y toca «Pierna + saltos»: se ve el entreno. «Atrás» vuelve al mismo sitio del Resumen.
 
 **Archivar y borrar un ejercicio tuyo:**
 1. En «Añadir ejercicio», crea uno y toca su «⋯» → «Borrar ejercicio»: se va, y puedes volver a usar su nombre.
@@ -1174,6 +1210,7 @@ CONTRATO_DATOS.md      modelo de datos y reglas: manda sobre todo lo demás
 ESTADO.md              este archivo
 boceto/                las 9 pantallas de la v1 (.dc.html, 390 × 844); no se ejecutan
   v2/                  las 11 de la versión 2, con sus capturas
+  dia-y-mes/           las 7 de ver un entreno y el gráfico día a día (bloque 5), con sus capturas
 pruebas/               copias de ejemplo y sus Excel generados
 public/                iconos de la app
 scripts/               excel-ejemplo.ts (genera los Excel) e iconos.mjs (dibuja los iconos)
@@ -1190,13 +1227,13 @@ dist/                  app compilada (se genera, fuera de git)
 **Material de referencia y archivos fuera de git:**
 - **`Entreno en vivo - boceto.html`:** el boceto en una sola página. Está en git.
 - **El PDF y los vídeos:** están en la carpeta, pero fuera de git (ver `.gitignore`).
-- **`boceto-y-pruebas.zip` y `boceto-v2.zip`:** archivos del usuario, no del proyecto. Están en `.gitignore`.
+- **`boceto-y-pruebas.zip`, `boceto-v2.zip` y `boceto-dia-y-mes.zip`** (con su carpeta descomprimida, `boceto/boceto-dia-y-mes/`): archivos del usuario, no del proyecto. Están en `.gitignore`.
 
 **`pruebas/`**
 - **`ejemplo_v1.json`:** la copia de referencia, del esquema 1. Úsala para el PR, el Resumen y la importación. Las pruebas la migran al cargarla, como la app.
 - **`ejemplo_v2.json`**, **`ejemplo_v3.json`**, **`ejemplo_v4.json`**, **`ejemplo_v5.json`** y **`ejemplo_v6.json`:** la misma, ya en los esquemas 2, 3, 4, 5 y 6. Las generan las migraciones; no se editan a mano.
 - **`demo_corta.json`:** la prueba corta del usuario: 4 entrenos y 2 semanas. Tiene la única marca enlazada a una serie, el test de sentadilla de 125 kg del 9 dic.
-- **`temporada_velocista.json` y `demo_temporada.json`:** una temporada inventada para mirar las pantallas. Fuera de git; las pruebas no la usan.
+- **`temporada_velocista.json`, `demo_temporada.json` y `demo_saltos_y_lanzamientos.json`:** temporadas inventadas para mirar las pantallas. Fuera de git; las pruebas no la usan.
 - **Los `.xlsx`:** se generan con `npm.cmd run excel:ejemplo`.
 - **No escribas datos de prueba propios.** Usa estas copias. Si una prueba necesita un caso que no traen, cambia lo mínimo dentro de la prueba y dilo.
 - **Si un resultado no coincide** con lo que trae una copia, explica por qué antes de cambiar nada.
@@ -1218,7 +1255,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `ciclos.ts`: los ciclos, deducidos de las semanas;
   - `listaDeMarcas.ts`: las líneas de la lista de Marcas, su marca y lo que ha cambiado;
   - `detalleGimnasio.ts`: de qué RM salen los % de un ejercicio, su tabla y su evolución;
-  - `detalle.ts`: los periodos del detalle de una marca, sus filas y con qué se comparan, y el rodaje más largo.
+  - `detalle.ts`: los periodos del detalle de una marca, sus filas y con qué se comparan, y el rodaje más largo;
+  - `verEntreno.ts`: lo que enseña un entreno guardado y con cuál se compara.
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
   - `gimnasio.ts`: planear y hacer las series de gimnasio, y sus cifras;
@@ -1291,6 +1329,8 @@ dist/                  app compilada (se genera, fuera de git)
   - `Hojas.tsx`: «+ Intentos» y el menú del intento;
   - `logica.ts`: lo que dice cada intento y el resumen, sin interfaz.
 - **`verticales/`** y **`lanzamientos/`:** los mismos tres archivos, cada uno con lo suyo.
+- **`entreno/`:** `VerEntreno.tsx`, ver un entreno guardado, y `logica.ts`, lo que dice cada tarjeta, sin interfaz.
+- **`graficos/`:** `GraficoSeries.tsx`, las series de un entreno en orden; `series.ts`, dónde va cada cosa, y `lienzo.ts`, lo común a los gráficos, los dos sin interfaz.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
   - `Detalle.tsx` y `DetalleGimnasio.tsx`: el detalle de una línea;

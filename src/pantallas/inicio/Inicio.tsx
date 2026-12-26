@@ -57,7 +57,7 @@ interface Props {
   alIniciar: (opcion: OpcionInicio, test: boolean) => void;
   alContinuar: () => void;
   /** Abre un entreno guardado en modo edición (4.4.1). */
-  alEditar: (sesion: Sesion) => void;
+  alVer: (sesion: Sesion) => void;
   /** «Añadir entreno este día», con la hora elegida (4.4.1). */
   alAnadirPasado: (fecha: Fecha, inicio_ms: number) => void;
   alDescartarEnCurso: () => Promise<void>;
@@ -289,7 +289,7 @@ export function Inicio(props: Props) {
             hoy={hoy}
             sesiones={delDia}
             alContinuar={alContinuar}
-            alEditar={props.alEditar}
+            alVer={props.alVer}
             alAnadir={() => hojas.abrir({ tipo: borrador ? 'enCurso' : 'hora', fecha: elegido })}
           />
         </div>
@@ -375,7 +375,7 @@ interface PropsDiaElegido {
   /** Los entrenos de ese día, por hora: guardados y el que está en curso. */
   sesiones: Sesion[];
   alContinuar: () => void;
-  alEditar: (sesion: Sesion) => void;
+  alVer: (sesion: Sesion) => void;
   alAnadir: () => void;
 }
 
@@ -384,7 +384,7 @@ interface PropsDiaElegido {
  * El que está en curso se marca y se continúa tocándolo; uno guardado se abre
  * para editarlo. Hoy o un día pasado, se puede añadir otro (nunca en el futuro).
  */
-function DiaElegido({ fecha, hoy, sesiones, alContinuar, alEditar, alAnadir }: PropsDiaElegido) {
+function DiaElegido({ fecha, hoy, sesiones, alContinuar, alVer, alAnadir }: PropsDiaElegido) {
   return (
     <div class="dia-elegido">
       <div class="dia-elegido-fecha">{mayusculaInicial(formatearFechaCorta(fecha))}</div>
@@ -404,7 +404,7 @@ function DiaElegido({ fecha, hoy, sesiones, alContinuar, alEditar, alAnadir }: P
                     <span class="dia-entreno-hora">{hora}</span>
                   </button>
                 ) : (
-                  <button class="dia-entreno" aria-label={es.edicion.editarAria(titulo)} onClick={() => alEditar(s)}>
+                  <button class="dia-entreno" aria-label={es.verEntreno.abrirAria(titulo)} onClick={() => alVer(s)}>
                     <span class="dia-entreno-titulo">{titulo}</span>
                     <span class="dia-entreno-hora">{hora}</span>
                     <span class="dia-entreno-flecha" aria-hidden="true">

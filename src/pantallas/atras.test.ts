@@ -380,6 +380,42 @@ describe('«atrás»: recargar, hojas que llevan a pantallas, pantalla final, pe
     });
   });
 
+  describe('Ver un entreno, desde el Resumen, y editarlo', () => {
+    function editar() {
+      const p = preparar();
+      const [resumen, ver] = [p.capa('resumen'), p.capa('ver')];
+      p.atras.abrir(resumen);
+      p.atras.abrir(ver);
+      p.atras.abrir(p.capa('edicion', { retener: () => true }));
+      p.atras.abrir(p.capa('vista terminar'));
+      return { ...p, resumen, ver };
+    }
+
+    it('al guardar se vuelve al entreno, y de ahí al Resumen', () => {
+      const { h, atras, resumen, ver, capa } = editar();
+      atras.finalizar(capa('cambios guardados'), ver);
+      h.back();
+      h.entregar(atras);
+      expect(atras.arriba).toBe(ver);
+      h.back();
+      h.entregar(atras);
+      expect(atras.arriba).toBe(resumen);
+    });
+
+    it('al borrarlo se vuelve al Resumen de una vez, con «atrás» o con el botón: el entreno ya no está', () => {
+      for (const salir of ['atras', 'boton'] as const) {
+        const { h, atras, resumen, quitadas, capa } = editar();
+        atras.finalizar(capa('entreno borrado'), resumen);
+        if (salir === 'atras') h.back();
+        else atras.volverA(resumen);
+        h.entregar(atras);
+        expect(atras.arriba).toBe(resumen);
+        expect(quitadas).toContain('ver');
+        expect(h.pos).toBe(1);
+      }
+    });
+  });
+
   it('«Volver al inicio» desde la pantalla final, también de una vez', () => {
     const { h, atras, quitadas, capa } = preparar();
     atras.abrir(capa('edicion', { retener: () => true }));

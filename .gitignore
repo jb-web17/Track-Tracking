@@ -13,7 +13,10 @@ pruebas/*.xlsx
 # Archivos del usuario con los bocetos y las pruebas originales: no son del proyecto
 boceto-y-pruebas.zip
 boceto-v2.zip
+boceto-dia-y-mes.zip
+boceto/boceto-dia-y-mes/
 
-# Temporada inventada para mirar las pantallas con muchos datos: no se sube
+# Temporadas inventadas para mirar las pantallas con muchos datos: no se suben
 pruebas/temporada_velocista.json
 pruebas/demo_temporada.json
+pruebas/demo_saltos_y_lanzamientos.json

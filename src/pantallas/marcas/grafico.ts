@@ -40,6 +40,3 @@ export function dibujarEvolucion(puntos: readonly PuntoEvolucion[]): Dibujo {
     });
   return { x, estimado: linea('estimado'), real: linea('real') };
 }
-
-/** Los puntos de una línea, para `polyline`. */
-export const trazo = (puntos: readonly PuntoDibujado[]): string => puntos.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');

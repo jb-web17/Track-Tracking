@@ -59,6 +59,16 @@ export interface AccionesEdicion {
   alCerrarPregunta: () => void;
 }
 
+/** Una pantalla a la que se vuelve. */
+export interface Destino {
+  /** `null`: Inicio. */
+  capa: Capa | null;
+  /** Lo que dice el botón de la pantalla final: «Volver al entreno». */
+  boton: string;
+}
+
+const A_INICIO: Destino = { capa: null, boton: es.sesion.fin.volverInicio };
+
 interface Props {
   /** El entreno en curso o, en modo edición, la copia de trabajo; `null` cuando ya se guardó o se descartó. */
   sesion: TipoSesion | null;
@@ -73,8 +83,10 @@ interface Props {
   alDescartar?: () => Promise<void>;
   alAbrirSeccion: (tipo: SeccionId) => void;
   alAnadirEjercicio: () => void;
-  /** La pantalla desde la que se abrió, si no fue Inicio: al acabar o salir se vuelve a ella (Marcas). */
-  desde?: Capa | null;
+  /** La pantalla desde la que se abrió, si no fue Inicio: al acabar o salir se vuelve a ella (el entreno que se veía, o Marcas). */
+  desde?: Destino | undefined;
+  /** A dónde se vuelve si se borra: el entreno que se veía ya no está. */
+  trasBorrar?: Destino | undefined;
   /** Se abre en «Terminar entreno», porque viene de Gimnasio: «atrás» vuelve allí, no al panel. */
   soloTerminar?: boolean | undefined;
   /** La barra de descanso, si está en marcha. */
@@ -108,9 +120,9 @@ export function Sesion(props: Props) {
   /** Lo que se ha cambiado en «Tus tests», por el `id` de cada test: se conserva si se vuelve atrás. */
   const [elegidas, setElegidas] = useState<EleccionesTest>({});
 
-  const desde = props.desde ?? null;
-  /** Sale del entreno de una vez, a la pantalla desde la que se abrió. */
-  const salir = (opciones?: { sinPreguntar?: boolean }) => (desde ? atras.volverA(desde, opciones) : atras.volverAlInicio(opciones));
+  /** Sale del entreno de una vez, a la pantalla desde la que se abrió o, si se ha borrado, a la de antes. */
+  const destino = (fin?.modo === 'borrado' ? props.trasBorrar : props.desde) ?? A_INICIO;
+  const salir = (opciones?: { sinPreguntar?: boolean }) => (destino.capa ? atras.volverA(destino.capa, opciones) : atras.volverAlInicio(opciones));
 
   const cambiada = edicion && sesion ? hayCambios(edicion.original, sesion) : false;
   /** «¿Salir sin guardar?» abierta por «atrás»: el historial ya está en la entrada de debajo. */
@@ -120,10 +132,10 @@ export function Sesion(props: Props) {
   const acabar = (f: Fin) => {
     hojas.cambiar(null);
     setFin(f);
-    atras.finalizar({ alQuitar: () => setFin(null) }, desde);
+    atras.finalizar({ alQuitar: () => setFin(null) }, ((f.modo === 'borrado' ? props.trasBorrar : props.desde) ?? A_INICIO).capa);
   };
 
-  if (fin) return <PantallaFin fin={fin} datos={datos} volverA={desde ? es.sesion.fin.volverMarcas : es.sesion.fin.volverInicio} alVolver={() => salir()} />;
+  if (fin) return <PantallaFin fin={fin} datos={datos} volverA={destino.boton} alVolver={() => salir()} />;
   if (!sesion) return null;
 
   const enDirecto = !edicion && !esAPosteriori(sesion);

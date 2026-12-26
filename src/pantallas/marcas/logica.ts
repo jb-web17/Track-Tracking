@@ -147,13 +147,17 @@ export function gruposDeMarcas(lineas: readonly LineaMarcas[], ejercicios: reado
 /** Desde aquí, una distancia se dice en km. */
 const DESDE_KM = 10_000;
 
+/** «60 m», «60 m vallas», «10 km». */
+export function nombreDeDistancia(clave: string): string {
+  const { distancia_m, vallas } = leerClave('carrera', clave);
+  return !vallas && (distancia_m ?? 0) >= DESDE_KM ? formatearDistancia(distancia_m!) : describirClave('carrera', clave, []).nombre;
+}
+
 /** El ejercicio o la distancia: «Sentadilla a 90°», «60 m», «60 m vallas», «10 km», «Rodajes». */
 export function nombreDeLinea(linea: LineaMarcas, ejercicios: readonly Ejercicio[]): string {
   if (linea.tipo === 'rodajes') return t.rodajes;
   const { clave } = linea.tarjetas[0]!;
-  const { distancia_m, vallas } = leerClave(linea.seccion, clave);
-  if (linea.seccion === 'carrera' && !vallas && (distancia_m ?? 0) >= DESDE_KM) return formatearDistancia(distancia_m!);
-  return describirClave(linea.seccion, clave, ejercicios).nombre;
+  return linea.seccion === 'carrera' ? nombreDeDistancia(clave) : describirClave(linea.seccion, clave, ejercicios).nombre;
 }
 
 export interface LineaEscrita {

@@ -219,7 +219,7 @@ function Entrenos({ sesiones, alAbrir }: { sesiones: readonly Sesion[]; alAbrir:
       {sesiones.map((s) => {
         const titulo = s.titulo.trim() || es.inicio.sinTitulo;
         return (
-          <button key={s.id} class="resumen-entreno" aria-label={es.edicion.editarAria(titulo)} onClick={() => alAbrir(s)}>
+          <button key={s.id} class="resumen-entreno" aria-label={es.verEntreno.abrirAria(titulo)} onClick={() => alAbrir(s)}>
             <span class="resumen-fila-textos">
               <span class="resumen-fila-nombre">{titulo}</span>
               <span class="resumen-contexto">

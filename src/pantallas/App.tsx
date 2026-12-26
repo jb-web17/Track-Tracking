@@ -41,7 +41,8 @@ import { Marcas } from './marcas/Marcas';
 import { Resumen } from './resumen/Resumen';
 import { Saltos } from './saltos/Saltos';
 import type { PropsConLista } from './seccion';
-import { Sesion as PantallaSesion, type AccionesEdicion, type EstadoGuardado } from './sesion/Sesion';
+import { VerEntreno } from './entreno/VerEntreno';
+import { Sesion as PantallaSesion, type AccionesEdicion, type Destino, type EstadoGuardado } from './sesion/Sesion';
 import { TusDatos, type ModoImportar } from './datos/TusDatos';
 import type { Cifras } from './tiempo';
 import { useVersionNueva, type VersionNueva } from './version';
@@ -121,6 +122,8 @@ type Entreno = 'sesion' | 'editar';
 
 type Ruta =
   | { nombre: Pestana }
+  /** Ver un entreno guardado. `antes`: a dónde se vuelve si, al editarlo, se borra. */
+  | { nombre: 'ver'; id: string; antes: Destino }
   /** `editar`: modo edición de un entreno guardado (4.4.1). `soloTerminar`: «Terminar entreno», abierto desde una sección. */
   | { nombre: Entreno; soloTerminar?: boolean }
   /** `serie`: la que se viene a corregir desde Marcas, que sale señalada. `nuevoBloque`: en Carrera, se abre «Nuevo bloque» al entrar, si no hay ninguno. */
@@ -171,8 +174,10 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
   edicionRef.current = edicion;
   /** «Atrás» quiso salir de la edición con cambios sin guardar: se enseña «¿Salir sin guardar?» (sin entrada en el historial). */
   const [preguntaSalir, setPreguntaSalir] = useState(false);
-  /** La pantalla desde la que se abrió la edición, si no fue Inicio: al acabar se vuelve a ella. */
-  const edicionDesde = useRef<Capa | null>(null);
+  /** Al acabar la edición se vuelve a la pantalla desde la que se abrió o, si se borra el entreno, a la de antes. */
+  const edicionDesde = useRef<{ desde: Destino; trasBorrar: Destino } | null>(null);
+  /** Cuánto se ha bajado en el entreno que se ve. */
+  const posicionVer = useRef(0);
   // De Marcas: el filtro y cuánto se ha bajado en la lista. Al abrir una marca y volver, siguen igual.
   const [filtroMarcas, setFiltroMarcas] = useState<FiltroMarcas>('todos');
   const posicionMarcas = useRef(0);
@@ -298,8 +303,16 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
 
   // ---------- Editar un entreno guardado (4.4.1) ----------
 
-  const abrirEdicion = (s: Sesion, anterior: Ruta = { nombre: 'inicio' }) => {
-    edicionDesde.current = atras.pantalla; // `null` en Inicio
+  /** Ver un entreno guardado, desde Inicio o desde el Resumen. */
+  const abrirVer = (s: Sesion, anterior: Ruta, boton: string) => {
+    posicionVer.current = 0;
+    abrirPantalla({ nombre: 'ver', id: s.id, antes: { capa: atras.pantalla, boton } }, anterior);
+  };
+
+  /** `anterior`: la pantalla que se ve ahora, a la que se vuelve al acabar. `boton`: cómo lo dice la pantalla final. */
+  const abrirEdicion = (s: Sesion, anterior: Ruta, boton: string) => {
+    const desde: Destino = { capa: atras.pantalla, boton };
+    edicionDesde.current = { desde, trasBorrar: anterior.nombre === 'ver' ? anterior.antes : desde };
     setEdicion({ original: s, copia: structuredClone(s) });
     setPreguntaSalir(false);
     abrirPantalla({ nombre: 'editar' }, anterior, {
@@ -358,7 +371,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
 
   /** «Corregir en el entreno»: lo abre en edición y, si su sección ya tiene pantalla, en su serie. «Atrás» desde el entreno vuelve al detalle. */
   const corregirEnEntreno = (sesion: Sesion, serie: string, detalle: Ruta) => {
-    abrirEdicion(sesion, detalle);
+    abrirEdicion(sesion, detalle, es.sesion.fin.volverMarcas);
     const seccion = seriesDeSesion(sesion).find((c) => c.serie.id === serie)?.seccion;
     if (seccion) abrirPantalla({ nombre: 'seccion', seccion, entreno: 'editar', serie }, { nombre: 'editar' });
   };
@@ -613,7 +626,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           alCambiarMes={setMesCalendario}
           alIniciar={iniciar}
           alContinuar={() => abrirPantalla({ nombre: 'sesion' })}
-          alEditar={(s) => abrirEdicion(s)}
+          alVer={(s) => abrirVer(s, { nombre: 'inicio' }, es.sesion.fin.volverInicio)}
           alAnadirPasado={anadirPasado}
           alDescartarEnCurso={descartar}
           alElegirTipoSemana={elegirTipoSemana}
@@ -689,7 +702,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           posicion={posicionResumen}
           abiertas={abiertasResumen}
           alDesplegar={(s) => setAbiertasResumen((x) => (x.includes(s) ? x.filter((y) => y !== s) : [...x, s]))}
-          alAbrirEntreno={(s) => abrirEdicion(s, { nombre: 'resumen' })}
+          alAbrirEntreno={(s) => abrirVer(s, { nombre: 'resumen' }, es.sesion.fin.volverResumen)}
           alDefinirSemana={(lunes) => {
             setDiaElegido(lunes);
             setMesCalendario(primeroDelMes(lunes));
@@ -698,6 +711,13 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
         />
       );
       break;
+    case 'ver': {
+      const vista = datos.sesiones.find((s) => s.id === ruta.id);
+      pantalla = vista && (
+        <VerEntreno sesion={vista} datos={datos} hoy={hoy} posicion={posicionVer} alEditar={() => abrirEdicion(vista, ruta, es.sesion.fin.volverEntreno)} alVolver={volver} />
+      );
+      break;
+    }
     case 'sesion':
       pantalla = (
         <PantallaSesion
@@ -731,7 +751,8 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           alCambiar={cambiarEdicion}
           alAbrirSeccion={(tipo: SeccionId) => abrirSeccion(tipo, 'editar')}
           alAnadirEjercicio={() => abrirLista('todos', 'editar')}
-          desde={edicionDesde.current}
+          desde={edicionDesde.current?.desde}
+          trasBorrar={edicionDesde.current?.trasBorrar}
           soloTerminar={ruta.soloTerminar}
         />
       );

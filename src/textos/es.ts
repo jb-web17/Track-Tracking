@@ -197,6 +197,8 @@ export const es = {
       pr: (insignia: string) => `¡${insignia}!`,
       volverInicio: 'Volver al inicio',
       volverMarcas: 'Volver a Marcas',
+      volverResumen: 'Volver al Resumen',
+      volverEntreno: 'Volver al entreno',
     },
     /** Detalles de una marca, para la lista de PR: «6,52 m · 12 apoyos · con clavos». */
     detalle: {
@@ -256,10 +258,41 @@ export const es = {
     nota: 'Solo se comparan series iguales: mismo ejercicio o distancia, calzado, apoyos, peso y gesto. «Nuevo»: no lo hiciste la semana anterior. El volumen, la distancia, la intensidad y los intentos van en gris: dan contexto, no son mejor ni peor. La mejor serie de gimnasio es la de mayor 1RM estimado.',
   },
 
+  /** Ver un entreno guardado (8). */
+  verEntreno: {
+    partes: (partes: readonly string[]) => partes.join(' · '),
+    lista: (cosas: readonly string[]) => lista.format(cosas),
+    abrirAria: (titulo: string) => `Ver el entreno: ${titulo}`,
+    volver: 'Volver',
+    editar: 'Editar',
+    duracion: 'Duración',
+    distancia: 'Distancia',
+    volumen: 'Volumen',
+    tests: 'Tests',
+    series: 'Series',
+    rpe: 'RPE',
+    comparado: (fecha: string, semana: string, gris: boolean) => `Comparado con el ${fecha}, tu ${semana} anterior${gris ? ' (línea gris)' : ''}.`,
+    masArriba: 'Más arriba, más rápido.',
+    media: 'Media',
+    mejor: 'Mejor',
+    test: 'Test',
+    numSeries: (n: number) => cuenta(n, 'serie', 'series'),
+    sinTiempo: (n: number) => `${numero.format(n)} sin tiempo`,
+    validos: (salvados: number, intentos: number) => `${numero.format(salvados)} de ${cuenta(intentos, 'salto válido', 'saltos válidos')}`,
+    elDia: (fecha: string) => `El ${fecha}`,
+    aquelDia: (dia: string, series: string) => `${dia}: ${series}`,
+    igualQue: (fecha: string) => `Igual que el ${fecha}`,
+    transiciones: (nombres: string) => `Transiciones: ${nombres}`,
+    serie: (n: number) => `Serie ${numero.format(n)}`,
+    nota: (cual: string, texto: string) => `${cual}: ${texto}`,
+    /** Lo que leen los lectores de pantalla en lugar del gráfico. */
+    graficoAria: (nombre: string, valores: readonly string[]) => `${nombre}: ${valores.join(', ')}.`,
+    vacio: 'No hay ninguna serie hecha.',
+  },
+
   /** Editar, añadir a posteriori y borrar entrenos (4.4.1). */
   edicion: {
     anadirDia: 'Añadir entreno este día',
-    editarAria: (titulo: string) => `Editar el entreno: ${titulo}`,
     hojaHora: {
       titulo: '¿A qué hora empezó?',
       sub: (fecha: string) => `Entreno del ${fecha}. Basta con la hora aproximada.`,

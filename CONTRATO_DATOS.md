@@ -2,7 +2,7 @@
 
 **Versión del contrato:** 6 (`version_esquema = 6`) · **Idioma de la app:** español · **Estado:** v2 en construcción (día de test, RIR y Marcas); lo hecho y lo pendiente están en `ESTADO.md` y las decisiones abiertas, en la sección 16
 
-> **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html` y, para la versión 2, `boceto/v2/`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
+> **Quién manda.** Este documento manda sobre el boceto. El boceto (`boceto/*.dc.html` y, para la versión 2, `boceto/v2/` y `boceto/dia-y-mes/`) enseña cómo se ve y se comporta cada pantalla, pero sus nombres de campo son cortos y no coinciden entre pantallas (`e`, `d`, `cl`, `r`…). Si el boceto y este contrato se contradicen en datos, gana el contrato. Si falta algo, no lo inventes: apúntalo en la sección 16 y pregunta.
 
 ---
 
@@ -143,7 +143,7 @@ El temporizador de descanso es **de la sesión**, no de cada pantalla. Es estado
 
 ### 4.4.1 Editar, añadir a posteriori y borrar entrenos
 
-**Editar un entreno guardado.** En Inicio se toca un día y luego uno de sus entrenos guardados. Se abre en la pantalla Sesión en **modo edición**, sobre una **copia de trabajo** en memoria:
+**Editar un entreno guardado.** Un entreno guardado, tocado en Inicio o en el Resumen, se abre primero para **verlo** (sección 8, «Ver un entreno»). Con «Editar», arriba a la derecha, pasa a la pantalla Sesión en **modo edición**; al guardar o salir se vuelve a verlo y, si se borra, a donde se estaba antes. «Corregir en el entreno», en Marcas, va directo a la edición. Se trabaja sobre una **copia de trabajo** en memoria:
 
 - La copia **no se autoguarda** y la sesión sigue `guardada` mientras tanto: no es un borrador ni cuenta como «entreno en curso». Puede haber a la vez un entreno en curso y una edición.
 - Se puede cambiar lo mismo que en un entreno en curso (título, ejercicios, series, día de test, comentario, RPE) y además la **fecha, la hora de inicio y la duración**. Nunca a un día futuro ni a una hora posterior a ahora.
@@ -452,6 +452,19 @@ Todos usan solo series `hecha` o `salvado`.
 - **Notación de saltos verticales:** los resultados seguidos a una misma altura, como en una competición: «1,75 XO · 1,80 XXO · 1,85 –».
 - **Ritmo por km:** `tiempo_cs / distancia_m × 10`, en segundos, junto al tiempo desde 1000 m («46:50 · 4:41 /km»). **El ritmo medio de varias series es el tiempo total entre la distancia total,** no la media de los ritmos. Las series sin tiempo no entran en el ritmo; la distancia total sí las cuenta, y la pantalla lo dice.
 
+### Ver un entreno
+
+Solo enseña: no guarda nada ni cambia ningún dato.
+
+- **Cabecera:** título, fecha y tipo de semana. Debajo, lo que tenga dato: duración, distancia (si solo hay carrera) o volumen (si solo hay gimnasio), series y RPE. En un día de test, cuántos tests, sin distancia ni volumen. En un entreno mixto, sin distancia ni volumen. Después, el comentario.
+- **Series:** las hechas, con los nulos y los fallos. No cuentan las `no_realizada`, las alturas `pasado` ni las transiciones.
+- **Una tarjeta por cada clave de comparación** (sección 7), en el orden en que aparecen: en carrera, distancia, calzado y vallas; en gimnasio, el ejercicio. Las transiciones, en una línea al final de su sección.
+- **Media y mejor:** como arriba. Una serie sin tiempo no entra en la media ni en el gráfico; un nulo ocupa su sitio. La mejor, en verde, salvo en gimnasio, donde no se marca ninguna. Con una sola serie no hay gráfico.
+- **Con qué se compara:** con el entreno del **mismo título** (sin mirar mayúsculas ni acentos) en la **misma carga del ciclo anterior**, la misma pareja que en los periodos. Con varios de ese título en la semana, por orden: el segundo con el segundo.
+- **Un día de test** ni se compara ni sirve para comparar. Sin pareja, o sin esa clave en el otro entreno, no hay comparación ni aviso.
+- **Qué se compara:** en carrera, saltos horizontales y lanzamientos, la media; en saltos verticales, la mejor altura; en gimnasio, las series escritas, sin juicio. Las medias se redondean antes de restar, como en el Resumen.
+- **Color:** verde si mejora, ámbar si empeora. En carrera, solo si todas las series de las dos llevan la misma `intensidad_pct`; si no, gris.
+
 ### Detalle de una marca: periodos
 
 | Periodo | Filas | Diferencia con… |
@@ -669,8 +682,8 @@ El esquema 2 tuvo un borrador, nunca publicado, con `rol` y `rm_de_id` en el cat
 | Capa | Qué entra |
 |---|---|
 | **v1** | Inicio (calendario de semanas, objetivo, iniciar entreno). Editar, añadir a posteriori y borrar entrenos (4.4.1). Sesión (hub, descanso común, guardar, autoguardado). Gimnasio, Carrera (con vallas), Saltos horizontales, Saltos verticales, Lanzamientos. Lista de ejercicios (con buscador, filtros por sección y, en gimnasio, familias desplegables) y crear ejercicio. Archivar ejercicios propios. Resumen semanal. **Pantalla mínima de marcas** (lista por sección y alta a mano de marcas previas; no está en el boceto). Copia de seguridad e importar (JSON). Exportar a Excel (.xlsx). |
-| **v2** (en construcción, decisión 20) | Día de test al iniciar el entreno y test por ejercicio en gimnasio, con RIR y los tres RM. Marcas: una línea por ejercicio o distancia y su detalle, con evolución, gráficos por ciclo y temporada, comparar la misma carga entre ciclos, ritmo por km y rodajes. |
-| **Después** (sin orden decidido) | Historial y detalle de sesión (de ahí cuelgan las filas del Resumen). Repetir una sesión anterior. Rediseño del Resumen. Competición: marcarla antes en el calendario y completar después el resultado (4.7), con viento y etiquetas de origen. Vallas avanzadas. Series de arrastre en carrera. Saltos horizontales y verticales en una sola pantalla (solo interfaz). Aviso de «posible nuevo PR» en gimnasio. Pierna de batida. Sincronización en la nube. |
+| **v2** (en construcción, decisión 20) | Día de test al iniciar el entreno y test por ejercicio en gimnasio, con RIR y los tres RM. Marcas: una línea por ejercicio o distancia y su detalle, con evolución, gráficos por ciclo y temporada, comparar la misma carga entre ciclos, ritmo por km y rodajes. Ver un entreno guardado, comparado con la misma carga del ciclo anterior (8). |
+| **Después** (sin orden decidido) | Historial de sesiones. Repetir una sesión anterior. Rediseño del Resumen. Competición: marcarla antes en el calendario y completar después el resultado (4.7), con viento y etiquetas de origen. Vallas avanzadas. Series de arrastre en carrera. Saltos horizontales y verticales en una sola pantalla (solo interfaz). Aviso de «posible nuevo PR» en gimnasio. Pierna de batida. Sincronización en la nube. |
 | **Idea a largo plazo** | Posible red social para atletas, entrenadores y opositores, con servidor y cuentas. Es solo una idea: no cambia nada de la v1 ni se construye nada para ella. Lo único que se mantiene es lo que ya facilita sincronizar: el `id` generado en el dispositivo, `actualizado_en` y la fusión por `id` (11.2). |
 
 ---
@@ -779,6 +792,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
     - **Tabla de porcentajes:** 70, 75, 80, 85, 90 y 95 %, redondeados a 2,5 kg. Si los % salen de otro ejercicio, usa ese RM y lo dice.
     - **Límites de Carrera:** 50 km y 9:59:59,99. Los tiempos van sin «,00» desde 1000 m y con horas desde 60 minutos.
     - **Gráficos** en SVG propio, sin librería.
+    - **Ver un entreno** (pedido el 2026-12-26): tocar un entreno guardado lo enseña; editarlo es un paso más. Las reglas, en 4.4.1 y 8. El boceto está en `boceto/dia-y-mes/`.
 
 ---
 
@@ -821,6 +835,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 6 | 2026-12-23 | Precisiones al construir los cálculos, con el boceto v2 delante: qué cifra compara cada fila, las filas vacías, lo que suma el periodo, los empates y los tests en pértiga (8), y cuándo acaba un ciclo guardado sin fecha de fin (4.3). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-23 | Tras la revisión del usuario: un ciclo empieza solo al volver al primer tipo (4.3); mover un entreno no le cambia el RM y un test que se vuelve a encender recupera su marca (4.6); qué distancias largas tienen línea propia, filas que solo tienen un test y saltos por altura con los de los tests (8). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-25 | Bloque 4: título «Test» de un día de test, detalle de gimnasio y lista de Marcas (decisión 20), y elecciones de RM que ningún entreno usó (4.6). No cambia los datos: no sube `version_esquema`. |
+| 2026-12-26 | 6 | Ver un entreno guardado (4.4.1, 8, 14, 16): al tocarlo se enseña, y «Editar» abre la edición. Se compara con el del mismo título en la misma carga del ciclo anterior. No cambia la estructura de los datos. |
 
 ---
 
