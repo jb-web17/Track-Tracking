@@ -571,6 +571,7 @@ export const es = {
     quitarPertiga: 'Quitar de la lista',
     agarre: 'Agarre',
     sinAgarre: '–',
+    conAgarre: (agarre: string) => `agarre ${agarre}`,
     hojaEmpezar: {
       titulo: (nombre: string) => `Empezar ${nombre}`,
       ultima: (apoyos: string, altura: string, fecha: string) => `Es donde empezaste la última vez con ${apoyos}: ${altura}, el ${fecha}.`,

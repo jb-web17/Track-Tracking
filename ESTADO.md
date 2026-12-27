@@ -710,8 +710,8 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Al tocar una línea de Marcas** que no es de gimnasio se ve, de arriba abajo:
 - **La mejor marca,** con su fecha. En Rodajes, el más largo.
-- **«Diciembre | Temporada»** y el gráfico: un punto por día, sus series en puntos claros y los tests en morado y huecos.
-- **El día elegido:** «Miércoles, 16 dic · Carga 3 · 95 % · Media 7,29 s» y todos sus tiempos. Se cambia tocando el gráfico o con ‹ ›. En altura, cada salto: «1,80 XXO».
+- **«Diciembre | Temporada»** y el gráfico: un punto por día con la media, otra línea con lo mejor de cada día, las series en puntos claros y los tests en morado y huecos.
+- **El día elegido:** «Miércoles, 16 dic · Carga 3 · 95 % · Media 7,29 s» y todos sus tiempos. Se cambia tocando el gráfico o con ‹ ›. En altura, cada salto: «1,80 XXO»; en pértiga, además, con qué pértiga y agarre.
 - **«Ver el entreno»** abre el de ese día. Al volver siguen el día, el periodo y lo que se había bajado.
 - **La tabla,** «Cada carga, frente a noviembre», con ‹ › para ir a otro ciclo o a otra temporada.
 - **En altura y pértiga,** los saltos válidos por altura y, en pértiga, la mejor con cada una.
@@ -927,7 +927,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **En un día de test** no salen ni la distancia ni el volumen, solo duración, tests, series y RPE.
     - **Con más de 6 series,** un nulo es una × en el gráfico y «Nulo» en la línea de texto.
     - **Si aquel día hiciste más o menos series,** cada línea acaba donde acabó.
-    - **La pértiga y el agarre** no salen en la fila de cada altura.
+    - **La pértiga y el agarre** van encima de las alturas que se saltaron con ellos (pedido el 27 dic: el agarre, en puños).
     - **Al apuntar, tras un salto válido el listón sube solo** y la altura se cambia tocando su cifra: vale repetir, subir más o bajar. El usuario descartó unos botones «Repetir / Subir» (26 dic), porque a veces se quiere subir más o menos.
     - **Una cifra del gráfico baja** al otro lado de su punto si la línea le pasaría por encima.
 32. **El detalle día a día** (para que lo revise el usuario):
@@ -937,6 +937,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **Dos entrenos el mismo día** son un punto, con un botón para ver cada uno.
     - **En altura y pértiga** el color de la sección y el de los tests es el mismo morado: se distinguen porque los tests van huecos.
     - **Una temporada anterior** se llama «2025-26» en su pestaña.
+    - **Otra línea une lo mejor de cada día,** más fina y clara que la de la media. El usuario pidió «otra línea que marque los mejores tiempos o la media» (27 dic); la media ya estaba.
 
 ---
 
@@ -1037,7 +1038,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  63 passed (63)` y `Tests  949 passed (949)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  63 passed (63)` y `Tests  953 passed (953)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -1047,7 +1048,7 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
 **Estado a 27 dic 2026:**
-- 949 pruebas en 63 archivos, y **pasan todas**: dominio 616, almacén 68, pantallas 260 y textos 5.
+- 953 pruebas en 63 archivos, y **pasan todas**: dominio 617, almacén 68, pantallas 263 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.

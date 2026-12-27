@@ -31,6 +31,8 @@ export interface Rotulo {
 export interface DibujoDias {
   /** Los días de entreno, unidos por una línea. */
   medias: Punto[];
+  /** Lo mejor de cada día de entreno, unido por otra línea. Vacío si ningún día tiene más de una serie. */
+  mejores: Punto[];
   /** Cada serie de los días que tienen más de una. */
   series: Punto[];
   tests: Punto[];
@@ -48,6 +50,8 @@ export interface Partida extends DiaADia {
   mejorEs: 'menor' | 'mayor';
   /** Con las series en puntos claros. En saltos verticales, no. */
   conSeries: boolean;
+  /** Con la línea de lo mejor de cada día, además de la media. */
+  conMejores: boolean;
   /** Bajo el eje van los meses, y no los días. */
   porMeses: boolean;
   escribir: (dia: DiaDeMarca) => string;
@@ -87,12 +91,19 @@ export function dibujarDias(p: Partida): DibujoDias {
   const medias = dias.filter((d) => d.test === null).map(punto);
   const tests = dias.filter((d) => d.test !== null).map(punto);
 
+  const mejorDe = (d: DiaDeMarca) => {
+    const suyos = d.series.flatMap((s) => s.enGrafico ?? []);
+    return p.mejorEs === 'menor' ? Math.min(...suyos) : Math.max(...suyos);
+  };
+  const hayVarias = dias.some((d) => conSeries(d).length > 0);
+
   const elegido = dias.find((d) => d.id === p.elegido) ?? null;
   const distancias = elegido ? dias.filter((d) => d.fecha !== elegido.fecha).map((d) => Math.abs(xDe(d.fecha) - xDe(elegido.fecha))) : [];
   const ancho = Math.min(BANDA.max, Math.max(BANDA.min, Math.min(...distancias)));
 
   return {
     medias,
+    mejores: p.conMejores && hayVarias ? dias.filter((d) => d.test === null).map((d) => ({ ...punto(d), y: y(mejorDe(d)) })) : [],
     series: dias.flatMap((d) => conSeries(d).flatMap((s) => (s.enGrafico === null ? [] : [{ id: s.id, x: xDe(d.fecha), y: y(s.enGrafico) }]))),
     tests,
     unirTests: soloTests,

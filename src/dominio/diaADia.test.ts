@@ -108,7 +108,7 @@ describe('un punto por día', () => {
     const periodo = periodoDeTemporada(HOY, 9);
     const altura = diaADia(d, { seccion: 'vert', clave: 'pre:salto-altura|9|1' }, periodo).dias.at(-1)!;
     expect(altura.valor).toBe(185);
-    expect(altura.alturas.find((a) => a.altura_cm === 190)).toEqual({ altura_cm: 190, salvados: [false, false, false] });
+    expect(altura.alturas.find((a) => a.altura_cm === 190)).toEqual({ altura_cm: 190, pertiga: null, agarre: null, salvados: [false, false, false] });
     expect(altura.alturas.flatMap((a) => a.salvados)).toHaveLength(altura.series.length);
 
     const longitud: Vista = { seccion: 'horiz', clave: 'pre:salto-longitud|12|1' };

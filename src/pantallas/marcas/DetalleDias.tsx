@@ -184,14 +184,17 @@ function TarjetaDias({ graficoDe, vista, porMeses, datos, hoy, dia, alElegir, al
     elegido: elegido.id,
     mejorEs: deCarrera ? 'menor' : 'mayor',
     conSeries: medida !== 'mejor',
+    // Un rodaje de 5 km y otro de 12 no se comparan por ritmo.
+    conMejores: medida !== 'mejor' && vista !== 'rodajes',
     porMeses,
     escribir: (d) => textoMedida(vista, d.valor),
     escribirDia: formatearDiaMes,
     escribirMes: formatearMesCorto,
   });
-  const escrito = escribirDia(elegido, vista, hoy);
+  const unidad = datos.ajustes.unidad_agarre;
+  const escrito = escribirDia(elegido, vista, hoy, unidad);
   const enFrase = (d: DiaDeMarca) => {
-    const e = escribirDia(d, vista, hoy);
+    const e = escribirDia(d, vista, hoy, unidad);
     return `${e.fecha}: ${e.detalle}`;
   };
   const cadaUna = deCarrera ? t.leyenda.serie : vista.seccion === 'lanz' ? t.leyenda.lanzamiento : t.leyenda.salto;
@@ -201,6 +204,7 @@ function TarjetaDias({ graficoDe, vista, porMeses, datos, hoy, dia, alElegir, al
       <GraficoDias dibujo={dibujo} elegido={elegido.id} descripcion={t.graficoAria(dias.map(enFrase))} alElegir={alElegir} />
       <div class="dias-leyenda" aria-hidden="true">
         {dibujo.medias.length > 0 && <span class="de-media">{t.leyenda[medida]}</span>}
+        {dibujo.mejores.length > 0 && <span class="de-mejor">{t.leyenda.mejor}</span>}
         {dibujo.series.length > 0 && <span class="de-serie">{cadaUna}</span>}
         {(dibujo.tests.length > 0 || soloTests) && <span class="de-test">{t.leyenda.test}</span>}
       </div>
@@ -217,6 +221,12 @@ function TarjetaDias({ graficoDe, vista, porMeses, datos, hoy, dia, alElegir, al
         </button>
       </div>
       {escrito.series && <p class="dia-series">{escrito.series}</p>}
+      {escrito.porPertiga.map(({ con, saltos }) => (
+        <p key={con} class="dia-series">
+          {con && <span>{con}</span>}
+          {saltos}
+        </p>
+      ))}
       {sesiones.map((s) => (
         <button key={s.id} class="boton boton-borde dia-ver" onClick={() => alVer(s)}>
           {sesiones.length === 1 ? t.ver : t.verVarios(formatearHora(s.inicio_ms))}

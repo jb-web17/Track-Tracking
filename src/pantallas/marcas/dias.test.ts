@@ -94,9 +94,13 @@ describe('el título de la tabla', () => {
 });
 
 describe('el día elegido', () => {
+  const SIN = { pertiga: null, agarre: null };
   const dia = (d: Partial<DiaDeMarca>): DiaDeMarca => ({ id: 'x', fecha: '2026-12-16', sesiones: ['s'], semana: 'Carga 3', valor: 729, test: null, cuenta: cuenta({}), series: [], alturas: [], ...d });
   const serie = (valor: number | null, distancia_m: number | null = null) => ({ id: String(valor), valor, distancia_m, enGrafico: valor });
-  const texto = (d: DiaDeMarca, vista: Vista) => Object.values(conEspacios(escribirDia(d, vista, HOY)));
+  const texto = (d: DiaDeMarca, vista: Vista) => {
+    const { fecha, detalle, series } = conEspacios(escribirDia(d, vista, HOY, 'puños'));
+    return [fecha, detalle, series];
+  };
 
   it('60 m: la carga, la intensidad, la media y todos sus tiempos', () => {
     expect(texto(dia({ cuenta: cuenta({ conMarca: 4, carrera: carrera(2916, [95]) }), series: [726, 727, 733, 730].map((v) => serie(v)) }), M60)).toEqual([
@@ -118,9 +122,29 @@ describe('el día elegido', () => {
     expect(texto(dia({ valor: 294, cuenta: c, series: [serie(150_000, 5000), serie(null, 8000)] }), 'rodajes').slice(1)).toEqual(['Carga 3 · 75 % · 4:54 /km', '5 km en 25:00 · 8 km']);
   });
 
+  it('pértiga: los saltos, con cada pértiga y su agarre en puños', () => {
+    const d = dia({
+      valor: 380,
+      cuenta: cuenta({ conMarca: 2, sinMarca: 2 }),
+      series: [serie(360), serie(null), serie(380), serie(null)],
+      alturas: [
+        { altura_cm: 360, pertiga: '4,30 m · 130 lb', agarre: 14, salvados: [true] },
+        { altura_cm: 380, pertiga: '4,40 m · 140 lb', agarre: 14.5, salvados: [false, true] },
+        { altura_cm: 390, pertiga: '4,40 m · 140 lb', agarre: 14.5, salvados: [false] },
+      ],
+    });
+    expect(conEspacios(escribirDia(d, { seccion: 'vert', clave: 'pre:salto-pertiga|14|1' }, HOY, 'puños'))).toMatchObject({
+      series: '',
+      porPertiga: [
+        { con: '4,30 m · 130 lb · agarre 14 puños', saltos: '3,60 O' },
+        { con: '4,40 m · 140 lb · agarre 14,5 puños', saltos: '3,80 XO · 3,90 X' },
+      ],
+    });
+  });
+
   it('saltos: los nulos se cuentan; en altura, cada intento con su O o su X', () => {
     expect(texto(dia({ valor: 640, cuenta: cuenta({ conMarca: 2, sinMarca: 1 }), series: [serie(638), serie(null), serie(642)] }), LONGITUD).slice(1)).toEqual(['Carga 3 · Media 6,40 m', '6,38 · 6,42 · 1 nulo']);
-    expect(texto(dia({ valor: 180, cuenta: cuenta({ conMarca: 1, sinMarca: 2 }), series: [serie(null), serie(180), serie(null)], alturas: [{ altura_cm: 180, salvados: [false, true] }, { altura_cm: 185, salvados: [false] }] }), ALTURA).slice(1)).toEqual([
+    expect(texto(dia({ valor: 180, cuenta: cuenta({ conMarca: 1, sinMarca: 2 }), series: [serie(null), serie(180), serie(null)], alturas: [{ altura_cm: 180, ...SIN, salvados: [false, true] }, { altura_cm: 185, ...SIN, salvados: [false] }] }), ALTURA).slice(1)).toEqual([
       'Carga 3 · Mejor 1,80 m',
       '1,80 XO · 1,85 X',
     ]);
@@ -159,7 +183,7 @@ it('con ejemplo_v1.json, cada marca se escribe entera en los dos periodos', () =
       const vista = { seccion, clave } as Vista;
       for (const tipo of ['cargas', 'temporada'] as const) {
         const { periodo } = mirarPeriodo(d, vista, '2026-12-03', tipo, 0);
-        const textos = [...escribirFilas(detalleDe(d.sesiones, vista, periodo).filas, vista, periodo), ...diaADia(d, vista, periodo).dias.map((x) => escribirDia(x, vista, HOY))];
+        const textos = [...escribirFilas(detalleDe(d.sesiones, vista, periodo).filas, vista, periodo), ...diaADia(d, vista, periodo).dias.map((x) => escribirDia(x, vista, HOY, 'puños'))];
         expect(textos.length, clave).toBeGreaterThan(0);
         expect(JSON.stringify(textos)).not.toMatch(/NaN|undefined|null \w/);
       }

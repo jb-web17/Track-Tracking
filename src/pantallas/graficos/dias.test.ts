@@ -29,6 +29,7 @@ const dibujar = (dias: DiaDeMarca[], cambios: Partial<Partida> = {}) =>
     elegido: dias.at(-1)?.id ?? null,
     mejorEs: 'menor',
     conSeries: true,
+    conMejores: true,
     porMeses: false,
     escribir: (d) => String(d.valor),
     escribirDia: formatearDiaMes,
@@ -55,6 +56,24 @@ describe('los puntos', () => {
     expect(dibujar(dias).series).toHaveLength(3);
     expect(dibujar(dias, { conSeries: false }).series).toEqual([]);
     expect(dibujar(dias)).toMatchObject({ medias: [{ id: '2026-12-02' }, { id: '2026-12-09' }], tests: [{ id: '2026-12-16#test' }], unirTests: false, cifras: [] });
+  });
+});
+
+describe('la línea de lo mejor de cada día', () => {
+  it('pasa por la mejor serie de cada uno, y nunca por debajo de la media', () => {
+    const d = dibujar(DICIEMBRE);
+    expect(d.mejores.map((p) => p.x)).toEqual(d.medias.map((p) => p.x));
+    d.mejores.forEach((p, i) => {
+      const suyas = d.series.filter((s) => s.id.startsWith(`${p.id}_`)).map((s) => s.y);
+      expect(p.y).toBe(Math.min(...suyas));
+      expect(p.y).toBeLessThanOrEqual(d.medias[i]!.y);
+    });
+  });
+
+  it('no sale si sería igual que la otra ni donde no toca, y un test no entra', () => {
+    expect(dibujar([dia('2026-12-02', 728), dia('2026-12-09', 737)]).mejores).toEqual([]);
+    expect(dibujar(DICIEMBRE, { conMejores: false }).mejores).toEqual([]);
+    expect(dibujar([...DICIEMBRE, dia('2026-12-26', 700, [700, 710], true)]).mejores).toHaveLength(4);
   });
 });
 

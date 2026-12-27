@@ -251,10 +251,23 @@ describe('saltos y lanzamientos', () => {
     const altura = v.tarjetas[2] as TarjetaAlturas;
     expect(altura).toMatchObject({ salvados: 2, intentos: 6, mejor: { valor: 170 } });
     expect(altura.filas).toEqual([
-      { altura_cm: 165, resultados: ['salvado'] },
-      { altura_cm: 170, resultados: ['fallo', 'salvado'] },
-      { altura_cm: 175, resultados: ['fallo', 'fallo', 'fallo'] },
+      { altura_cm: 165, pertiga: null, agarre: null, resultados: ['salvado'] },
+      { altura_cm: 170, pertiga: null, agarre: null, resultados: ['fallo', 'salvado'] },
+      { altura_cm: 175, pertiga: null, agarre: null, resultados: ['fallo', 'fallo', 'fallo'] },
     ]);
+  });
+
+  it('en pértiga, la misma altura con otra pértiga u otro agarre va en otra fila', () => {
+    const d = datosDeDemo();
+    const s = d.sesiones.find((x) => x.fecha === '2026-12-09')!;
+    const suyas = (verEntreno(s, d).tarjetas[2] as TarjetaAlturas).filas.length;
+    const saltos = seriesDeSesion(s).flatMap((c) => (c.seccion === 'vert' ? [c.serie as SerieVert] : [])).filter((x) => x.altura_cm === 175);
+    Object.assign(saltos[0]!, { pertiga: '4,30 m', agarre: 14 });
+    Object.assign(saltos[1]!, { pertiga: '4,30 m', agarre: 14.5 });
+    Object.assign(saltos[2]!, { pertiga: '4,30 m', agarre: 14.5 });
+    const { filas } = verEntreno(s, d).tarjetas[2] as TarjetaAlturas;
+    expect(filas).toHaveLength(suyas + 1);
+    expect(filas.slice(-2).map((f) => [f.agarre, f.resultados.length])).toEqual([[14, 1], [14.5, 2]]);
   });
 
   it('una altura pasada se ve, pero no es un intento; si se vuelve a una altura, sigue en su fila', () => {

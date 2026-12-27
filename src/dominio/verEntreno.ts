@@ -88,6 +88,9 @@ export interface TarjetaMedida extends TarjetaBase {
 
 export interface FilaAltura {
   altura_cm: number;
+  /** Solo en pértiga, si se apuntaron. */
+  pertiga: string | null;
+  agarre: number | null;
   resultados: Resultado[];
 }
 
@@ -95,7 +98,7 @@ export interface FilaAltura {
 export interface TarjetaAlturas extends TarjetaBase {
   tipo: 'alturas';
   seccion: 'vert';
-  /** Una por altura, en el orden en que se saltaron. */
+  /** Una por altura (en pértiga, con cada pértiga y agarre), en el orden en que se saltaron. */
   filas: FilaAltura[];
   /** La más alta salvada, frente a la del otro entreno. */
   mejor: Cifra;
@@ -224,11 +227,11 @@ const mejorAltura = (series: readonly SerieEnContexto[]): number | null => {
 function tarjetaAlturas(base: TarjetaBase, series: readonly SerieEnContexto[], previas: readonly SerieEnContexto[]): TarjetaAlturas {
   const filas: FilaAltura[] = [];
   for (const { serie } of series) {
-    const { altura_cm, estado } = serie as SerieVert;
+    const { altura_cm, pertiga, agarre, estado } = serie as SerieVert;
     if (altura_cm === null) continue;
-    const fila = filas.find((f) => f.altura_cm === altura_cm);
+    const fila = filas.find((f) => f.altura_cm === altura_cm && f.pertiga === pertiga && f.agarre === agarre);
     if (fila) fila.resultados.push(estado as Resultado);
-    else filas.push({ altura_cm, resultados: [estado as Resultado] });
+    else filas.push({ altura_cm, pertiga, agarre, resultados: [estado as Resultado] });
   }
   const con = (estado: string) => series.filter((c) => c.serie.estado === estado).length;
   return {

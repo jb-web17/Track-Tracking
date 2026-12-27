@@ -26,7 +26,8 @@ import {
 import { leerClave, type TarjetaMarcas } from '../../dominio/marcas';
 import type { Juicio } from '../../dominio/resumen';
 import { esMejor } from '../../dominio/series';
-import type { Ejercicio, Fecha } from '../../dominio/tipos';
+import type { Ajustes, Ejercicio, Fecha } from '../../dominio/tipos';
+import { textoPertiga } from '../verticales/logica';
 import { describirClave, textoRitmo, textoValor } from './logica';
 
 const t = es.marcas.dias;
@@ -211,6 +212,8 @@ export interface DiaEscrito {
   detalle: string;
   /** «7,26 · 7,27 · 7,33 · 7,30»; en verticales, «1,80 XXO · 1,85 XO». Vacía si ya lo dice el detalle. */
   series: string;
+  /** En pértiga, si se apuntó con cuál: sus saltos, con cada pértiga y agarre. Entonces `series` va vacía. */
+  porPertiga: { con: string; saltos: string }[];
 }
 
 function textoSerie(vista: Vista, { valor, distancia_m }: SerieDeDia): string[] {
@@ -220,7 +223,7 @@ function textoSerie(vista: Vista, { valor, distancia_m }: SerieDeDia): string[] 
   return [medidaDe(vista) === 'ritmo' ? formatearTiempoLargo(valor) : formatearCifraTiempo(valor)];
 }
 
-export function escribirDia(dia: DiaDeMarca, vista: Vista, hoy: Fecha): DiaEscrito {
+export function escribirDia(dia: DiaDeMarca, vista: Vista, hoy: Fecha, unidad: Ajustes['unidad_agarre']): DiaEscrito {
   const { cuenta, test, series, alturas } = dia;
   const medida = medidaDe(vista);
   const una = series.length === 1 && medida !== 'ritmo';
@@ -231,6 +234,10 @@ export function escribirDia(dia: DiaDeMarca, vista: Vista, hoy: Fecha): DiaEscri
       : CON[medida](textoMedida(vista, dia.valor));
   const sinMarca = esRodajes(vista) || cuenta.sinMarca === 0 ? [] : [cuenta.carrera ? es.verEntreno.sinTiempo(cuenta.sinMarca) : es.saltos.nulos(cuenta.sinMarca)];
   // De un test de más de 1000 m, su tiempo ya va arriba: aquí, el ritmo.
+  const escribirAlturas = (de: DiaDeMarca['alturas']) =>
+    partes(de.map((a) => t.altura(formatearCifraMarca(a.altura_cm), a.salvados.map((s) => es.verticales.simbolos[s ? 'salvado' : 'fallo']).join(''))));
+  const conQue = [...new Set(alturas.map((a) => textoPertiga(a, unidad)))];
+  const conPertiga = conQue.some((con) => con !== '');
   const soloElTest = test !== null && series.length === 1 && medida === 'ritmo' && !esRodajes(vista);
   return {
     fecha: mayusculaInicial(formatearFechaMediaAnio(dia.fecha, hoy)),
@@ -238,9 +245,12 @@ export function escribirDia(dia: DiaDeMarca, vista: Vista, hoy: Fecha): DiaEscri
     series: soloElTest
       ? textoMedida(vista, dia.valor)
       : alturas.length > 0
-        ? partes(alturas.map((a) => t.altura(formatearCifraMarca(a.altura_cm), a.salvados.map((s) => es.verticales.simbolos[s ? 'salvado' : 'fallo']).join(''))))
+        ? conPertiga
+          ? ''
+          : escribirAlturas(alturas)
         : una
           ? ''
           : partes([...series.flatMap((s) => textoSerie(vista, s)), ...sinMarca]),
+    porPertiga: conPertiga ? conQue.map((con) => ({ con, saltos: escribirAlturas(alturas.filter((a) => textoPertiga(a, unidad) === con)) })) : [],
   };
 }

@@ -9,6 +9,10 @@ const t = es.verticales;
 /** «9 apoyos · clavos»: lo que separa una marca de otra en el mismo ejercicio. */
 export const textoCarreraVert = ({ apoyos, clavos }: CarreraVert): string => t.partes([es.sesion.detalle.apoyos(apoyos), clavos ? es.carrera.clavos : es.carrera.zapatillas]);
 
+/** «4,40 m · 140 lb · agarre 14,5 puños». Vacío si no se apuntó ninguno de los dos. */
+export const textoPertiga = ({ pertiga, agarre }: Pick<ComoSeSaltaVert, 'pertiga' | 'agarre'>, unidad: Ajustes['unidad_agarre']): string =>
+  t.partes([...(pertiga ? [pertiga] : []), ...(agarre !== null ? [t.conAgarre(formatearAgarre(agarre, unidad))] : [])]);
+
 /** «14 apoyos · clavos · 4,40 m · 140 lb · 14,5 puños». La pértiga y el agarre, si los hay. */
 export const textoComoVert = ({ pertiga, agarre, ...carrera }: ComoSeSaltaVert, unidad: Ajustes['unidad_agarre']): string =>
   t.partes([textoCarreraVert(carrera), ...(pertiga ? [pertiga] : []), ...(agarre !== null ? [formatearAgarre(agarre, unidad)] : [])]);

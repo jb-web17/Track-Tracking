@@ -173,7 +173,7 @@ export function valoresDeTest(rm: SeriesDeTest): { nombre: string; valor: string
 }
 
 /** «1,70 m» y «XO». */
-export const filaDeAltura = ({ altura_cm, resultados }: TarjetaAlturas['filas'][number]) => ({
+export const filaDeAltura = ({ altura_cm, resultados }: Pick<TarjetaAlturas['filas'][number], 'altura_cm' | 'resultados'>) => ({
   altura: formatearMarca(altura_cm),
   saltos: resultados.map((r) => ({ simbolo: es.verticales.simbolos[r], salvado: r === 'salvado' })),
   cuantos: cuantosSaltos(resultados),

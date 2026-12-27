@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function GraficoDias({ dibujo, elegido, descripcion, alElegir }: Props) {
-  const { medias, series, tests, unirTests, fechas, cifras, banda } = dibujo;
+  const { medias, mejores, series, tests, unirTests, fechas, cifras, banda } = dibujo;
   // El elegido, al final: ningún otro lo tapa.
   const puntos = [...medias.map((p) => ({ ...p, clase: undefined })), ...tests.map((p) => ({ ...p, clase: 'de-test' }))].sort(
     (a, b) => Number(a.id === elegido) - Number(b.id === elegido),
@@ -26,6 +26,7 @@ export function GraficoDias({ dibujo, elegido, descripcion, alElegir }: Props) {
     <svg class="grafico-dias" viewBox={`0 0 ${ANCHO} ${ALTO}`} role="img" aria-label={descripcion} onClick={tocar}>
       {banda && <rect class="banda" x={banda.x} y={4} width={banda.ancho} height={EJE - 4} rx={8} />}
       <line x1={0} y1={EJE} x2={ANCHO} y2={EJE} />
+      <polyline class="de-mejor" points={trazo(mejores)} />
       <polyline points={trazo(medias)} />
       {unirTests && <polyline class="de-test" points={trazo(tests)} />}
       {series.map((p) => (

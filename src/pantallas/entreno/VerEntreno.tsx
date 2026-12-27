@@ -9,6 +9,7 @@ import type { Datos, Fecha, Sesion } from '../../dominio/tipos';
 import { verEntreno, type EntrenoVisto, type Tarjeta, type TarjetaAlturas, type TarjetaGym, type TarjetaMedida } from '../../dominio/verEntreno';
 import { COLOR_SECCION } from '../comunes';
 import { GraficoSeries } from '../graficos/GraficoSeries';
+import { textoPertiga } from '../verticales/logica';
 import {
   cifrasDeCabecera,
   descripcionDeGrafico,
@@ -101,7 +102,7 @@ function UnaTarjeta({ tarjeta, datos, comparadoCon, hoy }: PropsTarjeta<Tarjeta>
   const etiqueta = tarjeta.test && <span class="insignia tuyo">{t.test}</span>;
   let contenido: ComponentChildren;
   if (tarjeta.tipo === 'gym') contenido = <SeriesGym tarjeta={tarjeta} comparadoCon={comparadoCon} hoy={hoy} />;
-  else if (tarjeta.tipo === 'alturas') contenido = <Alturas tarjeta={tarjeta} />;
+  else if (tarjeta.tipo === 'alturas') contenido = <Alturas tarjeta={tarjeta} unidad={datos.ajustes.unidad_agarre} />;
   else contenido = tieneGrafico(tarjeta) && <Medidas tarjeta={tarjeta} nombre={nombre} comparadoCon={comparadoCon} hoy={hoy} />;
   return (
     <section class="ver-tarjeta" style={{ '--seccion': COLOR_SECCION[tarjeta.seccion] }}>
@@ -170,24 +171,33 @@ function Medidas({ tarjeta, nombre, comparadoCon, hoy }: PropsTarjeta<TarjetaMed
   );
 }
 
-const Alturas = ({ tarjeta }: { tarjeta: TarjetaAlturas }) => (
+/** En pértiga, encima de las alturas va con qué se saltaron, y otra vez cada vez que cambia. */
+const Alturas = ({ tarjeta, unidad }: { tarjeta: TarjetaAlturas; unidad: Datos['ajustes']['unidad_agarre'] }) => (
   <ul class="ver-alturas">
-    {tarjeta.filas.map(filaDeAltura).map((f) => (
-      <li key={f.altura}>
-        <span class="solo-lectores">{f.aria}</span>
-        <span aria-hidden="true">{f.altura}</span>
-        <span aria-hidden="true" class="ver-saltos">
-          {f.saltos.map((s, i) => (
-            <span key={i} class={s.salvado ? 'mejor' : undefined}>
-              {s.simbolo}
+    {tarjeta.filas.map((fila, n) => {
+      const f = filaDeAltura(fila);
+      const con = textoPertiga(fila, unidad);
+      const antes = tarjeta.filas[n - 1];
+      return (
+        <Fragment key={n}>
+          {con && (!antes || textoPertiga(antes, unidad) !== con) && <li class="ver-pertiga">{con}</li>}
+          <li>
+            <span class="solo-lectores">{f.aria}</span>
+            <span aria-hidden="true">{f.altura}</span>
+            <span aria-hidden="true" class="ver-saltos">
+              {f.saltos.map((s, i) => (
+                <span key={i} class={s.salvado ? 'mejor' : undefined}>
+                  {s.simbolo}
+                </span>
+              ))}
             </span>
-          ))}
-        </span>
-        <span aria-hidden="true" class="ver-cuantos">
-          {f.cuantos}
-        </span>
-      </li>
-    ))}
+            <span aria-hidden="true" class="ver-cuantos">
+              {f.cuantos}
+            </span>
+          </li>
+        </Fragment>
+      );
+    })}
   </ul>
 );
 

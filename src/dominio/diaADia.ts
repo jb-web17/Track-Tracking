@@ -75,8 +75,8 @@ export interface DiaDeMarca {
   cuenta: Cuenta;
   /** Todas las de ese día, en orden. En un test, también las otras de su misma clave. */
   series: SerieDeDia[];
-  /** Solo en saltos verticales: cada altura, en el orden en que se probó, y si se salvó cada vez. */
-  alturas: { altura_cm: number; salvados: boolean[] }[];
+  /** Solo en saltos verticales: cada altura con cada pértiga y agarre, en el orden en que se probó, y si se salvó cada vez. */
+  alturas: { altura_cm: number; pertiga: string | null; agarre: number | null; salvados: boolean[] }[];
 }
 
 export interface DiaADia extends Dias {
@@ -101,9 +101,14 @@ function serieDeDia(s: SerieMirada, vista: Vista): SerieDeDia {
 }
 
 function alturasDe(series: readonly SerieVert[]): DiaDeMarca['alturas'] {
-  const alturas = new Map<number, boolean[]>();
-  for (const { altura_cm, estado } of series) if (altura_cm !== null) alturas.set(altura_cm, [...(alturas.get(altura_cm) ?? []), estado === 'salvado']);
-  return [...alturas].map(([altura_cm, salvados]) => ({ altura_cm, salvados }));
+  const alturas: DiaDeMarca['alturas'] = [];
+  for (const { altura_cm, pertiga, agarre, estado } of series) {
+    if (altura_cm === null) continue;
+    const fila = alturas.find((a) => a.altura_cm === altura_cm && a.pertiga === pertiga && a.agarre === agarre);
+    if (fila) fila.salvados.push(estado === 'salvado');
+    else alturas.push({ altura_cm, pertiga, agarre, salvados: [estado === 'salvado'] });
+  }
+  return alturas;
 }
 
 export function diaADia({ sesiones, semanas }: { sesiones: readonly Sesion[]; semanas: readonly SemanaCarga[] }, vista: Vista, periodo: Periodo): DiaADia {
