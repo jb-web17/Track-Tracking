@@ -4,7 +4,7 @@
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas están el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30), la lista de Marcas con el detalle de gimnasio (1.31), ver un entreno guardado (1.32) y el detalle de carrera, saltos y lanzamientos, día a día (1.33). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Desde la publicación del 27 dic** están además: marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **Y la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas están el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30), la lista de Marcas con el detalle de gimnasio (1.31), ver un entreno guardado (1.32) y el detalle de carrera, saltos y lanzamientos, día a día (1.33). Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -479,7 +479,7 @@ La librería `write-excel-file` solo se descarga al pulsar exportar.
 
 **Ojo con la primera vez:** la versión publicada antes del 20 dic no tenía este aviso. El móvil coge la del 20 dic cerrando todas las ventanas de la app. El aviso sirve para las siguientes.
 
-### 1.22 Series de carrera hechas sin tiempo (sin publicar)
+### 1.22 Series de carrera hechas sin tiempo (publicado el 27 dic)
 
 Pedido por el usuario el 20 dic, después de publicar.
 
@@ -495,7 +495,7 @@ Pedido por el usuario el 20 dic, después de publicar.
 
 **Comprobado en el navegador del ordenador** (20 dic), a 390 × 844 y a 320 de ancho: todo lo de arriba, guardar un entreno así, y pasar de la versión publicada a esta con sus datos. Falta en el móvil.
 
-### 1.23 Marcas de altura y pértiga por apoyos (sin publicar)
+### 1.23 Marcas de altura y pértiga por apoyos (publicado el 27 dic)
 
 Pedido por el usuario el 20 dic: en Marcas no se podían decir los apoyos de un salto de altura, y parecían fijos.
 
@@ -512,7 +512,7 @@ Pedido por el usuario el 20 dic: en Marcas no se podían decir los apoyos de un 
 
 **Comprobado en el navegador del ordenador** (20 dic), a 390 × 844: pasar los datos de la 3 a la 4, añadir y borrar una marca de 5 apoyos, y un entreno con 5 apoyos cuyo 1,75 m sale como PR aunque haya 1,90 m con 9. Falta en el móvil.
 
-### 1.24 Resumen con desplegables (sin publicar)
+### 1.24 Resumen con desplegables (publicado el 27 dic)
 
 Pedido por el usuario el 20 dic: la pantalla era una lista demasiado larga de ejercicios.
 
@@ -525,7 +525,7 @@ Pedido por el usuario el 20 dic: la pantalla era una lista demasiado larga de ej
 
 **Comprobado en el navegador del ordenador** (20 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: abrir y cerrar, cambiar de semana, y abrir un entreno y volver. Falta en el móvil.
 
-### 1.25 Pesos de los lanzamientos (sin publicar)
+### 1.25 Pesos de los lanzamientos (publicado el 27 dic)
 
 Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo añadir uno propio.
 
@@ -540,7 +540,7 @@ Pedido por el usuario el 20 dic: faltaban pesos oficiales y no se veía cómo a�
 
 **Comprobado en el navegador del ordenador** (21 dic) con `ejemplo_v1.json`, a 390 × 844 y a 320 de ancho: el paso de datos de la 4 a la 5 (conserva un peso propio y no devuelve uno quitado), añadir un peso en Marcas, en «+ Intentos», en el menú de un intento, en el objetivo y en «Nuevo ejercicio», y que siga ahí al reabrir. Falta en el móvil.
 
-### 1.26 Versión 2, bloque 1: datos y migración (sin publicar)
+### 1.26 Versión 2, bloque 1: datos y migración (publicado el 27 dic)
 
 Aprobado por el usuario el 23 dic (contrato, decisión 20). **En pantalla no cambia casi nada:** es la base de los bloques siguientes.
 
@@ -560,7 +560,7 @@ Aprobado por el usuario el 23 dic (contrato, decisión 20). **En pantalla no cam
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json` puesto en el esquema 5 y un entreno en curso, a 390 × 844 y a 320 de ancho: la migración, marcar un test, terminar, cambiar entre real y estimada en Marcas y corregir el test en su entreno. Falta en el móvil.
 
-### 1.27 Versión 2, bloque 2a: los tests de gimnasio (sin publicar)
+### 1.27 Versión 2, bloque 2a: los tests de gimnasio (publicado el 27 dic)
 
 Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, las de ahora ya siguen estas reglas.
 
@@ -592,7 +592,7 @@ Son los cálculos. Las pantallas nuevas llegan en los bloques 3 y 4; mientras, l
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho: cambiar de RM con un entreno en curso, terminar con dos series marcadas y RIR, el Resumen y borrar la serie de un test guardado. El RIR lo puse a mano en los datos. Falta en el móvil.
 
-### 1.28 Versión 2, bloque 2b: ciclos, periodos, ritmo y rodajes (sin publicar)
+### 1.28 Versión 2, bloque 2b: ciclos, periodos, ritmo y rodajes (publicado el 27 dic)
 
 **En la app no cambia nada:** son los cálculos que usará el detalle de Marcas (bloque 5). Se comprueban con sus pruebas: `npx.cmd vitest run src/dominio/ciclos.test.ts src/dominio/detalle.test.ts`.
 
@@ -620,7 +620,7 @@ El que empieza el 23 nov se llama «Diciembre» desde el primer día: 20 días c
 - **Saltos válidos por altura:** 1,80 m, 2 de 5 entre los dos entrenos.
 - **Un test no entra en las cuentas,** ni lo demás que se hizo igual en ese entreno. Lo que se hizo de otra forma (8 apoyos en vez de 12) sí. Si en la semana no hay otra cosa, su fila dice «Test · 18,10 s», sin diferencia. Los saltos por altura sí cuentan los de los tests.
 
-### 1.29 Versión 2: correcciones de los bloques 1 y 2 (sin publicar)
+### 1.29 Versión 2: correcciones de los bloques 1 y 2 (publicado el 27 dic)
 
 Pedidas por el usuario el 23 dic, tras revisarlos.
 
@@ -638,7 +638,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Ciclos.** Carga 1, Carga 2, Descarga, Carga 3, Descarga es ahora un solo ciclo. Antes salían dos.
 
-### 1.30 Versión 2, bloque 3: el día de test (sin publicar)
+### 1.30 Versión 2, bloque 3: el día de test (publicado el 27 dic)
 
 **Un entreno normal no gana ni un toque.** Solo se ve algo nuevo al iniciar: «Normal | Test», con Normal puesto.
 
@@ -668,7 +668,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Comprobado en el navegador del ordenador** (23 dic) con `demo_corta.json`, a 390 y a 320 de ancho y sin errores en la consola: iniciar en Test, sentadilla con RIR, dominadas con lastre y un 60 m; «Cambiar», «No guardar» y el «atrás» en cada paso; guardar y verlo en Marcas; y editar dos entrenos guardados, uno con la hoja «Esto cambia otros datos». Falta en el móvil.
 
-### 1.31 Versión 2, bloque 4: la lista de Marcas y el detalle de gimnasio (sin publicar)
+### 1.31 Versión 2, bloque 4: la lista de Marcas y el detalle de gimnasio (publicado el 27 dic)
 
 **La lista:** una línea por ejercicio o distancia, con lo que la distingue, la marca y lo que ha cambiado. Filtros: Todas, Gimnasio, Carrera, Saltos y Lanzamientos. Al tocar una línea se abre su detalle, y al volver la lista sigue donde estaba.
 - **Gimnasio:** el RM que da los %. «Estimado con RIR · real 145 kg», 178,75 kg, +0,25 kg. Sin test anterior, «Primer test».
@@ -690,7 +690,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Comprobado en el navegador del ordenador** (25 dic), a 390 y a 320 de ancho, sin cifras cortadas ni errores en la consola: con una temporada inventada de 16 semanas, la lista, los filtros, volver al mismo sitio, cambiar de RM, la variante, «Corregir en el entreno» y volver; con `demo_corta.json`, saltos, lanzamientos y borrar la última marca de un detalle. Falta en el móvil.
 
-### 1.32 Versión 2, bloque 5a: ver un entreno (sin publicar)
+### 1.32 Versión 2, bloque 5a: ver un entreno (publicado el 27 dic)
 
 **Al tocar un entreno guardado,** en el calendario o en el Resumen, se ve cómo fue. «Editar», arriba a la derecha, abre lo de siempre. Al guardar o salir se vuelve aquí con los datos al día; si se borra, a donde se estaba antes. «Corregir en el entreno», en Marcas, sigue yendo directo a la edición.
 
@@ -706,7 +706,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 
 **Comprobado en el navegador del ordenador** (26 dic): los 198 entrenos de `demo_temporada.json`, `demo_saltos_y_lanzamientos.json` y `demo_corta.json` a 320 de ancho, y los de la primera también a 390, sin cifras cortadas ni encimadas ni errores en la consola; un día con 16 series de la misma distancia; editar, guardar, salir sin guardar y borrar, desde Inicio y desde el Resumen. Falta en el móvil.
 
-### 1.33 Versión 2, bloque 5b: el detalle de carrera, saltos y lanzamientos, día a día (sin publicar)
+### 1.33 Versión 2, bloque 5b: el detalle de carrera, saltos y lanzamientos, día a día (publicado el 27 dic)
 
 **Al tocar una línea de Marcas** que no es de gimnasio se ve, de arriba abajo:
 - **La mejor marca,** con su fecha. En Rodajes, el más largo.
@@ -777,7 +777,7 @@ Falta en el móvil.
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
 3. Iniciar entreno, test en gimnasio y Al terminar: **hecho** (apartado 1.30).
 4. Lista de Marcas y detalle de gimnasio: **hecho** (apartado 1.31), con el visto bueno del usuario.
-5. **5a.** Ver un entreno: **hecho** (apartado 1.32), con el visto bueno del usuario. **5b.** El detalle de carrera, saltos y lanzamientos, con el gráfico día a día: **hecho** (apartado 1.33). Falta el visto bueno del usuario.
+5. **5a.** Ver un entreno: **hecho** (apartado 1.32), con el visto bueno del usuario. **5b.** El detalle de carrera, saltos y lanzamientos, con el gráfico día a día: **hecho** (apartado 1.33), con el visto bueno del usuario.
 6. **Queda:** los límites nuevos de Carrera, 50 km y 9:59:59,99 (contrato, decisión 20). Tocan las pantallas de apuntar, que el usuario pidió no tocar en el bloque 5: se hacen cuando lo diga.
 
 **Ideas de ese mensaje que no se construyen ahora:**
@@ -1193,12 +1193,9 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
 - **`v1/dominio`** es la v1 con todos sus arreglos, sin la versión 2. No se toca.
 - **`main`** es lo que ve el móvil: cada subida a `main` publica la app. Solo se mueve cuando el usuario lo pide.
 
-**Publicar (solo cuando el usuario lo pida).** Con `v1/dominio` sale la v1 con sus arreglos; con `v2/marcas`, también la versión 2, que está a medias:
+**Publicar (solo cuando el usuario lo pida).** El 27 dic se publicó `v2/marcas`. Este comando lleva `main` a lo último de esa rama, sin forzar. No publiques ya `v1/dominio`: es más antigua y no abre los datos de la nueva:
 ```powershell
-git branch -f main v1/dominio
-```
-```powershell
-git push origin main
+git push origin v2/marcas:main
 ```
 Luego, en GitHub → «Actions», el flujo «Publicar en GitHub Pages» tiene que salir en verde. La app instalada avisa en Inicio de que hay una versión nueva (apartado 1.21). Si no tocas «Actualizar», se actualiza cuando cierras todas sus ventanas.
 

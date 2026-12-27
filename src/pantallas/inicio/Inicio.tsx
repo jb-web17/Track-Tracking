@@ -1,6 +1,6 @@
 // Pantalla de inicio (boceto/Inicio.dc.html): entrenos de hoy, iniciar o
 // continuar el entreno, calendario de semanas de carga y objetivo. Desde la
-// lista de un día se edita un entreno guardado o se añade uno pasado (4.4.1).
+// lista de un día se ve un entreno guardado (8) o se añade uno pasado (4.4.1).
 // La semana de carga no es un tipo de sesión: tiene muchos entrenos (incluso dos
 // el mismo día), así que va como etiqueta del calendario y no en el titular.
 import { useMemo, useRef, useState } from 'preact/hooks';
@@ -381,8 +381,8 @@ interface PropsDiaElegido {
 
 /**
  * Debajo del calendario: los entrenos del día elegido, con su título y su hora.
- * El que está en curso se marca y se continúa tocándolo; uno guardado se abre
- * para editarlo. Hoy o un día pasado, se puede añadir otro (nunca en el futuro).
+ * El que está en curso se marca y se continúa tocándolo; uno guardado se
+ * enseña, y desde ahí se edita. Hoy o un día pasado, se puede añadir otro (nunca en el futuro).
  */
 function DiaElegido({ fecha, hoy, sesiones, alContinuar, alVer, alAnadir }: PropsDiaElegido) {
   return (

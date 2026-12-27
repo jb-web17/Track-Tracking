@@ -846,8 +846,8 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 6 | 2026-12-23 | Precisiones al construir los cálculos, con el boceto v2 delante: qué cifra compara cada fila, las filas vacías, lo que suma el periodo, los empates y los tests en pértiga (8), y cuándo acaba un ciclo guardado sin fecha de fin (4.3). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-23 | Tras la revisión del usuario: un ciclo empieza solo al volver al primer tipo (4.3); mover un entreno no le cambia el RM y un test que se vuelve a encender recupera su marca (4.6); qué distancias largas tienen línea propia, filas que solo tienen un test y saltos por altura con los de los tests (8). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-25 | Bloque 4: título «Test» de un día de test, detalle de gimnasio y lista de Marcas (decisión 20), y elecciones de RM que ningún entreno usó (4.6). No cambia los datos: no sube `version_esquema`. |
-| 2026-12-26 | 6 | Ver un entreno guardado (4.4.1, 8, 14, 16): al tocarlo se enseña, y «Editar» abre la edición. Se compara con el del mismo título en la misma carga del ciclo anterior. No cambia la estructura de los datos. |
-| 2026-12-27 | 6 | El detalle de carrera, saltos y lanzamientos (8): el gráfico va día a día y los tests salen en él, aparte; una segunda línea con lo mejor de cada día; el agarre de pértiga, en el día elegido y al ver un entreno; Último mes, solo sin ciclos; cómo se llama un ciclo deducido, también en el Excel (11.3). No cambia la estructura de los datos. |
+| 6 | 2026-12-26 | Ver un entreno guardado (4.4.1, 8, 14, 16): al tocarlo se enseña, y «Editar» abre la edición. Se compara con el del mismo título en la misma carga del ciclo anterior. No cambia la estructura de los datos. |
+| 6 | 2026-12-27 | El detalle de carrera, saltos y lanzamientos (8): el gráfico va día a día y los tests salen en él, aparte; una segunda línea con lo mejor de cada día; el agarre de pértiga, en el día elegido y al ver un entreno; Último mes, solo sin ciclos; cómo se llama un ciclo deducido, también en el Excel (11.3). No cambia la estructura de los datos. |
 
 ---
 
