@@ -1,10 +1,10 @@
 # Estado del proyecto
 
-**Actualizado:** 26 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
+**Actualizado:** 27 de diciembre de 2026 · rama `v2/marcas`, que sale de `v1/dominio`.
 
 Este archivo dice dónde está el proyecto sin depender del historial de ninguna conversación. Es un resumen: si choca con `CONTRATO_DATOS.md`, manda el contrato. Se actualiza al terminar cada bloque, en el mismo commit.
 
-**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas están el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30), la lista de Marcas con el detalle de gimnasio (1.31) y ver un entreno guardado (1.32); falta el detalle de lo demás. El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
+**En una frase:** la base de la v1 está hecha y probada (datos, PR, copias, Excel, app instalable, Inicio, Sesión, «Tus datos», editar, añadir o borrar entrenos y el gesto «atrás»), y está publicada en https://jb-web17.github.io/Track-Tracking/. Desde la publicación del 20 dic ya se puede apuntar un entreno completo de todas las secciones: esquema 2 (apartado 1.11), lista de ejercicios y crear ejercicio (1.12), Gimnasio (1.13), Marcas (1.14), Carrera (1.15), Saltos horizontales (1.16), Saltos verticales (1.17) y Lanzamientos (1.18). También están el Resumen semanal (1.19), archivar los ejercicios tuyos (1.20) y el aviso de versión nueva (1.21). **Sin publicar todavía:** marcar una serie de carrera como hecha sin su tiempo (1.22), las marcas de altura y pértiga por apoyos (1.23), el Resumen con desplegables (1.24) y los pesos de los lanzamientos (1.25). **En construcción, la versión 2** (día de test, RIR y Marcas): están hechos los datos (1.26) y los cálculos: los tests de gimnasio (1.27) y los ciclos, los periodos y los rodajes (1.28). De las pantallas están el día de test, de «Iniciar entreno» a «Tus tests de hoy» (1.30), la lista de Marcas con el detalle de gimnasio (1.31), ver un entreno guardado (1.32) y el detalle de carrera, saltos y lanzamientos, día a día (1.33). El usuario no quiere publicar hasta haber arreglado todos los fallos que encuentre. Para cerrar la v1 falta lo del final de la sección 2.
 
 ---
 
@@ -682,7 +682,7 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 - Una variante sin RM propio usa el de su base y lo dice: «% sobre Zancada».
 - Tocar un test abre la hoja de siempre: RM, nota, «Corregir en el entreno» y borrar.
 
-**El detalle de lo demás** es provisional hasta el bloque 5: las marcas guardadas y la mejor de los entrenos, para no perder nada. «+ Añadir» sale en todos los detalles, con el ejercicio o la distancia ya puestos.
+**El detalle de lo demás** era provisional hasta el bloque 5b (apartado 1.33). «+ Añadir» sale en todos los detalles, con el ejercicio o la distancia ya puestos.
 
 **De paso:** en calistenia ya no sale «¿No sabes tu RM?».
 
@@ -705,6 +705,30 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 **Pruebas nuevas:** `verEntreno.test.ts` (dominio), `graficos/series.test.ts`, `entreno/logica.test.ts` y casos en `atras.test.ts`.
 
 **Comprobado en el navegador del ordenador** (26 dic): los 198 entrenos de `demo_temporada.json`, `demo_saltos_y_lanzamientos.json` y `demo_corta.json` a 320 de ancho, y los de la primera también a 390, sin cifras cortadas ni encimadas ni errores en la consola; un día con 16 series de la misma distancia; editar, guardar, salir sin guardar y borrar, desde Inicio y desde el Resumen. Falta en el móvil.
+
+### 1.33 Versión 2, bloque 5b: el detalle de carrera, saltos y lanzamientos, día a día (sin publicar)
+
+**Al tocar una línea de Marcas** que no es de gimnasio se ve, de arriba abajo:
+- **La mejor marca,** con su fecha. En Rodajes, el más largo.
+- **«Diciembre | Temporada»** y el gráfico: un punto por día, sus series en puntos claros y los tests en morado y huecos.
+- **El día elegido:** «Miércoles, 16 dic · Carga 3 · 95 % · Media 7,29 s» y todos sus tiempos. Se cambia tocando el gráfico o con ‹ ›. En altura, cada salto: «1,80 XXO».
+- **«Ver el entreno»** abre el de ese día. Al volver siguen el día, el periodo y lo que se había bajado.
+- **La tabla,** «Cada carga, frente a noviembre», con ‹ › para ir a otro ciclo o a otra temporada.
+- **En altura y pértiga,** los saltos válidos por altura y, en pértiga, la mejor con cada una.
+- **«Marcas guardadas · 7»,** plegado, con «+ Añadir» dentro.
+
+Las reglas están en el contrato (8). **Excel:** la columna `Ciclo` lleva ya el ciclo deducido.
+
+**La cuenta del usuario sale igual:** 60 m con clavos, 2 dic 7,28 · 9 dic 7,37 · 16 dic 7,29 · 23 dic 7,24 s.
+
+**Pruebas nuevas:** `diaADia.test.ts` (dominio), `graficos/dias.test.ts`, `marcas/dias.test.ts` y un caso en `excel.test.ts`.
+
+**Comprobado en el navegador del ordenador** (27 dic), sin cifras cortadas ni encimadas ni errores en la consola:
+- las 23 marcas de `demo_temporada.json` y `demo_saltos_y_lanzamientos.json`, en Ciclo y en Temporada, a 390 y a 320 de ancho;
+- un día con 16 series, una temporada de doce meses, Rodajes y Último mes, con copias hechas para eso;
+- ver, editar y volver; borrar el entreno desde ahí; añadir una marca y volver.
+
+Falta en el móvil.
 
 ---
 
@@ -753,7 +777,8 @@ Pedidas por el usuario el 23 dic, tras revisarlos.
 2. **2a.** Cálculos: los tres RM, una marca por ejercicio, cambiar de RM desde un momento y PR: **hecho** (apartado 1.27). **2b.** Ciclos, periodos, ritmo, rodajes y porcentaje por altura: **hecho** (apartado 1.28). Con las correcciones del usuario (apartado 1.29).
 3. Iniciar entreno, test en gimnasio y Al terminar: **hecho** (apartado 1.30).
 4. Lista de Marcas y detalle de gimnasio: **hecho** (apartado 1.31), con el visto bueno del usuario.
-5. **5a.** Ver un entreno: **hecho** (apartado 1.32). Falta el visto bueno del usuario. **5b.** El detalle de carrera, saltos y lanzamientos, con el gráfico día a día. **No se empieza hasta ese visto bueno.** Lo pedido está en la sección 4.
+5. **5a.** Ver un entreno: **hecho** (apartado 1.32), con el visto bueno del usuario. **5b.** El detalle de carrera, saltos y lanzamientos, con el gráfico día a día: **hecho** (apartado 1.33). Falta el visto bueno del usuario.
+6. **Queda:** los límites nuevos de Carrera, 50 km y 9:59:59,99 (contrato, decisión 20). Tocan las pantallas de apuntar, que el usuario pidió no tocar en el bloque 5: se hacen cuando lo diga.
 
 **Ideas de ese mensaje que no se construyen ahora:**
 - **Series de arrastre en carrera.** Habrá que guardar el peso, y no se comparan con las normales de la misma distancia.
@@ -905,46 +930,21 @@ Las que se han ido aprobando y recogiendo ya están en el contrato y no se repit
     - **La pértiga y el agarre** no salen en la fila de cada altura.
     - **Al apuntar, tras un salto válido el listón sube solo** y la altura se cambia tocando su cifra: vale repetir, subir más o bajar. El usuario descartó unos botones «Repetir / Subir» (26 dic), porque a veces se quiere subir más o menos.
     - **Una cifra del gráfico baja** al otro lado de su punto si la línea le pasaría por encima.
+32. **El detalle día a día** (para que lo revise el usuario):
+    - **No hay botones para saltar de 60 m a 150 m,** como en `boceto/v2/`: el boceto del 26 dic no los lleva. Los apoyos, los pesos y las vallas sí tienen botones, porque es la única forma de llegar a ellos.
+    - **Con tests y entrenos muy distintos** (200 m: 22,50 y 26,31 s), los tests quedan arriba y la línea sale casi plana.
+    - **Un ciclo con dos semanas iguales** («Carga 2» y «Carga 2») dice los días de cada una.
+    - **Dos entrenos el mismo día** son un punto, con un botón para ver cada uno.
+    - **En altura y pértiga** el color de la sección y el de los tests es el mismo morado: se distinguen porque los tests van huecos.
+    - **Una temporada anterior** se llama «2025-26» en su pestaña.
 
 ---
 
 ## 4. Cosas abiertas o dudosas
 
-### Versión 2: respuestas del usuario para el bloque 5 (25 dic)
+### Versión 2: del bloque 5, para cuando toque
 
-- **Dos ciclos con el mismo nombre:** «Diciembre» y «Diciembre 2».
-- **El ciclo deducido** va también en el Excel. Inicio y el Resumen, cuando se rediseñe el Resumen.
-- **Flechas ‹ ›:** en la línea del título de la tabla, solo en Ciclo y en Temporada. Sin periodo al que ir, la flecha no sale.
-- **«Marcas guardadas · 3»:** al final y plegado, con «+ Añadir» dentro. Tocar una abre la hoja de siempre.
-- **Vallas:** la pantalla de una carrera corta, con la altura y la separación donde van las distancias.
-- **La tabla de cada semana:** una fila de dos líneas. «Carga 1 · Media 20,41 s» y debajo «6 series · 85 % · −0,33 s».
-  - El título lo dice una vez: «Cada carga, frente a noviembre». Si ninguna fila tiene con qué comparar, «Cada carga».
-  - Sin con qué comparar, el hueco queda vacío: ni «–» ni «Sin datos».
-  - Una semana solo con test: «Test · 18,10 s», en gris.
-
-| Sección | Cifra de la fila | Segunda línea |
-|---|---|---|
-| Carrera hasta 999 m | Media | series · intensidad |
-| Carrera desde 1000 m y Rodajes | Ritmo por km | veces · tiempo · intensidad |
-| Saltos horizontales y lanzamientos | Media | válidos · nulos |
-| Altura y pértiga | Mejor altura | válidos de cuántos |
-
-- **Sin datos en el periodo:** una frase corta en lugar del gráfico y la tabla. La mejor marca de arriba se queda.
-- **Colores de sección, los de la app.** Nada de textos de ayuda largos.
-
-### Versión 2: el gráfico del bloque 5b, día a día (26 dic)
-
-Si choca con lo del 25 dic, gana esto. Boceto: `boceto/dia-y-mes/`, capturas 3, 4 y 7.
-
-1. **Un punto por día** con la media, y las series en puntos claros. En Ciclo y en Temporada, con el eje de calendario. Carrera desde 1000 m y Rodajes: el ritmo. Altura y pértiga: la mejor altura, sin puntos claros. Los nulos no salen.
-2. **Al tocar un día** se marca y debajo salen la fecha, la carga, la intensidad, la media y todos sus tiempos, con flechas ‹ ›. De partida, el último.
-3. **«Ver el entreno»** abre la pantalla del 5a. Al volver, el gráfico sigue en ese día.
-4. **La tabla no cambia:** la del 25 dic.
-5. **Los tests salen en el gráfico,** en morado y huecos, sin unirse a la línea ni entrar en las medias. Se pueden tocar. Cambia la regla del 22 dic (contrato, 8).
-6. **Una distancia que solo tiene tests** (100 m) los une con una línea, y la tabla enseña el mejor de cada fila, sin diferencia.
-7. **«Último mes»** solo sale si no hay ciclo.
-
-Para comprobarlo, 60 m con clavos en diciembre: 2 dic 7,28 · 9 dic 7,37 · 16 dic 7,29 · 23 dic 7,24 s.
+- **El ciclo deducido** ya va en el Excel. En Inicio y en el Resumen, cuando se rediseñe el Resumen (25 dic).
 
 ### Fallos y límites conocidos
 
@@ -1037,7 +1037,7 @@ Para comprobarlo, 60 m con clavos en diciembre: 2 dic 7,28 · 9 dic 7,37 · 16 d
 |---|---|
 | `npm.cmd install` | Instala las dependencias. Solo hace falta la primera vez o si cambia `package.json`. |
 | `npm.cmd run dev` | Arranca el servidor en http://localhost:5173. Ábrelo con el navegador en tamaño móvil (390 px). En un dispositivo vacío, el Inicio sale sin semanas ni entrenos. |
-| `npm.cmd test` | `Test Files  60 passed (60)` y `Tests  914 passed (914)`, en unos 15 s. |
+| `npm.cmd test` | `Test Files  63 passed (63)` y `Tests  949 passed (949)`, en unos 15 s. |
 | `npm.cmd run test:vigilar` | Repite las pruebas cada vez que guardas un archivo. |
 | `npm.cmd run tipos` | Solo la línea `tsc --noEmit`, sin errores. |
 | `npx.cmd vitest run -u src/dominio/migraciones.test.ts` | Regenera `pruebas/ejemplo_v2.json`, `ejemplo_v3.json`, `ejemplo_v4.json`, `ejemplo_v5.json` y `ejemplo_v6.json`. Solo si una migración cambia a propósito. |
@@ -1046,8 +1046,8 @@ Para comprobarlo, 60 m con clavos en diciembre: 2 dic 7,28 · 9 dic 7,37 · 16 d
 | `npm.cmd run preview` | Sirve `dist/` en http://localhost:4173. Es la versión que funciona sin conexión. |
 | `node scripts/iconos.mjs` | Regenera los iconos. Solo hace falta si cambia el dibujo. |
 
-**Estado a 26 dic 2026:**
-- 914 pruebas en 60 archivos, y **pasan todas**: dominio 602, almacén 68, pantallas 239 y textos 5.
+**Estado a 27 dic 2026:**
+- 949 pruebas en 63 archivos, y **pasan todas**: dominio 616, almacén 68, pantallas 260 y textos 5.
 - Los tipos compilan sin errores y `npm.cmd run build` funciona.
 
 **Prueba a mano con datos (unos 5 minutos).** Importar con «Fusionar» mezcla la copia con lo que tengas. Si no quieres mezclar, usa una ventana privada.
@@ -1118,6 +1118,13 @@ Para comprobarlo, 60 m con clavos en diciembre: 2 dic 7,28 · 9 dic 7,37 · 16 d
 3. Toca el 125 «de un entreno» → «Corregir en el entreno»: se abre Gimnasio con la serie señalada en morado. «Atrás» dos veces y estás en Marcas.
 4. Repite, cámbiala a 5 × 100 y guarda: «Tu marca de sentadilla a 90° pasa de 125 kg a 100 kg.». Vuelves a Marcas. Tócala y pásala a «Estimada»: 116,75 kg.
 5. En un entreno nuevo, añade «Hip thrust» y toca «Escribir RM». Al guardar vuelves a Gimnasio con «RM 150 kg».
+
+**El detalle día a día, con `demo_temporada.json` importada** (con el ordenador en diciembre de 2026):
+1. Marcas → 60 m: sale «Diciembre» con cuatro puntos y, debajo, «Miércoles, 23 dic · Descarga · 95 % · Media 7,24 s».
+2. Toca el punto del 9 dic (Media 7,37 s) y luego ›: Media 7,29 s, el 16 dic.
+3. «Ver el entreno» y «atrás»: sigue en el 16 dic.
+4. ‹ junto a «Cada carga, frente a noviembre»: la pestaña pasa a «Noviembre».
+5. Marcas → 100 m → «Temporada»: siete tests unidos con una línea, de 11,00 a 10,70 s.
 
 **Carrera, con `demo_corta.json` importada:**
 1. «Iniciar entreno» → «Carrera»: se abre «Nuevo bloque». Escribe 60, sube las series a 3 y pulsa «Añadir 3 × 60 m». Toca «150 m» en «Ya usadas».
@@ -1257,6 +1264,7 @@ dist/                  app compilada (se genera, fuera de git)
   - `listaDeMarcas.ts`: las líneas de la lista de Marcas, su marca y lo que ha cambiado;
   - `detalleGimnasio.ts`: de qué RM salen los % de un ejercicio, su tabla y su evolución;
   - `detalle.ts`: los periodos del detalle de una marca, sus filas y con qué se comparan, y el rodaje más largo;
+  - `diaADia.ts`: qué ciclo o temporada se mira y los puntos del gráfico, uno por día;
   - `verEntreno.ts`: lo que enseña un entreno guardado y con cuál se compara.
 - **Entrenos y semanas:**
   - `sesion.ts`: entreno en curso, añadir ejercicios, terminar, a posteriori, hora por defecto;
@@ -1331,10 +1339,10 @@ dist/                  app compilada (se genera, fuera de git)
   - `logica.ts`: lo que dice cada intento y el resumen, sin interfaz.
 - **`verticales/`** y **`lanzamientos/`:** los mismos tres archivos, cada uno con lo suyo.
 - **`entreno/`:** `VerEntreno.tsx`, ver un entreno guardado, y `logica.ts`, lo que dice cada tarjeta, sin interfaz.
-- **`graficos/`:** `GraficoSeries.tsx`, las series de un entreno en orden; `series.ts`, dónde va cada cosa, y `lienzo.ts`, lo común a los gráficos, los dos sin interfaz.
+- **`graficos/`:** `GraficoSeries.tsx`, las series de un entreno en orden, y `GraficoDias.tsx`, un punto por día; `series.ts` y `dias.ts`, dónde va cada cosa en cada uno, y `lienzo.ts`, lo común a los gráficos, los tres sin interfaz.
 - **`marcas/`:**
   - `Marcas.tsx`: la lista;
-  - `Detalle.tsx` y `DetalleGimnasio.tsx`: el detalle de una línea;
+  - `Detalle.tsx`, `DetalleGimnasio.tsx` y `DetalleDias.tsx` (carrera, saltos y lanzamientos): el detalle de una línea; `dias.ts`, lo que dice el último;
   - `Evolucion.tsx` y `grafico.ts`: el gráfico, y dónde va cada punto, sin interfaz;
   - `acciones.tsx`: abrir, guardar, corregir y borrar una marca desde cualquier detalle;
   - `Marca.tsx`: «Nueva marca» y «Editar marca»;

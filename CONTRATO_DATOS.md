@@ -474,13 +474,20 @@ Solo enseña: no guarda nada ni cambia ningún dato.
 | **Último mes** | Las últimas 4 semanas, contando la actual | Sin diferencia |
 | **Temporada** | Una por mes, de septiembre a agosto | El mes anterior; septiembre, con ninguno |
 
-- **Se abre en Ciclo.** Sin ninguno, la opción no sale y se abre en Último mes. Se puede ir a ciclos y temporadas anteriores. Los entrenos de una semana sin tipo no salen en Ciclo; en los otros dos, sí.
+- **Se abre en Ciclo.** Último mes solo sale si no hay ninguno, en su lugar. Con las flechas ‹ › se va a ciclos y temporadas anteriores, hasta el primero que tiene algo de esa marca.
+- **Cómo se llama un ciclo deducido:** como su mes. Si otro anterior ya se llama igual, con un 2 («Diciembre 2»); en pantalla, los de hace un año o más llevan el año.
+- **Semanas sin tipo:** sus entrenos no salen en Ciclo; en los otros dos, sí.
 - **Qué cifra enseña y compara cada fila:** la media; en carrera desde 1000 m y en Rodajes, el ritmo; en saltos verticales, la mejor altura.
-- **Una semana o un mes sin series de esa marca no tiene fila.** Si solo tiene tests, sí: «Test · 18,10 s», en gris, sin media, sin diferencia y sin punto en el gráfico. Con varios, el mejor (en Rodajes, el más largo). La diferencia es siempre con la semana o el mes que toca: si ahí no hubo series, no hay diferencia. Tampoco se busca más atrás.
+- **Una semana o un mes sin series de esa marca no tiene fila.** Si solo tiene tests, sí: «Test · 18,10 s», en gris, sin media y sin diferencia. Con varios, el mejor (en Rodajes, el más largo). La diferencia es siempre con la semana o el mes que toca: si ahí no hubo series, no hay diferencia. Tampoco se busca más atrás.
 - **Las cifras de todo el periodo** (ritmo, distancia y tiempo) suman lo mismo que las filas, sin los tests.
-- **Los tests no entran en las cuentas de las filas ni en el gráfico,** porque se hacen descansado, y tampoco las demás series de su misma clave en ese entreno. Sí cuentan en la mejor marca de arriba.
+- **Los tests no entran en las cuentas de las filas ni en la línea del gráfico,** porque se hacen descansado, y tampoco las demás series de su misma clave en ese entreno. Sí cuentan en la mejor marca de arriba.
+- **El gráfico va día a día** (2026-12-26): un punto por cada día con la cifra de la vista (media, ritmo o mejor altura), sobre un eje de calendario. Lo mejor, arriba.
+  - Las series de ese día salen en puntos claros; en saltos verticales, no. Los nulos no salen, y un día sin ninguna marca tampoco. Dos entrenos del mismo día son un solo punto.
+  - Los tests van en morado y huecos, sin unirse a la línea. Si esa clave nunca se ha hecho fuera de un test, se unen entre sí.
+  - Al tocar un día, debajo salen su fecha, la carga, la intensidad, la cifra y todas sus series, y «Ver el entreno». Se abre con el último.
+- **La diferencia de una fila** es la que hay entre las dos cifras ya redondeadas, como se ven.
 - **Color:** verde si mejora, ámbar si empeora, nunca rojo. En carrera, solo si todas las series de las dos semanas llevan la misma `intensidad_pct`; si no, gris. En Temporada, carrera va siempre en gris.
-- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo de todos; si empatan, el último. Diferencias siempre en gris. En la lista de Marcas, una distancia de 3000 m o más tiene línea propia si tiene una `Referencia` o si se ha corrido 3 veces o más, con cualquier calzado y al menos un tiempo; las demás solo salen en la línea «Rodajes». Los filtros de distancia del detalle siguen la misma regla.
+- **Rodajes:** una vista, no una clave. Junta las series de 3000 m o más sin vallas, de cualquier distancia y calzado. Arriba, el más largo de todos; si empatan, el último. Diferencias siempre en gris. En la lista de Marcas, una distancia de 3000 m o más tiene línea propia si tiene una `Referencia` o si se ha corrido 3 veces o más, con cualquier calzado y al menos un tiempo; las demás solo salen en la línea «Rodajes». El detalle es de una sola distancia: a otra se va desde la lista. Dentro se cambia el calzado, los apoyos, el peso, el gesto o, en vallas, la altura y la separación.
 - **Saltos verticales:** sin media. La mejor altura salvada y cuántos saltos válidos de cuántos; y, por altura, el porcentaje y los intentos («45 % · 5/11») de **todos** los saltos del periodo, también los de un test. En pértiga, la mejor altura con cada pértiga y el agarre de ese salto (si se repite, el de la última vez): de siempre y también en los tests, como la mejor marca. No cambia con el periodo.
 
 ---
@@ -574,6 +581,8 @@ Reglas para que sea cómodo en una hoja de cálculo:
 **Hoja `Sesiones`** (una fila por sesión guardada; es la única con temporada, ciclo y semana: para cruzarla con las series se usan `Fecha` y `Sesión (título)`):
 
 `Fecha · Temporada · Ciclo · Semana (tipo) · Título · Duración (min) · Día de test · RPE · Comentario`
+
+`Ciclo` es el guardado o el deducido (4.3), con el nombre que lleva en Marcas, sin el año.
 
 **Hojas de series:** una fila por serie con estado `hecha`, `nulo`, `salvado`, `fallo` o `pasado` (sin `pendiente` ni `no_realizada`; los fallos hacen falta para el % de alturas salvadas), en el orden de las sesiones. Todas llevan `Fecha` y `Sesión (título)` en cada fila.
 
@@ -837,6 +846,7 @@ El boceto también tiene datos de ejemplo **que no son coherentes entre pantalla
 | 6 | 2026-12-23 | Tras la revisión del usuario: un ciclo empieza solo al volver al primer tipo (4.3); mover un entreno no le cambia el RM y un test que se vuelve a encender recupera su marca (4.6); qué distancias largas tienen línea propia, filas que solo tienen un test y saltos por altura con los de los tests (8). No cambia los datos: no sube `version_esquema`. |
 | 6 | 2026-12-25 | Bloque 4: título «Test» de un día de test, detalle de gimnasio y lista de Marcas (decisión 20), y elecciones de RM que ningún entreno usó (4.6). No cambia los datos: no sube `version_esquema`. |
 | 2026-12-26 | 6 | Ver un entreno guardado (4.4.1, 8, 14, 16): al tocarlo se enseña, y «Editar» abre la edición. Se compara con el del mismo título en la misma carga del ciclo anterior. No cambia la estructura de los datos. |
+| 2026-12-27 | 6 | El detalle de carrera, saltos y lanzamientos (8): el gráfico va día a día y los tests salen en él, aparte; Último mes, solo sin ciclos; cómo se llama un ciclo deducido, también en el Excel (11.3). No cambia la estructura de los datos. |
 
 ---
 

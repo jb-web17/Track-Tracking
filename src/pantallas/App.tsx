@@ -36,6 +36,7 @@ import { Inicio, type OpcionInicio } from './inicio/Inicio';
 import { Lanzamientos } from './lanzamientos/Lanzamientos';
 import { Marca, type PartidaMarca } from './marcas/Marca';
 import { Detalle } from './marcas/Detalle';
+import { DETALLE_AL_ABRIR, type EstadoDetalle } from './marcas/DetalleDias';
 import { seccionesDe, type FiltroMarcas } from './marcas/logica';
 import { Marcas } from './marcas/Marcas';
 import { Resumen } from './resumen/Resumen';
@@ -181,6 +182,9 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
   // De Marcas: el filtro y cuánto se ha bajado en la lista. Al abrir una marca y volver, siguen igual.
   const [filtroMarcas, setFiltroMarcas] = useState<FiltroMarcas>('todos');
   const posicionMarcas = useRef(0);
+  // Del detalle de una marca: la clave, el periodo y el día elegidos. Al ver un entreno y volver, siguen igual.
+  const [detalle, setDetalle] = useState<EstadoDetalle>(DETALLE_AL_ABRIR);
+  const posicionDetalle = useRef(0);
   // La semana que enseña el Resumen (su lunes) y cuánto se ha bajado. `null`: la última con entrenos.
   const [semanaResumen, setSemanaResumen] = useState<Fecha | null>(null);
   const posicionResumen = useRef(0);
@@ -303,7 +307,7 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
 
   // ---------- Editar un entreno guardado (4.4.1) ----------
 
-  /** Ver un entreno guardado, desde Inicio o desde el Resumen. */
+  /** Ver un entreno guardado, desde Inicio, desde el Resumen o desde el detalle de una marca. */
   const abrirVer = (s: Sesion, anterior: Ruta, boton: string) => {
     posicionVer.current = 0;
     abrirPantalla({ nombre: 'ver', id: s.id, antes: { capa: atras.pantalla, boton } }, anterior);
@@ -665,7 +669,11 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           alFiltrar={setFiltroMarcas}
           posicion={posicionMarcas}
           alAnadir={() => abrirMarca({ seccion: seccionesDe(filtroMarcas)[0]!, ejercicio_id: null, fecha: hoy }, { nombre: 'marcas' })}
-          alAbrir={(linea) => abrirPantalla({ nombre: 'detalle', linea }, { nombre: 'marcas' })}
+          alAbrir={(linea) => {
+            setDetalle(DETALLE_AL_ABRIR);
+            posicionDetalle.current = 0;
+            abrirPantalla({ nombre: 'detalle', linea }, { nombre: 'marcas' });
+          }}
         />
       );
       break;
@@ -681,6 +689,10 @@ function AppAbierta({ almacen, datosIniciales, borradorInicial, version }: Props
           alEditar={(marca) => abrirMarca(marca, ruta)}
           alCorregir={(sesion, serie) => corregirEnEntreno(sesion, serie, ruta)}
           alEscribir={escribirMarca}
+          estado={detalle}
+          alCambiar={(cambio) => setDetalle((x) => ({ ...x, ...cambio }))}
+          posicion={posicionDetalle}
+          alVer={(s) => abrirVer(s, ruta, es.sesion.fin.volverMarcas)}
           alVolver={volver}
         />
       );

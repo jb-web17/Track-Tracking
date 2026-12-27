@@ -1,6 +1,8 @@
 // Los ciclos, deducidos de las semanas de carga (4.3). No se guardan: si se
 // corrige el tipo de una semana, su ciclo se corrige solo.
+import { es } from '../textos/es';
 import { diasEntre, primeroDelMes, sumarDias } from './fechas';
+import { formatearAnio, formatearMes, mayusculaInicial } from './formato';
 import { cicloDeFecha } from './semanas';
 import type { Ciclo, Datos, Fecha, SemanaCarga } from './tipos';
 
@@ -62,4 +64,17 @@ export function ciclosHasta(hoy: Fecha, { semanas, ciclos, ajustes }: Pick<Datos
   }
 
   return grupos.map((g) => ({ nombre: g.guardado?.nombre ?? null, mes: mesDe(g.semanas, ajustes.tipos_semana.length), semanas: g.semanas }));
+}
+
+/**
+ * Cómo se llama uno de `ciclosHasta`: «Diciembre» y, si otro anterior ya se
+ * llama igual, «Diciembre 2». Con `hoy`, los de hace un año o más llevan el año:
+ * «Diciembre de 2025».
+ */
+export function nombreDeCiclo(ciclos: readonly CicloDeSemanas[], indice: number, hoy: Fecha | null = null): string {
+  const { nombre, mes } = ciclos[indice]!;
+  if (nombre !== null) return nombre;
+  const puesto = ciclos.slice(0, indice + 1).filter((c) => c.nombre === null && c.mes === mes).length;
+  const antiguo = hoy !== null && mes <= primeroDelMes(hoy, -12);
+  return es.ciclos.nombre(mayusculaInicial(formatearMes(mes)), puesto, antiguo ? formatearAnio(mes) : null);
 }

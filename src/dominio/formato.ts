@@ -146,6 +146,11 @@ export function formatearDiferenciaMetros(cm: number): string {
   return nf({ ...unidad('meter', 2), signDisplay: 'exceptZero' }).format(cm / 100);
 }
 
+/** Segundos por km de más o de menos: «-5 s», «+12 s». */
+export function formatearDiferenciaSegundos(s: number): string {
+  return nf({ ...unidad('second', 0), signDisplay: 'exceptZero' }).format(s);
+}
+
 /** Fracción de 0 a 1 → «63 %». */
 export function formatearPorcentaje(fraccion: number): string {
   return nf({ style: 'percent', maximumFractionDigits: 0 }).format(fraccion);
@@ -232,6 +237,21 @@ export function formatearDiaMesAnio(fecha: string, hoy: string): string {
 /** «diciembre de 2026». */
 export function formatearMesAnio(fecha: string): string {
   return fechaCon(fecha, { month: 'long', year: 'numeric' });
+}
+
+/** «diciembre». */
+export function formatearMes(fecha: string): string {
+  return fechaCon(fecha, { month: 'long' });
+}
+
+/** «dic». */
+export function formatearMesCorto(fecha: string): string {
+  return fechaCon(fecha, { month: 'short' });
+}
+
+/** «2026». */
+export function formatearAnio(fecha: string): string {
+  return fechaCon(fecha, { year: 'numeric' });
 }
 
 /** Día del mes: «2». */

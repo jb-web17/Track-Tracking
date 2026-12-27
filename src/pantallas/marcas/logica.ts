@@ -49,7 +49,7 @@ function textoCambio(seccion: SeccionId, clave: string, cambio: number): string 
 }
 
 /** «4:41 /km». */
-const textoRitmo = (tiempo_cs: number, distancia_m: number): string => t.ritmo(formatearDuracion(Math.round(ritmo(tiempo_cs, distancia_m))));
+export const textoRitmo = (tiempo_cs: number, distancia_m: number): string => t.ritmo(formatearDuracion(Math.round(ritmo(tiempo_cs, distancia_m))));
 
 const clavos = (c: boolean) => (c ? es.sesion.detalle.conClavos : es.sesion.detalle.sinClavos);
 

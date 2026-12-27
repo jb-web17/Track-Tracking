@@ -93,6 +93,13 @@ describe('Excel: hoja Sesiones', () => {
     expect(filas(sesiones).map((f) => f.Fecha)).toEqual([0, 1, 3, 5, 7, 8].map(dia));
   });
 
+  it('sin un ciclo guardado, el deducido, con su mes; una semana sin definir, vacío', () => {
+    const d = datosDelEjemplo();
+    d.ciclos = [];
+    d.semanas = d.semanas.filter((s) => s.fecha_inicio === '2026-11-30').map((s) => ({ ...s, ciclo_id: null }));
+    expect(filas(libro(d).sesiones).map((f) => f.Ciclo)).toEqual([null, null, null, null, 'Diciembre', 'Diciembre']);
+  });
+
   it('sin sombreado', () => {
     expect(libro().sesiones.sombreadas.every((s) => !s)).toBe(true);
   });

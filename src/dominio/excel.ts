@@ -7,6 +7,7 @@
 // - Booleanos como «Sí» / «No»; celda vacía (`null`) cuando no hay dato.
 // - Una hoja por tema: Sesiones, una por sección y Marcas.
 import { es } from '../textos/es';
+import { ciclosHasta, nombreDeCiclo } from './ciclos';
 import { serieHojaDeCalculo, temporadaDe } from './fechas';
 import { objetivoDeLanz } from './lanzamientos';
 import { ordenarSesiones } from './pr';
@@ -104,15 +105,20 @@ interface ContextoSesion {
   semana: string | null;
 }
 
-function contextoDe(datos: Datos, sesion: Sesion): ContextoSesion {
-  // El ciclo sale de la semana de carga, como en el modelo (Ciclo ──< SemanaCarga).
+/** El ciclo de cada semana de carga, guardado o deducido (4.3), con el nombre que lleva en Marcas. */
+function ciclosPorSemana(datos: Datos): Map<string, string> {
+  const ultima = datos.semanas.reduce((u, s) => (s.fecha_inicio > u ? s.fecha_inicio : u), '');
+  const ciclos = ciclosHasta(ultima, datos);
+  return new Map(ciclos.flatMap((c, i) => c.semanas.map((s): [string, string] => [s.id, nombreDeCiclo(ciclos, i)])));
+}
+
+function contextoDe(datos: Datos, ciclos: ReadonlyMap<string, string>, sesion: Sesion): ContextoSesion {
   const semana = semanaDeFecha(datos.semanas, sesion.fecha);
-  const ciclo = semana?.ciclo_id ? (datos.ciclos.find((x) => x.id === semana.ciclo_id) ?? null) : null;
   return {
     sesion,
     fecha: serieHojaDeCalculo(sesion.fecha),
     temporada: temporadaDe(sesion.fecha, datos.ajustes.temporada_mes_inicio),
-    ciclo: ciclo?.nombre ?? null,
+    ciclo: (semana && ciclos.get(semana.id)) ?? null,
     semana: semana?.tipo ?? null,
   };
 }
@@ -344,7 +350,8 @@ const COLUMNAS_MARCAS: DefColumna<FilaMarca>[] = [
 
 /** Las siete hojas del Excel (11.3), con las sesiones guardadas en orden de fecha. */
 export function hojasExcel(datos: Datos): HojaExcel[] {
-  const sesiones = ordenarSesiones(datos.sesiones.filter((s) => s.estado === 'guardada')).map((s) => contextoDe(datos, s));
+  const ciclos = ciclosPorSemana(datos);
+  const sesiones = ordenarSesiones(datos.sesiones.filter((s) => s.estado === 'guardada')).map((s) => contextoDe(datos, ciclos, s));
 
   const nombres = new Map(datos.ejercicios.map((e) => [e.id, e.nombre]));
   const filasMarcas: FilaMarca[] = [...datos.referencias]

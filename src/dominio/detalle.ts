@@ -80,8 +80,9 @@ export function periodoDeTemporada(fecha: Fecha, mesInicio: number): Periodo {
 /** Las de una misma clave (7) o los rodajes, que no son una clave: juntan distancias y calzados distintos. */
 export type Vista = { seccion: Exclude<SeccionId, 'gym'>; clave: string } | 'rodajes';
 
-interface SerieMirada extends SerieEnContexto {
+export interface SerieMirada extends SerieEnContexto {
   fecha: Fecha;
+  sesion_id: string;
   /** Es un test, o se hizo en el mismo entreno que un test de su misma clave. */
   conTest: boolean;
 }
@@ -90,13 +91,13 @@ interface SerieMirada extends SerieEnContexto {
 const CUENTAN: readonly string[] = ['hecha', 'nulo', 'salvado', 'fallo'];
 
 /** Las series guardadas de una vista, de la más antigua a la más reciente. */
-function seriesDe(sesiones: readonly Sesion[], vista: Vista): SerieMirada[] {
+export function seriesDe(sesiones: readonly Sesion[], vista: Vista): SerieMirada[] {
   const seMira = (ctx: SerieEnContexto): boolean =>
     vista === 'rodajes' ? ctx.seccion === 'carrera' && esRodaje(ctx.serie as SerieCarrera) : ctx.seccion === vista.seccion && claveDeSerie(ctx) === vista.clave;
   return ordenarSesiones(sesiones.filter((s) => s.estado === 'guardada')).flatMap((sesion) => {
     const suyas = seriesDeSesion(sesion).filter(seMira);
     const enTest = new Set(suyas.filter((c) => c.serie.es_test && marcaDeSerie(c)).map(claveDeSerie));
-    return suyas.filter((c) => CUENTAN.includes(c.serie.estado)).map((c) => ({ ...c, fecha: sesion.fecha, conTest: enTest.has(claveDeSerie(c)) }));
+    return suyas.filter((c) => CUENTAN.includes(c.serie.estado)).map((c) => ({ ...c, fecha: sesion.fecha, sesion_id: sesion.id, conTest: enTest.has(claveDeSerie(c)) }));
   });
 }
 
@@ -138,7 +139,7 @@ function contarCarrera(series: readonly SerieEnContexto[]): CuentaDeCarrera {
   };
 }
 
-function contar(series: readonly SerieEnContexto[], vista: Vista): Cuenta {
+export function contar(series: readonly SerieEnContexto[], vista: Vista): Cuenta {
   const marcas = series.flatMap((c) => marcaDeSerie(c)?.valor ?? []);
   const seccion = vista === 'rodajes' ? 'carrera' : vista.seccion;
   const comparables = vista === 'rodajes' ? [] : marcas;
@@ -169,10 +170,12 @@ export interface FilaDetalle {
   cifra: Cifra;
   /**
    * Solo si en esos días no hubo más que tests: su marca, que se enseña en lugar
-   * de la cifra («Test · 18,10 s»). `cuenta` y `cifra` van vacías, sin media, sin
-   * diferencia y sin punto en el gráfico.
+   * de la cifra («Test · 18,10 s»). `cuenta` y `cifra` van vacías, sin media y
+   * sin diferencia.
    */
   test: Marca | null;
+  /** Cuántos tests hubo en esos días. */
+  tests: number;
 }
 
 export interface DetalleDeMarca {
@@ -200,8 +203,10 @@ function sentidoDe(vista: Vista, periodo: Periodo, a: Cuenta, b: Cuenta): 'mayor
   return vista !== 'rodajes' && periodo.tipo === 'ciclo' && intensidades.size === 1 ? 'menor' : null;
 }
 
+const esTestConMarca = (s: SerieMirada): boolean => s.serie.es_test && marcaDeSerie(s) !== null;
+
 /** La marca de los tests de unos días: la mejor. En Rodajes, donde no se comparan entre sí, la del más largo; si empatan, el último. */
-function marcaDeTests(series: readonly SerieMirada[], vista: Vista): Marca | null {
+export function marcaDeTests(series: readonly SerieMirada[], vista: Vista): Marca | null {
   const metros = (m: Marca) => leerClave('carrera', m.clave).distancia_m ?? 0;
   const gana = (a: Marca, b: Marca) => (vista === 'rodajes' ? metros(a) >= metros(b) : esMejor(a.valor, b.valor, a.mejorEs));
   return series
@@ -220,17 +225,22 @@ export function detalleDe(sesiones: readonly Sesion[], vista: Vista, periodo: Pe
   const entre = (series: readonly SerieMirada[], { desde, hasta }: Dias) => series.filter((s) => desde <= s.fecha && s.fecha <= hasta);
 
   const medida = medidaDe(vista);
-  const valor = (c: Cuenta) => (medida === 'ritmo' ? (c.carrera?.ritmo_s ?? null) : c[medida]);
+  // Redondeada: la diferencia es la que hay entre las dos cifras que se ven.
+  const valor = (c: Cuenta) => {
+    const v = medida === 'ritmo' ? (c.carrera?.ritmo_s ?? null) : c[medida];
+    return v === null ? null : Math.round(v);
+  };
 
   const filas = periodo.tramos.flatMap((tramo): FilaDetalle[] => {
     const suyas = entre(deFilas, tramo);
     const cuenta = contar(suyas, vista);
+    const tests = entre(todas, tramo).filter(esTestConMarca).length;
     if (suyas.length === 0) {
       const test = marcaDeTests(entre(todas, tramo), vista);
-      return test ? [{ tramo, cuenta, cifra: cifra(null, null, null), test }] : [];
+      return test ? [{ tramo, cuenta, cifra: cifra(null, null, null), test, tests }] : [];
     }
     const previa = contar(tramo.anterior ? entre(deFilas, tramo.anterior) : [], vista);
-    return [{ tramo, cuenta, cifra: cifra(valor(cuenta), valor(previa), sentidoDe(vista, periodo, cuenta, previa)), test: null }];
+    return [{ tramo, cuenta, cifra: cifra(valor(cuenta), valor(previa), sentidoDe(vista, periodo, cuenta, previa)), test: null, tests }];
   });
 
   const delPeriodo = (series: readonly SerieMirada[]) => periodo.tramos.flatMap((t) => entre(series, t));

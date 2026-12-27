@@ -4464,3 +4464,362 @@ button.resumen-seccion-cabecera {
     font-size: 11.5px;
   }
 }
+
+/* ---------- El detalle de carrera, saltos y lanzamientos, día a día ---------- */
+
+/* «Con clavos ⇄», a la derecha del nombre. Sin otra opción, solo lo dice. */
+.detalle-forma {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+button.detalle-forma {
+  border-color: var(--borde-fuerte);
+}
+
+.detalle-variantes button {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+.detalle-variantes button[aria-pressed='true'] {
+  background: var(--seccion);
+}
+
+.detalle-mejor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.detalle-mejor span {
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.detalle-mejor > strong {
+  flex-shrink: 0;
+  font-size: 28px;
+  color: var(--seccion);
+  font-variant-numeric: tabular-nums;
+}
+
+.detalle-periodos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--gris-chip);
+}
+
+.detalle-periodos button {
+  min-height: 44px;
+  padding: 4px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--suave);
+}
+
+.detalle-periodos button[aria-pressed='true'] {
+  background: var(--acento);
+  color: #fff;
+}
+
+.detalle-dias {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+
+.grafico-dias {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.grafico-dias line {
+  stroke: var(--borde-campo);
+}
+
+.grafico-dias .banda {
+  fill: color-mix(in srgb, var(--seccion) 11%, #fff);
+}
+
+.grafico-dias polyline {
+  fill: none;
+  stroke: var(--seccion);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.grafico-dias polyline.de-test {
+  stroke: var(--morado);
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+}
+
+.grafico-dias circle {
+  fill: var(--seccion);
+}
+
+.grafico-dias circle.una-serie {
+  fill: color-mix(in srgb, var(--seccion) 50%, #fff);
+}
+
+.grafico-dias circle.de-test {
+  fill: #fff;
+  stroke: var(--morado);
+  stroke-width: 2.4;
+}
+
+.grafico-dias text {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--morado-texto);
+  /* Un borde blanco: la cifra se lee aunque una línea pase por detrás. */
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-dias text.fecha {
+  font-weight: 400;
+  fill: var(--suave);
+}
+
+.dias-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12.5px;
+  color: var(--suave);
+}
+
+.dias-leyenda span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dias-leyenda span::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--seccion);
+}
+
+.dias-leyenda .de-serie::before {
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--seccion) 50%, #fff);
+}
+
+.dias-leyenda .de-test::before {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px var(--morado);
+}
+
+.dia-mirado {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 2px -8px 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+
+.dia-mirado > div {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.dia-mirado strong {
+  font-size: 15px;
+  color: var(--texto);
+}
+
+.dia-mirado button,
+.detalle-periodo button {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.dia-mirado button:disabled {
+  color: var(--borde-fuerte);
+}
+
+.dia-series {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.dia-ver {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+}
+
+/* «‹ Cada carga, frente a noviembre ›»: con flecha, el título va entre las dos. */
+.detalle-periodo {
+  display: flex;
+  align-items: center;
+  margin: 0 -10px;
+}
+
+.detalle-periodo h2 {
+  flex: 1;
+  min-width: 0;
+}
+
+.detalle-periodo h2:first-child {
+  padding-left: 10px;
+}
+
+.detalle-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+  padding: 9px 0;
+}
+
+.detalle-fila + .detalle-fila {
+  border-top: 1px solid var(--linea);
+}
+
+.detalle-fila > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  color: var(--suave);
+}
+
+.detalle-fila > span:last-child {
+  flex-shrink: 0;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.detalle-fila strong,
+.detalle-fila .fila-valor {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.detalle-fila .fila-de-test {
+  font-size: 15px;
+}
+
+.detalle-fila .resumen-diferencia {
+  font-size: 13px;
+}
+
+.por-altura {
+  padding: 8px 14px;
+}
+
+.por-altura > div {
+  display: grid;
+  grid-template-columns: 54px 1fr 104px;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.por-altura > div > span:last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.por-altura strong {
+  color: var(--texto);
+}
+
+.barra-altura {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--gris-chip);
+}
+
+.barra-altura span {
+  display: block;
+  height: 100%;
+  background: var(--seccion);
+}
+
+.detalle-guardadas {
+  display: flex;
+  flex-direction: column;
+  padding: 2px 14px;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 14px;
+}
+
+.detalle-guardadas .detalle-seccion {
+  padding: 4px 0 12px;
+}
+
+/* Ya va dentro de una tarjeta. */
+.detalle-guardadas .marca {
+  padding: 0;
+  border: none;
+}
+
+.detalle-guardadas .boton-anadir-marca {
+  align-self: flex-start;
+  margin: 0;
+}
+
+/* En los móviles estrechos el dibujo se encoge: la letra crece para seguir leyéndose. */
+@media (max-width: 359px) {
+  .grafico-dias text {
+    font-size: 14.5px;
+  }
+}

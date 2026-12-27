@@ -259,6 +259,11 @@ export const es = {
   },
 
   /** Ver un entreno guardado (8). */
+  ciclos: {
+    /** `puesto`: el segundo que se llama igual lleva un 2. `anio`: solo si hace falta. */
+    nombre: (mes: string, puesto: number, anio: string | null) => `${mes}${puesto > 1 ? ` ${numero.format(puesto)}` : ''}${anio === null ? '' : ` de ${anio}`}`,
+  },
+
   verEntreno: {
     partes: (partes: readonly string[]) => partes.join(' · '),
     lista: (cosas: readonly string[]) => lista.format(cosas),
@@ -868,6 +873,53 @@ export const es = {
       evolucionAria: (puntos: readonly string[]) => `Evolución de tu RM: ${puntos.join('; ')}.`,
       tests: 'Tests',
       guardadas: 'Marcas guardadas',
+    },
+
+    /** El detalle de carrera, saltos y lanzamientos, día a día. */
+    dias: {
+      mejorMarca: 'Mejor marca',
+      calzado: (nombre: string) => `${nombre} ⇄`,
+      cambiarAria: (nombre: string, otro: string) => `${nombre}. Cambiar a ${otro}`,
+      variantes: { carrera: 'Vallas', horiz: 'Apoyos', vert: 'Apoyos', lanz: 'Peso' },
+      periodo: 'Periodo',
+      temporada: 'Temporada',
+      sinDatosEnTemporada: (anios: string) => `Sin datos en la temporada ${anios}`,
+      ultimoMes: 'Último mes',
+      ritmo: 'Ritmo por km',
+      distancia: 'Distancia',
+      tiempo: 'Tiempo',
+      leyenda: { media: 'Media del día', ritmo: 'Ritmo del día', mejor: 'Mejor del día', serie: 'Cada serie', salto: 'Cada salto', lanzamiento: 'Cada lanzamiento', test: 'Test' },
+      diaAnterior: 'Día anterior',
+      diaSiguiente: 'Día siguiente',
+      periodoAnterior: (nombre: string) => `Anterior: ${nombre}`,
+      periodoSiguiente: (nombre: string) => `Siguiente: ${nombre}`,
+      conMedia: (valor: string) => `Media ${valor}`,
+      conMejor: (valor: string) => `Mejor ${valor}`,
+      conTest: (valor: string) => `Test ${valor}`,
+      // Con espacios que no se parten: cada una cabe entera en su línea.
+      rodaje: (distancia: string, tiempo: string | null) => (tiempo === null ? distancia : `${distancia} en ${tiempo}`).replaceAll(' ', '\u00a0'),
+      altura: (altura: string, saltos: string) => `${altura}\u00a0${saltos}`,
+      ver: 'Ver el entreno',
+      verVarios: (hora: string) => `Ver el de las ${hora}`,
+      cadaCarga: 'Cada carga',
+      cadaSemana: 'Cada semana',
+      cadaMes: 'Cada mes',
+      frenteA: (titulo: string, que: string) => `${titulo}, frente a ${que}`,
+      frenteAlAnterior: (titulo: string) => `${titulo}, frente al anterior`,
+      veces: (n: number) => cuenta(n, 'vez', 'veces'),
+      validos: (n: number) => cuenta(n, 'válido', 'válidos'),
+      tests: (n: number) => cuenta(n, 'test', 'tests'),
+      igual: 'Igual',
+      difRitmo: (segundos: string) => `${segundos}/km`,
+      sinDatosEn: (que: string) => `Sin datos en ${que}`,
+      sinDatosTemporada: 'Sin datos esta temporada',
+      sinDatosUltimoMes: 'Sin datos en las últimas cuatro semanas',
+      porAltura: 'Saltos válidos por altura',
+      porPertiga: 'Mejor con cada pértiga',
+      agarre: (agarre: string) => `Agarre ${agarre}`,
+      guardadas: (n: number) => (n === 0 ? 'Marcas guardadas' : `Marcas guardadas · ${numero.format(n)}`),
+      /** Lo que leen los lectores de pantalla en lugar del gráfico: un día por frase. */
+      graficoAria: (dias: readonly string[]) => `Día a día: ${dias.join('; ')}.`,
     },
 
     nueva: 'Nueva marca',
